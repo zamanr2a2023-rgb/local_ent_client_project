@@ -111,6 +111,49 @@ void main() {
       expect(snapshot.evaluationTimeZone, isNull);
       expect(snapshot.multipliers['time_range_0800_1000'], 1.2);
     });
+
+    test('maps package coverage metadata when trip fare is included', () {
+      final mapped = mapper.fromJson({
+        'clientId': 'client_1',
+        'pickup': {
+          'latitude': 14.91,
+          'longitude': -23.52,
+          'address': 'Origem',
+        },
+        'destination': {
+          'latitude': 14.92,
+          'longitude': -23.51,
+          'address': 'Destino',
+        },
+        'transportType': {'id': 'standard', 'name': 'Standard'},
+        'status': 'CHARGE_APPLIED',
+        'pricingSnapshot': {
+          'base': {'amountMinor': 500, 'currency': 'EUR'},
+          'perKm': {'amountMinor': 200, 'currency': 'EUR'},
+          'perWaitMinute': {'amountMinor': 50, 'currency': 'EUR'},
+          'lateCancellationFee': {'amountMinor': 0, 'currency': 'EUR'},
+          'noShowFee': {'amountMinor': 0, 'currency': 'EUR'},
+          'estimatedTotal': {'amountMinor': 1200, 'currency': 'EUR'},
+        },
+        'requestedAt': DateTime.utc(2026, 3, 20, 8, 30),
+        'statusEnteredAt': DateTime.utc(2026, 3, 20, 8, 30),
+        'createdAt': DateTime.utc(2026, 3, 20, 8, 30),
+        'updatedAt': DateTime.utc(2026, 3, 20, 8, 30),
+        'extensionRequestStatus': 'NONE',
+        'packageBookingId': 'booking_1',
+        'packageId': 'package_1',
+        'packageLegType': 'return',
+        'packageSnapshotVersion': 4,
+        'fareCoverage': 'included',
+      }, id: 'pkg_booking_1_return');
+
+      expect(mapped.packageCoverage, isNotNull);
+      expect(mapped.packageCoverage!.bookingId, 'booking_1');
+      expect(mapped.packageCoverage!.packageId, 'package_1');
+      expect(mapped.packageCoverage!.packageLegType, 'return');
+      expect(mapped.packageCoverage!.snapshotVersion, 4);
+      expect(mapped.packageCoverage!.isIncludedFare, isTrue);
+    });
   });
 }
 

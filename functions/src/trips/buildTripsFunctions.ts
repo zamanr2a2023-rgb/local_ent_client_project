@@ -179,7 +179,7 @@ const TRIP_PACKAGE_MIN_RETURN_GAP_MINUTES = 30;
 const TRIP_PACKAGE_SOURCE = "package";
 const TRIP_PACKAGE_FARE_COVERAGE_INCLUDED = "included";
 
-const TRIP_PACKAGE_BOOKING_STATUSES = {
+export const TRIP_PACKAGE_BOOKING_STATUSES = {
   confirmed: "confirmed",
   partiallyUsed: "partiallyUsed",
   partiallyCancelled: "partiallyCancelled",
@@ -191,7 +191,7 @@ const TRIP_PACKAGE_BOOKING_STATUSES = {
 type TripPackageBookingStatus =
   (typeof TRIP_PACKAGE_BOOKING_STATUSES)[keyof typeof TRIP_PACKAGE_BOOKING_STATUSES];
 
-const TRIP_PACKAGE_REFUND_STATUSES = {
+export const TRIP_PACKAGE_REFUND_STATUSES = {
   none: "none",
   partial: "partial",
   full: "full",
@@ -200,7 +200,7 @@ const TRIP_PACKAGE_REFUND_STATUSES = {
 type TripPackageRefundStatus =
   (typeof TRIP_PACKAGE_REFUND_STATUSES)[keyof typeof TRIP_PACKAGE_REFUND_STATUSES];
 
-const TRIP_PACKAGE_LEG_STATUSES = {
+export const TRIP_PACKAGE_LEG_STATUSES = {
   reserved: "reserved",
   activating: "activating",
   tripCreated: "tripCreated",
@@ -212,7 +212,7 @@ const TRIP_PACKAGE_LEG_STATUSES = {
 type TripPackageLegStatus =
   (typeof TRIP_PACKAGE_LEG_STATUSES)[keyof typeof TRIP_PACKAGE_LEG_STATUSES];
 
-const TRIP_PACKAGE_LEG_TYPES = {
+export const TRIP_PACKAGE_LEG_TYPES = {
   outbound: "outbound",
   return: "return",
 } as const;
@@ -220,7 +220,7 @@ const TRIP_PACKAGE_LEG_TYPES = {
 type TripPackageLegType =
   (typeof TRIP_PACKAGE_LEG_TYPES)[keyof typeof TRIP_PACKAGE_LEG_TYPES];
 
-const TRIP_PACKAGE_BOOKING_MODES = {
+export const TRIP_PACKAGE_BOOKING_MODES = {
   oneWay: "oneWay",
   roundTrip: "roundTrip",
 } as const;
@@ -962,11 +962,11 @@ function isSameLocalDay(params: {
   );
 }
 
-function buildTripPackageChargeLedgerId(bookingId: string): string {
+export function buildTripPackageChargeLedgerId(bookingId: string): string {
   return `trip_package_booking_${bookingId}_charge`;
 }
 
-function buildTripPackageRefundLedgerId(params: {
+export function buildTripPackageRefundLedgerId(params: {
   bookingId: string;
   refundType: "full" | "return";
 }): string {
@@ -974,7 +974,7 @@ function buildTripPackageRefundLedgerId(params: {
   return `trip_package_booking_${bookingId}_refund_${refundType}`;
 }
 
-function buildTripPackageReservationId(params: {
+export function buildTripPackageReservationId(params: {
   bookingId: string;
   legType: TripPackageLegType;
 }): string {
@@ -982,7 +982,7 @@ function buildTripPackageReservationId(params: {
   return `pkg_${bookingId}_${legType}`;
 }
 
-function buildTripPackageTripId(params: {
+export function buildTripPackageTripId(params: {
   bookingId: string;
   legType: TripPackageLegType;
 }): string {
@@ -990,7 +990,7 @@ function buildTripPackageTripId(params: {
   return `pkg_${bookingId}_${legType}`;
 }
 
-function buildTripPackageTaskId(params: {
+export function buildTripPackageTaskId(params: {
   bookingId: string;
   legType: TripPackageLegType;
 }): string {
@@ -1009,7 +1009,7 @@ function buildTripPackageLegPath(params: {
   return `tripPackageBookings/${bookingId}/legs/${legType}`;
 }
 
-function resolveTripPackageBookingAmount(params: {
+export function resolveTripPackageBookingAmount(params: {
   packageDocument: TripPackageDocument;
   mode: TripPackageBookingMode;
 }): MoneyPayload {
@@ -1017,6 +1017,155 @@ function resolveTripPackageBookingAmount(params: {
   return mode == TRIP_PACKAGE_BOOKING_MODES.roundTrip ?
     packageDocument.roundTripPrice :
     packageDocument.oneWayPrice;
+}
+
+export function buildTripPackageLegPlans(params: {
+  pickup: TripLocationPayload;
+  packageDocument: Pick<
+    TripPackageDocument,
+    "destination" | "activationLeadTimeMinutes"
+  >;
+  outboundPickupAt: Date;
+  returnPickupAt: Date | null;
+  mode: TripPackageBookingMode;
+}): TripPackageBookingLegPlan[] {
+  const {
+    pickup,
+    packageDocument,
+    outboundPickupAt,
+    returnPickupAt,
+    mode,
+  } = params;
+  const outboundActivationAt = new Date(
+    outboundPickupAt.getTime() -
+      packageDocument.activationLeadTimeMinutes * 60 * 1000,
+  );
+  const plans: TripPackageBookingLegPlan[] = [
+    {
+      legType: TRIP_PACKAGE_LEG_TYPES.outbound,
+      pickupAt: outboundPickupAt,
+      pickup,
+      dropoff: packageDocument.destination,
+      activationAt: outboundActivationAt,
+    },
+  ];
+  if (mode === TRIP_PACKAGE_BOOKING_MODES.roundTrip && returnPickupAt) {
+    plans.push({
+      legType: TRIP_PACKAGE_LEG_TYPES.return,
+      pickupAt: returnPickupAt,
+      pickup: packageDocument.destination,
+      dropoff: pickup,
+      activationAt: new Date(
+        returnPickupAt.getTime() -
+          packageDocument.activationLeadTimeMinutes * 60 * 1000,
+      ),
+    });
+  }
+  return plans;
+}
+
+export function validateTripPackageBookingRules(params: {
+  packageDocument: Pick<
+    TripPackageDocument,
+    "isActive" | "minimumLeadTimeMinutes" | "minimumReturnGapMinutes"
+  >;
+  payload: {
+    outboundPickupAt: Date;
+    mode: TripPackageBookingMode;
+    returnPickupAt: Date | null;
+  };
+  now: Date;
+}): void {
+  const { packageDocument, payload, now } = params;
+  if (!packageDocument.isActive) {
+    throw new HttpsError(
+      "failed-precondition",
+      "O pacote não está disponível.",
+    );
+  }
+  const minimumOutboundTime = new Date(
+    now.getTime() + packageDocument.minimumLeadTimeMinutes * 60 * 1000,
+  );
+  if (payload.outboundPickupAt < minimumOutboundTime) {
+    throw new HttpsError(
+      "failed-precondition",
+      "A hora de recolha da ida está demasiado próxima.",
+    );
+  }
+  if (payload.mode === TRIP_PACKAGE_BOOKING_MODES.oneWay) {
+    if (payload.returnPickupAt != null) {
+      throw new HttpsError(
+        "invalid-argument",
+        "A volta não é permitida neste modo.",
+      );
+    }
+    return;
+  }
+  if (!payload.returnPickupAt) {
+    throw new HttpsError(
+      "failed-precondition",
+      "A hora da volta é obrigatória.",
+    );
+  }
+  if (
+    !isSameLocalDay({
+      left: payload.outboundPickupAt,
+      right: payload.returnPickupAt,
+      timeZone: RESERVATION_ACTIVATION_TIMEZONE,
+    })
+  ) {
+    throw new HttpsError(
+      "failed-precondition",
+      "A volta tem de ocorrer no mesmo dia.",
+    );
+  }
+  const minimumReturnAt = new Date(
+    payload.outboundPickupAt.getTime() +
+      packageDocument.minimumReturnGapMinutes * 60 * 1000,
+  );
+  if (payload.returnPickupAt < minimumReturnAt) {
+    throw new HttpsError(
+      "failed-precondition",
+      "A volta tem de respeitar o intervalo mínimo.",
+    );
+  }
+}
+
+export function deriveTripPackageBookingStatus(params: {
+  booking: Pick<TripPackageBookingDocument, "refundStatus" | "status">;
+  legs: Array<{
+    legType: TripPackageLegType;
+    status: TripPackageLegStatus;
+  }>;
+}): TripPackageBookingStatus {
+  const { booking, legs } = params;
+  if (
+    legs.some((leg) => leg.status === TRIP_PACKAGE_LEG_STATUSES.opsException)
+  ) {
+    return TRIP_PACKAGE_BOOKING_STATUSES.opsException;
+  }
+  if (booking.refundStatus === TRIP_PACKAGE_REFUND_STATUSES.full) {
+    return TRIP_PACKAGE_BOOKING_STATUSES.cancelled;
+  }
+  if (booking.refundStatus === TRIP_PACKAGE_REFUND_STATUSES.partial) {
+    return TRIP_PACKAGE_BOOKING_STATUSES.partiallyCancelled;
+  }
+  const activeLegs = legs.filter(
+    (leg) => leg.status !== TRIP_PACKAGE_LEG_STATUSES.cancelled,
+  );
+  if (
+    activeLegs.length > 0 &&
+    activeLegs.every((leg) => leg.status === TRIP_PACKAGE_LEG_STATUSES.completed)
+  ) {
+    return TRIP_PACKAGE_BOOKING_STATUSES.completed;
+  }
+  const outboundLeg = legs.find(
+    (leg) => leg.legType === TRIP_PACKAGE_LEG_TYPES.outbound,
+  );
+  if (outboundLeg?.status === TRIP_PACKAGE_LEG_STATUSES.completed) {
+    return TRIP_PACKAGE_BOOKING_STATUSES.partiallyUsed;
+  }
+  return TRIP_PACKAGE_BOOKING_STATUSES.confirmed;
 }
 
 function resolveCreditLimitMinor(debtLimitMinor: number): number {
@@ -6614,108 +6763,6 @@ export function buildTripsFunctions(params: {
     return `confirm_trip_package_${clientId}_${digest}`;
   }
 
-  function buildTripPackageLegPlans(params: {
-    pickup: TripLocationPayload;
-    packageDocument: TripPackageDocument;
-    outboundPickupAt: Date;
-    returnPickupAt: Date | null;
-    mode: TripPackageBookingMode;
-  }): TripPackageBookingLegPlan[] {
-    const {
-      pickup,
-      packageDocument,
-      outboundPickupAt,
-      returnPickupAt,
-      mode,
-    } = params;
-    const outboundActivationAt = new Date(
-      outboundPickupAt.getTime() -
-        packageDocument.activationLeadTimeMinutes * 60 * 1000,
-    );
-    const plans: TripPackageBookingLegPlan[] = [
-      {
-        legType: TRIP_PACKAGE_LEG_TYPES.outbound,
-        pickupAt: outboundPickupAt,
-        pickup,
-        dropoff: packageDocument.destination,
-        activationAt: outboundActivationAt,
-      },
-    ];
-    if (mode === TRIP_PACKAGE_BOOKING_MODES.roundTrip && returnPickupAt) {
-      plans.push({
-        legType: TRIP_PACKAGE_LEG_TYPES.return,
-        pickupAt: returnPickupAt,
-        pickup: packageDocument.destination,
-        dropoff: pickup,
-        activationAt: new Date(
-          returnPickupAt.getTime() -
-            packageDocument.activationLeadTimeMinutes * 60 * 1000,
-        ),
-      });
-    }
-    return plans;
-  }
-
-  function validateTripPackageBookingRules(params: {
-    packageDocument: TripPackageDocument;
-    payload: ConfirmTripPackageBookingPayload;
-    now: Date;
-  }): void {
-    const { packageDocument, payload, now } = params;
-    if (!packageDocument.isActive) {
-      throw new HttpsError(
-        "failed-precondition",
-        "O pacote não está disponível.",
-      );
-    }
-    const minimumOutboundTime = new Date(
-      now.getTime() + packageDocument.minimumLeadTimeMinutes * 60 * 1000,
-    );
-    if (payload.outboundPickupAt < minimumOutboundTime) {
-      throw new HttpsError(
-        "failed-precondition",
-        "A hora de recolha da ida está demasiado próxima.",
-      );
-    }
-    if (payload.mode === TRIP_PACKAGE_BOOKING_MODES.oneWay) {
-      if (payload.returnPickupAt != null) {
-        throw new HttpsError(
-          "invalid-argument",
-          "A volta não é permitida neste modo.",
-        );
-      }
-      return;
-    }
-    if (!payload.returnPickupAt) {
-      throw new HttpsError(
-        "failed-precondition",
-        "A hora da volta é obrigatória.",
-      );
-    }
-    if (
-      !isSameLocalDay({
-        left: payload.outboundPickupAt,
-        right: payload.returnPickupAt,
-        timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      })
-    ) {
-      throw new HttpsError(
-        "failed-precondition",
-        "A volta tem de ocorrer no mesmo dia.",
-      );
-    }
-    const minimumReturnAt = new Date(
-      payload.outboundPickupAt.getTime() +
-        packageDocument.minimumReturnGapMinutes * 60 * 1000,
-    );
-    if (payload.returnPickupAt < minimumReturnAt) {
-      throw new HttpsError(
-        "failed-precondition",
-        "A volta tem de respeitar o intervalo mínimo.",
-      );
-    }
-  }
-
   async function selectTripPackageAssignments(params: {
     bookingId: string;
     plans: TripPackageBookingLegPlan[];
@@ -7901,38 +7948,6 @@ export function buildTripsFunctions(params: {
       },
       { merge: true },
     );
-  }
-
-  function deriveTripPackageBookingStatus(params: {
-    booking: TripPackageBookingDocument;
-    legs: ParsedTripPackageBookingLeg[];
-  }): TripPackageBookingStatus {
-    const { booking, legs } = params;
-    if (legs.some((leg) => leg.status === TRIP_PACKAGE_LEG_STATUSES.opsException)) {
-      return TRIP_PACKAGE_BOOKING_STATUSES.opsException;
-    }
-    if (booking.refundStatus === TRIP_PACKAGE_REFUND_STATUSES.full) {
-      return TRIP_PACKAGE_BOOKING_STATUSES.cancelled;
-    }
-    if (booking.refundStatus === TRIP_PACKAGE_REFUND_STATUSES.partial) {
-      return TRIP_PACKAGE_BOOKING_STATUSES.partiallyCancelled;
-    }
-    const activeLegs = legs.filter(
-      (leg) => leg.status !== TRIP_PACKAGE_LEG_STATUSES.cancelled,
-    );
-    if (
-      activeLegs.length > 0 &&
-      activeLegs.every((leg) => leg.status === TRIP_PACKAGE_LEG_STATUSES.completed)
-    ) {
-      return TRIP_PACKAGE_BOOKING_STATUSES.completed;
-    }
-    const outboundLeg = legs.find(
-      (leg) => leg.legType === TRIP_PACKAGE_LEG_TYPES.outbound,
-    );
-    if (outboundLeg?.status === TRIP_PACKAGE_LEG_STATUSES.completed) {
-      return TRIP_PACKAGE_BOOKING_STATUSES.partiallyUsed;
-    }
-    return TRIP_PACKAGE_BOOKING_STATUSES.confirmed;
   }
 
   async function notifyManagersTripPackageOpsException(params: {
