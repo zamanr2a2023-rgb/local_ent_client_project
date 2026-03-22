@@ -9,7 +9,9 @@ import {
 import { buildAdminFunctions } from "./admin/buildAdminFunctions";
 import { buildDriversFunctions } from "./drivers/buildDriversFunctions";
 import { buildNotificationsFunctions } from "./notifications/buildNotificationsFunctions";
-import { buildOperationalMonitoringFunctions } from "./operations/buildOperationalMonitoringFunctions";
+import {
+  buildOperationalMonitoringFunctions,
+} from "./operations/buildOperationalMonitoringFunctions";
 import { buildReservationsJobs } from "./reservations/buildReservationsJobs";
 import { buildSchedules } from "./schedules/buildSchedules";
 import { buildTripsFunctions } from "./trips/buildTripsFunctions";

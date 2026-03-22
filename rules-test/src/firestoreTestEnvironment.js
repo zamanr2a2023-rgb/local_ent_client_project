@@ -37,8 +37,11 @@ export async function createFirestoreTestEnvironment() {
   });
 }
 
-export function getAuthedFirestore(testEnv, { uid, token = {} }) {
-  return testEnv.authenticatedContext(uid, token).firestore();
+export function getAuthedFirestore(testEnv, authContext) {
+  const { uid, token, ...claims } = authContext;
+  const resolvedToken =
+    token && typeof token === 'object' ? token : claims;
+  return testEnv.authenticatedContext(uid, resolvedToken).firestore();
 }
 
 export function getUnauthedFirestore(testEnv) {

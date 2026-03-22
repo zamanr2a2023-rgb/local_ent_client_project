@@ -162,7 +162,9 @@ export function buildOperationalMonitoringFunctions(params: {
             suppressionReason: null,
             cachedExpectedRoute: toExpectedRoutePayload(expectedRoute),
             windowStartedAt:
-              trip.startedAt ?? state.windowStartedAt ?? admin.firestore.FieldValue.serverTimestamp(),
+              trip.startedAt ??
+              state.windowStartedAt ??
+              admin.firestore.FieldValue.serverTimestamp(),
             nonCompliantSinceAt: admin.firestore.FieldValue.delete(),
             compliantSinceAt: admin.firestore.FieldValue.delete(),
             updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -1198,7 +1200,8 @@ async function refreshMetrics(params: {
     (await metricsRef.get()).data() ?? {},
   );
   const expectedTripDistanceKm = currentMetrics.expectedTripDistanceKm ?? null;
-  const actualTripDistanceKm = trip?.meteringDistanceKm ?? currentMetrics.actualTripDistanceKm ?? null;
+  const actualTripDistanceKm =
+    trip?.meteringDistanceKm ?? currentMetrics.actualTripDistanceKm ?? null;
   const expectedPostDropoffDistanceKm = resolveExpectedPostDropoffKm({
     state,
     config,
@@ -1206,7 +1209,9 @@ async function refreshMetrics(params: {
   });
   const actualPostDropoffDistanceKm =
     state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.postDropoff
-      ? state.actualWindowDistanceKm ?? currentMetrics.actualPostDropoffDistanceKm ?? 0
+      ? state.actualWindowDistanceKm ??
+          currentMetrics.actualPostDropoffDistanceKm ??
+          0
       : currentMetrics.actualPostDropoffDistanceKm ?? 0;
   const expectedNoTripDistanceKm =
     state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.noTripOperational
@@ -1214,7 +1219,9 @@ async function refreshMetrics(params: {
       : currentMetrics.expectedNoTripDistanceKm ?? null;
   const actualNoTripDistanceKm =
     state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.noTripOperational
-      ? state.actualWindowDistanceKm ?? currentMetrics.actualNoTripDistanceKm ?? 0
+      ? state.actualWindowDistanceKm ??
+          currentMetrics.actualNoTripDistanceKm ??
+          0
       : currentMetrics.actualNoTripDistanceKm ?? null;
 
   const tripVariance = computeVariance({
@@ -1230,9 +1237,17 @@ async function refreshMetrics(params: {
     actualKm: actualNoTripDistanceKm,
   });
   const totalExpected =
-    sumNullable([expectedTripDistanceKm, expectedPostDropoffDistanceKm, expectedNoTripDistanceKm]) ?? null;
+    sumNullable([
+      expectedTripDistanceKm,
+      expectedPostDropoffDistanceKm,
+      expectedNoTripDistanceKm,
+    ]) ?? null;
   const totalActual =
-    sumNullable([actualTripDistanceKm, actualPostDropoffDistanceKm, actualNoTripDistanceKm]) ?? null;
+    sumNullable([
+      actualTripDistanceKm,
+      actualPostDropoffDistanceKm,
+      actualNoTripDistanceKm,
+    ]) ?? null;
   const totalVariance = computeVariance({
     expectedKm: totalExpected,
     actualKm: totalActual,
@@ -1359,6 +1374,11 @@ async function createOperationalIncident(params: {
   subreason: string;
 }): Promise<string> {
   const { firestore, state, trip, latestLocation, subreason } = params;
+  const operationalWindowId = state.operationalWindowId;
+  const operationalWindowType = state.operationalWindowType;
+  if (!operationalWindowId || !operationalWindowType) {
+    throw new Error("Operational incident requires an active window.");
+  }
   const incidentRef = firestore
     .collection(OPERATIONAL_MONITORING_COLLECTIONS.operationalIncidents)
     .doc();
@@ -1375,12 +1395,12 @@ async function createOperationalIncident(params: {
       )
     : createEmptyMetrics();
   const incidentType =
-    state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.activeTrip
+    operationalWindowType === OPERATIONAL_WINDOW_TYPES.activeTrip
       ? OPERATIONAL_INCIDENT_TYPES.activeTripRouteDeviation
       : OPERATIONAL_INCIDENT_TYPES.postDropoffUnauthorizedMovement;
   const payload: OperationalIncidentDocument = {
-    operationalWindowId: state.operationalWindowId!,
-    operationalWindowType: state.operationalWindowType!,
+    operationalWindowId,
+    operationalWindowType,
     driverId: state.driverId,
     driverName: state.driverName,
     vehicleId: state.vehicleId ?? null,
@@ -1395,8 +1415,7 @@ async function createOperationalIncident(params: {
     latestCoordinates: latestLocation,
     expectedPolyline: state.cachedExpectedRoute?.encodedPolyline ?? null,
     actualPathSamples:
-      state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.activeTrip &&
-      trip?.id
+      operationalWindowType === OPERATIONAL_WINDOW_TYPES.activeTrip && trip?.id
         ? await readTripPathSamples({ firestore, tripId: trip.id })
         : (state.replaySamples ?? []).slice(-MAX_INCIDENT_REPLAY_SAMPLES),
     expectedTripDistanceKm: metrics.expectedTripDistanceKm ?? null,
@@ -2486,7 +2505,9 @@ function assertManagerReviewPermission(params: {
   });
 }
 
-function toExpectedRoutePayload(route: DriverOperationalStateDocument["cachedExpectedRoute"] | null | undefined) {
+function toExpectedRoutePayload(
+  route: DriverOperationalStateDocument["cachedExpectedRoute"] | null | undefined,
+) {
   if (!route) {
     return admin.firestore.FieldValue.delete();
   }
