@@ -62,6 +62,12 @@ class AdminHomeShell extends ConsumerWidget {
         icon: Icons.category_outlined,
       ),
       _AdminModuleItem(
+        title: l10n.tripPackageManagementTitle,
+        description: l10n.tripPackageManagementDescription,
+        routeName: AppRoutes.adminTripPackages,
+        icon: Icons.luggage_outlined,
+      ),
+      _AdminModuleItem(
         title: l10n.adminTariffsTitle,
         description: l10n.adminTariffsDescription,
         routeName: AppRoutes.adminTariffs,

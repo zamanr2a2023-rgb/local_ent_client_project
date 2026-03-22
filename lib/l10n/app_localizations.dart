@@ -8189,6 +8189,474 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Abrir Definições'**
   String get driverBackgroundTrackingOpenSettingsAction;
+
+  /// No description provided for @saveActionLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar'**
+  String get saveActionLabel;
+
+  /// No description provided for @saveSuccessLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alterações guardadas.'**
+  String get saveSuccessLabel;
+
+  /// No description provided for @saveErrorLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar as alterações.'**
+  String get saveErrorLabel;
+
+  /// No description provided for @retryActionLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get retryActionLabel;
+
+  /// No description provided for @tripPackageManagementTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pacotes de viagem'**
+  String get tripPackageManagementTitle;
+
+  /// No description provided for @tripPackageManagementDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Crie e mantenha pacotes pré-pagos com destino, preço fixo e reserva operacional imediata.'**
+  String get tripPackageManagementDescription;
+
+  /// No description provided for @tripPackageManagementHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Catálogo de pacotes'**
+  String get tripPackageManagementHeadline;
+
+  /// No description provided for @tripPackageManagementCreateAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Criar pacote'**
+  String get tripPackageManagementCreateAction;
+
+  /// No description provided for @tripPackageManagementEditAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar pacote'**
+  String get tripPackageManagementEditAction;
+
+  /// No description provided for @tripPackageManagementPhotoAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolher fotografia'**
+  String get tripPackageManagementPhotoAction;
+
+  /// No description provided for @tripPackageManagementNameLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nome do pacote'**
+  String get tripPackageManagementNameLabel;
+
+  /// No description provided for @tripPackageManagementNameError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza um nome com pelo menos 3 caracteres.'**
+  String get tripPackageManagementNameError;
+
+  /// No description provided for @tripPackageManagementDescriptionLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Descrição'**
+  String get tripPackageManagementDescriptionLabel;
+
+  /// No description provided for @tripPackageManagementDescriptionError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza uma descrição com pelo menos 10 caracteres.'**
+  String get tripPackageManagementDescriptionError;
+
+  /// No description provided for @tripPackageManagementOneWayPriceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço só ida'**
+  String get tripPackageManagementOneWayPriceLabel;
+
+  /// No description provided for @tripPackageManagementRoundTripPriceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço ida e volta'**
+  String get tripPackageManagementRoundTripPriceLabel;
+
+  /// No description provided for @tripPackageManagementPriceError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza um preço válido.'**
+  String get tripPackageManagementPriceError;
+
+  /// No description provided for @tripPackageManagementRoundTripPriceError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O preço ida e volta tem de ser superior ao preço só ida.'**
+  String get tripPackageManagementRoundTripPriceError;
+
+  /// No description provided for @tripPackageManagementTransportTypeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo de transporte'**
+  String get tripPackageManagementTransportTypeLabel;
+
+  /// No description provided for @tripPackageManagementTransportTypeError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione um tipo de transporte.'**
+  String get tripPackageManagementTransportTypeError;
+
+  /// No description provided for @tripPackageManagementDestinationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino fixo'**
+  String get tripPackageManagementDestinationLabel;
+
+  /// No description provided for @tripPackageManagementDestinationPlaceholder.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha o destino do pacote'**
+  String get tripPackageManagementDestinationPlaceholder;
+
+  /// No description provided for @tripPackageManagementDestinationAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolher destino'**
+  String get tripPackageManagementDestinationAction;
+
+  /// No description provided for @tripPackageManagementCheckoutCopyLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Texto de checkout'**
+  String get tripPackageManagementCheckoutCopyLabel;
+
+  /// No description provided for @tripPackageManagementCheckoutCopyError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza o texto apresentado no checkout.'**
+  String get tripPackageManagementCheckoutCopyError;
+
+  /// No description provided for @tripPackageManagementActiveLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pacote ativo'**
+  String get tripPackageManagementActiveLabel;
+
+  /// No description provided for @tripPackageManagementPhotoPlaceholder.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicione uma fotografia para apresentar o pacote.'**
+  String get tripPackageManagementPhotoPlaceholder;
+
+  /// No description provided for @tripPackageManagementEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não existem pacotes configurados.'**
+  String get tripPackageManagementEmpty;
+
+  /// No description provided for @tripPackageManagementDeactivateAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Desativar'**
+  String get tripPackageManagementDeactivateAction;
+
+  /// No description provided for @tripPackageManagementActivateAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ativar'**
+  String get tripPackageManagementActivateAction;
+
+  /// No description provided for @tripPackageManagementActiveChip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ativo'**
+  String get tripPackageManagementActiveChip;
+
+  /// No description provided for @tripPackageManagementInactiveChip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Inativo'**
+  String get tripPackageManagementInactiveChip;
+
+  /// No description provided for @tripPackageManagementLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os pacotes.'**
+  String get tripPackageManagementLoadError;
+
+  /// No description provided for @tripPackageManagementTransportTypeLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os tipos de transporte.'**
+  String get tripPackageManagementTransportTypeLoadError;
+
+  /// No description provided for @managerHomeModuleTripPackagesTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pacotes'**
+  String get managerHomeModuleTripPackagesTitle;
+
+  /// No description provided for @managerHomeModuleTripPackagesDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Gerir catálogo, preços e estado operacional dos pacotes.'**
+  String get managerHomeModuleTripPackagesDescription;
+
+  /// No description provided for @managerPermissionManageTripPackages.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Gerir pacotes de viagem'**
+  String get managerPermissionManageTripPackages;
+
+  /// No description provided for @clientDashboardTripPackagesTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pacotes'**
+  String get clientDashboardTripPackagesTitle;
+
+  /// No description provided for @tripPackageLocationPickerEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquise uma morada para escolher a localização.'**
+  String get tripPackageLocationPickerEmpty;
+
+  /// No description provided for @tripPackageLocationPickerError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar as localizações.'**
+  String get tripPackageLocationPickerError;
+
+  /// No description provided for @clientTripPackagesTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pacotes de viagem'**
+  String get clientTripPackagesTitle;
+
+  /// No description provided for @clientTripPackagesHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha um pacote pré-pago.'**
+  String get clientTripPackagesHeadline;
+
+  /// No description provided for @clientTripPackagesDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Reserve já a ida ou ida e volta com preço fixo e destino definido.'**
+  String get clientTripPackagesDescription;
+
+  /// No description provided for @clientTripPackagesCatalogTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Catálogo disponível'**
+  String get clientTripPackagesCatalogTitle;
+
+  /// No description provided for @clientTripPackagesEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não existem pacotes ativos neste momento.'**
+  String get clientTripPackagesEmpty;
+
+  /// No description provided for @clientTripPackagesBookingsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'As minhas marcações de pacote'**
+  String get clientTripPackagesBookingsTitle;
+
+  /// No description provided for @clientTripPackagesBookingsEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não confirmou nenhum pacote.'**
+  String get clientTripPackagesBookingsEmpty;
+
+  /// No description provided for @clientTripPackagesLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os pacotes.'**
+  String get clientTripPackagesLoadError;
+
+  /// No description provided for @tripPackageBookingStatusConfirmed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmado'**
+  String get tripPackageBookingStatusConfirmed;
+
+  /// No description provided for @tripPackageBookingStatusPartiallyUsed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Parcialmente utilizado'**
+  String get tripPackageBookingStatusPartiallyUsed;
+
+  /// No description provided for @tripPackageBookingStatusPartiallyCancelled.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Volta cancelada'**
+  String get tripPackageBookingStatusPartiallyCancelled;
+
+  /// No description provided for @tripPackageBookingStatusCompleted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Concluído'**
+  String get tripPackageBookingStatusCompleted;
+
+  /// No description provided for @tripPackageBookingStatusCancelled.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelado'**
+  String get tripPackageBookingStatusCancelled;
+
+  /// No description provided for @tripPackageBookingStatusOpsException.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A aguardar operação'**
+  String get tripPackageBookingStatusOpsException;
+
+  /// No description provided for @tripPackageBookingModeOneWay.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Só ida'**
+  String get tripPackageBookingModeOneWay;
+
+  /// No description provided for @tripPackageBookingModeRoundTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ida e volta'**
+  String get tripPackageBookingModeRoundTrip;
+
+  /// No description provided for @clientTripPackageBookingSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhes da marcação'**
+  String get clientTripPackageBookingSectionTitle;
+
+  /// No description provided for @clientTripPackagePickupLocationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Local de recolha'**
+  String get clientTripPackagePickupLocationLabel;
+
+  /// No description provided for @clientTripPackagePickupLocationPlaceholder.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha o local de recolha'**
+  String get clientTripPackagePickupLocationPlaceholder;
+
+  /// No description provided for @clientTripPackageOutboundTimeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Hora da ida'**
+  String get clientTripPackageOutboundTimeLabel;
+
+  /// No description provided for @clientTripPackageReturnTimeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Hora da volta'**
+  String get clientTripPackageReturnTimeLabel;
+
+  /// No description provided for @clientTripPackageTimePlaceholder.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha data e hora'**
+  String get clientTripPackageTimePlaceholder;
+
+  /// No description provided for @clientTripPackageSelectedPriceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço selecionado'**
+  String get clientTripPackageSelectedPriceLabel;
+
+  /// No description provided for @clientTripPackageConfirmAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar pacote'**
+  String get clientTripPackageConfirmAction;
+
+  /// No description provided for @clientTripPackageValidationError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha a recolha e os horários obrigatórios.'**
+  String get clientTripPackageValidationError;
+
+  /// No description provided for @clientTripPackageConfirmError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível confirmar o pacote.'**
+  String get clientTripPackageConfirmError;
+
+  /// No description provided for @clientTripPackageBookingDetailTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhe do pacote'**
+  String get clientTripPackageBookingDetailTitle;
+
+  /// No description provided for @clientTripPackageRefundedLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Valor reembolsado'**
+  String get clientTripPackageRefundedLabel;
+
+  /// No description provided for @clientTripPackageCancelBookingAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar pacote'**
+  String get clientTripPackageCancelBookingAction;
+
+  /// No description provided for @clientTripPackageCancelReturnAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar volta'**
+  String get clientTripPackageCancelReturnAction;
+
+  /// No description provided for @tripPackageLegStatusReserved.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Reservado'**
+  String get tripPackageLegStatusReserved;
+
+  /// No description provided for @tripPackageLegStatusActivating.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A ativar'**
+  String get tripPackageLegStatusActivating;
+
+  /// No description provided for @tripPackageLegStatusTripCreated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem criada'**
+  String get tripPackageLegStatusTripCreated;
+
+  /// No description provided for @tripPackageLegStatusCancelled.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelado'**
+  String get tripPackageLegStatusCancelled;
+
+  /// No description provided for @tripPackageLegStatusCompleted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Concluído'**
+  String get tripPackageLegStatusCompleted;
+
+  /// No description provided for @tripPackageLegStatusOpsException.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exceção operacional'**
+  String get tripPackageLegStatusOpsException;
+
+  /// No description provided for @clientTripPackageViewTripAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver viagem'**
+  String get clientTripPackageViewTripAction;
+
+  /// No description provided for @clientTripPackageIncludedBanner.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Incluído num pacote pré-pago. Esta viagem não gera nova cobrança.'**
+  String get clientTripPackageIncludedBanner;
 }
 
 class _AppLocalizationsDelegate

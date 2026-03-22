@@ -4609,4 +4609,256 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverBackgroundTrackingOpenSettingsAction => 'Open settings';
+
+  @override
+  String get saveActionLabel => 'Save';
+
+  @override
+  String get saveSuccessLabel => 'Changes saved.';
+
+  @override
+  String get saveErrorLabel => 'Could not save the changes.';
+
+  @override
+  String get retryActionLabel => 'Try again';
+
+  @override
+  String get tripPackageManagementTitle => 'Trip packages';
+
+  @override
+  String get tripPackageManagementDescription =>
+      'Create and maintain prepaid packages with fixed destination, fixed price, and immediate operational reservation.';
+
+  @override
+  String get tripPackageManagementHeadline => 'Package catalog';
+
+  @override
+  String get tripPackageManagementCreateAction => 'Create package';
+
+  @override
+  String get tripPackageManagementEditAction => 'Edit package';
+
+  @override
+  String get tripPackageManagementPhotoAction => 'Choose photo';
+
+  @override
+  String get tripPackageManagementNameLabel => 'Package name';
+
+  @override
+  String get tripPackageManagementNameError =>
+      'Enter a name with at least 3 characters.';
+
+  @override
+  String get tripPackageManagementDescriptionLabel => 'Description';
+
+  @override
+  String get tripPackageManagementDescriptionError =>
+      'Enter a description with at least 10 characters.';
+
+  @override
+  String get tripPackageManagementOneWayPriceLabel => 'One-way price';
+
+  @override
+  String get tripPackageManagementRoundTripPriceLabel => 'Round-trip price';
+
+  @override
+  String get tripPackageManagementPriceError => 'Enter a valid price.';
+
+  @override
+  String get tripPackageManagementRoundTripPriceError =>
+      'Round-trip price must be higher than the one-way price.';
+
+  @override
+  String get tripPackageManagementTransportTypeLabel => 'Transport type';
+
+  @override
+  String get tripPackageManagementTransportTypeError =>
+      'Select a transport type.';
+
+  @override
+  String get tripPackageManagementDestinationLabel => 'Fixed destination';
+
+  @override
+  String get tripPackageManagementDestinationPlaceholder =>
+      'Choose the package destination';
+
+  @override
+  String get tripPackageManagementDestinationAction => 'Choose destination';
+
+  @override
+  String get tripPackageManagementCheckoutCopyLabel => 'Checkout copy';
+
+  @override
+  String get tripPackageManagementCheckoutCopyError =>
+      'Enter the text shown during checkout.';
+
+  @override
+  String get tripPackageManagementActiveLabel => 'Package active';
+
+  @override
+  String get tripPackageManagementPhotoPlaceholder =>
+      'Add a photo to present the package.';
+
+  @override
+  String get tripPackageManagementEmpty =>
+      'There are no configured packages yet.';
+
+  @override
+  String get tripPackageManagementDeactivateAction => 'Deactivate';
+
+  @override
+  String get tripPackageManagementActivateAction => 'Activate';
+
+  @override
+  String get tripPackageManagementActiveChip => 'Active';
+
+  @override
+  String get tripPackageManagementInactiveChip => 'Inactive';
+
+  @override
+  String get tripPackageManagementLoadError => 'Could not load the packages.';
+
+  @override
+  String get tripPackageManagementTransportTypeLoadError =>
+      'Could not load the transport types.';
+
+  @override
+  String get managerHomeModuleTripPackagesTitle => 'Packages';
+
+  @override
+  String get managerHomeModuleTripPackagesDescription =>
+      'Manage package catalog, prices, and operational state.';
+
+  @override
+  String get managerPermissionManageTripPackages => 'Manage trip packages';
+
+  @override
+  String get clientDashboardTripPackagesTitle => 'Packages';
+
+  @override
+  String get tripPackageLocationPickerEmpty =>
+      'Search an address to choose the location.';
+
+  @override
+  String get tripPackageLocationPickerError => 'Could not load locations.';
+
+  @override
+  String get clientTripPackagesTitle => 'Trip packages';
+
+  @override
+  String get clientTripPackagesHeadline => 'Choose a prepaid package.';
+
+  @override
+  String get clientTripPackagesDescription =>
+      'Book one-way or round-trip now with a fixed price and destination.';
+
+  @override
+  String get clientTripPackagesCatalogTitle => 'Available catalog';
+
+  @override
+  String get clientTripPackagesEmpty =>
+      'There are no active packages right now.';
+
+  @override
+  String get clientTripPackagesBookingsTitle => 'My package bookings';
+
+  @override
+  String get clientTripPackagesBookingsEmpty =>
+      'You have not confirmed any package yet.';
+
+  @override
+  String get clientTripPackagesLoadError => 'Could not load the packages.';
+
+  @override
+  String get tripPackageBookingStatusConfirmed => 'Confirmed';
+
+  @override
+  String get tripPackageBookingStatusPartiallyUsed => 'Partially used';
+
+  @override
+  String get tripPackageBookingStatusPartiallyCancelled => 'Return cancelled';
+
+  @override
+  String get tripPackageBookingStatusCompleted => 'Completed';
+
+  @override
+  String get tripPackageBookingStatusCancelled => 'Cancelled';
+
+  @override
+  String get tripPackageBookingStatusOpsException => 'Waiting for operations';
+
+  @override
+  String get tripPackageBookingModeOneWay => 'One-way';
+
+  @override
+  String get tripPackageBookingModeRoundTrip => 'Round trip';
+
+  @override
+  String get clientTripPackageBookingSectionTitle => 'Booking details';
+
+  @override
+  String get clientTripPackagePickupLocationLabel => 'Pickup location';
+
+  @override
+  String get clientTripPackagePickupLocationPlaceholder =>
+      'Choose the pickup location';
+
+  @override
+  String get clientTripPackageOutboundTimeLabel => 'Outbound time';
+
+  @override
+  String get clientTripPackageReturnTimeLabel => 'Return time';
+
+  @override
+  String get clientTripPackageTimePlaceholder => 'Choose date and time';
+
+  @override
+  String get clientTripPackageSelectedPriceLabel => 'Selected price';
+
+  @override
+  String get clientTripPackageConfirmAction => 'Confirm package';
+
+  @override
+  String get clientTripPackageValidationError =>
+      'Fill in the pickup and all required times.';
+
+  @override
+  String get clientTripPackageConfirmError => 'Could not confirm the package.';
+
+  @override
+  String get clientTripPackageBookingDetailTitle => 'Package details';
+
+  @override
+  String get clientTripPackageRefundedLabel => 'Refunded amount';
+
+  @override
+  String get clientTripPackageCancelBookingAction => 'Cancel package';
+
+  @override
+  String get clientTripPackageCancelReturnAction => 'Cancel return';
+
+  @override
+  String get tripPackageLegStatusReserved => 'Reserved';
+
+  @override
+  String get tripPackageLegStatusActivating => 'Activating';
+
+  @override
+  String get tripPackageLegStatusTripCreated => 'Trip created';
+
+  @override
+  String get tripPackageLegStatusCancelled => 'Cancelled';
+
+  @override
+  String get tripPackageLegStatusCompleted => 'Completed';
+
+  @override
+  String get tripPackageLegStatusOpsException => 'Operational exception';
+
+  @override
+  String get clientTripPackageViewTripAction => 'View trip';
+
+  @override
+  String get clientTripPackageIncludedBanner =>
+      'Included in a prepaid package. This trip does not generate a new charge.';
 }

@@ -24,6 +24,14 @@
 
 ## Ledger e extrato do cliente
 - `balance_adjustments` é o ledger base canónico do extrato do cliente.
+- Packages pré-pagos usam o mesmo ledger:
+  - débito imediato na confirmação do booking;
+  - reembolso total antes da ativação da ida;
+  - reembolso parcial da volta quando elegível.
+- IDs determinísticos de ledger para packages:
+  - `trip_package_booking_${bookingId}_charge`
+  - `trip_package_booking_${bookingId}_refund_full`
+  - `trip_package_booking_${bookingId}_refund_return`
 - Quando o movimento estiver ligado a uma viagem:
   - `tripId` liga o movimento ao contexto operacional e financeiro da viagem;
   - `cycleIndex` identifica a cobrança de um ciclo específico de extensão pós-cobrança quando existir.
@@ -46,6 +54,7 @@
 ## Regra de limite
 - Regra canónica: `balanceAfterMinor >= -creditLimitMinor`.
 - `creditLimitMinor = abs(debtLimit.amountMinor)`.
+- Boundary default do sistema: `debtLimit.amountMinor = -2000` (`-20,00 EUR`) quando não existir override administrativo do cliente.
 - Violação gera `failed-precondition` com `details`:
   - `reason: "LIMIT_EXCEEDED"`
   - `operation`
@@ -59,6 +68,8 @@
 - Cliente pode fazer apenas pre-check informativo.
 - Cliente não bloqueia decisão de negócio de saldo/limite.
 - A decisão final vem sempre dos callables/backend.
+- `confirmTripPackageBooking` usa exatamente a mesma regra canónica de limite e não introduz bypass específico para packages.
+- Se `balances/{clientId}` não existir ou estiver inválido, a compra do package falha.
 - Backend e app assumem dados válidos após reset/seed; documentos inválidos são rejeitados.
 
 ## Referências de implementação

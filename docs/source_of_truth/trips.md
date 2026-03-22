@@ -143,6 +143,22 @@
   - snapshot é criado/atualizado automaticamente pelo backend quando há atribuição inicial de motorista, reatribuição (`driverDeclined`) e ativação de reserva para viagem;
   - `snapshotId` canónico é o próprio `tripId`.
 
+## Trips cobertas por pacote pré-pago
+- Uma viagem de package continua a ser um `Trip` canónico operacional.
+- IDs de trip gerados por package são determinísticos:
+  - `trips/pkg_${bookingId}_${legType}`
+- Metadata comercial mínima persistida no `Trip`:
+  - `packageBookingId`
+  - `packageId`
+  - `packageLegType`
+  - `packageSnapshotVersion`
+  - `fareCoverage = included`
+- O agregado `Trip` não replica o booking completo; o detalhe comercial continua em `tripPackageBookings`.
+- O detalhe de viagem do cliente mostra a mensagem `Incluído no pacote` quando `fareCoverage = included`.
+- Mudanças de estado finais em trips cobertas por package sincronizam:
+  - `tripPackageBookings/{bookingId}/legs/{legId}`
+  - `tripPackageBookings/{bookingId}.status`
+
 ## Persistência financeira ativa
 - `trips.finalCost` é `Money`.
 - `trips.cancellation.fee` é `Money`.
@@ -160,6 +176,7 @@
 - `trips.pricingSnapshot.pricingScheduleId`, `specialDayId`, `transportMultiplier`, `timeRangeMultiplier`, `holidayMultiplier`, `evaluationTimestamp` e `evaluationTimeZone` são persistidos para auditoria e reporting.
 - Cobranças de extensão pós-cobrança são persistidas em `balance_adjustments` com docId determinístico por ciclo:
   - `trip_{tripId}_extension_{cycleIndex}`.
+- Trips cobertas por package continuam a fechar `receipt`, `finalCost` e `paymentStatus`, mas o `finalizeTripPayment` não cria novo débito nem novo movimento de ledger.
 - Reporting administrativo deriva projeções ricas de viagem com quatro blocos consistentes:
   - operacional;
   - financeiro;

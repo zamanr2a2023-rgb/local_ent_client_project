@@ -54,6 +54,9 @@ class BuildClientTripSummary {
   }
 
   int? _resolveFinalCost(Trip trip) {
+    if (trip.packageCoverage?.isIncludedFare ?? false) {
+      return null;
+    }
     final cancellation = trip.cancellationInfo;
     if (_isChargeApplied(trip.state, cancellation)) {
       return cancellation?.feeMinor;

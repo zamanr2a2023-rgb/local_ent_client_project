@@ -99,6 +99,12 @@ service cloud.firestore {
         && request.auth.token.mp.ed == true;
     }
 
+    function managerCanTp() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['tp'])
+        && request.auth.token.mp.tp == true;
+    }
+
     function isOps() {
       return isAdmin() || isManager();
     }
@@ -598,6 +604,31 @@ service cloud.firestore {
     match /transport_types/{transportTypeId} {
       allow read: if isSignedIn();
       allow write: if isAdmin();
+    }
+
+    match /tripPackages/{packageId} {
+      allow read: if isAdmin()
+        || managerCanTp()
+        || (isSignedIn() && resource.data.isActive == true);
+      allow create, update: if isAdmin() || managerCanTp();
+      allow delete: if false;
+    }
+
+    match /tripPackageBookings/{bookingId} {
+      allow read: if isAdmin()
+        || managerCanTp()
+        || (isSignedIn() && resource.data.clientId == request.auth.uid);
+      allow create, update, delete: if false;
+    }
+
+    match /tripPackageBookings/{bookingId}/legs/{legId} {
+      allow read: if isAdmin()
+        || managerCanTp()
+        || (isSignedIn()
+          && get(
+            /databases/$(database)/documents/tripPackageBookings/$(bookingId)
+          ).data.clientId == request.auth.uid);
+      allow create, update, delete: if false;
     }
 
     match /pricingSchedules/{scheduleId} {

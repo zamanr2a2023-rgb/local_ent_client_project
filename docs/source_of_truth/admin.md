@@ -39,6 +39,10 @@
   - atualização de `name`, `description` e `multiplier` via callable autenticado `updateTransportType`;
   - backfill automático de `vehicles.defaultTransportType.name` para viaturas que referenciam esse tipo;
   - viagens e reservas históricas não são regravadas.
+- Gestão de packages pré-pagos:
+  - catálogo em `tripPackages/{packageId}`;
+  - admin pode criar, editar, ativar e desativar packages;
+  - manager só acede ao mesmo módulo quando tem a permissão `tp`.
 - Consulta de auditoria e exportação de relatórios.
   - `Relatórios` exporta `CSV` e `XLSX`.
   - Em Android/iOS, a exportação grava ficheiro temporário e abre a share sheet nativa do sistema.
@@ -48,6 +52,7 @@
   - presets rápidos (`Leitura`, `Operacional`) e aplicação em lote para managers não configurados;
   - gravação via callable `setManagerPermissions` com merge seguro de claims e validação de payload `<= 1000 bytes`;
   - espelho no perfil (`users/{uid}.managerPermissions`) com `updatedAt`/`updatedBy`.
+  - catálogo inclui `tp` para gestão de packages.
 - Consulta de avaliações de motorista com contexto operacional:
   - header com avatar/foto do motorista;
   - linhas com cliente legível, data+hora e feedback quando existir;
@@ -218,9 +223,9 @@
 - `manager`: subconjunto operacional (suporte e operações de terreno).
 - `manager` não recebe leitura global de `users`; visibilidade transversal de recuperação de password é exclusivamente via `supportRequests`.
 - Enforcement em três camadas para manager:
-  - UI/rota: guards por permissão (`vt`, `vd`, `vr`, `va`, `vs`, `me`).
+  - UI/rota: guards por permissão (`vt`, `vd`, `vr`, `va`, `vs`, `me`, `tp`).
   - Firestore Rules: gates explícitos `managerCan*` por coleção/ação.
-  - Callables: verificação de claims em operações sensíveis (`cs`, `rp`).
+  - Callables: verificação de claims em operações sensíveis (`cs`, `rp`) e nas ações de gestão de catálogo quando aplicável.
 - Query safety (“rules are not filters”):
   - no modo manager, consultas de utilizadores evitam query mista insegura;
   - `vc=false`: query apenas `role == driver`;

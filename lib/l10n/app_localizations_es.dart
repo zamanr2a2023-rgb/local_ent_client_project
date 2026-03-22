@@ -4638,4 +4638,261 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get driverBackgroundTrackingOpenSettingsAction => 'Abrir ajustes';
+
+  @override
+  String get saveActionLabel => 'Guardar';
+
+  @override
+  String get saveSuccessLabel => 'Cambios guardados.';
+
+  @override
+  String get saveErrorLabel => 'No se han podido guardar los cambios.';
+
+  @override
+  String get retryActionLabel => 'Reintentar';
+
+  @override
+  String get tripPackageManagementTitle => 'Paquetes de viaje';
+
+  @override
+  String get tripPackageManagementDescription =>
+      'Crea y mantiene paquetes prepago con destino fijo, precio fijo y reserva operativa inmediata.';
+
+  @override
+  String get tripPackageManagementHeadline => 'Catálogo de paquetes';
+
+  @override
+  String get tripPackageManagementCreateAction => 'Crear paquete';
+
+  @override
+  String get tripPackageManagementEditAction => 'Editar paquete';
+
+  @override
+  String get tripPackageManagementPhotoAction => 'Elegir foto';
+
+  @override
+  String get tripPackageManagementNameLabel => 'Nombre del paquete';
+
+  @override
+  String get tripPackageManagementNameError =>
+      'Introduce un nombre con al menos 3 caracteres.';
+
+  @override
+  String get tripPackageManagementDescriptionLabel => 'Descripción';
+
+  @override
+  String get tripPackageManagementDescriptionError =>
+      'Introduce una descripción con al menos 10 caracteres.';
+
+  @override
+  String get tripPackageManagementOneWayPriceLabel => 'Precio solo ida';
+
+  @override
+  String get tripPackageManagementRoundTripPriceLabel => 'Precio ida y vuelta';
+
+  @override
+  String get tripPackageManagementPriceError => 'Introduce un precio válido.';
+
+  @override
+  String get tripPackageManagementRoundTripPriceError =>
+      'El precio de ida y vuelta debe ser superior al precio solo ida.';
+
+  @override
+  String get tripPackageManagementTransportTypeLabel => 'Tipo de transporte';
+
+  @override
+  String get tripPackageManagementTransportTypeError =>
+      'Selecciona un tipo de transporte.';
+
+  @override
+  String get tripPackageManagementDestinationLabel => 'Destino fijo';
+
+  @override
+  String get tripPackageManagementDestinationPlaceholder =>
+      'Elige el destino del paquete';
+
+  @override
+  String get tripPackageManagementDestinationAction => 'Elegir destino';
+
+  @override
+  String get tripPackageManagementCheckoutCopyLabel => 'Texto del checkout';
+
+  @override
+  String get tripPackageManagementCheckoutCopyError =>
+      'Introduce el texto mostrado en el checkout.';
+
+  @override
+  String get tripPackageManagementActiveLabel => 'Paquete activo';
+
+  @override
+  String get tripPackageManagementPhotoPlaceholder =>
+      'Añade una foto para presentar el paquete.';
+
+  @override
+  String get tripPackageManagementEmpty =>
+      'Todavía no hay paquetes configurados.';
+
+  @override
+  String get tripPackageManagementDeactivateAction => 'Desactivar';
+
+  @override
+  String get tripPackageManagementActivateAction => 'Activar';
+
+  @override
+  String get tripPackageManagementActiveChip => 'Activo';
+
+  @override
+  String get tripPackageManagementInactiveChip => 'Inactivo';
+
+  @override
+  String get tripPackageManagementLoadError =>
+      'No se han podido cargar los paquetes.';
+
+  @override
+  String get tripPackageManagementTransportTypeLoadError =>
+      'No se han podido cargar los tipos de transporte.';
+
+  @override
+  String get managerHomeModuleTripPackagesTitle => 'Paquetes';
+
+  @override
+  String get managerHomeModuleTripPackagesDescription =>
+      'Gestiona catálogo, precios y estado operativo de los paquetes.';
+
+  @override
+  String get managerPermissionManageTripPackages =>
+      'Gestionar paquetes de viaje';
+
+  @override
+  String get clientDashboardTripPackagesTitle => 'Paquetes';
+
+  @override
+  String get tripPackageLocationPickerEmpty =>
+      'Busca una dirección para elegir la ubicación.';
+
+  @override
+  String get tripPackageLocationPickerError =>
+      'No se han podido cargar las ubicaciones.';
+
+  @override
+  String get clientTripPackagesTitle => 'Paquetes de viaje';
+
+  @override
+  String get clientTripPackagesHeadline => 'Elige un paquete prepago.';
+
+  @override
+  String get clientTripPackagesDescription =>
+      'Reserva ahora la ida o ida y vuelta con precio fijo y destino definido.';
+
+  @override
+  String get clientTripPackagesCatalogTitle => 'Catálogo disponible';
+
+  @override
+  String get clientTripPackagesEmpty =>
+      'No hay paquetes activos en este momento.';
+
+  @override
+  String get clientTripPackagesBookingsTitle => 'Mis reservas de paquete';
+
+  @override
+  String get clientTripPackagesBookingsEmpty =>
+      'Todavía no has confirmado ningún paquete.';
+
+  @override
+  String get clientTripPackagesLoadError =>
+      'No se han podido cargar los paquetes.';
+
+  @override
+  String get tripPackageBookingStatusConfirmed => 'Confirmado';
+
+  @override
+  String get tripPackageBookingStatusPartiallyUsed => 'Parcialmente usado';
+
+  @override
+  String get tripPackageBookingStatusPartiallyCancelled => 'Vuelta cancelada';
+
+  @override
+  String get tripPackageBookingStatusCompleted => 'Completado';
+
+  @override
+  String get tripPackageBookingStatusCancelled => 'Cancelado';
+
+  @override
+  String get tripPackageBookingStatusOpsException => 'Pendiente de operaciones';
+
+  @override
+  String get tripPackageBookingModeOneWay => 'Solo ida';
+
+  @override
+  String get tripPackageBookingModeRoundTrip => 'Ida y vuelta';
+
+  @override
+  String get clientTripPackageBookingSectionTitle => 'Detalles de la reserva';
+
+  @override
+  String get clientTripPackagePickupLocationLabel => 'Lugar de recogida';
+
+  @override
+  String get clientTripPackagePickupLocationPlaceholder =>
+      'Elige el lugar de recogida';
+
+  @override
+  String get clientTripPackageOutboundTimeLabel => 'Hora de ida';
+
+  @override
+  String get clientTripPackageReturnTimeLabel => 'Hora de vuelta';
+
+  @override
+  String get clientTripPackageTimePlaceholder => 'Elige fecha y hora';
+
+  @override
+  String get clientTripPackageSelectedPriceLabel => 'Precio seleccionado';
+
+  @override
+  String get clientTripPackageConfirmAction => 'Confirmar paquete';
+
+  @override
+  String get clientTripPackageValidationError =>
+      'Completa la recogida y los horarios obligatorios.';
+
+  @override
+  String get clientTripPackageConfirmError =>
+      'No se ha podido confirmar el paquete.';
+
+  @override
+  String get clientTripPackageBookingDetailTitle => 'Detalle del paquete';
+
+  @override
+  String get clientTripPackageRefundedLabel => 'Importe reembolsado';
+
+  @override
+  String get clientTripPackageCancelBookingAction => 'Cancelar paquete';
+
+  @override
+  String get clientTripPackageCancelReturnAction => 'Cancelar vuelta';
+
+  @override
+  String get tripPackageLegStatusReserved => 'Reservado';
+
+  @override
+  String get tripPackageLegStatusActivating => 'Activando';
+
+  @override
+  String get tripPackageLegStatusTripCreated => 'Viaje creado';
+
+  @override
+  String get tripPackageLegStatusCancelled => 'Cancelado';
+
+  @override
+  String get tripPackageLegStatusCompleted => 'Completado';
+
+  @override
+  String get tripPackageLegStatusOpsException => 'Excepción operativa';
+
+  @override
+  String get clientTripPackageViewTripAction => 'Ver viaje';
+
+  @override
+  String get clientTripPackageIncludedBanner =>
+      'Incluido en un paquete prepago. Este viaje no genera un nuevo cargo.';
 }

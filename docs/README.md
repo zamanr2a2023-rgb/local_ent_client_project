@@ -11,6 +11,7 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/source_of_truth/trips.md`
 - `docs/source_of_truth/pricing.md`
 - `docs/source_of_truth/reservations.md`
+- `docs/source_of_truth/trip_packages.md`
 - `docs/source_of_truth/users_roles.md`
 - `docs/source_of_truth/balances.md`
 - `docs/source_of_truth/notifications.md`
@@ -25,7 +26,7 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/adr/README.md`
 
 ### Última decisão arquitetural
-- `docs/adr/0035-app-observability-and-safe-admin-bootstrap.md`
+- `docs/adr/0036-package-bookings-over-shared-reservation-core.md`
 
 ## Operação (Runbooks)
 - `docs/ops/firestore_query_explain_playbook.md`

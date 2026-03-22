@@ -150,6 +150,16 @@ class ManagerHomeShell extends ConsumerWidget {
             snapshot.isConfigured &&
             snapshot.has(ManagerPermission.manageEvents),
       ),
+      _ManagerModuleItem(
+        title: l10n.managerHomeModuleTripPackagesTitle,
+        description: l10n.managerHomeModuleTripPackagesDescription,
+        routeName: AppRoutes.managerTripPackages,
+        icon: Icons.luggage_outlined,
+        requiredPermission: ManagerPermission.manageTripPackages,
+        isEnabled:
+            snapshot.isConfigured &&
+            snapshot.has(ManagerPermission.manageTripPackages),
+      ),
     ];
   }
 

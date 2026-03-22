@@ -33,6 +33,7 @@ import '../../domain/entities/trip_post_charge_extension_cycle_charge_status.dar
 import '../../domain/entities/trip_post_charge_extension_error_code.dart';
 import '../../domain/entities/trip_post_charge_extension_flow.dart';
 import '../../domain/entities/trip_post_charge_extension_status.dart';
+import '../../domain/entities/trip_package_coverage.dart';
 
 class TripFirestoreMapper {
   const TripFirestoreMapper();
@@ -64,6 +65,7 @@ class TripFirestoreMapper {
       supportUpdatedAt: _mapDate(json['supportUpdatedAt']),
       clientSupport: _mapClientSupport(json['clientSupport']),
       postChargeExtension: _mapPostChargeExtension(json['postChargeExtension']),
+      packageCoverage: _mapPackageCoverage(json),
     );
   }
 
@@ -173,6 +175,28 @@ class TripFirestoreMapper {
       return null;
     }
     return TripClientSupport(displayName: displayName, phone: phone);
+  }
+
+  TripPackageCoverage? _mapPackageCoverage(Map<String, dynamic> json) {
+    final bookingId = (json['packageBookingId'] as String?)?.trim();
+    final packageId = (json['packageId'] as String?)?.trim();
+    final packageLegType = (json['packageLegType'] as String?)?.trim();
+    if (bookingId == null ||
+        bookingId.isEmpty ||
+        packageId == null ||
+        packageId.isEmpty ||
+        packageLegType == null ||
+        packageLegType.isEmpty) {
+      return null;
+    }
+    return TripPackageCoverage(
+      bookingId: bookingId,
+      packageId: packageId,
+      packageLegType: packageLegType,
+      snapshotVersion:
+          _parseOptionalIntegerLike(json['packageSnapshotVersion']) ?? 1,
+      isIncludedFare: (json['fareCoverage'] as String?)?.trim() == 'included',
+    );
   }
 
   Map<String, dynamic> _userSummaryToJson(TripUserSummary summary) {

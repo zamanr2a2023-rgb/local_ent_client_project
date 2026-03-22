@@ -5,6 +5,12 @@
 
 ## Entidades e contratos
 - Entidade: `Reservation` (ocorrência) com `clientId`, `scheduledAt`, `pickup`, `destination`, `transportType`, `status`.
+- Origem operacional da reserva:
+  - fluxo normal/agendado;
+  - `source = package` para legs de `tripPackageBookings`.
+- Reserva de package (`reservations/pkg_${bookingId}_${legType}`):
+  - mantém o mesmo contrato operacional de janela/conflito;
+  - acrescenta `source`, `packageBookingId`, `packageId`, `packageLegType`, `assignedDriverId`, `vehicleId`.
 - Estados: `scheduled`, `pending`, `confirmed`, `cancelled`, `failed`, `completed`.
 - Série recorrente: `reservationSeries/{seriesId}` com `clientId`, `name`, `timeZone`, `localTime`, `daysOfWeek`, `startDateLocal`, `endDateLocal`, `reminderOffsetsMinutes`, `notifyAtStart`, `status`.
 - Ocorrência recorrente em `reservations/{reservationId}`:
@@ -35,6 +41,10 @@
 5. Scheduler diário `activateReservationsForDay` mantém ativação operacional às `05:00` em `Europe/Lisbon`.
 6. Na criação da viagem a partir da reserva, o pricing lock é resolvido a partir de `scheduledAt` projetado para `Europe/Lisbon`.
 7. Fluxo de viagem após ativação mantém o comportamento canónico existente, sem reavaliar o multiplicador temporal depois do lock inicial.
+8. Package bookings reutilizam o mesmo core de reservas:
+   - cada leg cria de imediato uma `Reservation` autoritativa com capacidade reservada;
+   - a ativação do leg é feita por `activateTripPackageLeg` via Cloud Tasks;
+   - o job diário ignora reservas com `source = package`.
 
 ## Reminder pipeline (recorrência)
 - Orquestração por `nextReminderAt` (sem varrimento amplo por horas).
@@ -84,6 +94,9 @@
 ## Invariantes de negócio
 - Reserva exige `clientId`, `scheduledAt` e localizações válidas.
 - Ativação respeita janela temporal e disponibilidade de motorista/veículo.
+- Packages não podem contornar a matriz de disponibilidade:
+  - o mesmo `assignedDriverId` não pode sobrepor outra reserva ativa;
+  - o mesmo `vehicleId` não pode sobrepor outra reserva ativa.
 - Reserva não deve gerar viagens duplicadas para o mesmo agendamento.
 - A reserva não usa a hora de execução do job para pricing:
   - `scheduledAt` é a fonte autoritativa;
@@ -98,6 +111,7 @@
 
 ## Regras de autorização
 - Cliente gere as próprias reservas.
+- Cliente não escreve diretamente reservas de package; esses documentos são backend-only.
 - Criação/edição/cancelamento de série recorrente é backend-only (callables).
 - Campos operacionais de reminder são backend-only.
 - Operações de ativação/falha continuam server-side (scheduler/functions).
@@ -107,6 +121,7 @@
 - Firestore: `reservationSeries`, `reservations`, `trips`, `tripEvents`, `audit`.
 - Functions scheduler: `activateReservationsForDay`.
 - Functions scheduler minutely: `sendRecurringReservationReminders`.
+- Functions task queue: `activateTripPackageLeg`.
 - Notificações para reminders e falhas de ativação.
 
 ## Estados de erro e edge cases

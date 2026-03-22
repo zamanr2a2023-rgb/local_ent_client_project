@@ -19,6 +19,7 @@
   No dashboard, a saudação no topo é personalizada com o nome do cliente (`Olá, {nome}`).
   O dashboard do cliente expõe dois atalhos primários em largura total:
   `Minhas viagens` e `Reservar viagem`.
+  O dashboard também expõe a entrada secundária `Pacotes`, onde o cliente pode navegar o catálogo, confirmar pacotes e consultar os próprios bookings.
   No detalhe da viagem, quando existe recibo pago, a UI expõe `Recibo` com ação `Exportar PDF`; não expõe `Cobrança` nem `Detalhes técnicos`.
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
   Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
@@ -26,6 +27,7 @@
   No detalhe da viagem, a UI não expõe `Detalhes técnicos`.
 - `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, relatórios operacionais filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).
   Também pode consultar e resolver pedidos de recuperação de password via `supportRequests` sem leitura global da coleção `users`.
+  Pode gerir `tripPackages` apenas quando a claim de permissões incluir `tp`.
   No detalhe operacional da viagem, a UI mantém `Detalhes técnicos`.
 - `admin`: gestão completa de utilizadores, pricing, frota, saldos, auditoria e relatórios.
   Na lista de motoristas partilhada com o `manager`, a identidade apresentada é human-friendly
@@ -56,12 +58,14 @@
 - Catálogo canónico:
   - Leitura: `vt` (trips), `vr` (reports), `va` (audit), `vd` (drivers), `vc` (clients), `vs` (supportRequests).
   - Ações: `cs` (cancelTripBySupport), `ts` (updateTripSupport), `rp` (resolvePasswordHelpRequest), `me` (manageEvents), `av` (assignVehicleToDriver), `ed` (editDriverStatus).
+  - Catálogo/Produto: `tp` (manageTripPackages).
 - Dependências normalizadas no backend:
   - `cs => vt`
   - `ts => vt`
   - `rp => vs`
   - `av => vd`
   - `me => vd`
+  - `tp` não tem dependências adicionais.
 - Manager sem `mp` válido fica bloqueado por defeito:
   - o home operacional continua a mostrar o catálogo completo de módulos, todos em estado bloqueado;
   - surge um banner de recuperação “Permissões por configurar” com ações `Atualizar permissões` (refresh manual) e `Terminar sessão`.

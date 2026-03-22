@@ -62,6 +62,12 @@ const schedules = buildSchedules({
 });
 
 export const requestTrip = tripsFunctions.requestTrip;
+export const confirmTripPackageBooking =
+  tripsFunctions.confirmTripPackageBooking;
+export const cancelTripPackageBooking =
+  tripsFunctions.cancelTripPackageBooking;
+export const cancelTripPackageReturnLeg =
+  tripsFunctions.cancelTripPackageReturnLeg;
 export const createRecurringReservationSeries =
   tripsFunctions.createRecurringReservationSeries;
 export const updateRecurringReservationSeries =
@@ -85,6 +91,7 @@ export const syncDriverVehicleAssignment =
   driversFunctions.syncDriverVehicleAssignment;
 export const handleTripStatusUpdates = tripsFunctions.handleTripStatusUpdates;
 export const finalizeTripOnCompletion = tripsFunctions.finalizeTripOnCompletion;
+export const activateTripPackageLeg = tripsFunctions.activateTripPackageLeg;
 export const retryTripPayment = tripsFunctions.retryTripPayment;
 export const transitionTripState = tripsFunctions.transitionTripState;
 export const cancelTrip = tripsFunctions.cancelTrip;

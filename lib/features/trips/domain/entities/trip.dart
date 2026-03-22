@@ -13,6 +13,7 @@ import 'trip_surcharge_request.dart';
 import 'trip_rating.dart';
 import 'trip_client_support.dart';
 import 'trip_post_charge_extension_flow.dart';
+import 'trip_package_coverage.dart';
 
 class Trip {
   final String id;
@@ -38,6 +39,7 @@ class Trip {
   final String? supportUpdatedBy;
   final TripClientSupport? clientSupport;
   final TripPostChargeExtensionFlow postChargeExtension;
+  final TripPackageCoverage? packageCoverage;
 
   const Trip({
     required this.id,
@@ -63,5 +65,6 @@ class Trip {
     this.supportUpdatedBy,
     this.clientSupport,
     this.postChargeExtension = const TripPostChargeExtensionFlow.none(),
+    this.packageCoverage,
   });
 }

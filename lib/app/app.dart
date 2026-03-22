@@ -28,6 +28,10 @@ import '../features/client/presentation/screens/client_trip_preview_screen.dart'
 import '../features/client/presentation/screens/client_trip_transport_screen.dart';
 import '../features/client/presentation/screens/client_trip_waiting_screen.dart';
 import '../features/client/presentation/screens/client_trips_screen.dart';
+import '../features/trip_packages/presentation/screens/client_trip_package_booking_detail_screen.dart';
+import '../features/trip_packages/presentation/screens/client_trip_package_detail_screen.dart';
+import '../features/trip_packages/presentation/screens/client_trip_packages_screen.dart';
+import '../features/trip_packages/presentation/screens/trip_package_management_screen.dart';
 import '../features/driver/presentation/screens/driver_home_screen.dart';
 import '../features/driver/presentation/screens/driver_active_trip_screen.dart';
 import '../features/driver/presentation/screens/driver_daily_events_screen.dart';
@@ -143,6 +147,28 @@ class LocalTransportApp extends ConsumerWidget {
           );
         }
 
+        final clientTripPackageId = AppRoutes.parseClientTripPackageDetail(
+          settings.name,
+        );
+        if (clientTripPackageId != null) {
+          return MaterialPageRoute(
+            builder: (_) =>
+                ClientTripPackageDetailScreen(packageId: clientTripPackageId),
+            settings: settings,
+          );
+        }
+
+        final clientTripPackageBookingId =
+            AppRoutes.parseClientTripPackageBookingDetail(settings.name);
+        if (clientTripPackageBookingId != null) {
+          return MaterialPageRoute(
+            builder: (_) => ClientTripPackageBookingDetailScreen(
+              bookingId: clientTripPackageBookingId,
+            ),
+            settings: settings,
+          );
+        }
+
         final managerTripId = AppRoutes.parseManagerTripDetail(settings.name);
         if (managerTripId != null) {
           return MaterialPageRoute(
@@ -210,6 +236,10 @@ class LocalTransportApp extends ConsumerWidget {
           allowedRoles: {ProfileRole.admin},
           child: AdminTariffsScreen(),
         ),
+        AppRoutes.adminTripPackages: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: TripPackageManagementScreen(),
+        ),
         AppRoutes.adminTransportTypes: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminTransportTypesScreen(),
@@ -219,6 +249,7 @@ class LocalTransportApp extends ConsumerWidget {
           child: AdminUsersScreen(),
         ),
         AppRoutes.clientDashboard: (_) => const ClientDashboardScreen(),
+        AppRoutes.clientTripPackages: (_) => const ClientTripPackagesScreen(),
         AppRoutes.clientReservations: (_) => const ClientReservationsScreen(),
         AppRoutes.clientReservationsNew: (_) =>
             const ClientReservationFormScreen(),
@@ -282,6 +313,13 @@ class LocalTransportApp extends ConsumerWidget {
           child: ManagerPermissionRouteGuard(
             permission: ManagerPermission.manageEvents,
             child: AdminEventsScreen(),
+          ),
+        ),
+        AppRoutes.managerTripPackages: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.manageTripPackages,
+            child: TripPackageManagementScreen(),
           ),
         ),
         AppRoutes.onboarding: (_) => const OnboardingScreen(),
