@@ -155,6 +155,16 @@ class ManagerHomeShell extends ConsumerWidget {
             snapshot.has(ManagerPermission.viewReports),
       ),
       _ManagerModuleItem(
+        title: l10n.adminTariffsTitle,
+        description: l10n.adminTariffsDescription,
+        routeName: AppRoutes.managerTariffs,
+        icon: Icons.sell_outlined,
+        requiredPermission: ManagerPermission.manageTariffs,
+        isEnabled:
+            snapshot.isConfigured &&
+            snapshot.has(ManagerPermission.manageTariffs),
+      ),
+      _ManagerModuleItem(
         title: l10n.managerHomeModuleAuditTitle,
         description: l10n.managerHomeModuleAuditDescription,
         routeName: AppRoutes.managerAudit,

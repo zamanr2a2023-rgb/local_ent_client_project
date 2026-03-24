@@ -15,6 +15,7 @@ export const MANAGER_PERMISSION_CODES = [
   "me",
   "av",
   "ed",
+  "mt",
   "tp",
 ] as const;
 
@@ -37,6 +38,7 @@ const MANAGER_PERMISSION_DEPENDENCIES: Record<
   me: ["vd"],
   av: ["vd"],
   ed: [],
+  mt: [],
   tp: [],
 };
 
@@ -128,6 +130,7 @@ function emptyManagerPermissions(): ManagerPermissionClaimsMap {
     me: false,
     av: false,
     ed: false,
+    mt: false,
     tp: false,
   };
 }

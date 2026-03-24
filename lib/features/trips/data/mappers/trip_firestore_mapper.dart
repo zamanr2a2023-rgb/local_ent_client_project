@@ -259,6 +259,9 @@ class TripFirestoreMapper {
       appliedMultiplier: (map['appliedMultiplier'] as num?)?.toDouble() ?? 1,
       tariffId: map['tariffId'] as String?,
       tariffUpdatedAt: _mapDate(map['tariffUpdatedAt']),
+      resolvedBaseTransportTypeId:
+          map['resolvedBaseTransportTypeId'] as String?,
+      resolvedBaseSource: map['resolvedBaseSource'] as String?,
       pricingScheduleId: map['pricingScheduleId'] as String?,
       specialDayId: map['specialDayId'] as String?,
       transportMultiplier: (map['transportMultiplier'] as num?)?.toDouble(),
@@ -453,6 +456,10 @@ class TripFirestoreMapper {
       if (snapshot.tariffId != null) 'tariffId': snapshot.tariffId,
       if (snapshot.tariffUpdatedAt != null)
         'tariffUpdatedAt': snapshot.tariffUpdatedAt,
+      if (snapshot.resolvedBaseTransportTypeId != null)
+        'resolvedBaseTransportTypeId': snapshot.resolvedBaseTransportTypeId,
+      if (snapshot.resolvedBaseSource != null)
+        'resolvedBaseSource': snapshot.resolvedBaseSource,
       if (snapshot.pricingScheduleId != null)
         'pricingScheduleId': snapshot.pricingScheduleId,
       if (snapshot.specialDayId != null) 'specialDayId': snapshot.specialDayId,
@@ -488,6 +495,12 @@ class TripFirestoreMapper {
         'appliedMultiplierId': snapshot.appliedMultiplierId,
       'appliedMultiplier': snapshot.appliedMultiplier,
       if (snapshot.tariffId != null) 'tariffId': snapshot.tariffId,
+      if (snapshot.tariffUpdatedAt != null)
+        'tariffUpdatedAt': snapshot.tariffUpdatedAt!.toIso8601String(),
+      if (snapshot.resolvedBaseTransportTypeId != null)
+        'resolvedBaseTransportTypeId': snapshot.resolvedBaseTransportTypeId,
+      if (snapshot.resolvedBaseSource != null)
+        'resolvedBaseSource': snapshot.resolvedBaseSource,
       if (snapshot.pricingScheduleId != null)
         'pricingScheduleId': snapshot.pricingScheduleId,
       if (snapshot.specialDayId != null) 'specialDayId': snapshot.specialDayId,

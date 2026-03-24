@@ -88,7 +88,9 @@ void main() {
   testWidgets('price details panel expands and collapses', (tester) async {
     final tariff = Tariff(
       id: 'tariff_1',
-      base: const Money(amountMinor: 200, currency: CurrencyCode.eur),
+      baseByTransportType: const {
+        'standard': Money(amountMinor: 200, currency: CurrencyCode.eur),
+      },
       perKm: const Money(amountMinor: 150, currency: CurrencyCode.eur),
       perWaitMinute: const Money(amountMinor: 5, currency: CurrencyCode.eur),
       penaltyFees: const TariffPenaltyFees.empty(),
@@ -99,7 +101,7 @@ void main() {
       subtotalMinor: 1460,
       multiplier: 1.2,
       multiplierId: 'transport:standard|time:time_range_1|holiday:none',
-      transportMultiplier: 1,
+      transportTypeId: 'standard',
       timeRangeRuleId: 'time_range_1',
       timeRangeMultiplier: 1.2,
       holidayRuleId: null,
@@ -135,17 +137,17 @@ void main() {
     );
 
     expect(find.text('Ver detalhe do preço'), findsOneWidget);
-    expect(find.text('Tarifa base'), findsNothing);
+    expect(find.text('Tarifa base do tipo selecionado'), findsNothing);
 
     await tester.tap(find.text('Ver detalhe do preço'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tarifa base'), findsOneWidget);
+    expect(find.text('Tarifa base do tipo selecionado'), findsOneWidget);
     expect(find.text('Total estimado'), findsOneWidget);
 
     await tester.tap(find.text('Ver detalhe do preço'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tarifa base'), findsNothing);
+    expect(find.text('Tarifa base do tipo selecionado'), findsNothing);
   });
 }

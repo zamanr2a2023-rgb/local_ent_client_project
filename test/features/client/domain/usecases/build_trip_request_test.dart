@@ -24,7 +24,6 @@ void main() {
               id: 'standard',
               name: 'Standard',
               description: 'Viagem padrão',
-              multiplier: 1.1,
             ),
           ),
           tariff: _tariff(
@@ -57,23 +56,26 @@ void main() {
           snapshot.pricingSchemaVersion,
           TripPricingSnapshot.latestPricingSchemaVersion,
         );
-        expect(snapshot.appliedMultiplier, closeTo(1.98, 0.000001));
+        expect(snapshot.appliedMultiplier, closeTo(1.8, 0.000001));
         expect(
           snapshot.appliedMultiplierId,
           'transport:standard|time:time_range_0800_1000|holiday:holiday_2026_12_25',
         );
+        expect(snapshot.base.amountMinor, 500);
+        expect(snapshot.resolvedBaseTransportTypeId, 'standard');
+        expect(snapshot.resolvedBaseSource, 'tariff.baseByTransportType');
         expect(snapshot.pricingScheduleId, 'time_range_0800_1000');
         expect(snapshot.specialDayId, 'holiday_2026_12_25');
-        expect(snapshot.transportMultiplier, 1.1);
+        expect(snapshot.transportMultiplier, isNull);
         expect(snapshot.timeRangeMultiplier, 1.2);
         expect(snapshot.holidayMultiplier, 1.5);
         expect(snapshot.evaluationTimestamp, tripStart);
         expect(snapshot.evaluationTimeZone, 'Europe/Lisbon');
         expect(
           snapshot.multipliers[snapshot.appliedMultiplierId],
-          closeTo(1.98, 0.000001),
+          closeTo(1.8, 0.000001),
         );
-        expect(snapshot.multipliers['standard'], closeTo(1.98, 0.000001));
+        expect(snapshot.multipliers['standard'], isNull);
       },
     );
 
@@ -85,7 +87,6 @@ void main() {
             id: 'premium',
             name: 'Premium',
             description: 'Viagem premium',
-            multiplier: 1.4,
           ),
         ),
         tariff: _tariff(),
@@ -100,10 +101,10 @@ void main() {
         snapshot.appliedMultiplierId,
         'transport:premium|time:none|holiday:none',
       );
-      expect(snapshot.appliedMultiplier, 1.4);
+      expect(snapshot.appliedMultiplier, 1);
       expect(snapshot.pricingScheduleId, isNull);
       expect(snapshot.specialDayId, isNull);
-      expect(snapshot.transportMultiplier, 1.4);
+      expect(snapshot.transportMultiplier, isNull);
       expect(snapshot.timeRangeMultiplier, isNull);
       expect(snapshot.holidayMultiplier, isNull);
     });
@@ -125,7 +126,10 @@ TripDraft _draft({required TransportType transportType}) {
 Tariff _tariff({List<TariffMultiplierRule> rules = const []}) {
   return Tariff(
     id: 'tariff_1',
-    base: const Money(amountMinor: 500, currency: CurrencyCode.eur),
+    baseByTransportType: const {
+      'premium': Money(amountMinor: 700, currency: CurrencyCode.eur),
+      'standard': Money(amountMinor: 500, currency: CurrencyCode.eur),
+    },
     perKm: const Money(amountMinor: 200, currency: CurrencyCode.eur),
     perWaitMinute: const Money(amountMinor: 50, currency: CurrencyCode.eur),
     penaltyFees: const TariffPenaltyFees.empty(),

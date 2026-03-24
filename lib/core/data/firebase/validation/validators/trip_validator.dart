@@ -405,6 +405,8 @@ class TripValidator implements FirestoreCollectionValidator {
     _validateDistanceTiers(builder, snapshot, 'pricingSnapshot.distanceTiers');
     builder.optionalString(snapshot, 'tariffId');
     builder.optionalTimestamp(snapshot, 'tariffUpdatedAt');
+    builder.optionalString(snapshot, 'resolvedBaseTransportTypeId');
+    builder.optionalString(snapshot, 'resolvedBaseSource');
     builder.optionalString(snapshot, 'pricingScheduleId');
     builder.optionalString(snapshot, 'specialDayId');
     builder.optionalNum(snapshot, 'transportMultiplier');

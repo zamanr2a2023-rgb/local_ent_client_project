@@ -42,7 +42,7 @@ let messaging: admin.messaging.Messaging;
 const ASSIGNMENT_TIMEOUT_MS = 5 * 60 * 1000;
 const RESERVATION_ACTIVATION_HOUR = 5;
 const RESERVATION_ACTIVATION_TIMEZONE = "Europe/Lisbon";
-const PRICING_SCHEMA_VERSION = 2;
+const PRICING_SCHEMA_VERSION = 3;
 const AVERAGE_SPEED_KMH = 35;
 const MIN_RESERVATION_WINDOW_MINUTES = 15;
 const DRIVER_HEARTBEAT_STALE_MS = 3 * 60 * 1000;
@@ -330,6 +330,8 @@ type TripPricingSnapshot = {
   appliedMultiplier?: number;
   pricingScheduleId?: string;
   specialDayId?: string;
+  resolvedBaseTransportTypeId?: string;
+  resolvedBaseSource?: string;
   transportMultiplier?: number;
   timeRangeMultiplier?: number;
   holidayMultiplier?: number;
@@ -349,7 +351,7 @@ type TariffMultiplierRulePayload = {
 };
 
 type ReservationTariffSeed = {
-  baseMinor: number;
+  baseByTransportType: Record<string, number>;
   perKmMinor: number;
   perWaitMinuteMinor: number;
   lateCancellationFeeMinor: number;
@@ -357,7 +359,6 @@ type ReservationTariffSeed = {
   distanceTiers: DistanceTierMinor[];
   tariffId?: string;
   tariffUpdatedAt?: Date;
-  transportMultipliers: Record<string, number>;
   multiplierRules: TariffMultiplierRulePayload[];
 };
 
@@ -5572,6 +5573,14 @@ export function buildTripsFunctions(params: {
         typeof record.specialDayId === "string"
           ? record.specialDayId
           : undefined,
+      resolvedBaseTransportTypeId:
+        typeof record.resolvedBaseTransportTypeId === "string"
+          ? record.resolvedBaseTransportTypeId
+          : undefined,
+      resolvedBaseSource:
+        typeof record.resolvedBaseSource === "string"
+          ? record.resolvedBaseSource
+          : undefined,
       transportMultiplier:
         typeof record.transportMultiplier === "number" &&
         !Number.isNaN(record.transportMultiplier)
@@ -6031,36 +6040,17 @@ export function buildTripsFunctions(params: {
   }
 
   async function fetchCurrentTariffSeed(): Promise<ReservationTariffSeed> {
-    const fallback = {
-      baseMinor: 250,
-      perKmMinor: 120,
-      perWaitMinuteMinor: 10,
-      lateCancellationFeeMinor: 0,
-      noShowFeeMinor: 0,
-      distanceTiers: [
-        {
-          startMetersInclusive: 0,
-          perKmMinor: 120,
-        },
-      ],
-      tariffId: "public_default",
-      transportMultipliers: {
-        economy: 1,
-        comfort: 1.2,
-        premium: 1.5,
-      },
-      multiplierRules: [] as TariffMultiplierRulePayload[],
-    };
-    const [tariffSnapshot, transportTypesSnapshot] = await Promise.all([
-      firestore.doc("tariffs/public_default").get(),
-      firestore.collection("transport_types").get(),
-    ]);
+    const tariffSnapshot = await firestore.doc("tariffs/public_default").get();
     const data = tariffSnapshot.data();
     if (!data) {
-      logger.warn("Tariff snapshot missing, using fallback.");
-      return fallback;
+      logger.error("Public tariff snapshot missing.", {
+        tariffId: "public_default",
+      });
+      throw new HttpsError(
+        "failed-precondition",
+        "Tarifário público inválido ou ausente.",
+      );
     }
-    const baseMinor = parseRequiredMoneyAmountMinor(data.base, "tariff.base");
     const perKmMinor = parseRequiredMoneyAmountMinor(
       data.perKm,
       "tariff.perKm",
@@ -6078,13 +6068,12 @@ export function buildTripsFunctions(params: {
       data.penaltyFees && typeof data.penaltyFees === "object"
         ? (data.penaltyFees as Record<string, unknown>)
         : {};
-    const transportMultipliers = buildTransportMultiplierMap(
-      transportTypesSnapshot.docs.map((doc) => {
-        return { id: doc.id, data: doc.data() };
-      }),
+    const baseByTransportType = parseBaseByTransportTypePayload(
+      data.baseByTransportType,
+      "tariff.baseByTransportType",
     );
     return {
-      baseMinor,
+      baseByTransportType,
       perKmMinor,
       perWaitMinuteMinor,
       lateCancellationFeeMinor:
@@ -6104,24 +6093,56 @@ export function buildTripsFunctions(params: {
       distanceTiers,
       tariffId: "public_default",
       tariffUpdatedAt: parseFlexibleDate(data.updatedAt),
-      transportMultipliers:
-        Object.keys(transportMultipliers).length > 0
-          ? transportMultipliers
-          : fallback.transportMultipliers,
       multiplierRules: parseTariffMultiplierRules(data.multiplierRules),
     };
   }
 
-  function buildTransportMultiplierMap(
-    records: Array<{ id: string; data: Record<string, unknown> }>,
+  function parseBaseByTransportTypePayload(
+    value: unknown,
+    fieldName: string,
   ): Record<string, number> {
-    return records.reduce<Record<string, number>>((acc, record) => {
-      const multiplier = record.data.multiplier;
-      if (typeof multiplier === "number" && !Number.isNaN(multiplier)) {
-        acc[record.id] = multiplier;
-      }
-      return acc;
-    }, {});
+    if (!value || typeof value !== "object") {
+      throw new HttpsError(
+        "failed-precondition",
+        `${fieldName} inválido ou ausente.`,
+      );
+    }
+    const entries = Object.entries(value as Record<string, unknown>);
+    if (entries.length === 0) {
+      throw new HttpsError(
+        "failed-precondition",
+        `${fieldName} sem tipos de transporte configurados.`,
+      );
+    }
+    return entries.reduce<Record<string, number>>(
+      (acc, [transportTypeId, raw]) => {
+        acc[transportTypeId] = parseRequiredMoneyAmountMinor(
+          raw,
+          `${fieldName}.${transportTypeId}`,
+        );
+        return acc;
+      },
+      {},
+    );
+  }
+
+  function resolveBaseMinorForTransportType(params: {
+    tariffSeed: ReservationTariffSeed;
+    transportTypeId: string;
+  }): number {
+    const baseMinor = params.tariffSeed.baseByTransportType[params.transportTypeId];
+    if (typeof baseMinor === "number" && baseMinor >= 0) {
+      return baseMinor;
+    }
+    logger.error("Missing base fare for selected transport type.", {
+      transportTypeId: params.transportTypeId,
+      configuredTransportTypeIds: Object.keys(params.tariffSeed.baseByTransportType),
+      tariffId: params.tariffSeed.tariffId ?? null,
+    });
+    throw new HttpsError(
+      "failed-precondition",
+      "Tarifário inválido para o tipo de transporte selecionado.",
+    );
   }
 
   function estimateTripTotalMinor(params: {
@@ -6152,18 +6173,18 @@ export function buildTripsFunctions(params: {
   }): TripPricingSnapshot {
     const { tariffSeed, transportTypeId, evaluationAt, estimatedTotalMinor } =
       params;
+    const resolvedBaseMinor = resolveBaseMinorForTransportType({
+      tariffSeed,
+      transportTypeId,
+    });
     const selection = resolveTariffMultiplierSelection({
       rules: tariffSeed.multiplierRules,
       evaluationAt,
       transportTypeId,
-      transportMultiplier: resolveTransportMultiplier({
-        transportMultipliers: tariffSeed.transportMultipliers,
-        transportTypeId,
-      }),
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
     });
     return {
-      baseMinor: tariffSeed.baseMinor,
+      baseMinor: resolvedBaseMinor,
       perKmMinor: tariffSeed.perKmMinor,
       perWaitMinuteMinor: tariffSeed.perWaitMinuteMinor,
       lateCancellationFeeMinor: tariffSeed.lateCancellationFeeMinor,
@@ -6176,14 +6197,14 @@ export function buildTripsFunctions(params: {
       appliedMultiplier: selection.appliedMultiplier,
       pricingScheduleId: selection.pricingScheduleId,
       specialDayId: selection.specialDayId,
-      transportMultiplier: selection.transportMultiplier,
+      resolvedBaseTransportTypeId: transportTypeId,
+      resolvedBaseSource: "tariff.baseByTransportType",
       timeRangeMultiplier: selection.timeRangeMultiplier,
       holidayMultiplier: selection.holidayMultiplier,
       evaluationTimestamp: evaluationAt,
       evaluationTimeZone: RESERVATION_ACTIVATION_TIMEZONE,
       multipliers: {
         [selection.appliedMultiplierId]: selection.appliedMultiplier,
-        [transportTypeId]: selection.appliedMultiplier,
       },
       estimatedTotalMinor,
     };
@@ -6193,24 +6214,16 @@ export function buildTripsFunctions(params: {
     rules: TariffMultiplierRulePayload[];
     evaluationAt: Date;
     transportTypeId: string;
-    transportMultiplier: number;
     timeZone: string;
   }): {
     appliedMultiplierId: string;
     appliedMultiplier: number;
     pricingScheduleId?: string;
     specialDayId?: string;
-    transportMultiplier: number;
     timeRangeMultiplier?: number;
     holidayMultiplier?: number;
   } {
-    const {
-      rules,
-      evaluationAt,
-      transportTypeId,
-      transportMultiplier,
-      timeZone,
-    } = params;
+    const { rules, evaluationAt, transportTypeId, timeZone } = params;
     const localParts = getLocalDateParts(evaluationAt, timeZone);
     const localDayKey = buildScheduledDayKey(evaluationAt, timeZone);
     const localMinutes = buildScheduledMinutesLocal(evaluationAt, timeZone);
@@ -6252,16 +6265,13 @@ export function buildTripsFunctions(params: {
       });
     }
     const appliedMultiplier =
-      transportMultiplier *
-      (timeRangeRule?.multiplier ?? 1) *
-      (holidayRule?.multiplier ?? 1);
+      (timeRangeRule?.multiplier ?? 1) * (holidayRule?.multiplier ?? 1);
     const appliedMultiplierId =
       `transport:${transportTypeId}|` +
       `time:${timeRangeRule?.id ?? "none"}|` +
       `holiday:${holidayRule?.id ?? "none"}`;
     logger.info("Resolved tariff multiplier selection.", {
       transportTypeId,
-      transportMultiplier,
       timeRangeRuleId: timeRangeRule?.id ?? null,
       holidayRuleId: holidayRule?.id ?? null,
       appliedMultiplierId,
@@ -6277,25 +6287,9 @@ export function buildTripsFunctions(params: {
       appliedMultiplier,
       pricingScheduleId: timeRangeRule?.id,
       specialDayId: holidayRule?.id,
-      transportMultiplier,
       timeRangeMultiplier: timeRangeRule?.multiplier,
       holidayMultiplier: holidayRule?.multiplier,
     };
-  }
-
-  function resolveTransportMultiplier(params: {
-    transportMultipliers: Record<string, number>;
-    transportTypeId: string;
-  }): number {
-    const multiplier = params.transportMultipliers[params.transportTypeId] ?? 1;
-    if (!(multiplier > 0)) {
-      logger.error("Invalid transport multiplier. Falling back to 1.", {
-        transportTypeId: params.transportTypeId,
-        multiplier,
-      });
-      return 1;
-    }
-    return multiplier;
   }
 
   function containsMinuteInTimeRange(params: {
@@ -6347,9 +6341,14 @@ export function buildTripsFunctions(params: {
       ...(snapshot.specialDayId == null
         ? {}
         : { specialDayId: snapshot.specialDayId }),
-      ...(snapshot.transportMultiplier == null
+      ...(snapshot.resolvedBaseTransportTypeId == null
         ? {}
-        : { transportMultiplier: snapshot.transportMultiplier }),
+        : {
+            resolvedBaseTransportTypeId: snapshot.resolvedBaseTransportTypeId,
+          }),
+      ...(snapshot.resolvedBaseSource == null
+        ? {}
+        : { resolvedBaseSource: snapshot.resolvedBaseSource }),
       ...(snapshot.timeRangeMultiplier == null
         ? {}
         : { timeRangeMultiplier: snapshot.timeRangeMultiplier }),

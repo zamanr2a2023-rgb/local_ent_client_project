@@ -99,6 +99,12 @@ service cloud.firestore {
         && request.auth.token.mp.ed == true;
     }
 
+    function managerCanMt() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['mt'])
+        && request.auth.token.mp.mt == true;
+    }
+
     function managerCanTp() {
       return hasManagerClaimsMap()
         && request.auth.token.mp.keys().hasAny(['tp'])
@@ -366,7 +372,8 @@ service cloud.firestore {
     }
 
     function canReadAdminTariff(tariffId) {
-      return isAdmin() && tariffId == 'admin_default';
+      return tariffId == 'admin_default'
+        && (isAdmin() || managerCanMt());
     }
 
     function canReadCancellationPolicy(docId) {
@@ -448,6 +455,20 @@ service cloud.firestore {
     function isInternalStaffReservationUpdateAllowed() {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       return isInternalStaffReservation(resource.data)
+        && resource.data.keys().hasAll([
+          'source',
+          'clientId',
+          'createdByUserId',
+          'createdByRole'
+        ])
+        && request.resource.data.keys().hasAll([
+          'source',
+          'clientId',
+          'createdByUserId',
+          'createdByRole',
+          'scheduledDayKey',
+          'scheduledMinutesLocal'
+        ])
         && request.resource.data.source == resource.data.source
         && request.resource.data.clientId == resource.data.clientId
         && request.resource.data.scheduledDayKey is string
@@ -588,7 +609,7 @@ service cloud.firestore {
     match /tariffs/{tariffId} {
       allow read: if canReadPublicTariff(tariffId)
         || canReadAdminTariff(tariffId);
-      allow write: if isAdmin() && tariffId == 'admin_default';
+      allow write: if false;
     }
 
     match /vehicles/{vehicleId} {
@@ -601,7 +622,7 @@ service cloud.firestore {
 
     match /transport_types/{transportTypeId} {
       allow read: if isSignedIn();
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /tripPackages/{packageId} {

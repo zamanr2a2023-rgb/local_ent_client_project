@@ -746,7 +746,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientTripPreviewMultiplierFallback.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Multiplicador aplicado'**
+  /// **'Ajuste dinâmico'**
   String get clientTripPreviewMultiplierFallback;
 
   /// No description provided for @clientTripPreviewMultiplierHoliday.
@@ -770,7 +770,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientTripPreviewPriceBase.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Tarifa base'**
+  /// **'Tarifa base do tipo selecionado'**
   String get clientTripPreviewPriceBase;
 
   /// No description provided for @clientTripPreviewPriceSubtotal.
@@ -974,7 +974,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientTripDetailReceiptMultiplier.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Multiplicador'**
+  /// **'Ajuste dinâmico'**
   String get clientTripDetailReceiptMultiplier;
 
   /// No description provided for @clientTripDetailReceiptSubtotal.
@@ -5563,7 +5563,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminTransportTypesMultiplierLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Multiplicador'**
+  /// **'Tarifa base inicial'**
   String get adminTransportTypesMultiplierLabel;
 
   /// No description provided for @adminTransportTypesCreateAction.

@@ -24,9 +24,11 @@ import '../../../../core/services/currency_formatter.dart';
 import '../formatters/admin_tariff_distance_tier_draft_parser.dart';
 import '../formatters/admin_tariff_money_codec.dart';
 import '../formatters/admin_tariff_money_input_formatter.dart';
+import '../../domain/entities/admin_transport_type.dart';
 import '../models/tariff_time_range_period_draft.dart';
 import '../providers/admin_tariff_controller.dart';
 import '../providers/admin_tariff_state.dart';
+import '../providers/admin_transport_type_list_provider.dart';
 
 class AdminTariffsScreen extends ConsumerStatefulWidget {
   const AdminTariffsScreen({super.key});
@@ -43,7 +45,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   static const _minMultiplier = 0.5;
   static const _maxMultiplier = 3.0;
 
-  late final TextEditingController _baseController;
+  final Map<String, TextEditingController> _baseControllers =
+      <String, TextEditingController>{};
   late final TextEditingController _perWaitMinController;
   late final TextEditingController _lateCancellationController;
   late final TextEditingController _noShowController;
@@ -70,7 +73,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   @override
   void initState() {
     super.initState();
-    _baseController = TextEditingController();
     _perWaitMinController = TextEditingController();
     _lateCancellationController = TextEditingController();
     _noShowController = TextEditingController();
@@ -87,7 +89,9 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
 
   @override
   void dispose() {
-    _baseController.dispose();
+    for (final controller in _baseControllers.values) {
+      controller.dispose();
+    }
     _perWaitMinController.dispose();
     _lateCancellationController.dispose();
     _noShowController.dispose();
@@ -108,6 +112,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(adminTariffControllerProvider);
+    final transportTypesAsync = ref.watch(adminTransportTypeListProvider);
     final editingCurrency = _resolveEditingCurrency(ref);
 
     ref.listen<AdminTariffState>(adminTariffControllerProvider, (
@@ -132,9 +137,19 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       }
     });
 
-    if (!_initialized && state.tariff != null) {
-      _populateForm(state.tariff!, editingCurrency);
+    if (!_initialized &&
+        state.tariff != null &&
+        transportTypesAsync.hasValue &&
+        transportTypesAsync.value != null) {
+      _populateForm(
+        tariff: state.tariff!,
+        editingCurrency: editingCurrency,
+        transportTypes: transportTypesAsync.value!,
+      );
       _initialized = true;
+    }
+    if (transportTypesAsync.hasValue && transportTypesAsync.value != null) {
+      _syncBaseControllers(transportTypesAsync.value!);
     }
     _syncEditingCurrency(editingCurrency);
     final distanceTierDraftEvaluation = _distanceTierDraftParser.evaluate(
@@ -196,10 +211,51 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                       description: l10n.adminTariffsBaseSectionDescription,
                     ),
                     const SizedBox(height: AppSpacing.s16),
-                    _moneyField(
-                      controller: _baseController,
-                      label: l10n.adminTariffsBaseFeeLabel,
-                      currency: editingCurrency,
+                    ...transportTypesAsync.when(
+                      data: (transportTypes) {
+                        if (transportTypes.isEmpty) {
+                          return <Widget>[
+                            Text(
+                              l10n.adminTransportTypesEmptyDescription,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ];
+                        }
+                        return transportTypes
+                            .map(
+                              (type) => Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.s16,
+                                ),
+                                child: _moneyField(
+                                  controller: _controllerForTransportType(
+                                    type.id,
+                                  ),
+                                  label:
+                                      '${type.name} · '
+                                      '${l10n.adminTariffsBaseFeeLabel}',
+                                  currency: editingCurrency,
+                                ),
+                              ),
+                            )
+                            .toList(growable: false);
+                      },
+                      loading: () => const <Widget>[
+                        Padding(
+                          padding: EdgeInsets.only(bottom: AppSpacing.s16),
+                          child: LinearProgressIndicator(),
+                        ),
+                      ],
+                      error: (error, _) => <Widget>[
+                        Text(
+                          l10n.adminTransportTypesLoadErrorTitle,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: AppSpacing.s16),
                     _SectionHeader(
@@ -400,7 +456,10 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                       label: l10n.adminTariffsSaveAction,
                       onPressed: state.isSaving
                           ? null
-                          : () => _handleSave(state.tariff),
+                          : () => _handleSave(
+                              currentTariff: state.tariff,
+                              transportTypes: transportTypesAsync.valueOrNull,
+                            ),
                     ),
                   ],
                 ),
@@ -483,7 +542,11 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     );
   }
 
-  void _populateForm(Tariff tariff, CurrencyCode editingCurrency) {
+  void _populateForm({
+    required Tariff tariff,
+    required CurrencyCode editingCurrency,
+    required List<AdminTransportType> transportTypes,
+  }) {
     final locale = _moneyLocaleTag();
     _hasTariffCurrencyMismatch = false;
     _tariffCurrency = editingCurrency;
@@ -498,14 +561,11 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     _holidayMultiplierController.clear();
     _holidayDates = <DateTime>[];
 
-    _baseController.text = _moneyCodec.formatMinor(
-      amountMinor: _convertMinor(
-        amountMinor: tariff.baseMinor,
-        fromCurrency: tariff.base.currency,
-        toCurrency: editingCurrency,
-      ),
-      currency: editingCurrency,
+    _syncBaseControllersFromTariff(
+      tariff: tariff,
+      editingCurrency: editingCurrency,
       locale: locale,
+      transportTypes: transportTypes,
     );
     _perWaitMinController.text = _moneyCodec.formatMinor(
       amountMinor: _convertMinor(
@@ -734,18 +794,49 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     });
   }
 
-  void _handleSave(Tariff? currentTariff) {
+  void _handleSave({
+    required Tariff? currentTariff,
+    required List<AdminTransportType>? transportTypes,
+  }) {
     final l10n = AppLocalizations.of(context);
     final resolvedCurrency = _resolveEditingCurrency(ref);
     _syncEditingCurrency(resolvedCurrency);
     _tariffCurrency = resolvedCurrency;
     _hasTariffCurrencyMismatch = false;
 
-    final base = _parseMoneyMinor(
-      controller: _baseController,
-      currency: resolvedCurrency,
-      fieldName: 'base',
-    );
+    final resolvedTransportTypes =
+        transportTypes ?? const <AdminTransportType>[];
+    final baseByTransportType = <String, Money>{};
+    for (final transportType in resolvedTransportTypes) {
+      final transportTypeId = transportType.id;
+      final controller = _baseControllers[transportTypeId];
+      final baseMinor = controller == null
+          ? null
+          : _parseMoneyMinor(
+              controller: controller,
+              currency: resolvedCurrency,
+              fieldName: 'baseByTransportType.$transportTypeId',
+            );
+      if (baseMinor == null) {
+        developer.log(
+          'Tarifário inválido: base ausente para $transportTypeId.',
+          name: 'AdminTariffsScreen',
+          level: 1000,
+        );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.adminTariffsMissingFieldsError)),
+        );
+        return;
+      }
+      baseByTransportType[transportTypeId] = Money(
+        amountMinor: _convertMinor(
+          amountMinor: baseMinor,
+          fromCurrency: resolvedCurrency,
+          toCurrency: CurrencyCode.eur,
+        ),
+        currency: CurrencyCode.eur,
+      );
+    }
     final perWait = _parseMoneyMinor(
       controller: _perWaitMinController,
       currency: resolvedCurrency,
@@ -776,7 +867,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       currency: resolvedCurrency,
     );
 
-    if (base == null ||
+    if (resolvedTransportTypes.isEmpty ||
         perWait == null ||
         lateCancellation == null ||
         noShow == null ||
@@ -819,14 +910,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
 
     final tariff = Tariff(
       id: currentTariff?.id ?? 'admin_default',
-      base: Money(
-        amountMinor: _convertMinor(
-          amountMinor: base,
-          fromCurrency: resolvedCurrency,
-          toCurrency: CurrencyCode.eur,
-        ),
-        currency: CurrencyCode.eur,
-      ),
+      baseByTransportType: baseByTransportType,
       perKm: Money(
         amountMinor: _convertMinor(
           amountMinor: distanceTiers.first.perKm.amountMinor,
@@ -884,7 +968,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     developer.log(
       'Payload monetário pronto para guardar: '
       'currency=${resolvedCurrency.code}, '
-      'baseMinor=$base, perWaitMinuteMinor=$perWait, '
+      'baseTransportTypes=${baseByTransportType.keys.join(',')}, '
+      'perWaitMinuteMinor=$perWait, '
       'lateCancellationMinor=$lateCancellation, '
       'noShowMinor=$noShow.',
       name: 'AdminTariffsScreen',
@@ -1168,13 +1253,15 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       name: 'AdminTariffsScreen',
     );
     final locale = _moneyLocaleTag();
-    _reformatMonetaryDraftController(
-      controller: _baseController,
-      fieldName: 'base',
-      previousCurrency: previousCurrency,
-      nextCurrency: editingCurrency,
-      locale: locale,
-    );
+    for (final entry in _baseControllers.entries) {
+      _reformatMonetaryDraftController(
+        controller: entry.value,
+        fieldName: 'baseByTransportType.${entry.key}',
+        previousCurrency: previousCurrency,
+        nextCurrency: editingCurrency,
+        locale: locale,
+      );
+    }
     _reformatMonetaryDraftController(
       controller: _perWaitMinController,
       fieldName: 'perWaitMinute',
@@ -1206,6 +1293,53 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       );
     }
     _tariffCurrency = editingCurrency;
+  }
+
+  TextEditingController _controllerForTransportType(String transportTypeId) {
+    return _baseControllers.putIfAbsent(
+      transportTypeId,
+      TextEditingController.new,
+    );
+  }
+
+  void _syncBaseControllers(List<AdminTransportType> transportTypes) {
+    final activeIds = transportTypes.map((entry) => entry.id).toSet();
+    final removedIds = _baseControllers.keys
+        .where((id) => !activeIds.contains(id))
+        .toList(growable: false);
+    for (final removedId in removedIds) {
+      _baseControllers.remove(removedId)?.dispose();
+    }
+    for (final transportType in transportTypes) {
+      _controllerForTransportType(transportType.id);
+    }
+  }
+
+  void _syncBaseControllersFromTariff({
+    required Tariff tariff,
+    required CurrencyCode editingCurrency,
+    required String locale,
+    required List<AdminTransportType> transportTypes,
+  }) {
+    _syncBaseControllers(transportTypes);
+    for (final transportType in transportTypes) {
+      final transportTypeId = transportType.id;
+      final baseFare = tariff.baseByTransportType[transportTypeId];
+      final controller = _controllerForTransportType(transportTypeId);
+      if (baseFare == null) {
+        controller.clear();
+        continue;
+      }
+      controller.text = _moneyCodec.formatMinor(
+        amountMinor: _convertMinor(
+          amountMinor: baseFare.amountMinor,
+          fromCurrency: baseFare.currency,
+          toCurrency: editingCurrency,
+        ),
+        currency: editingCurrency,
+        locale: locale,
+      );
+    }
   }
 
   CurrencyCode _resolveEditingCurrency(WidgetRef ref) {

@@ -922,9 +922,24 @@ test('aplica split de docs públicos/admin para tarifas e config de cancelamento
     adminTariffFixture
   );
 
+  await seedDocument(
+    testEnv,
+    ['transport_types', 'standard'],
+    {
+      name: 'Standard',
+      description: 'Viagens do dia a dia com conforto.',
+      createdAt: seededTimestamp,
+      updatedAt: seededTimestamp,
+    }
+  );
+
   const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
   const driverDb = getAuthedFirestore(testEnv, roleFixtures.driver);
   const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+  const managerTariffsDb = getAuthedFirestore(
+    testEnv,
+    managerAuthWithPermissions({ mt: true }),
+  );
   const adminDb = getAuthedFirestore(testEnv, roleFixtures.admin);
   const unauthedDb = getUnauthedFirestore(testEnv);
 
@@ -942,10 +957,23 @@ test('aplica split de docs públicos/admin para tarifas e config de cancelamento
   await assertSucceeds(getDoc(doc(driverDb, 'tariffs', 'public_default')));
   await assertSucceeds(getDoc(doc(adminDb, 'tariffs', 'public_default')));
   await assertFails(getDoc(doc(managerDb, 'tariffs', 'public_default')));
+  await assertFails(getDoc(doc(managerTariffsDb, 'tariffs', 'public_default')));
 
   await assertSucceeds(getDoc(doc(adminDb, 'tariffs', 'admin_default')));
   await assertFails(getDoc(doc(clientDb, 'tariffs', 'admin_default')));
   await assertFails(getDoc(doc(managerDb, 'tariffs', 'admin_default')));
+  await assertSucceeds(getDoc(doc(managerTariffsDb, 'tariffs', 'admin_default')));
+
+  await assertFails(
+    updateDoc(doc(adminDb, 'tariffs', 'admin_default'), {
+      updatedAt: serverTimestamp(),
+    }),
+  );
+  await assertFails(
+    updateDoc(doc(adminDb, 'transport_types', 'standard'), {
+      updatedAt: serverTimestamp(),
+    }),
+  );
 });
 
 test('bloqueia self-promotion de role no perfil do cliente', async () => {

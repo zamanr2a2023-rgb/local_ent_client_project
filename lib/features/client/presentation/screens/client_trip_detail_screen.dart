@@ -538,12 +538,15 @@ class ClientTripDetailScreen extends ConsumerWidget {
   }
 
   String _multiplierCompositionLabel(Trip trip, AppLocalizations l10n) {
-    final labels = <String>[l10n.clientTripPreviewTransportTypeLabel];
+    final labels = <String>[];
     if (trip.pricingSnapshot.pricingScheduleId != null) {
       labels.add(l10n.clientTripPreviewMultiplierTimeRange);
     }
     if (trip.pricingSnapshot.specialDayId != null) {
       labels.add(l10n.clientTripPreviewMultiplierHoliday);
+    }
+    if (labels.isEmpty) {
+      return l10n.clientTripPreviewMultiplierFallback;
     }
     return labels.join(' × ');
   }

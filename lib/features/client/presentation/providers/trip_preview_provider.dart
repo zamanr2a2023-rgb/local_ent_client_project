@@ -219,11 +219,11 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
         rules: tariff.multiplierRules,
         tripStart: referenceAt,
         transportTypeId: draft.transportType!.id,
-        transportMultiplier: draft.transportType!.multiplier,
       );
       final distanceMeters = (route.distanceKm * 1000).round();
       final priceBreakdown = _estimateTripPriceBreakdown(
         tariff: tariff,
+        transportTypeId: draft.transportType!.id,
         distanceMeters: distanceMeters,
         durationMinutes: route.durationMinutes,
         distanceKm: route.distanceKm,

@@ -328,6 +328,13 @@ class LocalTransportApp extends ConsumerWidget {
             child: AdminReportsScreen(),
           ),
         ),
+        AppRoutes.managerTariffs: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.manageTariffs,
+            child: AdminTariffsScreen(),
+          ),
+        ),
         AppRoutes.managerAudit: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin, ProfileRole.manager},
           child: ManagerPermissionRouteGuard(

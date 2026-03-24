@@ -19,7 +19,6 @@ class TransportTypeValidator implements FirestoreCollectionValidator {
     );
     builder.requireString(data, 'name');
     builder.requireString(data, 'description');
-    builder.requireNum(data, 'multiplier');
     builder.requireTimestamp(data, 'createdAt');
     builder.requireTimestamp(data, 'updatedAt');
     return builder.build();
@@ -39,13 +38,11 @@ class TransportTypeValidator implements FirestoreCollectionValidator {
     if (action == FirestoreWriteAction.create) {
       builder.requireString(data, 'name');
       builder.requireString(data, 'description');
-      builder.requireNum(data, 'multiplier');
       builder.requireTimestamp(data, 'createdAt');
       builder.requireTimestamp(data, 'updatedAt');
     }
     builder.optionalString(data, 'name');
     builder.optionalString(data, 'description');
-    builder.optionalNum(data, 'multiplier');
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     return builder.build();

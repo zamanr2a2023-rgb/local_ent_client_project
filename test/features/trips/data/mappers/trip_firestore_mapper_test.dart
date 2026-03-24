@@ -15,16 +15,18 @@ void main() {
   const mapper = TripFirestoreMapper();
 
   group('TripFirestoreMapper', () {
-    test('serializes v2 pricing snapshot provenance to callable payload', () {
-      final payload = mapper.toCallablePayload(_tripWithV2Snapshot());
+    test('serializes v3 pricing snapshot provenance to callable payload', () {
+      final payload = mapper.toCallablePayload(_tripWithV3Snapshot());
       final snapshot = payload['pricingSnapshot'] as Map<String, dynamic>;
 
-      expect(snapshot['pricingSchemaVersion'], 2);
+      expect(snapshot['pricingSchemaVersion'], 3);
       expect(
         snapshot['appliedMultiplierId'],
         'transport:standard|time:time_range_0800_1000|holiday:holiday_2026_12_25',
       );
-      expect(snapshot['transportMultiplier'], 1.1);
+      expect(snapshot['resolvedBaseTransportTypeId'], 'standard');
+      expect(snapshot['resolvedBaseSource'], 'tariff.baseByTransportType');
+      expect(snapshot.containsKey('transportMultiplier'), isFalse);
       expect(snapshot['timeRangeMultiplier'], 1.2);
       expect(snapshot['holidayMultiplier'], 1.5);
       expect(snapshot['pricingScheduleId'], 'time_range_0800_1000');
@@ -36,8 +38,8 @@ void main() {
       );
     });
 
-    test('reads v2 pricing snapshot from firestore json', () {
-      final trip = _tripWithV2Snapshot();
+    test('reads v3 pricing snapshot from firestore json', () {
+      final trip = _tripWithV3Snapshot();
       final json = mapper.toCreateJson(trip)
         ..['createdAt'] = DateTime.utc(2026, 12, 25, 8, 30)
         ..['requestedAt'] = DateTime.utc(2026, 12, 25, 8, 30)
@@ -47,13 +49,15 @@ void main() {
       final mapped = mapper.fromJson(json, id: 'trip_1');
       final snapshot = mapped.pricingSnapshot;
 
-      expect(snapshot.pricingSchemaVersion, 2);
+      expect(snapshot.pricingSchemaVersion, 3);
       expect(
         snapshot.appliedMultiplierId,
         'transport:standard|time:time_range_0800_1000|holiday:holiday_2026_12_25',
       );
       expect(snapshot.appliedMultiplier, closeTo(1.98, 0.000001));
-      expect(snapshot.transportMultiplier, 1.1);
+      expect(snapshot.resolvedBaseTransportTypeId, 'standard');
+      expect(snapshot.resolvedBaseSource, 'tariff.baseByTransportType');
+      expect(snapshot.transportMultiplier, isNull);
       expect(snapshot.timeRangeMultiplier, 1.2);
       expect(snapshot.holidayMultiplier, 1.5);
       expect(snapshot.pricingScheduleId, 'time_range_0800_1000');
@@ -112,6 +116,23 @@ void main() {
       expect(snapshot.multipliers['time_range_0800_1000'], 1.2);
     });
 
+    test('reads v2 pricing snapshot for backward compatibility', () {
+      final trip = _tripWithV2Snapshot();
+      final json = mapper.toCreateJson(trip)
+        ..['createdAt'] = DateTime.utc(2026, 12, 25, 8, 30)
+        ..['requestedAt'] = DateTime.utc(2026, 12, 25, 8, 30)
+        ..['statusEnteredAt'] = DateTime.utc(2026, 12, 25, 8, 30)
+        ..['updatedAt'] = DateTime.utc(2026, 12, 25, 8, 30);
+
+      final mapped = mapper.fromJson(json, id: 'trip_v2');
+      final snapshot = mapped.pricingSnapshot;
+
+      expect(snapshot.pricingSchemaVersion, 2);
+      expect(snapshot.transportMultiplier, 1.1);
+      expect(snapshot.resolvedBaseTransportTypeId, isNull);
+      expect(snapshot.resolvedBaseSource, isNull);
+    });
+
     test('maps package coverage metadata when trip fare is included', () {
       final mapped = mapper.fromJson({
         'clientId': 'client_1',
@@ -157,9 +178,68 @@ void main() {
   });
 }
 
-Trip _tripWithV2Snapshot() {
+Trip _tripWithV3Snapshot() {
   return Trip(
     id: 'trip_1',
+    state: TripState.requested,
+    participants: const TripParticipants(clientId: 'client_1'),
+    pickup: const TripLocation(
+      latitude: 14.91,
+      longitude: -23.52,
+      address: 'Origem',
+    ),
+    destination: const TripLocation(
+      latitude: 14.92,
+      longitude: -23.51,
+      address: 'Destino',
+    ),
+    transportType: const TripTransportType(id: 'standard', name: 'Standard'),
+    pricingSnapshot: TripPricingSnapshot(
+      base: const Money(amountMinor: 500, currency: CurrencyCode.eur),
+      perKm: const Money(amountMinor: 200, currency: CurrencyCode.eur),
+      perWaitMinute: const Money(amountMinor: 50, currency: CurrencyCode.eur),
+      lateCancellationFee: const Money(
+        amountMinor: 0,
+        currency: CurrencyCode.eur,
+      ),
+      noShowFee: const Money(amountMinor: 0, currency: CurrencyCode.eur),
+      appliedMultiplierId:
+          'transport:standard|time:time_range_0800_1000|holiday:holiday_2026_12_25',
+      appliedMultiplier: 1.98,
+      pricingSchemaVersion: 3,
+      tariffId: 'tariff_1',
+      tariffUpdatedAt: DateTime.utc(2026, 12, 1, 0, 0),
+      resolvedBaseTransportTypeId: 'standard',
+      resolvedBaseSource: 'tariff.baseByTransportType',
+      pricingScheduleId: 'time_range_0800_1000',
+      specialDayId: 'holiday_2026_12_25',
+      timeRangeMultiplier: 1.2,
+      holidayMultiplier: 1.5,
+      evaluationTimestamp: DateTime.utc(2026, 12, 25, 8, 30),
+      evaluationTimeZone: 'Europe/Lisbon',
+      multipliers: const {
+        'transport:standard|time:time_range_0800_1000|holiday:holiday_2026_12_25':
+            1.98,
+      },
+      estimatedTotal: const Money(
+        amountMinor: 1980,
+        currency: CurrencyCode.eur,
+      ),
+    ),
+    timestamps: TripTimestamps(
+      createdAt: DateTime.utc(2026, 12, 25, 8, 30),
+      requestedAt: DateTime.utc(2026, 12, 25, 8, 30),
+      updatedAt: DateTime.utc(2026, 12, 25, 8, 30),
+    ),
+    extensionRequest: const TripExtensionRequest(
+      status: TripExtensionStatus.none,
+    ),
+  );
+}
+
+Trip _tripWithV2Snapshot() {
+  return Trip(
+    id: 'trip_v2',
     state: TripState.requested,
     participants: const TripParticipants(clientId: 'client_1'),
     pickup: const TripLocation(

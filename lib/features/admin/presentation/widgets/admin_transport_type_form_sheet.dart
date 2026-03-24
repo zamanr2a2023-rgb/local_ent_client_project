@@ -7,6 +7,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/presentation/validators/app_input_formatters.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../core/presentation/validators/form_focus_helper.dart';
@@ -18,13 +19,13 @@ class AdminTransportTypeFormPayload {
   final String id;
   final String name;
   final String description;
-  final String multiplier;
+  final String initialBaseFare;
 
   const AdminTransportTypeFormPayload({
     required this.id,
     required this.name,
     required this.description,
-    required this.multiplier,
+    required this.initialBaseFare,
   });
 }
 
@@ -55,15 +56,15 @@ class _AdminTransportTypeFormSheetState
   final _idFieldKey = GlobalKey<FormFieldState<String>>();
   final _nameFieldKey = GlobalKey<FormFieldState<String>>();
   final _descriptionFieldKey = GlobalKey<FormFieldState<String>>();
-  final _multiplierFieldKey = GlobalKey<FormFieldState<String>>();
+  final _initialBaseFareFieldKey = GlobalKey<FormFieldState<String>>();
   late final TextEditingController _idController;
   late final TextEditingController _nameController;
   late final TextEditingController _descriptionController;
-  late final TextEditingController _multiplierController;
+  late final TextEditingController _initialBaseFareController;
   late final FocusNode _idFocusNode;
   late final FocusNode _nameFocusNode;
   late final FocusNode _descriptionFocusNode;
-  late final FocusNode _multiplierFocusNode;
+  late final FocusNode _initialBaseFareFocusNode;
 
   @override
   void initState() {
@@ -74,15 +75,11 @@ class _AdminTransportTypeFormSheetState
     _descriptionController = TextEditingController(
       text: transportType?.description ?? '',
     );
-    _multiplierController = TextEditingController(
-      text: transportType == null
-          ? '1.0'
-          : transportType.multiplier.toStringAsFixed(2),
-    );
+    _initialBaseFareController = TextEditingController(text: '');
     _idFocusNode = FocusNode();
     _nameFocusNode = FocusNode();
     _descriptionFocusNode = FocusNode();
-    _multiplierFocusNode = FocusNode();
+    _initialBaseFareFocusNode = FocusNode();
   }
 
   @override
@@ -90,11 +87,11 @@ class _AdminTransportTypeFormSheetState
     _idController.dispose();
     _nameController.dispose();
     _descriptionController.dispose();
-    _multiplierController.dispose();
+    _initialBaseFareController.dispose();
     _idFocusNode.dispose();
     _nameFocusNode.dispose();
     _descriptionFocusNode.dispose();
-    _multiplierFocusNode.dispose();
+    _initialBaseFareFocusNode.dispose();
     super.dispose();
   }
 
@@ -223,32 +220,33 @@ class _AdminTransportTypeFormSheetState
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  key: _multiplierFieldKey,
-                  focusNode: _multiplierFocusNode,
-                  controller: _multiplierController,
-                  decoration: _inputDecoration(
-                    l10n.adminTransportTypesMultiplierLabel,
+                if (isCreate) ...[
+                  const SizedBox(height: AppSpacing.s12),
+                  TextFormField(
+                    key: _initialBaseFareFieldKey,
+                    focusNode: _initialBaseFareFocusNode,
+                    controller: _initialBaseFareController,
+                    decoration: _inputDecoration(
+                      l10n.adminTransportTypesMultiplierLabel,
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    inputFormatters: [
+                      AppInputFormatters.decimalLocalized(maxDecimalDigits: 2),
+                    ],
+                    textInputAction: TextInputAction.done,
+                    validator: AppValidators.moneyAmount(
+                      currency: CurrencyCode.eur,
+                      requiredMessage:
+                          l10n.adminTransportTypesMissingFieldsError,
+                      invalidMessage: 'Introduza uma tarifa base válida.',
+                      outOfRangeMessage: 'Introduza uma tarifa base válida.',
+                    ),
+                    onChanged: (_) => setState(() {}),
                   ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  inputFormatters: [
-                    AppInputFormatters.decimalLocalized(maxDecimalDigits: 2),
-                  ],
-                  textInputAction: TextInputAction.done,
-                  validator: AppValidators.decimalRange(
-                    minValue: '0.50',
-                    maxValue: '10.00',
-                    requiredMessage: l10n.adminTransportTypesMissingFieldsError,
-                    invalidMessage: 'Introduza um multiplicador válido.',
-                    outOfRangeMessage:
-                        'Multiplicador fora do intervalo (0,50 a 10,00).',
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
+                ],
                 if (widget.errorMessage != null) ...[
                   const SizedBox(height: AppSpacing.s8),
                   Text(
@@ -294,10 +292,11 @@ class _AdminTransportTypeFormSheetState
           fieldKey: _descriptionFieldKey,
           focusNode: _descriptionFocusNode,
         ),
-        FormFieldFocusTarget(
-          fieldKey: _multiplierFieldKey,
-          focusNode: _multiplierFocusNode,
-        ),
+        if (widget.mode == AdminTransportTypeFormMode.create)
+          FormFieldFocusTarget(
+            fieldKey: _initialBaseFareFieldKey,
+            focusNode: _initialBaseFareFocusNode,
+          ),
       ],
     );
     if (!isValid) {
@@ -308,7 +307,7 @@ class _AdminTransportTypeFormSheetState
       id: _idController.text,
       name: _nameController.text,
       description: _descriptionController.text,
-      multiplier: _multiplierController.text,
+      initialBaseFare: _initialBaseFareController.text,
     );
     final success = await widget.onSubmit(payload);
     if (!mounted || !success) {
@@ -321,23 +320,16 @@ class _AdminTransportTypeFormSheetState
     final id = _idController.text.trim();
     final name = _nameController.text.trim();
     final description = _descriptionController.text;
-    final multiplier = AppValidators.parseDecimal(
-      _multiplierController.text,
-      requirePositive: true,
-    );
     if (id.isEmpty || name.length < 2 || description.length > 500) {
       return false;
     }
-    if (multiplier == null) {
-      return false;
+    if (widget.mode != AdminTransportTypeFormMode.create) {
+      return true;
     }
-    final min = AppValidators.parseDecimal('0.50')!;
-    final max = AppValidators.parseDecimal('10.00')!;
-    final value =
-        multiplier.numerator * min.denominator >=
-            min.numerator * multiplier.denominator &&
-        multiplier.numerator * max.denominator <=
-            max.numerator * multiplier.denominator;
-    return value;
+    return AppValidators.parseMoneyToMinor(
+          raw: _initialBaseFareController.text.trim(),
+          currency: CurrencyCode.eur,
+        ) !=
+        null;
   }
 }

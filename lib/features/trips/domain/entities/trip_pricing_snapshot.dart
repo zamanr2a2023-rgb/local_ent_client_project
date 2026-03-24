@@ -2,7 +2,7 @@ import '../../../../core/domain/value_objects/money.dart';
 import '../../../pricing/domain/entities/tariff_distance_tier.dart';
 
 class TripPricingSnapshot {
-  static const latestPricingSchemaVersion = 2;
+  static const latestPricingSchemaVersion = 3;
 
   final Money base;
   final Money perKm;
@@ -15,6 +15,8 @@ class TripPricingSnapshot {
   final int? pricingSchemaVersion;
   final String? tariffId;
   final DateTime? tariffUpdatedAt;
+  final String? resolvedBaseTransportTypeId;
+  final String? resolvedBaseSource;
   final String? pricingScheduleId;
   final String? specialDayId;
   final double? transportMultiplier;
@@ -37,6 +39,8 @@ class TripPricingSnapshot {
     this.pricingSchemaVersion,
     this.tariffId,
     this.tariffUpdatedAt,
+    this.resolvedBaseTransportTypeId,
+    this.resolvedBaseSource,
     this.pricingScheduleId,
     this.specialDayId,
     this.transportMultiplier,

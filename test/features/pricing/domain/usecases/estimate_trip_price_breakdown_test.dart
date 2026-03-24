@@ -12,6 +12,7 @@ void main() {
     test('calculates total with multiplier 1.0', () {
       final breakdown = useCase(
         tariff: _tariff(baseMinor: 100, perKmMinor: 200),
+        transportTypeId: 'standard',
         distanceMeters: 2500,
         durationMinutes: 6,
         distanceKm: 2.5,
@@ -19,7 +20,6 @@ void main() {
           id: 'transport:standard|time:none|holiday:none',
           multiplier: 1,
           transportTypeId: 'standard',
-          transportMultiplier: 1,
           timeRangeRuleId: null,
           timeRangeMultiplier: null,
           holidayRuleId: null,
@@ -38,7 +38,7 @@ void main() {
         breakdown.multiplierId,
         'transport:standard|time:none|holiday:none',
       );
-      expect(breakdown.transportMultiplier, 1);
+      expect(breakdown.transportTypeId, 'standard');
       expect(breakdown.timeRangeMultiplier, isNull);
       expect(breakdown.holidayMultiplier, isNull);
     });
@@ -46,6 +46,7 @@ void main() {
     test('applies ceil rounding only at total level', () {
       final breakdown = useCase(
         tariff: _tariff(baseMinor: 123, perKmMinor: 107),
+        transportTypeId: 'standard',
         distanceMeters: 1500,
         durationMinutes: 5,
         distanceKm: 1.5,
@@ -53,7 +54,6 @@ void main() {
           id: 'transport:standard|time:time_1|holiday:none',
           multiplier: 1.2,
           transportTypeId: 'standard',
-          transportMultiplier: 1,
           timeRangeRuleId: 'time_1',
           timeRangeMultiplier: 1.2,
           holidayRuleId: null,
@@ -78,6 +78,7 @@ void main() {
     test('normalizes negative distance and duration to zero', () {
       final breakdown = useCase(
         tariff: _tariff(baseMinor: 100, perKmMinor: 300),
+        transportTypeId: 'standard',
         distanceMeters: -10,
         durationMinutes: -5,
         distanceKm: -2,
@@ -85,7 +86,6 @@ void main() {
           id: 'transport:standard|time:none|holiday:none',
           multiplier: 1.5,
           transportTypeId: 'standard',
-          transportMultiplier: 1.5,
           timeRangeRuleId: null,
           timeRangeMultiplier: null,
           holidayRuleId: null,
@@ -111,7 +111,9 @@ Tariff _tariff({
 }) {
   return Tariff(
     id: 'tariff_test',
-    base: Money(amountMinor: baseMinor, currency: CurrencyCode.eur),
+    baseByTransportType: {
+      'standard': Money(amountMinor: baseMinor, currency: CurrencyCode.eur),
+    },
     perKm: Money(amountMinor: perKmMinor, currency: CurrencyCode.eur),
     perWaitMinute: const Money(amountMinor: 0, currency: CurrencyCode.eur),
     penaltyFees: const TariffPenaltyFees.empty(),

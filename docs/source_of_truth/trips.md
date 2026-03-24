@@ -105,7 +105,7 @@
   - distância estimada;
   - duração estimada;
   - horário de referência do cálculo (`Hoje, HH:mm` ou `dd/MM, HH:mm`);
-  - badge de multiplicador quando existe regra ativa.
+  - badge de ajuste dinâmico quando existe regra `time_range` e/ou `holiday` ativa.
 - O breakdown completo do preço é exibido numa secção expandível `Ver detalhe do preço`.
 - O objetivo é progressive disclosure: manter o ecrã limpo em mobile sem perder transparência de cálculo.
 - O cálculo do preview usa `referenceAt = now()` no momento de avaliação do tarifário/multiplicador.
@@ -120,7 +120,7 @@
 - Quando o cliente decide cancelar no ecrã de viagem atual, a confirmação inclui a ação `Cancelar e pedir novamente`.
 - Quando a viagem entra em `driverDeclined` no ecrã de espera, a UI expõe a ação `Pedir novamente`.
 - Em ambos os casos, o fluxo rápido reaproveita `pickup` e `destination` da viagem anterior no `tripDraft`.
-- O tipo de transporte é selecionado no passo de transporte para garantir multiplicador e pricing consistentes com o catálogo ativo.
+- O tipo de transporte é selecionado no passo de transporte para garantir tarifa base e pricing consistentes com o catálogo ativo.
 
 ## Contratos críticos (callables)
 - `requestTrip`:
@@ -182,11 +182,13 @@
 - `trips.pricingSnapshot.estimatedTotal` é persistido para suportar reconciliação operacional entre estimativa e valor final.
 - `trips.pricingSnapshot.tariffId` e `trips.pricingSnapshot.tariffUpdatedAt` são guardados para rastreabilidade operacional.
 - `trips.pricingSnapshot.perWaitMinute` é persistido para congelar a tarifa de espera da viagem e da extensão pós-cobrança.
-- `trips.pricingSnapshot.pricingSchemaVersion = 2` identifica snapshots com composição canónica de multiplicadores.
-- `trips.pricingSnapshot.appliedMultiplier` representa o valor combinado final de `transporte × time_range × holiday`.
+- `trips.pricingSnapshot.pricingSchemaVersion = 3` identifica snapshots com tarifa base por tipo de transporte e multiplicadores dinâmicos.
+- `trips.pricingSnapshot.appliedMultiplier` representa o valor combinado final de `time_range × holiday`.
 - `trips.pricingSnapshot.appliedMultiplierId` é um id combinado determinístico:
   - `transport:{transportTypeId}|time:{timeRangeRuleId or none}|holiday:{holidayRuleId or none}`.
-- `trips.pricingSnapshot.pricingScheduleId`, `specialDayId`, `transportMultiplier`, `timeRangeMultiplier`, `holidayMultiplier`, `evaluationTimestamp` e `evaluationTimeZone` são persistidos para auditoria e reporting.
+- `trips.pricingSnapshot.resolvedBaseTransportTypeId` e `resolvedBaseSource` são persistidos para auditoria do base fare congelado.
+- `trips.pricingSnapshot.pricingScheduleId`, `specialDayId`, `timeRangeMultiplier`, `holidayMultiplier`, `evaluationTimestamp` e `evaluationTimeZone` são persistidos para auditoria e reporting.
+- `transportMultiplier` é apenas legado de snapshots históricos v2; novos locks não o escrevem.
 - Cobranças de extensão pós-cobrança são persistidas em `balance_adjustments` com docId determinístico por ciclo:
   - `trip_{tripId}_extension_{cycleIndex}`.
 - Trips cobertas por package continuam a fechar `receipt`, `finalCost` e `paymentStatus`, mas o `finalizeTripPayment` não cria novo débito nem novo movimento de ledger.
@@ -205,7 +207,7 @@
   - contexto de estado/cancelamento/no-show;
   - evidência de localização (`pickup`, `destination`, latitude e longitude);
   - evidência financeira (`estimatedTotal`, breakdown do recibo, dívida, payment status);
-  - proveniência tarifária (`tariffId`, `tariffUpdatedAt`, `pricingScheduleId`, `specialDayId`, `appliedMultiplierId`, `pricingSchemaVersion`, `transportMultiplier`, `timeRangeMultiplier`, `holidayMultiplier`, `evaluationTimestamp`, `evaluationTimeZone`).
+  - proveniência tarifária (`tariffId`, `tariffUpdatedAt`, `resolvedBaseTransportTypeId`, `resolvedBaseSource`, `pricingScheduleId`, `specialDayId`, `appliedMultiplierId`, `pricingSchemaVersion`, `timeRangeMultiplier`, `holidayMultiplier`, `evaluationTimestamp`, `evaluationTimeZone`).
 - Os modos agrupados agregam a partir do mesmo dataset canónico e suportam drill-through para `Detalhe` com filtro exato da entidade.
 - ETA previsto vs real não faz parte do contrato canónico atual; o reporting não deve inferir esse desvio heurísticamente.
 - A UI/reporting depende destes contratos de apresentação e não da shape Firestore crua, para permitir troca futura para read model dedicado.
@@ -256,6 +258,7 @@
 - Pre-check no cliente é apenas informativo.
 - UI usa `failed-precondition` + `details.reason == "LIMIT_EXCEEDED"` para UX consistente.
 - Cobrança final usa sempre o `pricingSnapshot` da viagem (não a tarifa corrente) para evitar drift após alterações de tarifário.
+- Reporting e reconstrução histórica leem sempre do `TripPricingSnapshot` persistido; não reinterpretam viagens antigas a partir do tarifário atual nem do catálogo atual de tipos de transporte.
 - Depois do pricing lock, o multiplicador da viagem principal não é reavaliado em `acceptedAt`, `startedAt`, `completedAt` nem no fecho financeiro.
 
 ## Runtime de Callables (custos/latência)

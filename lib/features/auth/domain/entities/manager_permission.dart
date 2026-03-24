@@ -11,6 +11,7 @@ enum ManagerPermission {
   manageEvents('me'),
   assignVehicleToDriver('av'),
   editDriverStatus('ed'),
+  manageTariffs('mt'),
   manageTripPackages('tp')
   ;
 

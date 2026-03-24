@@ -27,6 +27,7 @@ const users = {
       vd: true,
       vc: true,
       ts: true,
+      mt: true,
     },
   },
   driverOne: {
@@ -298,7 +299,6 @@ async function upsertPricingDefaults() {
     {
       name: 'Standard',
       description: 'Viagens do dia a dia com conforto.',
-      multiplier: 1.0,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     },
@@ -316,7 +316,9 @@ async function upsertPricingDefaults() {
 
     await tariffRef.set(
       {
-        base: toMoney(250),
+        baseByTransportType: {
+          standard: toMoney(250),
+        },
         perKm: toMoney(120),
         perWaitMinute: toMoney(10),
         distanceTiers: [

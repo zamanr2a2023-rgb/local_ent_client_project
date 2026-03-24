@@ -9,7 +9,6 @@ class TariffMultiplierSelection {
     required this.id,
     required this.multiplier,
     required this.transportTypeId,
-    required this.transportMultiplier,
     required this.timeRangeRuleId,
     required this.timeRangeMultiplier,
     required this.holidayRuleId,
@@ -21,7 +20,6 @@ class TariffMultiplierSelection {
   final String id;
   final double multiplier;
   final String transportTypeId;
-  final double transportMultiplier;
   final String? timeRangeRuleId;
   final double? timeRangeMultiplier;
   final String? holidayRuleId;
@@ -43,25 +41,19 @@ class ResolveTariffMultiplier {
     required List<TariffMultiplierRule> rules,
     required DateTime tripStart,
     required String transportTypeId,
-    required double transportMultiplier,
   }) {
     final evaluation = projectInstantToEuropeLisbon(tripStart);
-    final transportRatio = DecimalRatio.fromNum(
-      transportMultiplier,
-      fieldName: 'transportMultiplier',
-    );
     if (rules.isEmpty) {
       developer.log(
         'Nenhuma regra de multiplicador encontrada. '
-        'A usar apenas o multiplicador base do transporte '
+        'A usar apenas multiplicador dinâmico neutro '
         'para $transportTypeId em $europeLisbonTimeZone.',
         name: 'ResolveTariffMultiplier',
       );
       return TariffMultiplierSelection(
         id: _buildCombinedMultiplierId(transportTypeId: transportTypeId),
-        multiplier: transportMultiplier,
+        multiplier: 1,
         transportTypeId: transportTypeId,
-        transportMultiplier: transportMultiplier,
         timeRangeRuleId: null,
         timeRangeMultiplier: null,
         holidayRuleId: null,
@@ -84,7 +76,7 @@ class ResolveTariffMultiplier {
     final holidayRatio = holidayRule == null
         ? null
         : DecimalRatio.fromNum(holidayRule.multiplier, fieldName: 'holiday');
-    var combinedRatio = transportRatio;
+    var combinedRatio = DecimalRatio.fromNum(1);
     if (timeRatio != null) {
       combinedRatio = combinedRatio.multiply(timeRatio);
     }
@@ -111,7 +103,6 @@ class ResolveTariffMultiplier {
       id: combinedId,
       multiplier: combinedRatio.toDouble(),
       transportTypeId: transportTypeId,
-      transportMultiplier: transportMultiplier,
       timeRangeRuleId: timeRule?.id,
       timeRangeMultiplier: timeRule?.multiplier,
       holidayRuleId: holidayRule?.id,

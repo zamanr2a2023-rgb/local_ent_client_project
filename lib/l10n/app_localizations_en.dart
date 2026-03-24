@@ -360,7 +360,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mapa indisponível sem chave Google Maps.';
 
   @override
-  String get clientTripPreviewMultiplierFallback => 'Multiplicador aplicado';
+  String get clientTripPreviewMultiplierFallback => 'Ajuste dinâmico';
 
   @override
   String get clientTripPreviewMultiplierHoliday => 'Feriado';
@@ -372,7 +372,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientTripPreviewPriceDetailsToggle => 'Ver detalhe do preço';
 
   @override
-  String get clientTripPreviewPriceBase => 'Tarifa base';
+  String get clientTripPreviewPriceBase => 'Tarifa base do tipo selecionado';
 
   @override
   String get clientTripPreviewPriceSubtotal => 'Subtotal';
@@ -498,7 +498,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientTripDetailReceiptSurcharge => 'Sobretaxa manual';
 
   @override
-  String get clientTripDetailReceiptMultiplier => 'Multiplicador';
+  String get clientTripDetailReceiptMultiplier => 'Ajuste dinâmico';
 
   @override
   String get clientTripDetailReceiptSubtotal => 'Subtotal';
@@ -3073,7 +3073,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTransportTypesDescriptionLabel => 'Descrição';
 
   @override
-  String get adminTransportTypesMultiplierLabel => 'Multiplicador';
+  String get adminTransportTypesMultiplierLabel => 'Tarifa base inicial';
 
   @override
   String get adminTransportTypesCreateAction => 'Criar tipo';

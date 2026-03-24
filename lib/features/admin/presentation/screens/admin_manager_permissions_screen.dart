@@ -351,6 +351,8 @@ class _AdminManagerPermissionsScreenState
         return l10n.managerPermissionAssignVehicleToDriver;
       case ManagerPermission.editDriverStatus:
         return l10n.managerPermissionEditDriverStatus;
+      case ManagerPermission.manageTariffs:
+        return l10n.adminTariffsTitle;
       case ManagerPermission.manageTripPackages:
         return l10n.managerPermissionManageTripPackages;
     }

@@ -228,12 +228,15 @@ class _ClientTripPreviewScreenState
     if (selection == null) {
       return l10n.clientTripPreviewMultiplierFallback;
     }
-    final labels = <String>[l10n.clientTripPreviewTransportTypeLabel];
+    final labels = <String>[];
     if (selection.timeRangeRuleId != null) {
       labels.add(l10n.clientTripPreviewMultiplierTimeRange);
     }
     if (selection.holidayRuleId != null) {
       labels.add(l10n.clientTripPreviewMultiplierHoliday);
+    }
+    if (labels.isEmpty) {
+      return l10n.clientTripPreviewMultiplierFallback;
     }
     return labels.join(' × ');
   }

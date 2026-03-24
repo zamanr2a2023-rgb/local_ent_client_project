@@ -38,11 +38,6 @@ class AdminTransportTypeCard extends StatelessWidget {
                     type.name,
                     style: AppTypography.title,
                   ),
-                  const SizedBox(height: AppSpacing.s8),
-                  Text(
-                    '${l10n.adminTransportTypesMultiplierLabel}: ${type.multiplier.toStringAsFixed(2)}',
-                    style: AppTypography.bodySmall,
-                  ),
                   if (type.description.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.s8),
                     Text(

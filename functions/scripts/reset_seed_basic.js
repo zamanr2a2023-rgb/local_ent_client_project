@@ -248,14 +248,15 @@ async function seedBaseConfig() {
   await firestore.doc('transport_types/standard').set({
     name: 'Standard',
     description: 'Viagens do dia a dia com conforto.',
-    multiplier: 1.0,
     createdAt: nowTimestamp(),
     updatedAt: nowTimestamp(),
   });
 
   for (const tariffId of ['public_default', 'admin_default']) {
     await firestore.doc(`tariffs/${tariffId}`).set({
-      base: toMoney(250),
+      baseByTransportType: {
+        standard: toMoney(250),
+      },
       perKm: toMoney(120),
       perWaitMinute: toMoney(10),
       distanceTiers: [

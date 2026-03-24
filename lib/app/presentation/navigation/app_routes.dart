@@ -41,6 +41,7 @@ class AppRoutes {
   static const String managerDrivers = '/manager/drivers';
   static const String managerEvents = '/manager/events';
   static const String managerReports = '/manager/reports';
+  static const String managerTariffs = '/manager/tariffs';
   static const String managerTripPackages = '/manager/trip-packages';
 
   static const String onboarding = '/onboarding';

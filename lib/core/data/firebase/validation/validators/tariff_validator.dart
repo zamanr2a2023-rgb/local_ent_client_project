@@ -33,7 +33,7 @@ class TariffValidator implements FirestoreCollectionValidator {
       collectionKey: collectionKey,
       mode: FirestoreValidationMode.read,
     );
-    _validateMoney(builder, data, 'base', requireFields: true);
+    _validateBaseByTransportType(builder, data, requireFields: true);
     _validateMoney(builder, data, 'perKm', requireFields: true);
     _validateMoney(builder, data, 'perWaitMinute', requireFields: true);
     builder.requireTimestamp(data, 'createdAt');
@@ -56,13 +56,13 @@ class TariffValidator implements FirestoreCollectionValidator {
       mode: FirestoreValidationMode.write,
     );
     if (action == FirestoreWriteAction.create) {
-      _validateMoney(builder, data, 'base', requireFields: true);
+      _validateBaseByTransportType(builder, data, requireFields: true);
       _validateMoney(builder, data, 'perKm', requireFields: true);
       _validateMoney(builder, data, 'perWaitMinute', requireFields: true);
       builder.requireTimestamp(data, 'createdAt');
       builder.requireTimestamp(data, 'updatedAt');
     }
-    _validateMoney(builder, data, 'base');
+    _validateBaseByTransportType(builder, data);
     _validateMoney(builder, data, 'perKm');
     _validateMoney(builder, data, 'perWaitMinute');
     _validateDistanceTiers(builder, data);
@@ -70,7 +70,42 @@ class TariffValidator implements FirestoreCollectionValidator {
     _validateMultiplierRules(builder, data, strict: true);
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
+    if (data.containsKey('base')) {
+      builder.critical('base legado não é suportado no contrato ativo.');
+    }
     return builder.build();
+  }
+
+  void _validateBaseByTransportType(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data, {
+    bool requireFields = false,
+  }) {
+    final baseByTransportType = requireFields
+        ? builder.requireMap(data, 'baseByTransportType')
+        : builder.optionalMap(data, 'baseByTransportType');
+    if (baseByTransportType == null) {
+      return;
+    }
+    if (baseByTransportType.isEmpty) {
+      builder.critical('baseByTransportType não pode ser vazio.');
+      return;
+    }
+    for (final key in baseByTransportType.keys) {
+      final normalizedKey = key.trim();
+      if (normalizedKey.isEmpty) {
+        builder.critical(
+          'baseByTransportType contém chave de tipo de transporte vazia.',
+        );
+        continue;
+      }
+      _validateMoney(
+        builder,
+        baseByTransportType,
+        key,
+        requireFields: true,
+      );
+    }
   }
 
   void _validatePenaltyFees(

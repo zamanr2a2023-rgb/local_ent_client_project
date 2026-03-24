@@ -16,11 +16,12 @@ class EstimateTripPrice {
 
   int call({
     required Tariff tariff,
+    required String transportTypeId,
     required int distanceMeters,
     required int durationMinutes,
     required TariffMultiplierSelection multiplierSelection,
   }) {
-    final base = tariff.base.amountMinor;
+    final base = tariff.baseForTransportType(transportTypeId).amountMinor;
     final distanceMinor = _calculateDistanceTierCharge(
       totalMeters: distanceMeters,
       tiers: tariff.resolvedDistanceTiers,

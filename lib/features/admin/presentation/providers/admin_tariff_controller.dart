@@ -52,7 +52,11 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
           await _tariffRepository.fetchTariff(_adminTariffId) ??
           const Tariff(
             id: _adminTariffId,
-            base: Money(amountMinor: 250, currency: CurrencyCode.eur),
+            baseByTransportType: {
+              'premium': Money(amountMinor: 250, currency: CurrencyCode.eur),
+              'standard': Money(amountMinor: 250, currency: CurrencyCode.eur),
+              'xl_van': Money(amountMinor: 250, currency: CurrencyCode.eur),
+            },
             perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
             perWaitMinute: Money(amountMinor: 10, currency: CurrencyCode.eur),
             distanceTiers: [

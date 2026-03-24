@@ -28,6 +28,7 @@
   No detalhe da viagem, a UI não expõe `Detalhes técnicos`.
 - `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, reservas operacionais, relatórios filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).
   Também pode consultar e resolver pedidos de recuperação de password via `supportRequests` sem leitura global da coleção `users`.
+  Pode gerir tarifário apenas quando a claim de permissões incluir `mt`.
   Pode gerir `tripPackages` apenas quando a claim de permissões incluir `tp`.
   Pode gerir reservas `internal_staff` apenas quando a claim incluir em simultâneo `vt`, `vd` e `vc`.
   Pode consultar incidentes operacionais quando a claim incluir `vt` e `vd`.
@@ -67,13 +68,14 @@
 - Catálogo canónico:
   - Leitura: `vt` (trips), `vr` (reports), `va` (audit), `vd` (drivers), `vc` (clients), `vs` (supportRequests).
   - Ações: `cs` (cancelTripBySupport), `ts` (updateTripSupport), `rp` (resolvePasswordHelpRequest), `me` (manageEvents), `av` (assignVehicleToDriver), `ed` (editDriverStatus).
-  - Catálogo/Produto: `tp` (manageTripPackages).
+  - Catálogo/Produto: `mt` (manageTariffs), `tp` (manageTripPackages).
 - Dependências normalizadas no backend:
   - `cs => vt`
   - `ts => vt`
   - `rp => vs`
   - `av => vd`
   - `me => vd`
+  - `mt` não tem dependências adicionais.
   - `tp` não tem dependências adicionais.
 - Manager sem `mp` válido fica bloqueado por defeito:
   - o home operacional continua a mostrar o catálogo completo de módulos, todos em estado bloqueado;

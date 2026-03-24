@@ -5,7 +5,7 @@ import 'tariff_penalty_fees.dart';
 
 class Tariff {
   final String id;
-  final Money base;
+  final Map<String, Money> baseByTransportType;
   final Money perKm;
   final Money perWaitMinute;
   final List<TariffDistanceTier> distanceTiers;
@@ -14,11 +14,27 @@ class Tariff {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
-  int get baseMinor => base.amountMinor;
-
   int get perKmMinor => perKm.amountMinor;
 
   int get perWaitMinuteMinor => perWaitMinute.amountMinor;
+
+  Map<String, Money> get normalizedBaseByTransportType {
+    final entries = baseByTransportType.entries.toList(growable: false)
+      ..sort((left, right) => left.key.compareTo(right.key));
+    return Map<String, Money>.fromEntries(entries);
+  }
+
+  Money baseForTransportType(String transportTypeId) {
+    final normalizedTransportTypeId = transportTypeId.trim();
+    final baseFare = baseByTransportType[normalizedTransportTypeId];
+    if (baseFare != null) {
+      return baseFare;
+    }
+    throw StateError(
+      'Tariff $id missing base fare for transport type '
+      '$normalizedTransportTypeId.',
+    );
+  }
 
   List<TariffDistanceTier> get resolvedDistanceTiers {
     if (distanceTiers.isNotEmpty) {
@@ -35,7 +51,7 @@ class Tariff {
 
   const Tariff({
     required this.id,
-    required this.base,
+    required this.baseByTransportType,
     required this.perKm,
     required this.perWaitMinute,
     this.distanceTiers = const [],
