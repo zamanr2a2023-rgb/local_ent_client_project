@@ -5,7 +5,7 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 
 import { parseEmulatorHostAndPort } from './emulatorHostParser.js';
 
-const DEFAULT_PROJECT_ID = 'rules-test-local-transport';
+const DEFAULT_PROJECT_ID = 'demo-local-transport';
 const DEFAULT_DATABASE_PORT = 9000;
 
 const currentDir = dirname(fileURLToPath(import.meta.url));

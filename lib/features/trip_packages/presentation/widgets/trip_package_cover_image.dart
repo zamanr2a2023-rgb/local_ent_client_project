@@ -26,7 +26,7 @@ class TripPackageCoverImage extends StatelessWidget {
         height: height,
         width: width,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _TripPackageCoverFallback(
+        errorBuilder: (context, error, stackTrace) => _TripPackageCoverFallback(
           height: height,
           width: width,
         ),

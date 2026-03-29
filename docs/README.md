@@ -27,7 +27,7 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/adr/README.md`
 
 ### Última decisão arquitetural
-- `docs/adr/0038-backend-operational-monitoring-from-rtdb-and-bounded-firestore-evidence.md`
+- `docs/adr/0041-hybrid-test-matrix-with-emulator-e2e.md`
 
 ## Operação (Runbooks)
 - `docs/ops/firestore_query_explain_playbook.md`

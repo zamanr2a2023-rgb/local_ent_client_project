@@ -56,6 +56,7 @@ import '../features/notifications/presentation/widgets/notification_banner_liste
 import '../features/operational_incidents/presentation/screens/operational_incident_detail_screen.dart';
 import '../features/operational_incidents/presentation/screens/operational_incidents_screen.dart';
 import 'presentation/navigation/app_analytics_route_observer_provider.dart';
+import 'presentation/navigation/initial_route_override_provider.dart';
 import 'presentation/navigation/app_navigator_key.dart';
 import 'presentation/navigation/app_routes.dart';
 import 'presentation/providers/display_currency_controller.dart';
@@ -83,6 +84,7 @@ class LocalTransportApp extends ConsumerWidget {
     final appAnalyticsRouteObserver = ref.watch(
       appAnalyticsRouteObserverProvider,
     );
+    final initialRouteOverride = ref.watch(initialRouteOverrideProvider);
     ref.watch(displayCurrencyControllerProvider);
     ref.watch(currencyFormatterRuntimeBinderProvider);
     final localeOverride = languageState.valueOrNull;
@@ -228,7 +230,7 @@ class LocalTransportApp extends ConsumerWidget {
           settings: settings,
         );
       },
-      initialRoute: AppRoutes.roleRouter,
+      initialRoute: initialRouteOverride ?? AppRoutes.roleRouter,
       routes: {
         AppRoutes.adminAudit: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},

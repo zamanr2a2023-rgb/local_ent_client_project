@@ -40,3 +40,4 @@
 - `docs/adr/0038-backend-operational-monitoring-from-rtdb-and-bounded-firestore-evidence.md` - Monitorização operacional backend-authored com RTDB como fonte high-frequency e evidência Firestore limitada.
 - `docs/adr/0039-tariff-owned-base-fare-by-transport-type.md` - Tarifa base por tipo de transporte dentro do tarifário, sem multiplicador global de transporte e com writes via callable.
 - `docs/adr/0040-shared-departure-trip-packages.md` - Trip packages por templates e saídas materializadas, sem reutilização ativa de `reservations`.
+- `docs/adr/0041-hybrid-test-matrix-with-emulator-e2e.md` - Matriz de testes em quatro lanes com `integration_test/mocked`, Firebase Emulator Suite e smoke suite `dev` mínima.

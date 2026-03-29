@@ -1,10 +1,14 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../app/config/app_config.dart';
+
 class FunctionsService {
-  FunctionsService(this._functions);
+  FunctionsService(this._functions, {required AppConfig appConfig})
+    : _appConfig = appConfig;
 
   final FirebaseFunctions _functions;
+  final AppConfig _appConfig;
   static const Map<String, String> _callableRegions = {
     'requestTrip': 'europe-southwest1',
     'adminDeleteUser': 'europe-southwest1',
@@ -44,14 +48,26 @@ class FunctionsService {
       'FunctionsService: a chamar $name'
       '${region == null ? '' : ' na região $region'}.',
     );
+    final functions = _resolveFunctionsInstance(region);
+    final callable = functions.httpsCallable(name);
+    final result = await callable.call<T>(parameters);
+    return result.data;
+  }
+
+  FirebaseFunctions _resolveFunctionsInstance(String? region) {
     final functions = region == null
         ? _functions
         : FirebaseFunctions.instanceFor(
             app: _functions.app,
             region: region,
           );
-    final callable = functions.httpsCallable(name);
-    final result = await callable.call<T>(parameters);
-    return result.data;
+    final emulatorConfig = _appConfig.firebaseEmulatorConfig;
+    if (_appConfig.useFirebaseEmulators && emulatorConfig != null) {
+      functions.useFunctionsEmulator(
+        emulatorConfig.host,
+        emulatorConfig.functionsPort,
+      );
+    }
+    return functions;
   }
 }

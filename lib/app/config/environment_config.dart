@@ -44,6 +44,48 @@ class EnvironmentConfig {
   static const String _realtimeDatabaseUrlProd = String.fromEnvironment(
     'REALTIME_DATABASE_URL_PROD',
   );
+  static const bool useFirebaseEmulators = bool.fromEnvironment(
+    'USE_FIREBASE_EMULATORS',
+  );
+  static const String firebaseEmulatorProjectId = String.fromEnvironment(
+    'FIREBASE_EMULATOR_PROJECT_ID',
+    defaultValue: 'demo-local-transport',
+  );
+  static const String firebaseEmulatorHost = String.fromEnvironment(
+    'FIREBASE_EMULATOR_HOST',
+  );
+  static const int firebaseAuthEmulatorPort = int.fromEnvironment(
+    'FIREBASE_AUTH_EMULATOR_PORT',
+    defaultValue: 9099,
+  );
+  static const int firestoreEmulatorPort = int.fromEnvironment(
+    'FIRESTORE_EMULATOR_PORT',
+    defaultValue: 8080,
+  );
+  static const int realtimeDatabaseEmulatorPort = int.fromEnvironment(
+    'FIREBASE_DATABASE_EMULATOR_PORT',
+    defaultValue: 9000,
+  );
+  static const int functionsEmulatorPort = int.fromEnvironment(
+    'FIREBASE_FUNCTIONS_EMULATOR_PORT',
+    defaultValue: 5001,
+  );
+  static const int storageEmulatorPort = int.fromEnvironment(
+    'FIREBASE_STORAGE_EMULATOR_PORT',
+    defaultValue: 9199,
+  );
+  static const bool disableFirestorePersistence = bool.fromEnvironment(
+    'DISABLE_FIRESTORE_PERSISTENCE',
+  );
+  static const bool skipFirebaseAppCheck = bool.fromEnvironment(
+    'SKIP_FIREBASE_APP_CHECK',
+  );
+  static const bool skipFirebaseMessagingInitialization = bool.fromEnvironment(
+    'SKIP_FIREBASE_MESSAGING_INITIALIZATION',
+  );
+  static const bool skipAppTelemetry = bool.fromEnvironment(
+    'SKIP_APP_TELEMETRY',
+  );
 
   static bool get isDev => flavor == EnvironmentFlavor.dev;
 

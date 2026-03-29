@@ -1,0 +1,4 @@
+enum FirebaseRuntimeMode {
+  live,
+  emulator,
+}

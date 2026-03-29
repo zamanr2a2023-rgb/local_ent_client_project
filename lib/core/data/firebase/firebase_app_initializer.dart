@@ -1,16 +1,19 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../app/config/app_config.dart';
 import '../../../app/config/environment_config.dart';
 import '../../../firebase_options.dart';
 
 class FirebaseAppInitializer {
   const FirebaseAppInitializer();
 
-  Future<void> initialize() async {
+  Future<void> initialize({AppConfig? appConfig}) async {
+    final resolvedAppConfig = appConfig;
+    final options = _resolveOptions(resolvedAppConfig);
     debugPrint(
       'FirebaseAppInitializer: a iniciar para ${EnvironmentConfig.flavorName} '
-      '(${DefaultFirebaseOptions.currentPlatform.projectId}).',
+      '(${options.projectId}).',
     );
     try {
       final existingApp = Firebase.app();
@@ -34,7 +37,7 @@ class FirebaseAppInitializer {
     }
     try {
       await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
+        options: options,
       );
       debugPrint('FirebaseAppInitializer: inicialização concluída.');
     } on FirebaseException catch (error) {
@@ -49,5 +52,24 @@ class FirebaseAppInitializer {
       );
       rethrow;
     }
+  }
+
+  FirebaseOptions _resolveOptions(AppConfig? appConfig) {
+    final baseOptions = DefaultFirebaseOptions.currentPlatform;
+    final overrideProjectId = appConfig?.firebaseProjectIdOverride?.trim();
+    if (overrideProjectId == null ||
+        overrideProjectId.isEmpty ||
+        overrideProjectId == baseOptions.projectId) {
+      return baseOptions;
+    }
+
+    final emulatorConfig = appConfig?.firebaseEmulatorConfig;
+    return baseOptions.copyWith(
+      projectId: overrideProjectId,
+      authDomain: '$overrideProjectId.firebaseapp.com',
+      databaseURL:
+          emulatorConfig?.realtimeDatabaseUrl ?? baseOptions.databaseURL,
+      storageBucket: emulatorConfig?.storageBucket ?? baseOptions.storageBucket,
+    );
   }
 }

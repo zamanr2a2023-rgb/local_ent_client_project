@@ -1,0 +1,160 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app.dart';
+import '../../config/app_config.dart';
+import '../../config/app_config_provider.dart';
+import '../../di/provider_overrides.dart';
+import '../../../core/data/firebase/firebase_app_check_initializer.dart';
+import '../../../core/data/firebase/firebase_app_initializer.dart';
+import '../../../core/data/firebase/firebase_messaging_background_handler.dart';
+import '../../../core/data/firebase/firebase_runtime_configurator.dart';
+import '../../../core/data/firebase/providers/firebase_messaging_initializer_provider.dart';
+import '../../../core/services/currency_formatter.dart';
+import '../../../core/services/providers/analytics_service_provider.dart';
+import '../../../core/services/providers/crash_reporting_service_provider.dart';
+import '../../../core/services/providers/display_currency_preferences_service_provider.dart';
+import 'app_telemetry_bootstrap.dart';
+
+class LocalTransportAppBootstrap {
+  const LocalTransportAppBootstrap({
+    FirebaseAppInitializer firebaseAppInitializer =
+        const FirebaseAppInitializer(),
+    FirebaseAppCheckInitializer firebaseAppCheckInitializer =
+        const FirebaseAppCheckInitializer(),
+    FirebaseRuntimeConfigurator firebaseRuntimeConfigurator =
+        const FirebaseRuntimeConfigurator(),
+  }) : _firebaseAppInitializer = firebaseAppInitializer,
+       _firebaseAppCheckInitializer = firebaseAppCheckInitializer,
+       _firebaseRuntimeConfigurator = firebaseRuntimeConfigurator;
+
+  final FirebaseAppInitializer _firebaseAppInitializer;
+  final FirebaseAppCheckInitializer _firebaseAppCheckInitializer;
+  final FirebaseRuntimeConfigurator _firebaseRuntimeConfigurator;
+
+  Future<ProviderContainer> initialize({
+    AppConfig? appConfig,
+    List<Override> overrides = const <Override>[],
+  }) async {
+    final resolvedAppConfig = appConfig ?? AppConfig.fromEnvironment();
+    WidgetsFlutterBinding.ensureInitialized();
+    await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+
+    if (resolvedAppConfig.enableFirebase) {
+      await _firebaseAppInitializer.initialize(appConfig: resolvedAppConfig);
+      await _firebaseRuntimeConfigurator.configure(
+        appConfig: resolvedAppConfig,
+      );
+    }
+
+    if (resolvedAppConfig.enableAppCheck) {
+      await _firebaseAppCheckInitializer.initialize();
+    }
+
+    if (resolvedAppConfig.registerBackgroundMessageHandler) {
+      registerFirebaseMessagingBackgroundHandler();
+    }
+
+    final container = ProviderContainer(
+      overrides: <Override>[
+        appConfigProvider.overrideWithValue(resolvedAppConfig),
+        ...buildProviderOverrides(),
+        ...overrides,
+      ],
+    );
+
+    if (resolvedAppConfig.enableTelemetry) {
+      final telemetryBootstrap = AppTelemetryBootstrap(
+        analyticsService: container.read(analyticsServiceProvider),
+        crashReportingService: container.read(crashReportingServiceProvider),
+      );
+      await telemetryBootstrap.initialize();
+      if (resolvedAppConfig.installGlobalErrorHandlers) {
+        telemetryBootstrap.installGlobalErrorHandlers();
+      }
+    }
+
+    if (resolvedAppConfig.enableDisplayCurrencyInitialization) {
+      await _initializeDisplayCurrency(container);
+    }
+
+    if (resolvedAppConfig.enableMessaging) {
+      unawaited(_initializeMessaging(container));
+    }
+
+    return container;
+  }
+
+  Widget buildApp({required ProviderContainer container}) {
+    return UncontrolledProviderScope(
+      container: container,
+      child: const LocalTransportApp(),
+    );
+  }
+
+  Future<void> run({
+    AppConfig? appConfig,
+    List<Override> overrides = const <Override>[],
+  }) async {
+    final container = await initialize(
+      appConfig: appConfig,
+      overrides: overrides,
+    );
+    runZonedGuarded(
+      () {
+        runApp(buildApp(container: container));
+      },
+      (error, stackTrace) {
+        unawaited(
+          container
+              .read(crashReportingServiceProvider)
+              .recordError(
+                error,
+                stackTrace,
+                reason: 'runZonedGuarded',
+                fatal: true,
+              ),
+        );
+      },
+    );
+  }
+
+  Future<void> _initializeMessaging(ProviderContainer container) async {
+    final crashReportingService = container.read(crashReportingServiceProvider);
+    try {
+      await container.read(firebaseMessagingInitializerProvider).initialize();
+    } catch (error, stackTrace) {
+      debugPrint('Falha ao configurar notificações: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      await crashReportingService.recordError(
+        error,
+        stackTrace,
+        reason: 'initializeMessaging',
+      );
+    }
+  }
+
+  Future<void> _initializeDisplayCurrency(ProviderContainer container) async {
+    final crashReportingService = container.read(crashReportingServiceProvider);
+    try {
+      final currency = await container
+          .read(displayCurrencyPreferencesServiceProvider)
+          .read();
+      CurrencyFormatter.setDisplayCurrency(currency);
+    } catch (error, stackTrace) {
+      debugPrint('Falha ao carregar moeda de visualização: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      await crashReportingService.recordError(
+        error,
+        stackTrace,
+        reason: 'initializeDisplayCurrency',
+      );
+    }
+  }
+}

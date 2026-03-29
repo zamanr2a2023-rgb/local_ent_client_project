@@ -5,6 +5,7 @@ on:
     paths:
       - 'firestore.rules'
       - 'database.rules.json'
+      - 'storage.rules'
       - 'rules-test/**'
       - 'firebase.json'
       - '.github/workflows/security-rules-ci.yml'
@@ -14,6 +15,7 @@ on:
     paths:
       - 'firestore.rules'
       - 'database.rules.json'
+      - 'storage.rules'
       - 'rules-test/**'
       - 'firebase.json'
       - '.github/workflows/security-rules-ci.yml'
@@ -30,7 +32,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: rules-test/package-lock.json
 
@@ -38,6 +40,6 @@ jobs:
         run: npm ci
         working-directory: rules-test
 
-      - name: Run Firestore + Realtime Database rules tests
+      - name: Run Firestore, Realtime Database, and Storage rules tests
         run: npm test
         working-directory: rules-test
