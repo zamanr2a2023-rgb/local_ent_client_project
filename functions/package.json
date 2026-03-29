@@ -3,7 +3,7 @@
   "scripts": {
     "lint": "eslint --ext .js,.ts .",
     "build": "tsc",
-    "test": "npm run build && node lib/trips/callableIdempotency.test.js && node lib/trips/distanceTierPricingParity.test.js && node lib/trips/postChargeExtensionDurationPolicy.test.js && node lib/trips/tripPackagePolicy.test.js && node lib/operations/operationalMonitoringMath.test.js && node lib/operations/operationalMonitoringRoutes.test.js",
+    "test": "npm run build && node lib/trips/callableIdempotency.test.js && node lib/trips/distanceTierPricingParity.test.js && node lib/trips/postChargeExtensionDurationPolicy.test.js && node lib/trips/tripPackagePolicy.test.js && node lib/operations/operationalMonitoringMath.test.js && node lib/operations/operationalMonitoringRoutes.test.js && node lib/trip_packages/tripPackageTime.test.js",
     "build:watch": "tsc --watch",
     "serve": "npm run build && firebase emulators:start --only functions",
     "shell": "npm run build && firebase functions:shell",

@@ -24,6 +24,10 @@ import 'validators/support_config_validator.dart';
 import 'validators/support_request_validator.dart';
 import 'validators/tariff_validator.dart';
 import 'validators/transport_type_validator.dart';
+import 'validators/trip_package_booking_operation_validator.dart';
+import 'validators/trip_package_booking_validator.dart';
+import 'validators/trip_package_departure_validator.dart';
+import 'validators/trip_package_validator.dart';
 import 'validators/trip_driver_contact_snapshot_validator.dart';
 import 'validators/trip_event_validator.dart';
 import 'validators/trip_operational_metrics_validator.dart';
@@ -95,6 +99,10 @@ class FirestoreSchemaValidator {
         SpecialDayValidator(),
         BalanceValidator(),
         BalanceAdjustmentValidator(),
+        TripPackageValidator(),
+        TripPackageDepartureValidator(),
+        TripPackageBookingValidator(),
+        TripPackageBookingOperationValidator(),
         AuditEntryValidator(),
         EventValidator(),
         TripValidator(),

@@ -1,7 +1,5 @@
 import 'dart:developer' as developer;
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../domain/entities/tariff.dart';
 import '../../domain/repositories/tariff_repository.dart';
@@ -23,35 +21,6 @@ class TariffRepositoryImpl implements TariffRepository {
     return _firestoreService.getDocument(
       path: path,
       fromFirestore: (json) => _mapper.fromJson(json, id: tariffId),
-    );
-  }
-
-  @override
-  Future<void> createTariff(Tariff tariff) {
-    final path = _tariffPath(tariff.id);
-    developer.log(
-      'A criar tarifa em $path.',
-      name: 'TariffRepositoryImpl',
-    );
-    return _firestoreService.setDocument(
-      path: path,
-      value: tariff,
-      toFirestore: _mapper.toCreateJson,
-    );
-  }
-
-  @override
-  Future<void> upsertTariff(Tariff tariff) {
-    final path = _tariffPath(tariff.id);
-    developer.log(
-      'A guardar tarifa em $path.',
-      name: 'TariffRepositoryImpl',
-    );
-    return _firestoreService.setDocument(
-      path: path,
-      value: tariff,
-      toFirestore: _mapper.toUpdateJson,
-      options: SetOptions(merge: true),
     );
   }
 

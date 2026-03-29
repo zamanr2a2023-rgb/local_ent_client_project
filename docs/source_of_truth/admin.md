@@ -20,7 +20,7 @@
   - lista de reservas futuras `internal_staff`;
   - criação com cliente, motorista, data/hora, recolha, destino e tipo de transporte;
   - cancelamento e edição simples de reservas `internal_staff`;
-  - `package` continua fora deste workspace e mantém gestão backend-only.
+  - pacotes partilhados não usam o domínio `reservations` no produto ativo.
 - Gestão de frota e associação motorista-viatura.
   - picker de atribuição apresenta thumbnail da viatura (ou placeholder), matrícula, modelo e estado.
 - Gestão de pricing/tarifário e dias especiais.
@@ -57,9 +57,13 @@
   - backfill automático de `vehicles.defaultTransportType.name` para viaturas que referenciam esse tipo;
   - viagens e reservas históricas não são regravadas.
 - Gestão de packages pré-pagos:
-  - catálogo em `tripPackages/{packageId}`;
-  - admin pode criar, editar, ativar e desativar packages;
-  - manager só acede ao mesmo módulo quando tem a permissão `tp`.
+  - modelo ativo: `tripPackages` -> `tripPackageDepartures` -> `tripPackageBookings`;
+  - fotografia do template é obrigatória;
+  - admin pode criar, editar, desativar, arquivar e apagar templates elegíveis;
+  - manager só acede ao mesmo módulo quando tem a permissão `tp`;
+  - o módulo administrativo mostra ocupação por saída (`x/y lugares`), estado da saída e badge de sujeição a confirmação;
+  - admin e manager com `tp` podem cancelar saídas e publicar ponto de encontro;
+  - lugares, preço e horário deixam de ser editáveis em saídas já reservadas.
 - Consulta de auditoria e exportação de relatórios.
   - `Relatórios` exporta `CSV` e `XLSX`.
   - Em Android/iOS, a exportação grava ficheiro temporário e abre a share sheet nativa do sistema.
@@ -69,7 +73,7 @@
   - presets rápidos (`Leitura`, `Operacional`) e aplicação em lote para managers não configurados;
   - gravação via callable `setManagerPermissions` com merge seguro de claims e validação de payload `<= 1000 bytes`;
   - espelho no perfil (`users/{uid}.managerPermissions`) com `updatedAt`/`updatedBy`.
-  - catálogo inclui `mt` para gestão de tarifário e `tp` para gestão de packages.
+  - catálogo inclui `mt` para gestão de tarifário e `tp` para gestão de trip packages.
 - Consulta de avaliações de motorista com contexto operacional:
   - header com avatar/foto do motorista;
   - linhas com cliente legível, data+hora e feedback quando existir;

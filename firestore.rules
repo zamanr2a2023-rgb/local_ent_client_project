@@ -628,9 +628,17 @@ service cloud.firestore {
     match /tripPackages/{packageId} {
       allow read: if isAdmin()
         || managerCanTp()
-        || (isSignedIn() && resource.data.isActive == true);
-      allow create, update: if isAdmin() || managerCanTp();
-      allow delete: if false;
+        || (isSignedIn()
+          && resource.data.isActive == true
+          && resource.data.archivedAt == null);
+      allow create, update, delete: if false;
+    }
+
+    match /tripPackageDepartures/{departureId} {
+      allow read: if isAdmin()
+        || managerCanTp()
+        || isSignedIn();
+      allow create, update, delete: if false;
     }
 
     match /tripPackageBookings/{bookingId} {
@@ -640,13 +648,9 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    match /tripPackageBookings/{bookingId}/legs/{legId} {
+    match /tripPackageBookingOperations/{operationId} {
       allow read: if isAdmin()
-        || managerCanTp()
-        || (isSignedIn()
-          && get(
-            /databases/$(database)/documents/tripPackageBookings/$(bookingId)
-          ).data.clientId == request.auth.uid);
+        || managerCanTp();
       allow create, update, delete: if false;
     }
 

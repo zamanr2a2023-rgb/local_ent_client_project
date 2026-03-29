@@ -140,6 +140,30 @@ class _NotificationBannerListenerState
           title: l10n.notificationClientTripCompletedTitle,
           message: l10n.notificationClientTripCompletedBody,
         );
+      case NotificationEventType.clientPackageDepartureReminder:
+        return NotificationBannerContent(
+          title: _fallbackTitle(
+            event,
+            defaultTitle: 'Lembrete do pacote',
+          ),
+          message: _fallbackMessage(
+            event,
+            defaultMessage:
+                'A sua saída do pacote está próxima. Consulte os detalhes da reserva.',
+          ),
+        );
+      case NotificationEventType.clientPackageDepartureCancelled:
+        return NotificationBannerContent(
+          title: _fallbackTitle(
+            event,
+            defaultTitle: 'Saída cancelada',
+          ),
+          message: _fallbackMessage(
+            event,
+            defaultMessage:
+                'A saída do seu pacote foi cancelada. O reembolso será refletido no saldo.',
+          ),
+        );
       case NotificationEventType.unknown:
         if (event.hasFallbackContent) {
           return NotificationBannerContent(
@@ -170,6 +194,28 @@ class _NotificationBannerListenerState
         reason == 'nearby_drivers_reserved_in_batch' ||
         reason == 'no_assignable_driver_vehicle_candidate' ||
         reason == 'no_remaining_available_drivers';
+  }
+
+  String _fallbackTitle(
+    NotificationEvent event, {
+    required String defaultTitle,
+  }) {
+    final title = event.title?.trim();
+    if (title == null || title.isEmpty) {
+      return defaultTitle;
+    }
+    return title;
+  }
+
+  String _fallbackMessage(
+    NotificationEvent event, {
+    required String defaultMessage,
+  }) {
+    final body = event.body?.trim();
+    if (body == null || body.isEmpty) {
+      return defaultMessage;
+    }
+    return body;
   }
 }
 

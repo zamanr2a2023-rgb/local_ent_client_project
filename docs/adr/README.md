@@ -39,3 +39,4 @@
 - `docs/adr/0037-source-aware-internal-staff-reservations.md` - Reservas one-off geridas internamente com contrato source-aware partilhado entre `internal_staff` e `package`.
 - `docs/adr/0038-backend-operational-monitoring-from-rtdb-and-bounded-firestore-evidence.md` - Monitorização operacional backend-authored com RTDB como fonte high-frequency e evidência Firestore limitada.
 - `docs/adr/0039-tariff-owned-base-fare-by-transport-type.md` - Tarifa base por tipo de transporte dentro do tarifário, sem multiplicador global de transporte e com writes via callable.
+- `docs/adr/0040-shared-departure-trip-packages.md` - Trip packages por templates e saídas materializadas, sem reutilização ativa de `reservations`.

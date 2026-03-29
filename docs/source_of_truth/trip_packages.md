@@ -1,151 +1,181 @@
 # Source of Truth: Trip Packages
 
 ## Objetivo do domínio
-- Vender pacotes pré-pagos com preço fixo e destino fixo sem criar um motor paralelo de reserva/dispatch.
-- Manter o booking como agregado comercial e reutilizar o núcleo operacional existente de `reservations` e `trips`.
+- Vender saídas partilhadas com horário fixo, lugares limitados, fotografia obrigatória e confirmação mínima de participantes.
+- Separar claramente:
+  - catálogo configurável (`tripPackages`);
+  - ocorrência concreta vendável (`tripPackageDepartures`);
+  - reserva comercial por lugares (`tripPackageBookings`).
+- Manter inventário, cobrança, cancelamento, reembolso e notificações como workflows backend-only.
 
-## Entidades e contratos
-- Catálogo: `tripPackages/{packageId}`
-  - `name`, `description`, `photoUrl`
-  - `destination`
-  - `transportType`
-  - `oneWayPrice`, `roundTripPrice`
-  - `minimumLeadTimeMinutes`, `minimumReturnGapMinutes`, `activationLeadTimeMinutes`
-  - `snapshotVersion`, `checkoutCopy`, `isActive`
-  - `createdAt`, `createdBy`, `updatedAt`, `updatedBy`
-- Booking comercial: `tripPackageBookings/{bookingId}`
-  - `clientId`, `packageId`, `packageSnapshot`
-  - `pickup`, `outboundPickupAt`, `returnPickupAt`
-  - `mode`, `status`, `refundStatus`
-  - `chargedAmount`, `refundedAmount`
+## Modelo canónico
+- Template: `tripPackages/{packageId}`
+  - `name`, `photoUrl`, `destinationLabel`
+  - `description`, `experience`, `activities`
+  - `includesText`, `excludesText`, `recommendationsText`, `bookingAdvice`
+  - `timeZone`
+  - `operatingWeekdays`
+  - `slotDefinitions[{ slotId, label, startMinutesLocal, endMinutesLocal }]`
+  - `pricePerSeat`
+  - `defaultSeatsTotal`
+  - `defaultMinimumConfirmedSeats`
+  - `minimumConfirmedSeatsDeadlineOffsetMinutes`
+  - `defaultReminderOffsetMinutes`
+  - `meetingPointMode = fixed | definedLater`
+  - `fixedMeetingPoint` quando `meetingPointMode = fixed`
+  - `isActive`, `archivedAt`, `snapshotVersion`, `createdAt`, `updatedAt`
+- Saída concreta: `tripPackageDepartures/{departureId}`
+  - id determinístico: `${packageId}_${localDayKey}_${slotId}`
+  - `packageId`, `templateSnapshotVersion`, `templateSnapshot`
+  - `timeZone`, `localDayKey`, `slotId`, `slotLabel`
+  - `startsAt`, `endsAt`, `bookingClosesAt`
+  - `minimumConfirmedSeatsDeadlineAt`, `reminderAt`
+  - `status = scheduled | cancelled | completed`
+  - `seatsTotal`, `seatsBooked`, `seatsRemaining`, `minimumConfirmedSeats`
+  - `meetingPointStatus = pending | published`
+  - `meetingPoint`
+  - `cancellation = { reasonCode, cancelledAt, cancelledBy }`
+  - `serviceRunId` reservado para integração operacional futura
+  - marcadores idempotentes: `reminderSentAt`, `minimumEvaluationProcessedAt`, `cancellationProcessedAt`, `completedAt`
   - `createdAt`, `updatedAt`
-- Legs espelhados no booking: `tripPackageBookings/{bookingId}/legs/{legId}`
-  - `legId`: `outbound` ou `return`
-  - `status`, `pickupAt`, `pickup`, `dropoff`
-  - `transportType`
-  - `reservationId`, `assignedDriverId`, `vehicleId`
-  - `activationAt`, `tripId`
+- Reserva comercial: `tripPackageBookings/{bookingId}`
+  - `clientId`, `packageId`, `departureId`
+  - `seatCount`
+  - `pricePerSeat`, `chargedAmount`, `refundedAmount`
+  - `status = confirmed | cancelled | completed`
+  - `refundStatus = none | full`
+  - `packageSnapshot`, `departureSnapshot`
+  - `cancellation = { reasonCode, cancelledAt, cancelledBy }`
   - `createdAt`, `updatedAt`
-- Hold operacional autoritativo:
-  - `reservations/pkg_${bookingId}_${legType}`
-  - `source = package`
-  - `packageBookingId`, `packageId`, `packageLegType`
-  - `assignedDriverId`, `vehicleId`
+- Operação idempotente de booking: `tripPackageBookingOperations/{operationId}`
+  - `operationId = ${clientId}_${sha256(idempotencyKey)}`
+  - `clientId`, `requestHash`
+  - `status = pending | succeeded | failed`
+  - `bookingId`, `errorCode`
+  - `createdAt`, `updatedAt`
 
-## Snapshot comercial
-- O booking guarda snapshot imutável do pacote no momento da compra.
-- O snapshot inclui:
-  - `packageId`, `packageSnapshotVersion`
-  - `name`, `description`, `photoUrl`
-  - `destination`, `transportType`
-  - `oneWayPrice`, `roundTripPrice`
-  - `minimumLeadTimeMinutes`, `minimumReturnGapMinutes`, `activationLeadTimeMinutes`
-  - `refundPolicy`
-  - `checkoutCopy`
-- Edições futuras do catálogo não alteram bookings já confirmados.
+## Disponibilidade derivada
+- `availability` não é persistida.
+- Regras:
+  - `open` quando `status = scheduled`, `now < bookingClosesAt` e `seatsRemaining > 0`
+  - `soldOut` quando `status = scheduled`, `now < bookingClosesAt` e `seatsRemaining == 0`
+  - `closed` em qualquer outro caso
 
 ## Workflow canónico
-1. `admin` ou `manager` com permissão `tp` cria/edita um pacote em `tripPackages`.
-2. O cliente abre `Pacotes` a partir do dashboard, escolhe um pacote e define recolha + horário(s).
-3. `confirmTripPackageBooking` valida:
-   - pacote ativo;
-   - antecedência mínima;
-   - ida e volta no mesmo dia;
-   - volta pelo menos `30` minutos após a ida;
-   - saldo projetado dentro da regra financeira canónica;
-   - capacidade para todos os legs.
-4. A confirmação cria numa única transação:
-   - `tripPackageBookings/{bookingId}`;
-   - `tripPackageBookings/{bookingId}/legs/{legId}`;
-   - `reservations/pkg_${bookingId}_${legType}`;
-   - débito imediato em `balances/{clientId}`;
-   - movimento determinístico em `balance_adjustments`.
-5. Cada leg agenda uma Cloud Task para `activateTripPackageLeg` em `pickupAt - activationLeadTimeMinutes`.
-6. Na ativação:
-   - reutiliza a reserva autoritativa;
-   - tenta exatamente uma reatribuição controlada se o par reservado ficar indisponível;
-   - cria o `Trip` canónico com id determinístico `pkg_${bookingId}_${legType}`.
-7. O estado do `Trip` sincroniza o leg e, por derivação, o estado do booking.
+1. `admin` ou `manager` com permissão `tp` cria/edita um template em `tripPackages`.
+2. O backend materializa saídas futuras para um horizonte fixo de `90` dias.
+3. O cliente vê apenas templates ativos no catálogo, com:
+   - fotografia obrigatória;
+   - preço por pessoa;
+   - próxima saída;
+   - ocupação `x/y lugares`;
+   - barra de progresso;
+   - badge `Saída sujeita a confirmação` enquanto `seatsBooked < minimumConfirmedSeats`.
+4. O cliente escolhe uma saída concreta e um número de lugares.
+5. `confirmTripPackageBooking` exige `idempotencyKey` e executa uma transação server-side sobre:
+   - `tripPackageBookingOperations/{operationId}`
+   - `tripPackageDepartures/{departureId}`
+   - `tripPackageBookings/{bookingId}`
+   - `balances/{clientId}`
+   - `balance_adjustments/{ledgerId}`
+6. A transação:
+   - rejeita idempotency key reutilizada com payload diferente;
+   - devolve o booking já criado quando a operação já foi concluída;
+   - valida `status = scheduled`;
+   - valida disponibilidade derivada `open`;
+   - valida `seatsRemaining >= seatCount`;
+   - debita saldo;
+   - cria movimento determinístico em `balance_adjustments`;
+   - cria booking com snapshots imutáveis;
+   - decrementa lugares na saída.
+7. O cliente pode cancelar a própria reserva até `minimumConfirmedSeatsDeadlineAt`.
+8. No cutoff mínimo:
+   - se `seatsBooked < minimumConfirmedSeats`, o backend cancela a saída, reembolsa todas as reservas e envia push de cancelamento;
+   - caso contrário, marca a avaliação mínima como processada e a saída mantém-se ativa.
+9. O reminder é enviado por job dedicado em `reminderAt`, depois da decisão go/no-go.
+10. Após `endsAt`, a saída transita para `completed` e os bookings confirmados transitam para `completed`.
 
-## Regras de capacidade e dispatch
-- Package legs reutilizam as mesmas invariantes de `reservations`:
-  - `buildReservationWindow(...)`
-  - `windowsOverlap(...)`
-  - `ACTIVE_RESERVATION_STATUSES`
-  - conflito por `assignedDriverId` ou `vehicleId`
-- Um pacote só pode ser vendido se todos os legs conseguirem reservar um par real `driver + vehicle`.
-- O job diário `activateReservationsForDay` não ativa reservas `source=package`; esses legs são ativados apenas pela Task dedicada.
+## Política de snapshots e edições
+- O template pode ser editado livremente enquanto não existirem bookings associados às saídas futuras afetadas.
+- Se uma saída já tiver bookings:
+  - o snapshot do template e da saída é imutável para essa ocorrência;
+  - o backend só reconcilia saídas futuras sem bookings.
+- Em saídas já reservadas, só são permitidas alterações live a:
+  - publicação do ponto de encontro;
+  - metadados de cancelamento, exclusivamente via fluxo de cancelamento.
+- Em saídas já reservadas, são proibidas alterações a:
+  - preço;
+  - lugares totais;
+  - horário;
+  - timezone;
+  - cutoff mínimo;
+  - offset de reminder;
+  - texto descritivo do snapshot.
+
+## Política de meeting point
+- `meetingPointMode = fixed`
+  - o template exige `fixedMeetingPoint`;
+  - cada saída nasce com `meetingPointStatus = published`.
+- `meetingPointMode = definedLater`
+  - cada saída nasce com `meetingPointStatus = pending`;
+  - `admin`/`manager(tp)` pode publicar o ponto de encontro depois.
+- Em v1 não existe push dedicado para publicação do ponto de encontro; o cliente vê a atualização na app.
 
 ## Regras financeiras
-- O pacote é cobrado integralmente na confirmação.
-- O checkout usa a mesma regra de saldo das viagens:
+- O débito é imediato na confirmação da reserva.
+- A regra de saldo é a mesma do produto principal:
   - `balanceAfterMinor >= -creditLimitMinor`
-- Não existe bypass específico para packages.
-- Se não existir `balances/{clientId}` válido, a compra falha.
 - IDs de ledger são determinísticos:
   - débito: `trip_package_booking_${bookingId}_charge`
-  - reembolso total: `trip_package_booking_${bookingId}_refund_full`
-  - reembolso da volta: `trip_package_booking_${bookingId}_refund_return`
-- Trips cobertas por pacote nunca criam uma segunda cobrança ao cliente.
+  - reembolso full: `trip_package_booking_${bookingId}_refund_full`
+- Repetições de callables e jobs não podem gerar débito ou reembolso duplicado.
 
-## Política de cancelamento e refund
-- Cancelamento total self-service:
-  - permitido apenas enquanto o leg `outbound` estiver `reserved`
-  - efeito: booking `cancelled`, refund `full`
-- Cancelamento self-service da volta:
-  - permitido apenas em bookings `partiallyUsed`
-  - exige `outbound = completed` e `return = reserved`
-  - refund parcial = `roundTripPrice - oneWayPrice`
-- Depois de um leg entrar em ativação ou opsException, não existe cancelamento self-service desse leg em v1.
+## Regras de notificação
+- Eventos ativos:
+  - `client.package_departure_reminder`
+  - `client.package_departure_cancelled`
+- Jobs agendados são idempotentes e usam marcadores persistidos por saída/booking.
+- FCM é best-effort:
+  - falha de push não reverte booking, cancelamento ou refund;
+  - tokens inválidos/stale são limpos pelo pipeline canónico de higiene de tokens.
 
-## Contrato de estados
-- Booking:
-  - `confirmed`: legs ativos reservados, sem refund
-  - `partiallyUsed`: ida concluída e volta ainda ativa
-  - `partiallyCancelled`: volta cancelada com refund parcial
-  - `completed`: todos os legs não cancelados concluídos
-  - `cancelled`: cancelamento total antes da ativação da ida
-  - `opsException`: leg com falha operacional pendente de resolução
-- Refund status:
-  - `none`
-  - `partial`
-  - `full`
-- Leg:
-  - `reserved`
-  - `activating`
-  - `tripCreated`
-  - `cancelled`
-  - `completed`
-  - `opsException`
-
-## OpsException
-- Um leg entra em `opsException` quando:
-  - falha o agendamento da task;
-  - a reatribuição controlada falha;
-  - a criação do `Trip` falha;
-  - o `Trip` gerado termina em estado operacional inválido para o contrato do pacote (`NO_DRIVERS_AVAILABLE`, cancelamentos, `NO_SHOW`).
-- Efeitos:
-  - `tripPackageBookings.status = opsException`
-  - `tripPackageBookings/{bookingId}/legs/{legId}.status = opsException`
-  - `reservations/pkg_${bookingId}_${legType}.status = failed`
-  - emissão de alerta operacional para managers
-- A resolução é operacional e não automática.
+## Lifecycle do template
+- `isActive = false`
+  - esconde o template do catálogo do cliente;
+  - impede nova materialização de saídas futuras.
+- `archivedAt`
+  - serve apenas para limpeza administrativa;
+  - o template deixa de pertencer ao catálogo ativo.
+- Hard delete só é permitido quando:
+  - não existem bookings históricos;
+  - não existem saídas futuras.
 
 ## Permissões e superfícies
-- `admin`: gere catálogo de packages.
-- `manager`: gere catálogo de packages apenas com claim `tp`.
-- `client`: lê packages ativos, confirma bookings próprios, cancela booking completo elegível e cancela a volta elegível.
-- Dashboard do cliente:
-  - mantém os atalhos principais existentes;
-  - adiciona entrada secundária `Pacotes`.
+- `admin`
+  - cria, edita, desativa, arquiva e apaga templates elegíveis;
+  - vê ocupação e estado de saídas;
+  - cancela saídas;
+  - publica pontos de encontro.
+- `manager` com claim `tp`
+  - usa o mesmo módulo operacional/comercial de packages.
+- `client`
+  - lê templates ativos;
+  - lê saídas;
+  - cria bookings próprios via callable;
+  - cancela bookings próprios dentro do cutoff;
+  - vê ocupação, estado e ponto de encontro da própria reserva.
 
 ## Fora de escopo
-- Reagendamento de package confirmado.
-- Edição de booking após confirmação.
-- Refund automático em `opsException`.
+- Legs `outbound/return`.
+- Reutilização do core `reservations` para pacotes.
+- Criação de `Trip` operacional por cada saída em v1.
+- Captura de identidade nominal de convidados por lugar.
+- Override de capacidade por saída.
+- Push dedicado para publicação do ponto de encontro.
 
 ## Referências de implementação
 - `lib/features/trip_packages/`
-- `functions/src/trips/buildTripsFunctions.ts`
+- `functions/src/trip_packages/buildTripPackageFunctions.ts`
+- `functions/src/trip_packages/tripPackageTime.ts`
 - `firestore.rules`
 - `firestore.indexes.json`

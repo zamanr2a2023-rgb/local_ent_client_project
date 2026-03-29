@@ -1,255 +1,300 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_transport/app/theme/app_theme.dart';
-import 'package:local_transport/core/domain/value_objects/money.dart';
 import 'package:local_transport/features/trip_packages/application/providers/trip_package_domain_providers.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_booking.dart';
-import 'package:local_transport/features/trip_packages/domain/entities/trip_package_booking_leg.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_booking_request.dart';
+import 'package:local_transport/features/trip_packages/domain/entities/trip_package_cancellation.dart';
+import 'package:local_transport/features/trip_packages/domain/entities/trip_package_departure.dart';
+import 'package:local_transport/features/trip_packages/domain/entities/trip_package_departure_snapshot.dart';
+import 'package:local_transport/features/trip_packages/domain/entities/trip_package_departure_status.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_draft.dart';
+import 'package:local_transport/features/trip_packages/domain/entities/trip_package_meeting_point.dart';
+import 'package:local_transport/features/trip_packages/domain/entities/trip_package_meeting_point_mode.dart';
+import 'package:local_transport/features/trip_packages/domain/entities/trip_package_meeting_point_status.dart';
+import 'package:local_transport/features/trip_packages/domain/entities/trip_package_slot_definition.dart';
+import 'package:local_transport/features/trip_packages/domain/entities/trip_package_snapshot.dart';
+import 'package:local_transport/features/trip_packages/domain/entities/trip_package_weekday.dart';
 import 'package:local_transport/features/trip_packages/domain/repositories/trip_package_repository.dart';
 import 'package:local_transport/features/trip_packages/presentation/screens/client_trip_package_booking_detail_screen.dart';
 import 'package:local_transport/features/trips/domain/entities/trip_location.dart';
-import 'package:local_transport/features/trips/domain/entities/trip_transport_type.dart';
+import 'package:local_transport/core/domain/value_objects/money.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets(
-    'shows full cancel action for confirmed booking with reserved outbound',
-    (tester) async {
-      final repository = _FakeTripPackageRepository(
-        booking: _booking(status: TripPackageBookingStatus.confirmed),
-        legs: [
-          _leg(
-            id: 'outbound',
-            legType: TripPackageLegType.outbound,
-            status: TripPackageLegStatus.reserved,
+  group('ClientTripPackageBookingDetailScreen', () {
+    testWidgets(
+      'shows live meeting point and cancel action when self-cancel is allowed',
+      (tester) async {
+        final repository = _FakeTripPackageRepository(
+          booking: _buildBooking(
+            cutoffAt: DateTime.now().add(const Duration(hours: 4)),
           ),
-        ],
+          departure: _buildDeparture(
+            meetingPointLabel: 'Praia do Tarrafal',
+            meetingPointStatus: TripPackageMeetingPointStatus.published,
+          ),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: <Override>[
+              tripPackageRepositoryProvider.overrideWithValue(repository),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const ClientTripPackageBookingDetailScreen(
+                bookingId: 'booking-1',
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Praia do Tarrafal', skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Cancelar reserva', skipOffstage: false),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('hides cancel action after the self-cancel cutoff', (
+      tester,
+    ) async {
+      final repository = _FakeTripPackageRepository(
+        booking: _buildBooking(
+          cutoffAt: DateTime.now().subtract(const Duration(hours: 1)),
+        ),
+        departure: _buildDeparture(
+          meetingPointLabel: null,
+          meetingPointStatus: TripPackageMeetingPointStatus.pending,
+        ),
       );
 
-      await _pumpScreen(tester, repository: repository);
-
-      expect(find.text('Cancelar pacote'), findsOneWidget);
-      expect(find.text('Cancelar volta'), findsNothing);
-
-      await tester.tap(find.text('Cancelar pacote'));
-      await tester.pumpAndSettle();
-
-      expect(repository.cancelBookingCalls, 1);
-      expect(repository.cancelReturnLegCalls, 0);
-    },
-  );
-
-  testWidgets(
-    'shows return cancel action only after outbound completion',
-    (tester) async {
-      final repository = _FakeTripPackageRepository(
-        booking: _booking(
-          mode: TripPackageBookingMode.roundTrip,
-          status: TripPackageBookingStatus.partiallyUsed,
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: <Override>[
+            tripPackageRepositoryProvider.overrideWithValue(repository),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const ClientTripPackageBookingDetailScreen(
+              bookingId: 'booking-1',
+            ),
+          ),
         ),
-        legs: [
-          _leg(
-            id: 'outbound',
-            legType: TripPackageLegType.outbound,
-            status: TripPackageLegStatus.completed,
-          ),
-          _leg(
-            id: 'return',
-            legType: TripPackageLegType.returnLeg,
-            status: TripPackageLegStatus.reserved,
-          ),
-        ],
       );
 
-      await _pumpScreen(tester, repository: repository);
-
-      expect(find.text('Cancelar pacote'), findsNothing);
-      expect(find.text('Cancelar volta'), findsOneWidget);
-
-      await tester.tap(find.text('Cancelar volta'));
       await tester.pumpAndSettle();
 
-      expect(repository.cancelBookingCalls, 0);
-      expect(repository.cancelReturnLegCalls, 1);
-    },
-  );
-}
-
-Future<void> _pumpScreen(
-  WidgetTester tester, {
-  required _FakeTripPackageRepository repository,
-}) async {
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        tripPackageRepositoryProvider.overrideWithValue(repository),
-      ],
-      child: MaterialApp(
-        theme: AppTheme.light(),
-        locale: const Locale('pt', 'PT'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const ClientTripPackageBookingDetailScreen(
-          bookingId: 'booking_1',
+      expect(
+        find.text('Cancelar reserva', skipOffstage: false),
+        findsNothing,
+      );
+      expect(
+        find.text(
+          'Esta reserva ja nao pode ser cancelada pelo cliente.',
+          skipOffstage: false,
         ),
-      ),
-    ),
-  );
-  await tester.pumpAndSettle();
+        findsOneWidget,
+      );
+    });
+  });
 }
 
 class _FakeTripPackageRepository implements TripPackageRepository {
   _FakeTripPackageRepository({
     required this.booking,
-    required this.legs,
+    required this.departure,
   });
 
   final TripPackageBooking booking;
-  final List<TripPackageBookingLeg> legs;
-
-  int cancelBookingCalls = 0;
-  int cancelReturnLegCalls = 0;
+  final TripPackageDeparture departure;
 
   @override
-  Future<void> cancelBooking(String bookingId) async {
-    cancelBookingCalls += 1;
-  }
+  Stream<List<TripPackage>> watchManagementPackages() =>
+      const Stream<List<TripPackage>>.empty();
 
   @override
-  Future<void> cancelReturnLeg(String bookingId) async {
-    cancelReturnLegCalls += 1;
-  }
+  Stream<List<TripPackage>> watchActivePackages() =>
+      const Stream<List<TripPackage>>.empty();
 
   @override
-  Future<String> confirmBooking(TripPackageBookingRequest request) async {
-    return 'booking_1';
-  }
+  Stream<TripPackage?> watchPackage(String packageId) =>
+      const Stream<TripPackage?>.empty();
 
   @override
-  Future<void> savePackage(TripPackageDraft draft) async {}
+  Stream<TripPackageDeparture?> watchDeparture(String departureId) =>
+      Stream<TripPackageDeparture?>.value(departure);
 
   @override
-  Stream<List<TripPackage>> watchActivePackages() {
-    return Stream<List<TripPackage>>.value(const []);
-  }
+  Stream<List<TripPackageDeparture>> watchClientDeparturesForPackage(
+    String packageId,
+  ) => const Stream<List<TripPackageDeparture>>.empty();
 
   @override
-  Stream<TripPackageBooking?> watchBooking(String bookingId) {
-    return Stream<TripPackageBooking?>.value(booking);
-  }
+  Stream<List<TripPackageDeparture>> watchManagementDeparturesForPackage(
+    String packageId,
+  ) => const Stream<List<TripPackageDeparture>>.empty();
 
   @override
-  Stream<List<TripPackageBookingLeg>> watchBookingLegs(String bookingId) {
-    return Stream<List<TripPackageBookingLeg>>.value(legs);
-  }
+  Stream<List<TripPackageBooking>> watchClientBookings(String clientId) =>
+      const Stream<List<TripPackageBooking>>.empty();
 
   @override
-  Stream<List<TripPackageBooking>> watchClientBookings(String clientId) {
-    return Stream<List<TripPackageBooking>>.value([booking]);
-  }
+  Stream<TripPackageBooking?> watchBooking(String bookingId) =>
+      Stream<TripPackageBooking?>.value(booking);
 
   @override
-  Stream<List<TripPackage>> watchManagementPackages() {
-    return Stream<List<TripPackage>>.value(const []);
-  }
+  Future<String> savePackage(TripPackageDraft draft) async => 'package-1';
 
   @override
-  Stream<TripPackage?> watchPackage(String packageId) {
-    return Stream<TripPackage?>.value(null);
-  }
+  Future<void> archivePackage(String packageId) async {}
+
+  @override
+  Future<void> deletePackage(String packageId) async {}
+
+  @override
+  Future<void> cancelDeparture(String departureId) async {}
+
+  @override
+  Future<void> publishDepartureMeetingPoint({
+    required String departureId,
+    required String label,
+    double? latitude,
+    double? longitude,
+  }) async {}
+
+  @override
+  Future<String> confirmBooking(TripPackageBookingRequest request) async =>
+      'booking-1';
+
+  @override
+  Future<void> cancelBooking(String bookingId) async {}
 }
 
-TripPackageBooking _booking({
-  TripPackageBookingMode mode = TripPackageBookingMode.oneWay,
-  required TripPackageBookingStatus status,
+TripPackageBooking _buildBooking({
+  required DateTime cutoffAt,
 }) {
   return TripPackageBooking(
-    id: 'booking_1',
-    clientId: 'client_1',
-    packageId: 'package_1',
-    packageSnapshot: _package(),
-    pickup: const TripLocation(
-      latitude: 14.9,
-      longitude: -23.5,
-      address: 'Hotel',
+    id: 'booking-1',
+    clientId: 'client-1',
+    packageId: 'package-1',
+    departureId: 'departure-1',
+    packageSnapshot: _buildPackageSnapshot(),
+    departureSnapshot: TripPackageDepartureSnapshot(
+      departureId: 'departure-1',
+      timeZone: 'Atlantic/Cape_Verde',
+      localDayKey: '2026-04-10',
+      slotId: 'morning',
+      slotLabel: '08:00-12:00',
+      startsAt: DateTime(2026, 4, 10, 8),
+      endsAt: DateTime(2026, 4, 10, 12),
+      bookingClosesAt: cutoffAt,
+      minimumConfirmedSeatsDeadlineAt: cutoffAt,
+      reminderAt: DateTime(2026, 4, 10, 5),
+      seatsTotal: 10,
+      minimumConfirmedSeats: 4,
+      meetingPointStatus: TripPackageMeetingPointStatus.pending,
     ),
-    outboundPickupAt: DateTime.utc(2026, 6, 1, 10),
-    returnPickupAt: mode == TripPackageBookingMode.roundTrip
-        ? DateTime.utc(2026, 6, 1, 12)
-        : null,
-    mode: mode,
-    status: status,
+    seatCount: 2,
+    pricePerSeat: const Money(
+      amountMinor: 2500,
+      currency: CurrencyCode.eur,
+    ),
+    status: TripPackageBookingStatus.confirmed,
     refundStatus: TripPackageRefundStatus.none,
-    chargedAmount: const Money(amountMinor: 4200, currency: CurrencyCode.eur),
-    refundedAmount: const Money(amountMinor: 0, currency: CurrencyCode.eur),
+    chargedAmount: const Money(
+      amountMinor: 5000,
+      currency: CurrencyCode.eur,
+    ),
+    refundedAmount: const Money(
+      amountMinor: 0,
+      currency: CurrencyCode.eur,
+    ),
   );
 }
 
-TripPackageBookingLeg _leg({
-  required String id,
-  required TripPackageLegType legType,
-  required TripPackageLegStatus status,
+TripPackageDeparture _buildDeparture({
+  required String? meetingPointLabel,
+  required TripPackageMeetingPointStatus meetingPointStatus,
 }) {
-  return TripPackageBookingLeg(
-    id: id,
-    legType: legType,
-    status: status,
-    pickupAt: DateTime.utc(
-      2026,
-      6,
-      1,
-      legType == TripPackageLegType.outbound ? 10 : 12,
-    ),
-    pickup: TripLocation(
-      latitude: legType == TripPackageLegType.outbound ? 14.9 : 14.91,
-      longitude: legType == TripPackageLegType.outbound ? -23.5 : -23.52,
-      address: legType == TripPackageLegType.outbound
-          ? 'Hotel'
-          : 'Praia central',
-    ),
-    dropoff: TripLocation(
-      latitude: legType == TripPackageLegType.outbound ? 14.91 : 14.9,
-      longitude: legType == TripPackageLegType.outbound ? -23.52 : -23.5,
-      address: legType == TripPackageLegType.outbound
-          ? 'Praia central'
-          : 'Hotel',
-    ),
-    transportType: const TripTransportType(id: 'standard', name: 'Standard'),
-    assignedDriverId: 'driver_1',
-    vehicleId: 'vehicle_1',
-    activationAt: DateTime.utc(
-      2026,
-      6,
-      1,
-      legType == TripPackageLegType.outbound ? 9 : 11,
-      45,
-    ),
+  return TripPackageDeparture(
+    id: 'departure-1',
+    packageId: 'package-1',
+    templateSnapshotVersion: 3,
+    templateSnapshot: _buildPackageSnapshot(),
+    timeZone: 'Atlantic/Cape_Verde',
+    localDayKey: '2026-04-10',
+    slotId: 'morning',
+    slotLabel: '08:00-12:00',
+    startsAt: DateTime(2026, 4, 10, 8),
+    endsAt: DateTime(2026, 4, 10, 12),
+    bookingClosesAt: DateTime(2026, 4, 9, 8),
+    minimumConfirmedSeatsDeadlineAt: DateTime(2026, 4, 9, 8),
+    reminderAt: DateTime(2026, 4, 10, 5),
+    status: TripPackageDepartureStatus.scheduled,
+    seatsTotal: 10,
+    seatsBooked: 4,
+    seatsRemaining: 6,
+    minimumConfirmedSeats: 4,
+    meetingPointStatus: meetingPointStatus,
+    meetingPoint: meetingPointLabel == null
+        ? null
+        : TripPackageMeetingPoint(
+            label: meetingPointLabel,
+            location: const TripLocation(
+              latitude: 15.276,
+              longitude: -23.752,
+              address: 'Tarrafal',
+            ),
+          ),
+    cancellation: const TripPackageCancellation(reasonCode: 'none'),
   );
 }
 
-TripPackage _package() {
-  return const TripPackage(
-    id: 'package_1',
-    name: 'Pacote Praia',
-    description: 'Ida e volta para a praia.',
-    photoUrl: 'https://example.com/package.jpg',
-    destination: TripLocation(
-      latitude: 14.91,
-      longitude: -23.52,
-      address: 'Praia central',
-    ),
-    transportType: TripTransportType(id: 'standard', name: 'Standard'),
-    oneWayPrice: Money(amountMinor: 2500, currency: CurrencyCode.eur),
-    roundTripPrice: Money(amountMinor: 4200, currency: CurrencyCode.eur),
-    isActive: true,
-    minimumLeadTimeMinutes: 15,
-    minimumReturnGapMinutes: 30,
-    activationLeadTimeMinutes: 15,
-    snapshotVersion: 1,
-    checkoutCopy: 'Reserva imediata com preço fixo.',
+TripPackageSnapshot _buildPackageSnapshot() {
+  return const TripPackageSnapshot(
+    packageId: 'package-1',
+    snapshotVersion: 3,
+    name: 'Tarrafal',
+    photoUrl: 'https://example.com/tarrafal.jpg',
+    destinationLabel: 'Tarrafal',
+    description: 'Praia e lazer.',
+    experience: 'Relaxamento na praia.',
+    activities: 'Banhos de mar.',
+    includesText: 'Transporte.',
+    excludesText: 'Alimentacao.',
+    recommendationsText: 'Levar toalha.',
+    bookingAdvice: 'Reservar cedo.',
+    timeZone: 'Atlantic/Cape_Verde',
+    operatingWeekdays: <TripPackageWeekday>[
+      TripPackageWeekday.saturday,
+      TripPackageWeekday.sunday,
+    ],
+    slotDefinitions: <TripPackageSlotDefinition>[
+      TripPackageSlotDefinition(
+        slotId: 'morning',
+        label: '08:00-12:00',
+        startMinutesLocal: 480,
+        endMinutesLocal: 720,
+      ),
+    ],
+    pricePerSeat: Money(amountMinor: 2500, currency: CurrencyCode.eur),
+    defaultSeatsTotal: 10,
+    defaultMinimumConfirmedSeats: 4,
+    minimumConfirmedSeatsDeadlineOffsetMinutes: 1440,
+    defaultReminderOffsetMinutes: 180,
+    meetingPointMode: TripPackageMeetingPointMode.definedLater,
   );
 }

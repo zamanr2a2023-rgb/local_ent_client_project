@@ -35,6 +35,7 @@ class AdminTransportTypeActionController
   final CreateAdminTransportType _createTransportType;
   final UpdateAdminTransportType _updateTransportType;
   AdminTransportTypeUpdate? _lastUpdateRequest;
+  static final RegExp _transportTypeIdPattern = RegExp(r'^[a-z0-9_]+$');
 
   Future<bool> createType({
     required String id,
@@ -54,6 +55,7 @@ class AdminTransportTypeActionController
       currency: CurrencyCode.eur,
     );
     if (normalizedId.isEmpty ||
+        !_transportTypeIdPattern.hasMatch(normalizedId) ||
         normalizedId.length > 40 ||
         normalizedName.isEmpty ||
         normalizedName.length < 2 ||

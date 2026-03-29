@@ -1,5 +1,7 @@
 # ADR 0036: Package Bookings sobre o Core Partilhado de Reservations
 
+> SUPERSEDED by `docs/adr/0040-shared-departure-trip-packages.md`
+
 ## Contexto
 - O produto precisava de vender pacotes pré-pagos com preço fixo, destino fixo e possibilidade de ida ou ida e volta.
 - O agregado `Trip` já tinha um state machine operacional fechado para pedido imediato e ativação de reservas.

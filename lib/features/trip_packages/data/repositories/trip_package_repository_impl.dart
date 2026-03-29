@@ -9,8 +9,8 @@ import '../../../../core/data/media/image_compression_service.dart';
 import '../../../../core/data/media/media_file_extension.dart';
 import '../../domain/entities/trip_package.dart';
 import '../../domain/entities/trip_package_booking.dart';
-import '../../domain/entities/trip_package_booking_leg.dart';
 import '../../domain/entities/trip_package_booking_request.dart';
+import '../../domain/entities/trip_package_departure.dart';
 import '../../domain/entities/trip_package_draft.dart';
 import '../../domain/repositories/trip_package_repository.dart';
 import '../mappers/trip_package_booking_firestore_mapper.dart';
@@ -22,14 +22,12 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
     required FunctionsService functionsService,
     required FirebaseStorageService storageService,
     required ImageCompressionService compressionService,
-    required String? Function() getCurrentUserId,
     required TripPackageFirestoreMapper packageMapper,
     required TripPackageBookingFirestoreMapper bookingMapper,
   }) : _firestoreService = firestoreService,
        _functionsService = functionsService,
        _storageService = storageService,
        _compressionService = compressionService,
-       _getCurrentUserId = getCurrentUserId,
        _packageMapper = packageMapper,
        _bookingMapper = bookingMapper;
 
@@ -37,7 +35,6 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
   final FunctionsService _functionsService;
   final FirebaseStorageService _storageService;
   final ImageCompressionService _compressionService;
-  final String? Function() _getCurrentUserId;
   final TripPackageFirestoreMapper _packageMapper;
   final TripPackageBookingFirestoreMapper _bookingMapper;
 
@@ -55,8 +52,10 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
   Stream<List<TripPackage>> watchActivePackages() {
     return _firestoreService.streamCollection(
       path: 'tripPackages',
-      queryBuilder: (collection) =>
-          collection.where('isActive', isEqualTo: true).orderBy('name'),
+      queryBuilder: (collection) => collection
+          .where('isActive', isEqualTo: true)
+          .where('archivedAt', isNull: true)
+          .orderBy('name'),
       fromFirestore: (json, id) => _packageMapper.fromJson(json, id: id),
     );
   }
@@ -66,6 +65,42 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
     return _firestoreService.streamDocument(
       path: 'tripPackages/$packageId',
       fromFirestore: (json) => _packageMapper.fromJson(json, id: packageId),
+    );
+  }
+
+  @override
+  Stream<TripPackageDeparture?> watchDeparture(String departureId) {
+    return _firestoreService.streamDocument(
+      path: 'tripPackageDepartures/$departureId',
+      fromFirestore: (json) =>
+          _packageMapper.fromDepartureJson(json, id: departureId),
+    );
+  }
+
+  @override
+  Stream<List<TripPackageDeparture>> watchClientDeparturesForPackage(
+    String packageId,
+  ) {
+    return _streamDeparturesForPackage(packageId);
+  }
+
+  @override
+  Stream<List<TripPackageDeparture>> watchManagementDeparturesForPackage(
+    String packageId,
+  ) {
+    return _streamDeparturesForPackage(packageId);
+  }
+
+  Stream<List<TripPackageDeparture>> _streamDeparturesForPackage(
+    String packageId,
+  ) {
+    return _firestoreService.streamCollection(
+      path: 'tripPackageDepartures',
+      queryBuilder: (collection) => collection
+          .where('packageId', isEqualTo: packageId)
+          .orderBy('startsAt'),
+      fromFirestore: (json, id) =>
+          _packageMapper.fromDepartureJson(json, id: id),
     );
   }
 
@@ -90,27 +125,11 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
   }
 
   @override
-  Stream<List<TripPackageBookingLeg>> watchBookingLegs(String bookingId) {
-    return _firestoreService.streamCollection(
-      path: 'tripPackageBookings/$bookingId/legs',
-      queryBuilder: (collection) => collection.orderBy('pickupAt'),
-      fromFirestore: (json, id) => _bookingMapper.fromLegJson(json, id: id),
-    );
-  }
-
-  @override
-  Future<void> savePackage(TripPackageDraft draft) async {
-    final actorId = draft.actorId.trim();
-    final currentActorId = _getCurrentUserId()?.trim() ?? actorId;
-    final draftId = draft.id?.trim();
-    final packageId = draftId?.isNotEmpty ?? false
-        ? draftId!
+  Future<String> savePackage(TripPackageDraft draft) async {
+    final packageId = (draft.id?.trim().isNotEmpty ?? false)
+        ? draft.id!.trim()
         : FirebaseFirestore.instance.collection('tripPackages').doc().id;
-    developer.log(
-      'A guardar pacote $packageId.',
-      name: 'TripPackageRepositoryImpl',
-    );
-    String? photoUrl = draft.photoUrl?.trim();
+    var photoUrl = draft.photoUrl.trim();
     if (draft.photoBytes != null && draft.photoContentType != null) {
       final compressed = await _compressionService.compress(
         bytes: draft.photoBytes!,
@@ -123,33 +142,88 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
         contentType: compressed.contentType,
       );
     }
+    if (photoUrl.isEmpty) {
+      throw StateError('A fotografia do pacote é obrigatória.');
+    }
+
     final package = TripPackage(
       id: packageId,
       name: draft.name,
+      photoUrl: photoUrl,
+      destinationLabel: draft.destinationLabel,
       description: draft.description,
-      photoUrl: photoUrl ?? '',
-      destination: draft.destination,
-      transportType: draft.transportType,
-      oneWayPrice: draft.oneWayPrice,
-      roundTripPrice: draft.roundTripPrice,
+      experience: draft.experience,
+      activities: draft.activities,
+      includesText: draft.includesText,
+      excludesText: draft.excludesText,
+      recommendationsText: draft.recommendationsText,
+      bookingAdvice: draft.bookingAdvice,
+      timeZone: draft.timeZone,
+      operatingWeekdays: draft.operatingWeekdays,
+      slotDefinitions: draft.slotDefinitions,
+      pricePerSeat: draft.pricePerSeat,
+      defaultSeatsTotal: draft.defaultSeatsTotal,
+      defaultMinimumConfirmedSeats: draft.defaultMinimumConfirmedSeats,
+      minimumConfirmedSeatsDeadlineOffsetMinutes:
+          draft.minimumConfirmedSeatsDeadlineOffsetMinutes,
+      defaultReminderOffsetMinutes: draft.defaultReminderOffsetMinutes,
+      meetingPointMode: draft.meetingPointMode,
+      fixedMeetingPoint: draft.fixedMeetingPoint,
       isActive: draft.isActive,
-      minimumLeadTimeMinutes: draft.minimumLeadTimeMinutes,
-      minimumReturnGapMinutes: draft.minimumReturnGapMinutes,
-      activationLeadTimeMinutes: draft.activationLeadTimeMinutes,
       snapshotVersion: draft.id == null ? 1 : (draft.snapshotVersion ?? 0) + 1,
-      checkoutCopy: draft.checkoutCopy,
+      archivedAt: draft.archivedAt,
     );
-    if (draft.id == null) {
-      await _firestoreService.setDocument<Map<String, dynamic>>(
-        path: 'tripPackages/$packageId',
-        value: _packageMapper.toJson(package, actorId: currentActorId),
-        toFirestore: (value) => value,
-      );
-      return;
-    }
-    await _firestoreService.updateDocument(
-      path: 'tripPackages/$packageId',
-      data: _packageMapper.toUpdateJson(package, actorId: currentActorId),
+    developer.log(
+      'A guardar template de pacote $packageId.',
+      name: 'TripPackageRepositoryImpl',
+    );
+    final payload = await _functionsService.call<Map<String, dynamic>>(
+      name: 'saveTripPackageTemplate',
+      parameters: _packageMapper.toCallablePayload(value: package),
+    );
+    final returnedPackageId = (payload?['packageId'] as String? ?? '').trim();
+    return returnedPackageId.isEmpty ? packageId : returnedPackageId;
+  }
+
+  @override
+  Future<void> archivePackage(String packageId) {
+    return _functionsService.call<void>(
+      name: 'archiveTripPackageTemplate',
+      parameters: <String, dynamic>{'packageId': packageId},
+    );
+  }
+
+  @override
+  Future<void> deletePackage(String packageId) {
+    return _functionsService.call<void>(
+      name: 'deleteTripPackageTemplate',
+      parameters: <String, dynamic>{'packageId': packageId},
+    );
+  }
+
+  @override
+  Future<void> cancelDeparture(String departureId) {
+    return _functionsService.call<void>(
+      name: 'cancelTripPackageDeparture',
+      parameters: <String, dynamic>{'departureId': departureId},
+    );
+  }
+
+  @override
+  Future<void> publishDepartureMeetingPoint({
+    required String departureId,
+    required String label,
+    double? latitude,
+    double? longitude,
+  }) {
+    return _functionsService.call<void>(
+      name: 'publishTripPackageDepartureMeetingPoint',
+      parameters: <String, dynamic>{
+        'departureId': departureId,
+        'label': label,
+        if (latitude != null) 'latitude': latitude,
+        if (longitude != null) 'longitude': longitude,
+      },
     );
   }
 
@@ -159,17 +233,9 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
       name: 'confirmTripPackageBooking',
       parameters: <String, dynamic>{
         'packageId': request.packageId,
-        'pickup': <String, dynamic>{
-          'latitude': request.pickup.latitude,
-          'longitude': request.pickup.longitude,
-          'address': request.pickup.address,
-        },
-        'outboundPickupAt': request.outboundPickupAt.toIso8601String(),
-        'mode': request.mode == TripPackageBookingMode.roundTrip
-            ? 'roundTrip'
-            : 'oneWay',
-        if (request.returnPickupAt != null)
-          'returnPickupAt': request.returnPickupAt!.toIso8601String(),
+        'departureId': request.departureId,
+        'seatCount': request.seatCount,
+        'idempotencyKey': request.idempotencyKey,
       },
     );
     final bookingId = (payload?['bookingId'] as String? ?? '').trim();
@@ -183,14 +249,6 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
   Future<void> cancelBooking(String bookingId) {
     return _functionsService.call<void>(
       name: 'cancelTripPackageBooking',
-      parameters: <String, dynamic>{'bookingId': bookingId},
-    );
-  }
-
-  @override
-  Future<void> cancelReturnLeg(String bookingId) {
-    return _functionsService.call<void>(
-      name: 'cancelTripPackageReturnLeg',
       parameters: <String, dynamic>{'bookingId': bookingId},
     );
   }
