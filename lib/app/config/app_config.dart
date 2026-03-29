@@ -86,7 +86,7 @@ class AppConfig {
       host: host,
     );
     return AppConfig(
-      enableAppCheck: false,
+      enableAppCheck: true,
       enableMessaging: false,
       enableTelemetry: false,
       enableDisplayCurrencyInitialization: false,

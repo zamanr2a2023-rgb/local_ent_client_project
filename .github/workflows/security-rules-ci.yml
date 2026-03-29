@@ -36,6 +36,12 @@ jobs:
           cache: npm
           cache-dependency-path: rules-test/package-lock.json
 
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
       - name: Install rules test dependencies
         run: npm ci
         working-directory: rules-test

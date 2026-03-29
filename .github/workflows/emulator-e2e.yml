@@ -30,7 +30,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
           cache: gradle
 
       - name: Setup Flutter
@@ -53,13 +53,18 @@ jobs:
 
       - name: Run emulator-backed Flutter E2E suite
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          APP_CHECK_DEBUG_TOKEN_FROM_CI: ${{ secrets.APP_CHECK_DEBUG_TOKEN_FROM_CI }}
         with:
           api-level: 35
           arch: x86_64
           profile: pixel_7
           script: |
+            test -n "$APP_CHECK_DEBUG_TOKEN_FROM_CI" || (echo "APP_CHECK_DEBUG_TOKEN_FROM_CI secret is required" && exit 1)
+            test -f integration_test/emulator/baseline/firebase-export-metadata.json || (echo "Emulator baseline export is required" && exit 1)
             firebase emulators:exec \
               --project demo-local-transport \
               --config firebase.json \
+              --import=integration_test/emulator/baseline \
               --only auth,firestore,database,functions,storage \
-              "flutter test integration_test/emulator -d emulator-5554"
+              "flutter test integration_test/emulator -d emulator-5554 --flavor dev --dart-define=APP_FLAVOR=dev"

@@ -11,16 +11,25 @@ class FirebaseAppInitializer {
   Future<void> initialize({AppConfig? appConfig}) async {
     final resolvedAppConfig = appConfig;
     final options = _resolveOptions(resolvedAppConfig);
+    final shouldRecreateDefaultApp =
+        resolvedAppConfig?.useFirebaseEmulators ?? false;
     debugPrint(
       'FirebaseAppInitializer: a iniciar para ${EnvironmentConfig.flavorName} '
       '(${options.projectId}).',
     );
+    FirebaseApp? existingApp;
     try {
-      final existingApp = Firebase.app();
-      debugPrint(
-        'FirebaseAppInitializer: app Firebase existente (${existingApp.name}); a usar.',
-      );
-      return;
+      existingApp = Firebase.app();
+      final existingProjectId = existingApp.options.projectId;
+      if (shouldRecreateDefaultApp && existingProjectId != options.projectId) {
+        debugPrint(
+          'FirebaseAppInitializer: app Firebase existente '
+          '($existingProjectId) difere do projeto do emulador '
+          '(${options.projectId}); a recriar app por omissão.',
+        );
+        await existingApp.delete();
+        existingApp = null;
+      }
     } on FirebaseException catch (error) {
       if (error.code != 'no-app') {
         debugPrint(
@@ -29,12 +38,14 @@ class FirebaseAppInitializer {
         rethrow;
       }
     }
-    if (Firebase.apps.isNotEmpty) {
+
+    if (existingApp != null) {
       debugPrint(
-        'FirebaseAppInitializer: instância Firebase já inicializada; a ignorar.',
+        'FirebaseAppInitializer: app Firebase existente (${existingApp.name}); a usar.',
       );
       return;
     }
+
     try {
       await Firebase.initializeApp(
         options: options,
@@ -42,8 +53,26 @@ class FirebaseAppInitializer {
       debugPrint('FirebaseAppInitializer: inicialização concluída.');
     } on FirebaseException catch (error) {
       if (error.code == 'duplicate-app') {
+        final duplicateApp = Firebase.app();
+        final duplicateProjectId = duplicateApp.options.projectId;
+        if (shouldRecreateDefaultApp &&
+            duplicateProjectId != options.projectId) {
+          debugPrint(
+            'FirebaseAppInitializer: app Firebase duplicada '
+            '($duplicateProjectId) difere do projeto do emulador '
+            '(${options.projectId}); a recriar app por omissão.',
+          );
+          await duplicateApp.delete();
+          await Firebase.initializeApp(options: options);
+          debugPrint(
+            'FirebaseAppInitializer: app Firebase recriada para '
+            '${options.projectId}.',
+          );
+          return;
+        }
         debugPrint(
-          'FirebaseAppInitializer: app Firebase já criada pelo Android; a continuar.',
+          'FirebaseAppInitializer: app Firebase já criada '
+          '($duplicateProjectId); a continuar.',
         );
         return;
       }

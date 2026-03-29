@@ -71,6 +71,8 @@ android {
         if (googleMapsApiKeyDev.isBlank()) googleMapsApiKeyFallback else googleMapsApiKeyDev
     val googleMapsApiKeyProdResolved =
         if (googleMapsApiKeyProd.isBlank()) googleMapsApiKeyFallback else googleMapsApiKeyProd
+    val firebaseAppCheckDebugSecret: String =
+        System.getenv("APP_CHECK_DEBUG_TOKEN_FROM_CI") ?: ""
 
     val keyProperties: Properties = Properties().apply {
         val keyPropertiesFile = rootProject.file("key.properties")
@@ -137,6 +139,8 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         resValue("string", "google_maps_api_key", googleMapsApiKeyFallback)
+        testInstrumentationRunnerArguments["firebaseAppCheckDebugSecret"] =
+            firebaseAppCheckDebugSecret
     }
 
     flavorDimensions += "environment"
