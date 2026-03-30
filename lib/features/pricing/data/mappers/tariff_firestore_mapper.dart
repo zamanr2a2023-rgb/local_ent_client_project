@@ -28,7 +28,9 @@ class TariffFirestoreMapper {
         : Money.fromJson(json['perKm'], fieldName: 'perKm');
     return Tariff(
       id: id,
-      base: Money.fromJson(json['base'], fieldName: 'base'),
+      baseByTransportType: _mapBaseByTransportType(
+        json['baseByTransportType'],
+      ),
       perKm: perKm,
       perWaitMinute: Money.fromJson(
         json['perWaitMinute'],
@@ -45,7 +47,9 @@ class TariffFirestoreMapper {
   Map<String, dynamic> toCreateJson(Tariff tariff) {
     final distanceTiers = tariff.resolvedDistanceTiers;
     return {
-      'base': tariff.base.toJson(),
+      'baseByTransportType': _baseByTransportTypeToJson(
+        tariff.normalizedBaseByTransportType,
+      ),
       'perKm': distanceTiers.first.perKm.toJson(),
       'perWaitMinute': tariff.perWaitMinute.toJson(),
       'distanceTiers': _distanceTiersToJson(distanceTiers),
@@ -59,7 +63,9 @@ class TariffFirestoreMapper {
   Map<String, dynamic> toUpdateJson(Tariff tariff) {
     final distanceTiers = tariff.resolvedDistanceTiers;
     return {
-      'base': tariff.base.toJson(),
+      'baseByTransportType': _baseByTransportTypeToJson(
+        tariff.normalizedBaseByTransportType,
+      ),
       'perKm': distanceTiers.first.perKm.toJson(),
       'perWaitMinute': tariff.perWaitMinute.toJson(),
       'distanceTiers': _distanceTiersToJson(distanceTiers),
@@ -69,6 +75,64 @@ class TariffFirestoreMapper {
         'createdAt': Timestamp.fromDate(tariff.createdAt!),
       'updatedAt': FieldValue.serverTimestamp(),
     };
+  }
+
+  Map<String, dynamic> toCallableJson(Tariff tariff) {
+    final distanceTiers = tariff.resolvedDistanceTiers;
+    return {
+      'id': tariff.id,
+      'baseByTransportType': _baseByTransportTypeToJson(
+        tariff.normalizedBaseByTransportType,
+      ),
+      'perKm': distanceTiers.first.perKm.toJson(),
+      'perWaitMinute': tariff.perWaitMinute.toJson(),
+      'distanceTiers': _distanceTiersToJson(distanceTiers),
+      'penaltyFees': _penaltyFeesToJson(tariff.penaltyFees),
+      'multiplierRules': _multiplierRulesToJson(tariff.multiplierRules),
+    };
+  }
+
+  Map<String, Money> _mapBaseByTransportType(Object? value) {
+    if (value is! Map) {
+      throw ArgumentError.value(
+        value,
+        'baseByTransportType',
+        'Mapa baseByTransportType inválido.',
+      );
+    }
+    final entries =
+        value.entries
+            .where((entry) => entry.key != null)
+            .map(
+              (entry) => MapEntry(
+                entry.key.toString().trim(),
+                Money.fromJson(
+                  entry.value,
+                  fieldName: 'baseByTransportType.${entry.key}',
+                ),
+              ),
+            )
+            .where((entry) => entry.key.isNotEmpty)
+            .toList(growable: false)
+          ..sort((left, right) => left.key.compareTo(right.key));
+    if (entries.isEmpty) {
+      throw ArgumentError.value(
+        value,
+        'baseByTransportType',
+        'Mapa baseByTransportType vazio.',
+      );
+    }
+    return Map<String, Money>.fromEntries(entries);
+  }
+
+  Map<String, dynamic> _baseByTransportTypeToJson(
+    Map<String, Money> baseFares,
+  ) {
+    return Map<String, dynamic>.fromEntries(
+      baseFares.entries.map(
+        (entry) => MapEntry(entry.key, entry.value.toJson()),
+      ),
+    );
   }
 
   TariffPenaltyFees _mapPenaltyFees(Object? value) {

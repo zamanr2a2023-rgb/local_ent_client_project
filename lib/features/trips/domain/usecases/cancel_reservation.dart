@@ -12,14 +12,20 @@ class CancelReservation {
   Future<Reservation> call(Reservation reservation) async {
     final updated = Reservation(
       id: reservation.id,
+      source: reservation.source,
       clientId: reservation.clientId,
+      assignedDriverId: reservation.assignedDriverId,
       scheduledAt: reservation.scheduledAt,
       status: ReservationStatus.cancelled,
       pickup: reservation.pickup,
       destination: reservation.destination,
       transportType: reservation.transportType,
-      assignedDriverId: reservation.assignedDriverId,
-      recurrence: reservation.recurrence,
+      createdByUserId: reservation.createdByUserId,
+      createdByRole: reservation.createdByRole,
+      vehicleId: reservation.vehicleId,
+      packageId: reservation.packageId,
+      packageBookingId: reservation.packageBookingId,
+      packageLegType: reservation.packageLegType,
       createdAt: reservation.createdAt,
       updatedAt: reservation.updatedAt,
     );

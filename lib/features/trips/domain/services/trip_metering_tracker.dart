@@ -212,11 +212,7 @@ class TripMeteringTracker {
         );
       }
     }
-    _activeMultiplierId ??=
-        trip.pricingSnapshot.appliedMultiplierId ??
-        (trip.pricingSnapshot.multipliers.containsKey(trip.transportType.id)
-            ? trip.transportType.id
-            : null);
+    _activeMultiplierId ??= trip.pricingSnapshot.appliedMultiplierId;
   }
 
   void _ensureTicking() {
@@ -535,9 +531,6 @@ class TripMeteringTracker {
     if (applied != null && applied.isNotEmpty) {
       return applied;
     }
-    if (trip.pricingSnapshot.multipliers.containsKey(trip.transportType.id)) {
-      return trip.transportType.id;
-    }
     return null;
   }
 
@@ -554,8 +547,7 @@ class TripMeteringTracker {
       tiers: pricing.resolvedDistanceTiers,
     );
     final perWaitMin = pricing.perWaitMinuteMinor * totalWaitMinutes;
-    final multiplier =
-        pricing.appliedMultiplierId != null || pricing.appliedMultiplier != 1.0
+    final multiplier = pricing.appliedMultiplier > 0
         ? pricing.appliedMultiplier
         : (_activeMultiplierId == null
               ? 1.0

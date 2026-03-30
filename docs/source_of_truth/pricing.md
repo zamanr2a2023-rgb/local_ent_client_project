@@ -27,7 +27,9 @@
 - Fallback operacional: sem FX válido para `CVE`/`USD`, a renderização usa EUR.
 
 ## Entidades e snapshots
-- `Tariff` usa `Money` em `base`, `perKm` e `perWaitMinute`.
+- `Tariff` usa `Money` em `baseByTransportType`, `perKm` e `perWaitMinute`.
+- `Tariff.baseByTransportType` é um mapa `{transportTypeId -> Money}` persistido em `tariffs/admin_default` e espelhado para `tariffs/public_default`.
+- Esta modelação é uma decisão explícita de produto: o tipo de transporte deixou de multiplicar a tarifa inteira e passou a selecionar apenas a tarifa base.
 - `Tariff.distanceTiers` define faixas de distância (`startMetersInclusive`, `endMetersExclusive?`, `perKm`).
 - Semântica canónica das faixas:
   - início inclusivo;
@@ -39,7 +41,7 @@
 - `balance_adjustments.delta` é `Money` nos débitos/créditos.
 
 ## Regras de cálculo
-- Estimativa no app usa tarifa base + distância + multiplicador.
+- Estimativa no app usa tarifa base do tipo de transporte selecionado + distância + multiplicador dinâmico.
 - Valor final é calculado no backend no fecho (`finalizeTripPayment`) com metering real.
 - Momento canónico de pricing lock:
   - viagem imediata: `requestedAt` / criação do pedido;
@@ -51,7 +53,8 @@
 - `tripDuration` / `elapsedTime` / timestamps mantêm-se operacionais e não entram no cálculo monetário normal.
 - Única componente temporal monetária da viagem principal: `waitCharge`.
 - Fórmula autoritativa da viagem principal:
-  - `combinedMultiplier = transportMultiplier × timeRangeMultiplier × holidayMultiplier`
+  - `baseFare = tariff.baseByTransportType[selectedTransportTypeId]`
+  - `combinedMultiplier = timeRangeMultiplier × holidayMultiplier`
   - multiplicadores ausentes usam fator `1.0`
   - `preMultiplierSubtotal = baseFare + distanceCharge + waitCharge`
   - `subtotal = roundHalfUp(preMultiplierSubtotal * combinedMultiplier)`
@@ -74,7 +77,7 @@
   - `subtotalMinor`
   - `multiplier`
   - `multiplierId`
-  - `transportMultiplier`
+  - `transportTypeId`
   - `timeRangeRuleId`
   - `timeRangeMultiplier`
   - `holidayRuleId`
@@ -89,7 +92,7 @@
   - `subtotal = base + distance + wait`
   - `total = ceil(subtotal * combinedMultiplier)`
   - `multiplierCharge = total - subtotal`
-- Multiplicadores aplicáveis no tarifário: `time_range`, `holiday` e o multiplicador base do transporte.
+- Multiplicadores aplicáveis no tarifário: `time_range` e `holiday`.
 - Para `Tariff.multiplierRules` do tipo `time_range`:
   - suporta `1..5` períodos;
   - períodos não se podem sobrepor;
@@ -99,23 +102,25 @@
 - Para `Tariff.multiplierRules` do tipo `holiday`:
   - define datas locais explícitas (`YYYY-MM-DD`);
   - não usa `timeRange`;
-  - acumula com `time_range` e com o multiplicador do transporte quando existir match no mesmo lock.
+  - acumula com `time_range` quando existir match no mesmo lock.
 - Precisão dos multiplicadores:
   - o domínio usa representação decimal determinística / fixed-point;
   - `double` não é fonte canónica de cálculo;
   - o produto dos fatores não é arredondado passo a passo;
   - a eventual limitação de casas decimais no formulário administrativo é apenas restrição temporária de UI, não contrato estrutural do domínio.
-- `TripPricingSnapshot` v2 persiste:
+- `TripPricingSnapshot` v3 persiste:
   - `pricingSchemaVersion`
   - `appliedMultiplier`
   - `appliedMultiplierId`
   - `pricingScheduleId`
   - `specialDayId`
-  - `transportMultiplier`
+  - `resolvedBaseTransportTypeId`
+  - `resolvedBaseSource = "tariff.baseByTransportType"`
   - `timeRangeMultiplier`
   - `holidayMultiplier`
   - `evaluationTimestamp`
   - `evaluationTimeZone`
+- Snapshots históricos v2 podem continuar a transportar `transportMultiplier`, mas esse campo é legado e não é escrito em novos locks.
 - O contrato ativo do tarifário não suporta multiplicador semanal nem campo dedicado de dias da semana.
 - Descontos do cliente são aplicados no backend durante a cobrança final.
 - Desconto temporal dedicado ao tempo de movimento não faz parte do contrato ativo.
@@ -135,7 +140,7 @@
 - No módulo de tarifários não existe FX: a edição exige moeda única e consistente em todo o `Tariff`.
 - Payload monetário inválido em paths críticos falha sem fallback legado.
 - Leitura com schema inválido falha de forma explícita (sem fallback de normalização) na camada base de repositório/validação.
-- Exceção operacional: a resolução do tarifário corrente para Trip Preview/pedido imediato usa fallback estático de emergência quando `tariffs/public_default` está ausente ou ilegível, sempre com log crítico para correção dos dados.
+- Ausência de `tariffs/public_default` ou de `baseByTransportType[selectedTransportTypeId]` falha de forma explícita; não existe fallback monetário em runtime ativo.
 - Timestamps de Firestore em leitura são estritos (`Timestamp`/`DateTime`), sem parsing de string.
 - Formatação monetária é feita no edge (`CurrencyFormatter`), não no value object.
 

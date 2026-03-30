@@ -2,8 +2,9 @@ import 'dart:developer' as developer;
 
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/presentation/validators/app_validators.dart';
 
+import '../../../../core/domain/value_objects/money.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
 import '../../domain/entities/admin_transport_type_draft.dart';
 import '../../domain/entities/admin_transport_type_update.dart';
 import '../../application/providers/admin_transport_type_domain_providers.dart';
@@ -34,12 +35,13 @@ class AdminTransportTypeActionController
   final CreateAdminTransportType _createTransportType;
   final UpdateAdminTransportType _updateTransportType;
   AdminTransportTypeUpdate? _lastUpdateRequest;
+  static final RegExp _transportTypeIdPattern = RegExp(r'^[a-z0-9_]+$');
 
   Future<bool> createType({
     required String id,
     required String name,
     required String description,
-    required String multiplierText,
+    required String initialBaseFareText,
   }) async {
     developer.log(
       'Pedido para criar tipo de transporte.',
@@ -47,22 +49,19 @@ class AdminTransportTypeActionController
     );
     final normalizedId = id.trim();
     final normalizedName = name.trim();
-    final normalizedMultiplier = AppValidators.normalizeDecimalInput(
-      multiplierText.trim(),
-    );
-    final multiplier = normalizedMultiplier == null
-        ? null
-        : double.tryParse(normalizedMultiplier);
     final normalizedDescription = description.trim();
+    final initialBaseFareMinor = AppValidators.parseMoneyToMinor(
+      raw: initialBaseFareText.trim(),
+      currency: CurrencyCode.eur,
+    );
     if (normalizedId.isEmpty ||
+        !_transportTypeIdPattern.hasMatch(normalizedId) ||
         normalizedId.length > 40 ||
         normalizedName.isEmpty ||
         normalizedName.length < 2 ||
         normalizedName.length > 120 ||
         normalizedDescription.length > 500 ||
-        multiplier == null ||
-        multiplier < 0.5 ||
-        multiplier > 10) {
+        initialBaseFareMinor == null) {
       state = state.copyWith(
         status: AdminTransportTypeActionStatus.error,
         error: AdminTransportTypeActionError.missingFields,
@@ -83,7 +82,10 @@ class AdminTransportTypeActionController
           id: normalizedId,
           name: normalizedName,
           description: normalizedDescription,
-          multiplier: multiplier,
+          initialBaseFare: Money(
+            amountMinor: initialBaseFareMinor,
+            currency: CurrencyCode.eur,
+          ),
         ),
       );
       state = state.copyWith(
@@ -115,7 +117,6 @@ class AdminTransportTypeActionController
     required String id,
     required String name,
     required String description,
-    required String multiplierText,
   }) async {
     developer.log(
       'Pedido para atualizar tipo de transporte.',
@@ -123,22 +124,13 @@ class AdminTransportTypeActionController
     );
     final normalizedId = id.trim();
     final normalizedName = name.trim();
-    final normalizedMultiplier = AppValidators.normalizeDecimalInput(
-      multiplierText.trim(),
-    );
-    final multiplier = normalizedMultiplier == null
-        ? null
-        : double.tryParse(normalizedMultiplier);
     final normalizedDescription = description.trim();
     if (normalizedId.isEmpty ||
         normalizedId.length > 40 ||
         normalizedName.isEmpty ||
         normalizedName.length < 2 ||
         normalizedName.length > 120 ||
-        normalizedDescription.length > 500 ||
-        multiplier == null ||
-        multiplier < 0.5 ||
-        multiplier > 10) {
+        normalizedDescription.length > 500) {
       developer.log(
         'Campos obrigatórios em falta ao atualizar tipo de transporte.',
         name: 'AdminTransportTypeActionController',
@@ -156,7 +148,6 @@ class AdminTransportTypeActionController
       id: normalizedId,
       name: normalizedName,
       description: normalizedDescription,
-      multiplier: multiplier,
     );
     _lastUpdateRequest = update;
     state = state.copyWith(
@@ -233,7 +224,6 @@ class AdminTransportTypeActionController
       id: update.id,
       name: update.name,
       description: update.description,
-      multiplierText: update.multiplier.toStringAsFixed(2),
     );
   }
 

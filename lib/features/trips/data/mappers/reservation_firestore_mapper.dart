@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/reservation.dart';
-import '../../domain/entities/reservation_recurrence_metadata.dart';
+import '../../domain/entities/reservation_source.dart';
 import '../../domain/entities/reservation_status.dart';
 import '../../domain/entities/trip_location.dart';
 import '../../domain/entities/trip_transport_type.dart';
@@ -12,14 +12,22 @@ class ReservationFirestoreMapper {
   Reservation fromJson(Map<String, dynamic> json, {required String id}) {
     return Reservation(
       id: id,
+      source: ReservationSource.fromValue(
+        _requireNonEmptyString(json, 'source'),
+      ),
       clientId: _requireNonEmptyString(json, 'clientId'),
+      assignedDriverId: _requireNonEmptyString(json, 'assignedDriverId'),
       scheduledAt: _requireDate(json['scheduledAt'], 'scheduledAt'),
       status: _mapStatus(json['status']),
       pickup: _mapLocation(json['pickup']),
       destination: _mapLocation(json['destination']),
       transportType: _mapTransportType(json['transportType']),
-      assignedDriverId: json['assignedDriverId'] as String?,
-      recurrence: _mapRecurrence(json),
+      createdByUserId: _trimOptionalString(json['createdByUserId']),
+      createdByRole: _trimOptionalString(json['createdByRole']),
+      vehicleId: _trimOptionalString(json['vehicleId']),
+      packageId: _trimOptionalString(json['packageId']),
+      packageBookingId: _trimOptionalString(json['packageBookingId']),
+      packageLegType: _trimOptionalString(json['packageLegType']),
       createdAt: _mapDate(json['createdAt']),
       updatedAt: _mapDate(json['updatedAt']),
     );
@@ -27,7 +35,9 @@ class ReservationFirestoreMapper {
 
   Map<String, dynamic> toCreateJson(Reservation reservation) {
     return {
+      'source': reservation.source.value,
       'clientId': reservation.clientId,
+      'assignedDriverId': reservation.assignedDriverId,
       'scheduledAt': Timestamp.fromDate(reservation.scheduledAt),
       'scheduledDayKey': _formatScheduledDayKey(reservation.scheduledAt),
       'scheduledMinutesLocal': _calculateScheduledMinutesLocal(
@@ -37,9 +47,16 @@ class ReservationFirestoreMapper {
       'pickup': locationToJson(reservation.pickup),
       'destination': locationToJson(reservation.destination),
       'transportType': transportTypeToJson(reservation.transportType),
-      if (reservation.assignedDriverId != null)
-        'assignedDriverId': reservation.assignedDriverId,
-      if (reservation.recurrence != null) ..._recurrenceToJson(reservation),
+      if (reservation.createdByUserId != null)
+        'createdByUserId': reservation.createdByUserId,
+      if (reservation.createdByRole != null)
+        'createdByRole': reservation.createdByRole,
+      if (reservation.vehicleId != null) 'vehicleId': reservation.vehicleId,
+      if (reservation.packageId != null) 'packageId': reservation.packageId,
+      if (reservation.packageBookingId != null)
+        'packageBookingId': reservation.packageBookingId,
+      if (reservation.packageLegType != null)
+        'packageLegType': reservation.packageLegType,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -47,6 +64,9 @@ class ReservationFirestoreMapper {
 
   Map<String, dynamic> toUpdateJson(Reservation reservation) {
     return {
+      'source': reservation.source.value,
+      'clientId': reservation.clientId,
+      'assignedDriverId': reservation.assignedDriverId,
       'scheduledAt': Timestamp.fromDate(reservation.scheduledAt),
       'scheduledDayKey': _formatScheduledDayKey(reservation.scheduledAt),
       'scheduledMinutesLocal': _calculateScheduledMinutesLocal(
@@ -56,9 +76,16 @@ class ReservationFirestoreMapper {
       'pickup': locationToJson(reservation.pickup),
       'destination': locationToJson(reservation.destination),
       'transportType': transportTypeToJson(reservation.transportType),
-      if (reservation.assignedDriverId != null)
-        'assignedDriverId': reservation.assignedDriverId,
-      if (reservation.recurrence != null) ..._recurrenceToJson(reservation),
+      if (reservation.createdByUserId != null)
+        'createdByUserId': reservation.createdByUserId,
+      if (reservation.createdByRole != null)
+        'createdByRole': reservation.createdByRole,
+      if (reservation.vehicleId != null) 'vehicleId': reservation.vehicleId,
+      if (reservation.packageId != null) 'packageId': reservation.packageId,
+      if (reservation.packageBookingId != null)
+        'packageBookingId': reservation.packageBookingId,
+      if (reservation.packageLegType != null)
+        'packageLegType': reservation.packageLegType,
       'updatedAt': FieldValue.serverTimestamp(),
     };
   }
@@ -170,6 +197,14 @@ class ReservationFirestoreMapper {
     throw StateError('$key inválido.');
   }
 
+  String? _trimOptionalString(Object? value) {
+    if (value is! String) {
+      return null;
+    }
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
   double _requireDouble(Map<String, dynamic> data, String key) {
     final value = data[key];
     if (value is num) {
@@ -189,76 +224,5 @@ class ReservationFirestoreMapper {
   int _calculateScheduledMinutesLocal(DateTime scheduledAt) {
     final local = scheduledAt.toLocal();
     return local.hour * 60 + local.minute;
-  }
-
-  ReservationRecurrenceMetadata? _mapRecurrence(Map<String, dynamic> json) {
-    final isRecurring = json['isRecurring'] == true;
-    final seriesId = json['recurrenceSeriesId'] as String?;
-    if (!isRecurring && (seriesId == null || seriesId.isEmpty)) {
-      return null;
-    }
-    final seriesName = (json['recurrenceName'] as String?)?.trim();
-    final timeZone = (json['recurrenceTimeZone'] as String?)?.trim();
-    final occurrenceKey = (json['occurrenceKey'] as String?)?.trim();
-    final localDateKey = (json['localDateKey'] as String?)?.trim();
-    final localTime = (json['localTime'] as String?)?.trim();
-    if (seriesId == null ||
-        seriesId.trim().isEmpty ||
-        seriesName == null ||
-        seriesName.isEmpty ||
-        timeZone == null ||
-        timeZone.isEmpty ||
-        occurrenceKey == null ||
-        occurrenceKey.isEmpty ||
-        localDateKey == null ||
-        localDateKey.isEmpty ||
-        localTime == null ||
-        localTime.isEmpty) {
-      return null;
-    }
-    final offsets = _parseIntList(json['reminderOffsetsMinutes']);
-    final daysOfWeek = _parseIntList(json['recurrenceDaysOfWeek']);
-    final notifyAtStart = json['notifyAtStart'] == true;
-    return ReservationRecurrenceMetadata(
-      seriesId: seriesId,
-      seriesName: seriesName,
-      timeZone: timeZone,
-      occurrenceKey: occurrenceKey,
-      localDateKey: localDateKey,
-      localTime: localTime,
-      reminderOffsetsMinutes: offsets,
-      notifyAtStart: notifyAtStart,
-      daysOfWeek: daysOfWeek,
-      startDateLocal: (json['recurrenceStartDateLocal'] as String?)?.trim(),
-      endDateLocal: (json['recurrenceEndDateLocal'] as String?)?.trim(),
-    );
-  }
-
-  Map<String, dynamic> _recurrenceToJson(Reservation reservation) {
-    final recurrence = reservation.recurrence!;
-    return {
-      'isRecurring': true,
-      'recurrenceSeriesId': recurrence.seriesId,
-      'recurrenceName': recurrence.seriesName,
-      'occurrenceKey': recurrence.occurrenceKey,
-      'recurrenceTimeZone': recurrence.timeZone,
-      'localDateKey': recurrence.localDateKey,
-      'localTime': recurrence.localTime,
-      if (recurrence.daysOfWeek.isNotEmpty)
-        'recurrenceDaysOfWeek': recurrence.daysOfWeek,
-      if (recurrence.startDateLocal != null)
-        'recurrenceStartDateLocal': recurrence.startDateLocal,
-      if (recurrence.endDateLocal != null)
-        'recurrenceEndDateLocal': recurrence.endDateLocal,
-      'reminderOffsetsMinutes': recurrence.reminderOffsetsMinutes,
-      'notifyAtStart': recurrence.notifyAtStart,
-    };
-  }
-
-  List<int> _parseIntList(Object? value) {
-    if (value is! List) {
-      return const <int>[];
-    }
-    return value.whereType<num>().map((item) => item.toInt()).toList();
   }
 }

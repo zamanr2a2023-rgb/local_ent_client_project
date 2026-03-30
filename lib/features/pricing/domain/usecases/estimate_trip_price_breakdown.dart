@@ -17,6 +17,7 @@ class EstimateTripPriceBreakdown {
 
   TripPriceBreakdown call({
     required Tariff tariff,
+    required String transportTypeId,
     required int distanceMeters,
     required int durationMinutes,
     required double distanceKm,
@@ -26,7 +27,7 @@ class EstimateTripPriceBreakdown {
     final normalizedDurationMinutes = durationMinutes < 0 ? 0 : durationMinutes;
     final normalizedDistanceKm = distanceKm < 0 ? 0.0 : distanceKm;
 
-    final baseMinor = tariff.base.amountMinor;
+    final baseMinor = tariff.baseForTransportType(transportTypeId).amountMinor;
     final distanceMinor = _calculateDistanceTierCharge(
       totalMeters: normalizedDistanceMeters,
       tiers: tariff.resolvedDistanceTiers,
@@ -44,7 +45,7 @@ class EstimateTripPriceBreakdown {
       subtotalMinor: subtotalMinor,
       multiplier: multiplierSelection.multiplier,
       multiplierId: multiplierSelection.id,
-      transportMultiplier: multiplierSelection.transportMultiplier,
+      transportTypeId: multiplierSelection.transportTypeId,
       timeRangeRuleId: multiplierSelection.timeRangeRuleId,
       timeRangeMultiplier: multiplierSelection.timeRangeMultiplier,
       holidayRuleId: multiplierSelection.holidayRuleId,

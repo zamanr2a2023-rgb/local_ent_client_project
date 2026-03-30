@@ -3,12 +3,9 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/application/providers/auth_domain_providers.dart';
-import '../../../pricing/domain/entities/tariff_penalty_fees.dart';
 import '../../../pricing/domain/entities/tariff.dart';
-import '../../../pricing/domain/entities/tariff_distance_tier.dart';
 import '../../../pricing/domain/repositories/tariff_repository.dart';
 import '../../../pricing/application/providers/pricing_domain_providers.dart';
-import '../../../../core/domain/value_objects/money.dart';
 import '../../application/providers/admin_tariff_domain_providers.dart';
 import '../../domain/usecases/save_tariff_with_audit.dart';
 import 'admin_tariff_state.dart';
@@ -48,23 +45,15 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
     state = state.copyWith(status: AdminTariffStatus.loading);
     developer.log('A carregar tarifário.', name: 'AdminTariffController');
     try {
-      final tariff =
-          await _tariffRepository.fetchTariff(_adminTariffId) ??
-          const Tariff(
-            id: _adminTariffId,
-            base: Money(amountMinor: 250, currency: CurrencyCode.eur),
-            perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
-            perWaitMinute: Money(amountMinor: 10, currency: CurrencyCode.eur),
-            distanceTiers: [
-              TariffDistanceTier(
-                startMetersInclusive: 0,
-                endMetersExclusive: null,
-                perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
-              ),
-            ],
-            penaltyFees: TariffPenaltyFees.empty(),
-            multiplierRules: [],
-          );
+      final tariff = await _tariffRepository.fetchTariff(_adminTariffId);
+      if (tariff == null) {
+        developer.log(
+          'Tarifário $_adminTariffId ausente.',
+          name: 'AdminTariffController',
+          level: 1000,
+        );
+        throw StateError('Tarifário $_adminTariffId ausente.');
+      }
       state = state.copyWith(status: AdminTariffStatus.idle, tariff: tariff);
     } catch (error, stackTrace) {
       developer.log(

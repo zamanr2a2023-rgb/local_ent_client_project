@@ -15,6 +15,21 @@ const users = {
     phone: '+351910000001',
     isActive: true,
   },
+  manager: {
+    email: 'manager.qa@localtransport.test',
+    password: 'Manager123!@#',
+    role: 'manager',
+    name: 'Manager QA',
+    phone: '+351910000031',
+    isActive: true,
+    managerPermissions: {
+      vt: true,
+      vd: true,
+      vc: true,
+      ts: true,
+      mt: true,
+    },
+  },
   driverOne: {
     email: 'driver1.qa@localtransport.test',
     password: 'Driver123!@#',
@@ -193,9 +208,11 @@ async function ensureUser(profile) {
     console.log(`Seed MVP: utilizador atualizado ${profile.email}.`);
   }
 
-  await admin.auth().setCustomUserClaims(userRecord.uid, {
+  const claims = {
     role: profile.role,
-  });
+    ...(profile.managerPermissions ? { mp: profile.managerPermissions } : {}),
+  };
+  await admin.auth().setCustomUserClaims(userRecord.uid, claims);
 
   return userRecord.uid;
 }
@@ -211,7 +228,11 @@ async function upsertUserProfile(uid, profile) {
     role: profile.role,
     name: profile.name,
     phone: profile.phone,
+    email: profile.email,
     isActive: profile.isActive,
+    ...(profile.managerPermissions
+      ? { managerPermissions: profile.managerPermissions }
+      : {}),
     createdAt,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   };
@@ -274,6 +295,17 @@ async function upsertDriverVehicleAssignment(driverId) {
 async function upsertPricingDefaults() {
   const toMoney = (amountMinor) => ({ amountMinor, currency: 'EUR' });
 
+  await admin.firestore().doc('transport_types/standard').set(
+    {
+      name: 'Standard',
+      description: 'Viagens do dia a dia com conforto.',
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+  console.log('Seed MVP: tipo de transporte standard gravado.');
+
   const tariffDocIds = ['public_default', 'admin_default'];
   for (const tariffId of tariffDocIds) {
     const tariffRef = admin.firestore().doc(`tariffs/${tariffId}`);
@@ -284,7 +316,9 @@ async function upsertPricingDefaults() {
 
     await tariffRef.set(
       {
-        base: toMoney(250),
+        baseByTransportType: {
+          standard: toMoney(250),
+        },
         perKm: toMoney(120),
         perWaitMinute: toMoney(10),
         distanceTiers: [
@@ -323,6 +357,72 @@ async function upsertPricingDefaults() {
   console.log('Seed MVP: políticas de cancelamento public/admin gravadas.');
 }
 
+async function upsertOperationalMonitoringConfig() {
+  await admin.firestore().doc('config/operations_monitoring').set(
+    {
+      baseGeofence: {
+        label: 'Base Lisboa',
+        center: {
+          latitude: 38.7223,
+          longitude: -9.1393,
+        },
+        radiusMeters: 250,
+      },
+      serviceGeofences: [
+        {
+          label: 'Oficina Lisboa',
+          center: {
+            latitude: 38.7369,
+            longitude: -9.1427,
+          },
+          radiusMeters: 180,
+        },
+      ],
+      dropoffWaitingRadiusMeters: 250,
+      postDropoffGracePeriodMinutes: 10,
+      routeDeviationCorridorMeters: 300,
+      sustainedDeviationThresholdSeconds: 180,
+      activeTripVarianceToleranceKm: 1.5,
+      activeTripVarianceTolerancePct: 20,
+      postDropoffLocalMovementAllowanceKm: 0.8,
+      postDropoffVarianceToleranceKm: 1.2,
+      postDropoffVarianceTolerancePct: 35,
+      noTripLocalMovementAllowanceKm: 0.8,
+      noTripMovementGracePeriodMinutes: 10,
+      nextAssignmentSuppressionLookaheadMinutes: 20,
+      staleTelemetryThresholdSeconds: 300,
+      incidentClearanceThresholdSeconds: 180,
+      replaySampleMinDistanceMeters: 120,
+      replaySampleMinIntervalSeconds: 60,
+      approvalDestinationArrivalRadiusMeters: 300,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedBy: 'seed_mvp',
+    },
+    { merge: true },
+  );
+  console.log('Seed MVP: config de monitorização operacional gravada.');
+}
+
+async function upsertDriverStatus({
+  driverId,
+  vehicleId = null,
+  isAvailable,
+}) {
+  await admin.firestore().doc(`driverStatus/${driverId}`).set(
+    {
+      isActive: true,
+      isAvailable,
+      availabilityEnabled: true,
+      isBusy: false,
+      vehicleId,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      lastSeenAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+  console.log(`Seed MVP: estado do motorista gravado para ${driverId}.`);
+}
+
 async function upsertDriverLocations(driverIds) {
   const databaseUrl = resolveDatabaseUrl(resolveProjectId());
   let realtimeDb;
@@ -359,6 +459,57 @@ async function upsertDriverLocations(driverIds) {
   );
 }
 
+function buildScheduledDayKey(date) {
+  const year = String(date.getFullYear()).padStart(4, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+async function upsertOperationalReservation({
+  reservationId,
+  clientId,
+  assignedDriverId,
+  createdByUserId,
+  createdByRole,
+}) {
+  const scheduledAt = new Date();
+  scheduledAt.setDate(scheduledAt.getDate() + 1);
+  scheduledAt.setHours(10, 0, 0, 0);
+
+  await admin.firestore().doc(`reservations/${reservationId}`).set(
+    {
+      source: 'internal_staff',
+      clientId,
+      assignedDriverId,
+      scheduledAt,
+      scheduledDayKey: buildScheduledDayKey(scheduledAt),
+      scheduledMinutesLocal: scheduledAt.getHours() * 60 + scheduledAt.getMinutes(),
+      status: 'scheduled',
+      pickup: {
+        latitude: 38.7223,
+        longitude: -9.1393,
+        address: 'Praça do Comércio, Lisboa',
+      },
+      destination: {
+        latitude: 38.7071,
+        longitude: -9.1355,
+        address: 'Cais do Sodré, Lisboa',
+      },
+      transportType: {
+        id: 'standard',
+        name: 'Standard',
+      },
+      createdByUserId,
+      createdByRole,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+  console.log(`Seed MVP: reserva operacional ${reservationId} gravada.`);
+}
+
 async function run() {
   const projectId = resolveProjectId();
   const databaseURL = resolveDatabaseUrl(projectId);
@@ -373,12 +524,14 @@ async function run() {
   console.log(`Seed MVP: projeto ${projectId}.`);
 
   const adminId = await ensureUser(users.admin);
+  const managerId = await ensureUser(users.manager);
   const driverOneId = await ensureUser(users.driverOne);
   const driverTwoId = await ensureUser(users.driverTwo);
   const clientOneId = await ensureUser(users.clientOne);
   const clientTwoId = await ensureUser(users.clientTwo);
 
   await upsertUserProfile(adminId, users.admin);
+  await upsertUserProfile(managerId, users.manager);
   await upsertUserProfile(driverOneId, users.driverOne);
   await upsertUserProfile(driverTwoId, users.driverTwo);
   await upsertUserProfile(clientOneId, users.clientOne);
@@ -390,10 +543,27 @@ async function run() {
   await upsertVehicle(driverOneId);
   await upsertDriverVehicleAssignment(driverOneId);
   await upsertPricingDefaults();
+  await upsertOperationalMonitoringConfig();
+  await upsertDriverStatus({
+    driverId: driverOneId,
+    vehicleId: vehicle.id,
+    isAvailable: true,
+  });
+  await upsertDriverStatus({
+    driverId: driverTwoId,
+    isAvailable: false,
+  });
 
   await upsertDriverLocations({
     driverOne: driverOneId,
     driverTwo: driverTwoId,
+  });
+  await upsertOperationalReservation({
+    reservationId: 'reservation_internal_staff_mvp_1',
+    clientId: clientOneId,
+    assignedDriverId: driverOneId,
+    createdByUserId: adminId,
+    createdByRole: 'admin',
   });
 
   console.log('Seed MVP: concluído com sucesso.');

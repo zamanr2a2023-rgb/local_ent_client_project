@@ -15,6 +15,8 @@ export const MANAGER_PERMISSION_CODES = [
   "me",
   "av",
   "ed",
+  "mt",
+  "tp",
 ] as const;
 
 export type ManagerPermissionCode = (typeof MANAGER_PERMISSION_CODES)[number];
@@ -36,6 +38,8 @@ const MANAGER_PERMISSION_DEPENDENCIES: Record<
   me: ["vd"],
   av: ["vd"],
   ed: [],
+  mt: [],
+  tp: [],
 };
 
 export function normalizeManagerPermissionsInput(
@@ -126,5 +130,7 @@ function emptyManagerPermissions(): ManagerPermissionClaimsMap {
     me: false,
     av: false,
     ed: false,
+    mt: false,
+    tp: false,
   };
 }

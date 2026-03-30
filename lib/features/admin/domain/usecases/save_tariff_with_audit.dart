@@ -4,19 +4,17 @@ import '../../../pricing/domain/entities/tariff.dart';
 import '../../../pricing/domain/entities/tariff_distance_tier.dart';
 import '../../../pricing/domain/entities/tariff_multiplier_rule.dart';
 import '../../../pricing/domain/repositories/tariff_repository.dart';
-import '../entities/audit_action_type.dart';
-import '../entities/audit_entry_draft.dart';
-import '../repositories/admin_audit_repository.dart';
+import '../repositories/admin_tariff_repository.dart';
 
 class SaveTariffWithAudit {
   SaveTariffWithAudit({
+    required AdminTariffRepository adminTariffRepository,
     required TariffRepository tariffRepository,
-    required AdminAuditRepository auditRepository,
-  }) : _tariffRepository = tariffRepository,
-       _auditRepository = auditRepository;
+  }) : _adminTariffRepository = adminTariffRepository,
+       _tariffRepository = tariffRepository;
 
+  final AdminTariffRepository _adminTariffRepository;
   final TariffRepository _tariffRepository;
-  final AdminAuditRepository _auditRepository;
 
   Future<void> call({
     required Tariff tariff,
@@ -37,23 +35,16 @@ class SaveTariffWithAudit {
       throw ArgumentError('tariff.id');
     }
     final existingTariff = await _tariffRepository.fetchTariff(tariff.id);
-    if (existingTariff == null) {
-      await _tariffRepository.createTariff(tariff);
-    } else {
-      await _tariffRepository.upsertTariff(tariff);
-    }
-    final entry = AuditEntryDraft(
-      actionType: AuditActionType.tariffEdit,
-      adminId: trimmedAdminId,
-      adminEmail: trimmedAdminEmail == null || trimmedAdminEmail.isEmpty
-          ? null
-          : trimmedAdminEmail,
+    await _adminTariffRepository.saveTariff(
+      tariff: tariff,
       reason: _resolveReason(reason),
-      subject: tariff.id,
-      beforeValues: _mapTariff(existingTariff),
-      afterValues: _mapTariff(tariff),
     );
-    await _auditRepository.createAuditEntry(entry);
+    developer.log(
+      'Tarifário ${tariff.id} submetido via callable. '
+      'Admin=$trimmedAdminId email=${trimmedAdminEmail ?? 'n/a'} '
+      'beforeKeys=${_mapTariff(existingTariff).keys.join(',')}.',
+      name: 'SaveTariffWithAudit',
+    );
   }
 
   String _resolveReason(String? reason) {
@@ -69,7 +60,11 @@ class SaveTariffWithAudit {
       return <String, dynamic>{};
     }
     return {
-      'base': tariff.base.toJson(),
+      'baseByTransportType': Map<String, dynamic>.fromEntries(
+        tariff.normalizedBaseByTransportType.entries.map(
+          (entry) => MapEntry(entry.key, entry.value.toJson()),
+        ),
+      ),
       'perKm': tariff.perKm.toJson(),
       'perWaitMinute': tariff.perWaitMinute.toJson(),
       'distanceTiers': _mapDistanceTiers(tariff.resolvedDistanceTiers),

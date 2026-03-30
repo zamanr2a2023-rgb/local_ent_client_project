@@ -12,16 +12,25 @@ import 'validators/driver_status_validator.dart';
 import 'validators/driver_vehicle_assignment_validator.dart';
 import 'validators/drivers_public_validator.dart';
 import 'validators/event_validator.dart';
+import 'validators/driver_operational_state_validator.dart';
+import 'validators/operational_incident_event_validator.dart';
+import 'validators/operational_incident_validator.dart';
+import 'validators/operational_monitoring_config_validator.dart';
+import 'validators/operational_movement_approval_validator.dart';
 import 'validators/pricing_schedule_validator.dart';
 import 'validators/reservation_validator.dart';
-import 'validators/reservation_series_validator.dart';
 import 'validators/special_day_validator.dart';
 import 'validators/support_config_validator.dart';
 import 'validators/support_request_validator.dart';
 import 'validators/tariff_validator.dart';
 import 'validators/transport_type_validator.dart';
+import 'validators/trip_package_booking_operation_validator.dart';
+import 'validators/trip_package_booking_validator.dart';
+import 'validators/trip_package_departure_validator.dart';
+import 'validators/trip_package_validator.dart';
 import 'validators/trip_driver_contact_snapshot_validator.dart';
 import 'validators/trip_event_validator.dart';
+import 'validators/trip_operational_metrics_validator.dart';
 import 'validators/trip_path_point_validator.dart';
 import 'validators/trip_validator.dart';
 import 'validators/user_fcm_token_validator.dart';
@@ -82,6 +91,7 @@ class FirestoreSchemaValidator {
         DriverStatusValidator(),
         DriverVehicleAssignmentValidator(),
         DriversPublicValidator(),
+        DriverOperationalStateValidator(),
         VehicleValidator(),
         TransportTypeValidator(),
         TariffValidator(),
@@ -89,15 +99,23 @@ class FirestoreSchemaValidator {
         SpecialDayValidator(),
         BalanceValidator(),
         BalanceAdjustmentValidator(),
+        TripPackageValidator(),
+        TripPackageDepartureValidator(),
+        TripPackageBookingValidator(),
+        TripPackageBookingOperationValidator(),
         AuditEntryValidator(),
         EventValidator(),
         TripValidator(),
         TripEventValidator(),
         TripPathPointValidator(),
         ReservationValidator(),
-        ReservationSeriesValidator(),
         TripDriverContactSnapshotValidator(),
         CancellationPolicyValidator(),
+        OperationalMonitoringConfigValidator(),
+        TripOperationalMetricsValidator(),
+        OperationalIncidentValidator(),
+        OperationalIncidentEventValidator(),
+        OperationalMovementApprovalValidator(),
         SupportConfigValidator(),
         SupportRequestValidator(),
       ];

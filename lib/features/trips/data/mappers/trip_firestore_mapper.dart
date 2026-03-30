@@ -33,6 +33,7 @@ import '../../domain/entities/trip_post_charge_extension_cycle_charge_status.dar
 import '../../domain/entities/trip_post_charge_extension_error_code.dart';
 import '../../domain/entities/trip_post_charge_extension_flow.dart';
 import '../../domain/entities/trip_post_charge_extension_status.dart';
+import '../../domain/entities/trip_package_coverage.dart';
 
 class TripFirestoreMapper {
   const TripFirestoreMapper();
@@ -64,6 +65,7 @@ class TripFirestoreMapper {
       supportUpdatedAt: _mapDate(json['supportUpdatedAt']),
       clientSupport: _mapClientSupport(json['clientSupport']),
       postChargeExtension: _mapPostChargeExtension(json['postChargeExtension']),
+      packageCoverage: _mapPackageCoverage(json),
     );
   }
 
@@ -175,6 +177,28 @@ class TripFirestoreMapper {
     return TripClientSupport(displayName: displayName, phone: phone);
   }
 
+  TripPackageCoverage? _mapPackageCoverage(Map<String, dynamic> json) {
+    final bookingId = (json['packageBookingId'] as String?)?.trim();
+    final packageId = (json['packageId'] as String?)?.trim();
+    final packageLegType = (json['packageLegType'] as String?)?.trim();
+    if (bookingId == null ||
+        bookingId.isEmpty ||
+        packageId == null ||
+        packageId.isEmpty ||
+        packageLegType == null ||
+        packageLegType.isEmpty) {
+      return null;
+    }
+    return TripPackageCoverage(
+      bookingId: bookingId,
+      packageId: packageId,
+      packageLegType: packageLegType,
+      snapshotVersion:
+          _parseOptionalIntegerLike(json['packageSnapshotVersion']) ?? 1,
+      isIncludedFare: (json['fareCoverage'] as String?)?.trim() == 'included',
+    );
+  }
+
   Map<String, dynamic> _userSummaryToJson(TripUserSummary summary) {
     return {
       'displayName': summary.displayName,
@@ -235,6 +259,9 @@ class TripFirestoreMapper {
       appliedMultiplier: (map['appliedMultiplier'] as num?)?.toDouble() ?? 1,
       tariffId: map['tariffId'] as String?,
       tariffUpdatedAt: _mapDate(map['tariffUpdatedAt']),
+      resolvedBaseTransportTypeId:
+          map['resolvedBaseTransportTypeId'] as String?,
+      resolvedBaseSource: map['resolvedBaseSource'] as String?,
       pricingScheduleId: map['pricingScheduleId'] as String?,
       specialDayId: map['specialDayId'] as String?,
       transportMultiplier: (map['transportMultiplier'] as num?)?.toDouble(),
@@ -429,6 +456,10 @@ class TripFirestoreMapper {
       if (snapshot.tariffId != null) 'tariffId': snapshot.tariffId,
       if (snapshot.tariffUpdatedAt != null)
         'tariffUpdatedAt': snapshot.tariffUpdatedAt,
+      if (snapshot.resolvedBaseTransportTypeId != null)
+        'resolvedBaseTransportTypeId': snapshot.resolvedBaseTransportTypeId,
+      if (snapshot.resolvedBaseSource != null)
+        'resolvedBaseSource': snapshot.resolvedBaseSource,
       if (snapshot.pricingScheduleId != null)
         'pricingScheduleId': snapshot.pricingScheduleId,
       if (snapshot.specialDayId != null) 'specialDayId': snapshot.specialDayId,
@@ -464,6 +495,12 @@ class TripFirestoreMapper {
         'appliedMultiplierId': snapshot.appliedMultiplierId,
       'appliedMultiplier': snapshot.appliedMultiplier,
       if (snapshot.tariffId != null) 'tariffId': snapshot.tariffId,
+      if (snapshot.tariffUpdatedAt != null)
+        'tariffUpdatedAt': snapshot.tariffUpdatedAt!.toIso8601String(),
+      if (snapshot.resolvedBaseTransportTypeId != null)
+        'resolvedBaseTransportTypeId': snapshot.resolvedBaseTransportTypeId,
+      if (snapshot.resolvedBaseSource != null)
+        'resolvedBaseSource': snapshot.resolvedBaseSource,
       if (snapshot.pricingScheduleId != null)
         'pricingScheduleId': snapshot.pricingScheduleId,
       if (snapshot.specialDayId != null) 'specialDayId': snapshot.specialDayId,

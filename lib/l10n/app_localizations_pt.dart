@@ -364,7 +364,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mapa indisponível sem chave Google Maps.';
 
   @override
-  String get clientTripPreviewMultiplierFallback => 'Multiplicador aplicado';
+  String get clientTripPreviewMultiplierFallback => 'Ajuste dinâmico';
 
   @override
   String get clientTripPreviewMultiplierHoliday => 'Feriado';
@@ -376,7 +376,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripPreviewPriceDetailsToggle => 'Ver detalhe do preço';
 
   @override
-  String get clientTripPreviewPriceBase => 'Tarifa base';
+  String get clientTripPreviewPriceBase => 'Tarifa base do tipo selecionado';
 
   @override
   String get clientTripPreviewPriceSubtotal => 'Subtotal';
@@ -502,7 +502,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripDetailReceiptSurcharge => 'Sobretaxa manual';
 
   @override
-  String get clientTripDetailReceiptMultiplier => 'Multiplicador';
+  String get clientTripDetailReceiptMultiplier => 'Ajuste dinâmico';
 
   @override
   String get clientTripDetailReceiptSubtotal => 'Subtotal';
@@ -2674,28 +2674,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'A viagem foi concluída e o pagamento foi efetuado.';
 
   @override
-  String get notificationClientReservationReminderTitle =>
-      'Lembrete de reserva';
-
-  @override
-  String notificationClientReservationReminderBeforeBody(
-    Object seriesName,
-    int minutes,
-  ) {
-    return 'A reserva $seriesName começa em $minutes minutos.';
-  }
-
-  @override
-  String notificationClientReservationReminderStartBody(Object seriesName) {
-    return 'A reserva $seriesName começa agora.';
-  }
-
-  @override
-  String notificationClientReservationReminderGenericBody(Object seriesName) {
-    return 'A reserva $seriesName está prestes a começar.';
-  }
-
-  @override
   String get notificationGenericTitle => 'Atualização da viagem';
 
   @override
@@ -3100,7 +3078,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminTransportTypesDescriptionLabel => 'Descrição';
 
   @override
-  String get adminTransportTypesMultiplierLabel => 'Multiplicador';
+  String get adminTransportTypesMultiplierLabel => 'Tarifa base inicial';
 
   @override
   String get adminTransportTypesCreateAction => 'Criar tipo';
@@ -4177,185 +4155,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get weekdaySundayLong => 'Domingo';
 
   @override
-  String get clientReservationsTitle => 'Reservas';
-
-  @override
-  String get clientReservationsCreateAction => 'Criar reserva';
-
-  @override
-  String get clientReservationsMissingClientError =>
-      'Não foi possível obter o cliente autenticado.';
-
-  @override
-  String get clientReservationsAccessDeniedError =>
-      'Não tem permissões para ver as reservas. Contacte o suporte.';
-
-  @override
-  String get clientReservationsLoadError =>
-      'Não foi possível carregar as reservas.';
-
-  @override
-  String get clientReservationsCancelSeriesTitle =>
-      'Cancelar série recorrente?';
-
-  @override
-  String get clientReservationsCancelSingleTitle => 'Cancelar reserva?';
-
-  @override
-  String get clientReservationsCancelSeriesDescription =>
-      'As próximas ocorrências desta série serão canceladas. As reservas passadas mantêm-se no histórico.';
-
-  @override
-  String get clientReservationsCancelSingleDescription =>
-      'A reserva será cancelada e ficará no histórico.';
-
-  @override
-  String get clientReservationsKeepAction => 'Manter';
-
-  @override
-  String get clientReservationsCancelSeriesAction => 'Cancelar série';
-
-  @override
-  String get clientReservationsCancelReservationAction => 'Cancelar reserva';
-
-  @override
-  String get clientReservationsSeriesCancelled => 'Série recorrente cancelada.';
-
-  @override
-  String get clientReservationsCancelled => 'Reserva cancelada.';
-
-  @override
-  String get clientReservationsTransportLabel => 'Transporte';
-
-  @override
-  String get clientReservationsSeriesLabel => 'Série';
-
-  @override
-  String get clientReservationsEmptyTitle => 'Ainda não há reservas.';
-
-  @override
-  String get clientReservationsEmptyDescription =>
-      'Agenda uma viagem para planear o teu dia.';
-
-  @override
-  String get clientReservationFormEditTitle => 'Editar reserva';
-
-  @override
-  String get clientReservationFormCreateTitle => 'Nova reserva';
-
-  @override
-  String get clientReservationFormViewReservationsAction => 'Ver reservas';
-
-  @override
-  String get clientReservationFormDetailsSection => 'Detalhes';
-
-  @override
-  String get clientReservationFormDateTimeLabel => 'Data e hora';
-
-  @override
-  String get clientReservationFormPickupPlaceholder => 'Selecionar recolha';
-
-  @override
-  String get clientReservationFormDestinationPlaceholder =>
-      'Selecionar destino';
-
-  @override
-  String get clientReservationFormTransportPlaceholder => 'Selecionar tipo';
-
-  @override
-  String get clientReservationFormRecurrenceSection => 'Recorrência';
-
-  @override
-  String get clientReservationFormRecurringToggleTitle =>
-      'Repetir semanalmente';
-
-  @override
-  String get clientReservationFormRecurringEditingDescription =>
-      'Série ativa. Para remover, usa a ação de cancelar série.';
-
-  @override
-  String get clientReservationFormRecurringDescription =>
-      'Cria uma série de reservas para os próximos dias.';
-
-  @override
-  String get clientReservationFormSeriesNameLabel => 'Nome da série';
-
-  @override
-  String get clientReservationFormSeriesNameHint => 'Ex.: Fisioterapia';
-
-  @override
-  String get clientReservationFormSeriesNameRequiredError =>
-      'Introduza o nome da série.';
-
-  @override
-  String get clientReservationFormSeriesNameMinError =>
-      'Introduza pelo menos 2 caracteres.';
-
-  @override
-  String get clientReservationFormSeriesNameMaxError =>
-      'Introduza no máximo 80 caracteres.';
-
-  @override
-  String get clientReservationFormWeekdaysLabel => 'Dias da semana';
-
-  @override
-  String get clientReservationFormSeriesEndDateLabel => 'Data de fim da série';
-
-  @override
-  String get clientReservationFormReminderOffsetsLabel =>
-      'Lembretes antes da reserva';
-
-  @override
-  String clientReservationFormReminderOffsetLabel(int minutes) {
-    return '$minutes min';
-  }
-
-  @override
-  String get clientReservationFormReminderLegacyWarning =>
-      'Existem lembretes fora da política (máximo 60 min). Remove-os para guardar.';
-
-  @override
-  String clientReservationFormReminderLegacyChipLabel(int minutes) {
-    return '$minutes min (fora da política)';
-  }
-
-  @override
-  String get clientReservationFormNotifyAtStartTitle => 'Notificar no início';
-
-  @override
-  String get clientReservationFormNotifyAtStartDescription =>
-      'Envia também um lembrete no momento da reserva.';
-
-  @override
-  String clientReservationFormTimeZoneLabel(Object timeZone) {
-    return 'Timezone: $timeZone';
-  }
-
-  @override
-  String get clientReservationFormMissingDataError =>
-      'Preenche todos os campos para continuar.';
-
-  @override
-  String get clientReservationFormSaveAction => 'Guardar alterações';
-
-  @override
-  String get clientReservationFormCreateAction => 'Agendar reserva';
-
-  @override
-  String get clientReservationFormUpdateSuccess => 'Reserva atualizada.';
-
-  @override
-  String get clientReservationFormCreateSuccess => 'Reserva criada.';
-
-  @override
-  String get clientReservationFormCreateFallbackError =>
-      'Não foi possível criar a reserva.';
-
-  @override
-  String get clientReservationFormSubmitFailed =>
-      'Não foi possível concluir a reserva.';
-
-  @override
   String get placeSelectionLoadingDetails => 'A obter detalhes do local...';
 
   @override
@@ -4391,17 +4190,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível atualizar o destino no mapa.';
 
   @override
-  String get clientReservationTransportSelectionTitle =>
-      'Escolhe o tipo de transporte';
-
-  @override
-  String get clientReservationTransportSelectionDescription =>
-      'Seleciona o tipo para a reserva agendada.';
-
-  @override
-  String get clientReservationTransportContinue => 'Confirmar';
-
-  @override
   String get transportTypeLoadFailed =>
       'Não foi possível carregar tipos de transporte.';
 
@@ -4433,6 +4221,89 @@ class AppLocalizationsPt extends AppLocalizations {
   String transportTypeFallbackContinueWith(Object typeName) {
     return 'Vamos continuar com $typeName.';
   }
+
+  @override
+  String get operationalReservationsTitle => 'Reservas operacionais';
+
+  @override
+  String get operationalReservationsDescription =>
+      'Agende viagens futuras para clientes e atribua um motorista.';
+
+  @override
+  String get operationalReservationsCreateAction => 'Nova reserva';
+
+  @override
+  String get operationalReservationsEmptyTitle =>
+      'Sem reservas operacionais futuras.';
+
+  @override
+  String get operationalReservationsEmptyDescription =>
+      'As reservas agendadas pela equipa interna vão aparecer aqui.';
+
+  @override
+  String get operationalReservationsLoadError =>
+      'Não foi possível carregar as reservas operacionais.';
+
+  @override
+  String get operationalReservationsCancelDialogTitle => 'Cancelar reserva?';
+
+  @override
+  String get operationalReservationsCancelDialogDescription =>
+      'A reserva será cancelada e deixará de poder ativar uma viagem.';
+
+  @override
+  String get operationalReservationsCancelAction => 'Cancelar reserva';
+
+  @override
+  String get operationalReservationsCancelled => 'Reserva cancelada.';
+
+  @override
+  String get operationalReservationsCancelError =>
+      'Não foi possível cancelar a reserva.';
+
+  @override
+  String get operationalReservationsEditAction => 'Editar';
+
+  @override
+  String get operationalReservationsFormCreateTitle =>
+      'Nova reserva operacional';
+
+  @override
+  String get operationalReservationsFormEditTitle =>
+      'Editar reserva operacional';
+
+  @override
+  String get operationalReservationsClientLabel => 'Cliente';
+
+  @override
+  String get operationalReservationsDriverLabel => 'Motorista';
+
+  @override
+  String get operationalReservationsScheduledAtLabel => 'Data e hora';
+
+  @override
+  String get operationalReservationsPickupLabel => 'Recolha';
+
+  @override
+  String get operationalReservationsDestinationLabel => 'Destino';
+
+  @override
+  String get operationalReservationsTransportTypeLabel => 'Tipo de transporte';
+
+  @override
+  String get operationalReservationsRequiredFieldError =>
+      'Preencha todos os campos obrigatórios.';
+
+  @override
+  String get operationalReservationsAssignmentUnavailable =>
+      'O motorista selecionado não está disponível para este horário.';
+
+  @override
+  String get operationalReservationsSaveError =>
+      'Não foi possível guardar a reserva.';
+
+  @override
+  String get operationalReservationsPickPlace => 'Selecionar local';
 
   @override
   String get managerHomeTitle => 'Operações';
@@ -4633,6 +4504,542 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get driverBackgroundTrackingOpenSettingsAction => 'Abrir Definições';
+
+  @override
+  String get saveActionLabel => 'Guardar';
+
+  @override
+  String get saveSuccessLabel => 'Alterações guardadas.';
+
+  @override
+  String get saveErrorLabel => 'Não foi possível guardar as alterações.';
+
+  @override
+  String get retryActionLabel => 'Tentar novamente';
+
+  @override
+  String get tripPackageManagementTitle => 'Pacotes de viagem';
+
+  @override
+  String get tripPackageManagementDescription =>
+      'Crie e mantenha pacotes pré-pagos com destino, preço fixo e reserva operacional imediata.';
+
+  @override
+  String get tripPackageManagementHeadline => 'Catálogo de pacotes';
+
+  @override
+  String get tripPackageManagementCreateAction => 'Criar pacote';
+
+  @override
+  String get tripPackageManagementEditAction => 'Editar pacote';
+
+  @override
+  String get tripPackageManagementPhotoAction => 'Escolher fotografia';
+
+  @override
+  String get tripPackageManagementNameLabel => 'Nome do pacote';
+
+  @override
+  String get tripPackageManagementNameError =>
+      'Introduza um nome com pelo menos 3 caracteres.';
+
+  @override
+  String get tripPackageManagementDescriptionLabel => 'Descrição';
+
+  @override
+  String get tripPackageManagementDescriptionError =>
+      'Introduza uma descrição com pelo menos 10 caracteres.';
+
+  @override
+  String get tripPackageManagementOneWayPriceLabel => 'Preço só ida';
+
+  @override
+  String get tripPackageManagementRoundTripPriceLabel => 'Preço ida e volta';
+
+  @override
+  String get tripPackageManagementPriceError => 'Introduza um preço válido.';
+
+  @override
+  String get tripPackageManagementRoundTripPriceError =>
+      'O preço ida e volta tem de ser superior ao preço só ida.';
+
+  @override
+  String get tripPackageManagementTransportTypeLabel => 'Tipo de transporte';
+
+  @override
+  String get tripPackageManagementTransportTypeError =>
+      'Selecione um tipo de transporte.';
+
+  @override
+  String get tripPackageManagementDestinationLabel => 'Destino fixo';
+
+  @override
+  String get tripPackageManagementDestinationPlaceholder =>
+      'Escolha o destino do pacote';
+
+  @override
+  String get tripPackageManagementDestinationAction => 'Escolher destino';
+
+  @override
+  String get tripPackageManagementCheckoutCopyLabel => 'Texto de checkout';
+
+  @override
+  String get tripPackageManagementCheckoutCopyError =>
+      'Introduza o texto apresentado no checkout.';
+
+  @override
+  String get tripPackageManagementActiveLabel => 'Pacote ativo';
+
+  @override
+  String get tripPackageManagementPhotoPlaceholder =>
+      'Adicione uma fotografia para apresentar o pacote.';
+
+  @override
+  String get tripPackageManagementEmpty =>
+      'Ainda não existem pacotes configurados.';
+
+  @override
+  String get tripPackageManagementDeactivateAction => 'Desativar';
+
+  @override
+  String get tripPackageManagementActivateAction => 'Ativar';
+
+  @override
+  String get tripPackageManagementActiveChip => 'Ativo';
+
+  @override
+  String get tripPackageManagementInactiveChip => 'Inativo';
+
+  @override
+  String get tripPackageManagementLoadError =>
+      'Não foi possível carregar os pacotes.';
+
+  @override
+  String get tripPackageManagementTransportTypeLoadError =>
+      'Não foi possível carregar os tipos de transporte.';
+
+  @override
+  String get managerHomeModuleTripPackagesTitle => 'Pacotes';
+
+  @override
+  String get managerHomeModuleTripPackagesDescription =>
+      'Gerir catálogo, preços e estado operacional dos pacotes.';
+
+  @override
+  String get managerPermissionManageTripPackages => 'Gerir pacotes de viagem';
+
+  @override
+  String get clientDashboardTripPackagesTitle => 'Pacotes';
+
+  @override
+  String get tripPackageLocationPickerEmpty =>
+      'Pesquise uma morada para escolher a localização.';
+
+  @override
+  String get tripPackageLocationPickerError =>
+      'Não foi possível carregar as localizações.';
+
+  @override
+  String get clientTripPackagesTitle => 'Pacotes de viagem';
+
+  @override
+  String get clientTripPackagesHeadline => 'Escolha um pacote pré-pago.';
+
+  @override
+  String get clientTripPackagesDescription =>
+      'Reserve já a ida ou ida e volta com preço fixo e destino definido.';
+
+  @override
+  String get clientTripPackagesCatalogTitle => 'Catálogo disponível';
+
+  @override
+  String get clientTripPackagesEmpty =>
+      'Não existem pacotes ativos neste momento.';
+
+  @override
+  String get clientTripPackagesBookingsTitle => 'As minhas marcações de pacote';
+
+  @override
+  String get clientTripPackagesBookingsEmpty =>
+      'Ainda não confirmou nenhum pacote.';
+
+  @override
+  String get clientTripPackagesLoadError =>
+      'Não foi possível carregar os pacotes.';
+
+  @override
+  String get tripPackageBookingStatusConfirmed => 'Confirmado';
+
+  @override
+  String get tripPackageBookingStatusPartiallyUsed => 'Parcialmente utilizado';
+
+  @override
+  String get tripPackageBookingStatusPartiallyCancelled => 'Volta cancelada';
+
+  @override
+  String get tripPackageBookingStatusCompleted => 'Concluído';
+
+  @override
+  String get tripPackageBookingStatusCancelled => 'Cancelado';
+
+  @override
+  String get tripPackageBookingStatusOpsException => 'A aguardar operação';
+
+  @override
+  String get tripPackageBookingModeOneWay => 'Só ida';
+
+  @override
+  String get tripPackageBookingModeRoundTrip => 'Ida e volta';
+
+  @override
+  String get clientTripPackageBookingSectionTitle => 'Detalhes da marcação';
+
+  @override
+  String get clientTripPackagePickupLocationLabel => 'Local de recolha';
+
+  @override
+  String get clientTripPackagePickupLocationPlaceholder =>
+      'Escolha o local de recolha';
+
+  @override
+  String get clientTripPackageOutboundTimeLabel => 'Hora da ida';
+
+  @override
+  String get clientTripPackageReturnTimeLabel => 'Hora da volta';
+
+  @override
+  String get clientTripPackageTimePlaceholder => 'Escolha data e hora';
+
+  @override
+  String get clientTripPackageSelectedPriceLabel => 'Preço selecionado';
+
+  @override
+  String get clientTripPackageConfirmAction => 'Confirmar pacote';
+
+  @override
+  String get clientTripPackageValidationError =>
+      'Preencha a recolha e os horários obrigatórios.';
+
+  @override
+  String get clientTripPackageConfirmError =>
+      'Não foi possível confirmar o pacote.';
+
+  @override
+  String get clientTripPackageBookingDetailTitle => 'Detalhe do pacote';
+
+  @override
+  String get clientTripPackageRefundedLabel => 'Valor reembolsado';
+
+  @override
+  String get clientTripPackageCancelBookingAction => 'Cancelar pacote';
+
+  @override
+  String get clientTripPackageCancelReturnAction => 'Cancelar volta';
+
+  @override
+  String get tripPackageLegStatusReserved => 'Reservado';
+
+  @override
+  String get tripPackageLegStatusActivating => 'A ativar';
+
+  @override
+  String get tripPackageLegStatusTripCreated => 'Viagem criada';
+
+  @override
+  String get tripPackageLegStatusCancelled => 'Cancelado';
+
+  @override
+  String get tripPackageLegStatusCompleted => 'Concluído';
+
+  @override
+  String get tripPackageLegStatusOpsException => 'Exceção operacional';
+
+  @override
+  String get clientTripPackageViewTripAction => 'Ver viagem';
+
+  @override
+  String get clientTripPackageIncludedBanner =>
+      'Incluído num pacote pré-pago. Esta viagem não gera nova cobrança.';
+
+  @override
+  String get operationalIncidentsTitle => 'Incidentes operacionais';
+
+  @override
+  String get operationalIncidentsDescription =>
+      'Reveja desvios, movimento pós-serviço e utilização operacional não autorizada.';
+
+  @override
+  String get operationalIncidentsEmptyState =>
+      'Não existem incidentes operacionais neste momento.';
+
+  @override
+  String get operationalIncidentsLoadError =>
+      'Não foi possível carregar os incidentes operacionais.';
+
+  @override
+  String get operationalIncidentStatusOpen => 'Aberto';
+
+  @override
+  String get operationalIncidentStatusAcknowledged => 'Reconhecido';
+
+  @override
+  String get operationalIncidentStatusApproved => 'Exceção aprovada';
+
+  @override
+  String get operationalIncidentStatusDismissed => 'Descartado';
+
+  @override
+  String get operationalIncidentStatusConfirmed => 'Confirmado';
+
+  @override
+  String get operationalIncidentExpectedKmLabel => 'Km esperados';
+
+  @override
+  String get operationalIncidentActualKmLabel => 'Km reais';
+
+  @override
+  String get operationalIncidentExtraKmLabel => 'Km extra';
+
+  @override
+  String get operationalIncidentVariancePctLabel => 'Variação';
+
+  @override
+  String get operationalIncidentMapTitle => 'Resumo do percurso';
+
+  @override
+  String get operationalIncidentMapSubtitle =>
+      'Linha azul: esperado. Linha vermelha: movimento registado.';
+
+  @override
+  String get operationalIncidentMapStartMarker => 'Início';
+
+  @override
+  String get operationalIncidentMapLatestMarker => 'Última posição';
+
+  @override
+  String get operationalIncidentApproveRepositionTitle =>
+      'Aprovar reposicionamento';
+
+  @override
+  String get operationalIncidentApproveRepositionDescription =>
+      'Registe uma exceção operacional temporária com motivo e expiração obrigatórios.';
+
+  @override
+  String get operationalIncidentDriverFieldLabel => 'Motorista';
+
+  @override
+  String get operationalIncidentReasonFieldLabel => 'Motivo';
+
+  @override
+  String get operationalIncidentReasonFieldError =>
+      'Indique o motivo da aprovação.';
+
+  @override
+  String get operationalIncidentExpiryFieldLabel => 'Duração';
+
+  @override
+  String get operationalIncidentAllowedRadiusFieldLabel => 'Raio permitido (m)';
+
+  @override
+  String get operationalIncidentAllowedRadiusFieldHint => 'Opcional. Ex.: 300';
+
+  @override
+  String get operationalIncidentAllowedRadiusFieldError =>
+      'Indique um raio válido em metros.';
+
+  @override
+  String get operationalIncidentAllowedRadiusMissingLocationError =>
+      'Sem localização recente para criar a área permitida.';
+
+  @override
+  String get operationalIncidentAllowedRadiusHelper =>
+      'Se indicar um raio, a aprovação passa a permitir movimento numa área circular centrada na localização operacional atual.';
+
+  @override
+  String get operationalIncidentApproveAction => 'Aprovar exceção';
+
+  @override
+  String get operationalIncidentApproveDescription =>
+      'A exceção fica auditada, com motivo obrigatório e expiração limitada.';
+
+  @override
+  String get operationalIncidentApproveSuccess =>
+      'Exceção operacional aprovada.';
+
+  @override
+  String get operationalIncidentApproveError =>
+      'Não foi possível aprovar a exceção operacional.';
+
+  @override
+  String get operationalIncidentNoteFieldLabel => 'Nota';
+
+  @override
+  String get operationalIncidentNoteFieldError =>
+      'Indique uma nota para esta ação.';
+
+  @override
+  String get operationalIncidentAcknowledgeAction => 'Reconhecer';
+
+  @override
+  String get operationalIncidentAcknowledgeDescription =>
+      'Marca o incidente como visto pela operação sem o encerrar.';
+
+  @override
+  String get operationalIncidentDismissAction => 'Descartar falso positivo';
+
+  @override
+  String get operationalIncidentDismissDescription =>
+      'Fecha o incidente como falso positivo e mantém a decisão auditada.';
+
+  @override
+  String get operationalIncidentConfirmAction => 'Confirmar violação';
+
+  @override
+  String get operationalIncidentConfirmDescription =>
+      'Fecha o incidente como confirmado sem aplicar penalizações automáticas.';
+
+  @override
+  String get operationalIncidentNoCandidates =>
+      'Não existem janelas operacionais elegíveis para aprovação preventiva.';
+
+  @override
+  String get operationalIncidentDetailTitle => 'Detalhe do incidente';
+
+  @override
+  String get operationalIncidentNotFound =>
+      'O incidente já não está disponível.';
+
+  @override
+  String get operationalIncidentReviewError =>
+      'Não foi possível concluir a ação sobre o incidente.';
+
+  @override
+  String get operationalIncidentReviewSuccess => 'Ação registada com sucesso.';
+
+  @override
+  String get operationalIncidentTripEvidenceTitle => 'Km da viagem ativa';
+
+  @override
+  String get operationalIncidentPostDropoffEvidenceTitle =>
+      'Km pós-dropoff / retorno à base';
+
+  @override
+  String get operationalIncidentNoTripEvidenceTitle =>
+      'Km sem viagem atribuída';
+
+  @override
+  String get operationalIncidentTotalEvidenceTitle =>
+      'Km totais do ciclo operacional';
+
+  @override
+  String get operationalIncidentLinkedApprovalTitle => 'Exceção ligada';
+
+  @override
+  String get operationalIncidentReviewActionsTitle => 'Ações de revisão';
+
+  @override
+  String get operationalIncidentAuditTrailTitle => 'Trilho de auditoria';
+
+  @override
+  String get operationalIncidentAuditTrailEmpty =>
+      'Ainda não existem eventos registados.';
+
+  @override
+  String get operationalIncidentTypeActiveTrip =>
+      'Desvio sustentado em viagem ativa';
+
+  @override
+  String get operationalIncidentTypeUnauthorizedMovement =>
+      'Movimento operacional não autorizado';
+
+  @override
+  String get operationalIncidentSubreasonAbandonedReturn =>
+      'Retorno à base abandonado';
+
+  @override
+  String get operationalIncidentSubreasonNoTripMovement =>
+      'Movimento sem viagem atribuída';
+
+  @override
+  String get operationalIncidentCurrentStateLabel => 'Estado atual';
+
+  @override
+  String get operationalIncidentTripContextLabel => 'Contexto';
+
+  @override
+  String get operationalIncidentStartedAtLabel => 'Início';
+
+  @override
+  String get operationalIncidentDurationLabel => 'Duração';
+
+  @override
+  String get operationalIncidentCurrentLocationLabel => 'Localização atual';
+
+  @override
+  String get operationalIncidentKmSummaryLabel => 'Resumo km';
+
+  @override
+  String get operationalIncidentNoTripLabel => 'Sem viagem atribuída';
+
+  @override
+  String get operationalIncidentOperationalWindowLabel => 'Janela operacional';
+
+  @override
+  String get operationalIncidentTripStartedAtLabel => 'Início da viagem';
+
+  @override
+  String get operationalIncidentDropoffAtLabel => 'Drop-off';
+
+  @override
+  String get operationalIncidentPostDropoffWindowLabel => 'Janela pós-dropoff';
+
+  @override
+  String get operationalIncidentResolvedAtLabel => 'Resolução';
+
+  @override
+  String get operationalIncidentStatusLabel => 'Estado';
+
+  @override
+  String get operationalIncidentTimelineTitle => 'Marcos temporais';
+
+  @override
+  String operationalIncidentDurationMinutes(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String operationalIncidentDurationHoursMinutes(Object hours, Object minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get operationalStateOnActiveTrip => 'Em viagem ativa';
+
+  @override
+  String get operationalStatePostDropoffWaiting => 'Espera pós-dropoff';
+
+  @override
+  String get operationalStateReturningToBase => 'A regressar à base';
+
+  @override
+  String get operationalStateAtBase => 'Na base';
+
+  @override
+  String get operationalStateApprovedReposition => 'Reposicionamento aprovado';
+
+  @override
+  String get operationalStateOperationalIdle => 'Operacional sem viagem';
+
+  @override
+  String get operationalStateOffDuty => 'Fora de serviço';
+
+  @override
+  String get driverOperationalMonitoringTitle =>
+      'Monitorização operacional do veículo';
+
+  @override
+  String get driverOperationalMonitoringBody =>
+      'Durante o período operacional e de disponibilidade, a empresa monitoriza o uso do veículo de serviço para revisão operacional e auditoria. O acesso é restrito e não existem penalizações automáticas neste MVP.';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -4995,7 +5402,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Mapa indisponível sem chave Google Maps.';
 
   @override
-  String get clientTripPreviewMultiplierFallback => 'Multiplicador aplicado';
+  String get clientTripPreviewMultiplierFallback => 'Ajuste dinâmico';
 
   @override
   String get clientTripPreviewMultiplierHoliday => 'Feriado';
@@ -5007,7 +5414,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientTripPreviewPriceDetailsToggle => 'Ver detalhe do preço';
 
   @override
-  String get clientTripPreviewPriceBase => 'Tarifa base';
+  String get clientTripPreviewPriceBase => 'Tarifa base do tipo selecionado';
 
   @override
   String get clientTripPreviewPriceSubtotal => 'Subtotal';
@@ -5133,7 +5540,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientTripDetailReceiptSurcharge => 'Sobretaxa manual';
 
   @override
-  String get clientTripDetailReceiptMultiplier => 'Multiplicador';
+  String get clientTripDetailReceiptMultiplier => 'Ajuste dinâmico';
 
   @override
   String get clientTripDetailReceiptSubtotal => 'Subtotal';
@@ -7305,28 +7712,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'A viagem foi concluída e o pagamento foi efetuado.';
 
   @override
-  String get notificationClientReservationReminderTitle =>
-      'Lembrete de reserva';
-
-  @override
-  String notificationClientReservationReminderBeforeBody(
-    Object seriesName,
-    int minutes,
-  ) {
-    return 'A reserva $seriesName começa em $minutes minutos.';
-  }
-
-  @override
-  String notificationClientReservationReminderStartBody(Object seriesName) {
-    return 'A reserva $seriesName começa agora.';
-  }
-
-  @override
-  String notificationClientReservationReminderGenericBody(Object seriesName) {
-    return 'A reserva $seriesName está prestes a começar.';
-  }
-
-  @override
   String get notificationGenericTitle => 'Atualização da viagem';
 
   @override
@@ -7731,7 +8116,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminTransportTypesDescriptionLabel => 'Descrição';
 
   @override
-  String get adminTransportTypesMultiplierLabel => 'Multiplicador';
+  String get adminTransportTypesMultiplierLabel => 'Tarifa base inicial';
 
   @override
   String get adminTransportTypesCreateAction => 'Criar tipo';
@@ -8808,185 +9193,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get weekdaySundayLong => 'Domingo';
 
   @override
-  String get clientReservationsTitle => 'Reservas';
-
-  @override
-  String get clientReservationsCreateAction => 'Criar reserva';
-
-  @override
-  String get clientReservationsMissingClientError =>
-      'Não foi possível obter o cliente autenticado.';
-
-  @override
-  String get clientReservationsAccessDeniedError =>
-      'Não tem permissões para ver as reservas. Contacte o suporte.';
-
-  @override
-  String get clientReservationsLoadError =>
-      'Não foi possível carregar as reservas.';
-
-  @override
-  String get clientReservationsCancelSeriesTitle =>
-      'Cancelar série recorrente?';
-
-  @override
-  String get clientReservationsCancelSingleTitle => 'Cancelar reserva?';
-
-  @override
-  String get clientReservationsCancelSeriesDescription =>
-      'As próximas ocorrências desta série serão canceladas. As reservas passadas mantêm-se no histórico.';
-
-  @override
-  String get clientReservationsCancelSingleDescription =>
-      'A reserva será cancelada e ficará no histórico.';
-
-  @override
-  String get clientReservationsKeepAction => 'Manter';
-
-  @override
-  String get clientReservationsCancelSeriesAction => 'Cancelar série';
-
-  @override
-  String get clientReservationsCancelReservationAction => 'Cancelar reserva';
-
-  @override
-  String get clientReservationsSeriesCancelled => 'Série recorrente cancelada.';
-
-  @override
-  String get clientReservationsCancelled => 'Reserva cancelada.';
-
-  @override
-  String get clientReservationsTransportLabel => 'Transporte';
-
-  @override
-  String get clientReservationsSeriesLabel => 'Série';
-
-  @override
-  String get clientReservationsEmptyTitle => 'Ainda não há reservas.';
-
-  @override
-  String get clientReservationsEmptyDescription =>
-      'Agenda uma viagem para planear o teu dia.';
-
-  @override
-  String get clientReservationFormEditTitle => 'Editar reserva';
-
-  @override
-  String get clientReservationFormCreateTitle => 'Nova reserva';
-
-  @override
-  String get clientReservationFormViewReservationsAction => 'Ver reservas';
-
-  @override
-  String get clientReservationFormDetailsSection => 'Detalhes';
-
-  @override
-  String get clientReservationFormDateTimeLabel => 'Data e hora';
-
-  @override
-  String get clientReservationFormPickupPlaceholder => 'Selecionar recolha';
-
-  @override
-  String get clientReservationFormDestinationPlaceholder =>
-      'Selecionar destino';
-
-  @override
-  String get clientReservationFormTransportPlaceholder => 'Selecionar tipo';
-
-  @override
-  String get clientReservationFormRecurrenceSection => 'Recorrência';
-
-  @override
-  String get clientReservationFormRecurringToggleTitle =>
-      'Repetir semanalmente';
-
-  @override
-  String get clientReservationFormRecurringEditingDescription =>
-      'Série ativa. Para remover, usa a ação de cancelar série.';
-
-  @override
-  String get clientReservationFormRecurringDescription =>
-      'Cria uma série de reservas para os próximos dias.';
-
-  @override
-  String get clientReservationFormSeriesNameLabel => 'Nome da série';
-
-  @override
-  String get clientReservationFormSeriesNameHint => 'Ex.: Fisioterapia';
-
-  @override
-  String get clientReservationFormSeriesNameRequiredError =>
-      'Introduza o nome da série.';
-
-  @override
-  String get clientReservationFormSeriesNameMinError =>
-      'Introduza pelo menos 2 caracteres.';
-
-  @override
-  String get clientReservationFormSeriesNameMaxError =>
-      'Introduza no máximo 80 caracteres.';
-
-  @override
-  String get clientReservationFormWeekdaysLabel => 'Dias da semana';
-
-  @override
-  String get clientReservationFormSeriesEndDateLabel => 'Data de fim da série';
-
-  @override
-  String get clientReservationFormReminderOffsetsLabel =>
-      'Lembretes antes da reserva';
-
-  @override
-  String clientReservationFormReminderOffsetLabel(int minutes) {
-    return '$minutes min';
-  }
-
-  @override
-  String get clientReservationFormReminderLegacyWarning =>
-      'Existem lembretes fora da política (máximo 60 min). Remove-os para guardar.';
-
-  @override
-  String clientReservationFormReminderLegacyChipLabel(int minutes) {
-    return '$minutes min (fora da política)';
-  }
-
-  @override
-  String get clientReservationFormNotifyAtStartTitle => 'Notificar no início';
-
-  @override
-  String get clientReservationFormNotifyAtStartDescription =>
-      'Envia também um lembrete no momento da reserva.';
-
-  @override
-  String clientReservationFormTimeZoneLabel(Object timeZone) {
-    return 'Timezone: $timeZone';
-  }
-
-  @override
-  String get clientReservationFormMissingDataError =>
-      'Preenche todos os campos para continuar.';
-
-  @override
-  String get clientReservationFormSaveAction => 'Guardar alterações';
-
-  @override
-  String get clientReservationFormCreateAction => 'Agendar reserva';
-
-  @override
-  String get clientReservationFormUpdateSuccess => 'Reserva atualizada.';
-
-  @override
-  String get clientReservationFormCreateSuccess => 'Reserva criada.';
-
-  @override
-  String get clientReservationFormCreateFallbackError =>
-      'Não foi possível criar a reserva.';
-
-  @override
-  String get clientReservationFormSubmitFailed =>
-      'Não foi possível concluir a reserva.';
-
-  @override
   String get placeSelectionLoadingDetails => 'A obter detalhes do local...';
 
   @override
@@ -9022,17 +9228,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Não foi possível atualizar o destino no mapa.';
 
   @override
-  String get clientReservationTransportSelectionTitle =>
-      'Escolhe o tipo de transporte';
-
-  @override
-  String get clientReservationTransportSelectionDescription =>
-      'Seleciona o tipo para a reserva agendada.';
-
-  @override
-  String get clientReservationTransportContinue => 'Confirmar';
-
-  @override
   String get transportTypeLoadFailed =>
       'Não foi possível carregar tipos de transporte.';
 
@@ -9064,6 +9259,89 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String transportTypeFallbackContinueWith(Object typeName) {
     return 'Vamos continuar com $typeName.';
   }
+
+  @override
+  String get operationalReservationsTitle => 'Reservas operacionais';
+
+  @override
+  String get operationalReservationsDescription =>
+      'Agende viagens futuras para clientes e atribua um motorista.';
+
+  @override
+  String get operationalReservationsCreateAction => 'Nova reserva';
+
+  @override
+  String get operationalReservationsEmptyTitle =>
+      'Sem reservas operacionais futuras.';
+
+  @override
+  String get operationalReservationsEmptyDescription =>
+      'As reservas agendadas pela equipa interna vão aparecer aqui.';
+
+  @override
+  String get operationalReservationsLoadError =>
+      'Não foi possível carregar as reservas operacionais.';
+
+  @override
+  String get operationalReservationsCancelDialogTitle => 'Cancelar reserva?';
+
+  @override
+  String get operationalReservationsCancelDialogDescription =>
+      'A reserva será cancelada e deixará de poder ativar uma viagem.';
+
+  @override
+  String get operationalReservationsCancelAction => 'Cancelar reserva';
+
+  @override
+  String get operationalReservationsCancelled => 'Reserva cancelada.';
+
+  @override
+  String get operationalReservationsCancelError =>
+      'Não foi possível cancelar a reserva.';
+
+  @override
+  String get operationalReservationsEditAction => 'Editar';
+
+  @override
+  String get operationalReservationsFormCreateTitle =>
+      'Nova reserva operacional';
+
+  @override
+  String get operationalReservationsFormEditTitle =>
+      'Editar reserva operacional';
+
+  @override
+  String get operationalReservationsClientLabel => 'Cliente';
+
+  @override
+  String get operationalReservationsDriverLabel => 'Motorista';
+
+  @override
+  String get operationalReservationsScheduledAtLabel => 'Data e hora';
+
+  @override
+  String get operationalReservationsPickupLabel => 'Recolha';
+
+  @override
+  String get operationalReservationsDestinationLabel => 'Destino';
+
+  @override
+  String get operationalReservationsTransportTypeLabel => 'Tipo de transporte';
+
+  @override
+  String get operationalReservationsRequiredFieldError =>
+      'Preencha todos os campos obrigatórios.';
+
+  @override
+  String get operationalReservationsAssignmentUnavailable =>
+      'O motorista selecionado não está disponível para este horário.';
+
+  @override
+  String get operationalReservationsSaveError =>
+      'Não foi possível guardar a reserva.';
+
+  @override
+  String get operationalReservationsPickPlace => 'Selecionar local';
 
   @override
   String get managerHomeTitle => 'Operações';
@@ -9264,4 +9542,540 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get driverBackgroundTrackingOpenSettingsAction => 'Abrir Definições';
+
+  @override
+  String get saveActionLabel => 'Guardar';
+
+  @override
+  String get saveSuccessLabel => 'Alterações guardadas.';
+
+  @override
+  String get saveErrorLabel => 'Não foi possível guardar as alterações.';
+
+  @override
+  String get retryActionLabel => 'Tentar novamente';
+
+  @override
+  String get tripPackageManagementTitle => 'Pacotes de viagem';
+
+  @override
+  String get tripPackageManagementDescription =>
+      'Crie e mantenha pacotes pré-pagos com destino, preço fixo e reserva operacional imediata.';
+
+  @override
+  String get tripPackageManagementHeadline => 'Catálogo de pacotes';
+
+  @override
+  String get tripPackageManagementCreateAction => 'Criar pacote';
+
+  @override
+  String get tripPackageManagementEditAction => 'Editar pacote';
+
+  @override
+  String get tripPackageManagementPhotoAction => 'Escolher fotografia';
+
+  @override
+  String get tripPackageManagementNameLabel => 'Nome do pacote';
+
+  @override
+  String get tripPackageManagementNameError =>
+      'Introduza um nome com pelo menos 3 caracteres.';
+
+  @override
+  String get tripPackageManagementDescriptionLabel => 'Descrição';
+
+  @override
+  String get tripPackageManagementDescriptionError =>
+      'Introduza uma descrição com pelo menos 10 caracteres.';
+
+  @override
+  String get tripPackageManagementOneWayPriceLabel => 'Preço só ida';
+
+  @override
+  String get tripPackageManagementRoundTripPriceLabel => 'Preço ida e volta';
+
+  @override
+  String get tripPackageManagementPriceError => 'Introduza um preço válido.';
+
+  @override
+  String get tripPackageManagementRoundTripPriceError =>
+      'O preço ida e volta tem de ser superior ao preço só ida.';
+
+  @override
+  String get tripPackageManagementTransportTypeLabel => 'Tipo de transporte';
+
+  @override
+  String get tripPackageManagementTransportTypeError =>
+      'Selecione um tipo de transporte.';
+
+  @override
+  String get tripPackageManagementDestinationLabel => 'Destino fixo';
+
+  @override
+  String get tripPackageManagementDestinationPlaceholder =>
+      'Escolha o destino do pacote';
+
+  @override
+  String get tripPackageManagementDestinationAction => 'Escolher destino';
+
+  @override
+  String get tripPackageManagementCheckoutCopyLabel => 'Texto de checkout';
+
+  @override
+  String get tripPackageManagementCheckoutCopyError =>
+      'Introduza o texto apresentado no checkout.';
+
+  @override
+  String get tripPackageManagementActiveLabel => 'Pacote ativo';
+
+  @override
+  String get tripPackageManagementPhotoPlaceholder =>
+      'Adicione uma fotografia para apresentar o pacote.';
+
+  @override
+  String get tripPackageManagementEmpty =>
+      'Ainda não existem pacotes configurados.';
+
+  @override
+  String get tripPackageManagementDeactivateAction => 'Desativar';
+
+  @override
+  String get tripPackageManagementActivateAction => 'Ativar';
+
+  @override
+  String get tripPackageManagementActiveChip => 'Ativo';
+
+  @override
+  String get tripPackageManagementInactiveChip => 'Inativo';
+
+  @override
+  String get tripPackageManagementLoadError =>
+      'Não foi possível carregar os pacotes.';
+
+  @override
+  String get tripPackageManagementTransportTypeLoadError =>
+      'Não foi possível carregar os tipos de transporte.';
+
+  @override
+  String get managerHomeModuleTripPackagesTitle => 'Pacotes';
+
+  @override
+  String get managerHomeModuleTripPackagesDescription =>
+      'Gerir catálogo, preços e estado operacional dos pacotes.';
+
+  @override
+  String get managerPermissionManageTripPackages => 'Gerir pacotes de viagem';
+
+  @override
+  String get clientDashboardTripPackagesTitle => 'Pacotes';
+
+  @override
+  String get tripPackageLocationPickerEmpty =>
+      'Pesquise uma morada para escolher a localização.';
+
+  @override
+  String get tripPackageLocationPickerError =>
+      'Não foi possível carregar as localizações.';
+
+  @override
+  String get clientTripPackagesTitle => 'Pacotes de viagem';
+
+  @override
+  String get clientTripPackagesHeadline => 'Escolha um pacote pré-pago.';
+
+  @override
+  String get clientTripPackagesDescription =>
+      'Reserve já a ida ou ida e volta com preço fixo e destino definido.';
+
+  @override
+  String get clientTripPackagesCatalogTitle => 'Catálogo disponível';
+
+  @override
+  String get clientTripPackagesEmpty =>
+      'Não existem pacotes ativos neste momento.';
+
+  @override
+  String get clientTripPackagesBookingsTitle => 'As minhas marcações de pacote';
+
+  @override
+  String get clientTripPackagesBookingsEmpty =>
+      'Ainda não confirmou nenhum pacote.';
+
+  @override
+  String get clientTripPackagesLoadError =>
+      'Não foi possível carregar os pacotes.';
+
+  @override
+  String get tripPackageBookingStatusConfirmed => 'Confirmado';
+
+  @override
+  String get tripPackageBookingStatusPartiallyUsed => 'Parcialmente utilizado';
+
+  @override
+  String get tripPackageBookingStatusPartiallyCancelled => 'Volta cancelada';
+
+  @override
+  String get tripPackageBookingStatusCompleted => 'Concluído';
+
+  @override
+  String get tripPackageBookingStatusCancelled => 'Cancelado';
+
+  @override
+  String get tripPackageBookingStatusOpsException => 'A aguardar operação';
+
+  @override
+  String get tripPackageBookingModeOneWay => 'Só ida';
+
+  @override
+  String get tripPackageBookingModeRoundTrip => 'Ida e volta';
+
+  @override
+  String get clientTripPackageBookingSectionTitle => 'Detalhes da marcação';
+
+  @override
+  String get clientTripPackagePickupLocationLabel => 'Local de recolha';
+
+  @override
+  String get clientTripPackagePickupLocationPlaceholder =>
+      'Escolha o local de recolha';
+
+  @override
+  String get clientTripPackageOutboundTimeLabel => 'Hora da ida';
+
+  @override
+  String get clientTripPackageReturnTimeLabel => 'Hora da volta';
+
+  @override
+  String get clientTripPackageTimePlaceholder => 'Escolha data e hora';
+
+  @override
+  String get clientTripPackageSelectedPriceLabel => 'Preço selecionado';
+
+  @override
+  String get clientTripPackageConfirmAction => 'Confirmar pacote';
+
+  @override
+  String get clientTripPackageValidationError =>
+      'Preencha a recolha e os horários obrigatórios.';
+
+  @override
+  String get clientTripPackageConfirmError =>
+      'Não foi possível confirmar o pacote.';
+
+  @override
+  String get clientTripPackageBookingDetailTitle => 'Detalhe do pacote';
+
+  @override
+  String get clientTripPackageRefundedLabel => 'Valor reembolsado';
+
+  @override
+  String get clientTripPackageCancelBookingAction => 'Cancelar pacote';
+
+  @override
+  String get clientTripPackageCancelReturnAction => 'Cancelar volta';
+
+  @override
+  String get tripPackageLegStatusReserved => 'Reservado';
+
+  @override
+  String get tripPackageLegStatusActivating => 'A ativar';
+
+  @override
+  String get tripPackageLegStatusTripCreated => 'Viagem criada';
+
+  @override
+  String get tripPackageLegStatusCancelled => 'Cancelado';
+
+  @override
+  String get tripPackageLegStatusCompleted => 'Concluído';
+
+  @override
+  String get tripPackageLegStatusOpsException => 'Exceção operacional';
+
+  @override
+  String get clientTripPackageViewTripAction => 'Ver viagem';
+
+  @override
+  String get clientTripPackageIncludedBanner =>
+      'Incluído num pacote pré-pago. Esta viagem não gera nova cobrança.';
+
+  @override
+  String get operationalIncidentsTitle => 'Incidentes operacionais';
+
+  @override
+  String get operationalIncidentsDescription =>
+      'Reveja desvios, movimento pós-serviço e utilização operacional não autorizada.';
+
+  @override
+  String get operationalIncidentsEmptyState =>
+      'Não existem incidentes operacionais neste momento.';
+
+  @override
+  String get operationalIncidentsLoadError =>
+      'Não foi possível carregar os incidentes operacionais.';
+
+  @override
+  String get operationalIncidentStatusOpen => 'Aberto';
+
+  @override
+  String get operationalIncidentStatusAcknowledged => 'Reconhecido';
+
+  @override
+  String get operationalIncidentStatusApproved => 'Exceção aprovada';
+
+  @override
+  String get operationalIncidentStatusDismissed => 'Descartado';
+
+  @override
+  String get operationalIncidentStatusConfirmed => 'Confirmado';
+
+  @override
+  String get operationalIncidentExpectedKmLabel => 'Km esperados';
+
+  @override
+  String get operationalIncidentActualKmLabel => 'Km reais';
+
+  @override
+  String get operationalIncidentExtraKmLabel => 'Km extra';
+
+  @override
+  String get operationalIncidentVariancePctLabel => 'Variação';
+
+  @override
+  String get operationalIncidentMapTitle => 'Resumo do percurso';
+
+  @override
+  String get operationalIncidentMapSubtitle =>
+      'Linha azul: esperado. Linha vermelha: movimento registado.';
+
+  @override
+  String get operationalIncidentMapStartMarker => 'Início';
+
+  @override
+  String get operationalIncidentMapLatestMarker => 'Última posição';
+
+  @override
+  String get operationalIncidentApproveRepositionTitle =>
+      'Aprovar reposicionamento';
+
+  @override
+  String get operationalIncidentApproveRepositionDescription =>
+      'Registe uma exceção operacional temporária com motivo e expiração obrigatórios.';
+
+  @override
+  String get operationalIncidentDriverFieldLabel => 'Motorista';
+
+  @override
+  String get operationalIncidentReasonFieldLabel => 'Motivo';
+
+  @override
+  String get operationalIncidentReasonFieldError =>
+      'Indique o motivo da aprovação.';
+
+  @override
+  String get operationalIncidentExpiryFieldLabel => 'Duração';
+
+  @override
+  String get operationalIncidentAllowedRadiusFieldLabel => 'Raio permitido (m)';
+
+  @override
+  String get operationalIncidentAllowedRadiusFieldHint => 'Opcional. Ex.: 300';
+
+  @override
+  String get operationalIncidentAllowedRadiusFieldError =>
+      'Indique um raio válido em metros.';
+
+  @override
+  String get operationalIncidentAllowedRadiusMissingLocationError =>
+      'Sem localização recente para criar a área permitida.';
+
+  @override
+  String get operationalIncidentAllowedRadiusHelper =>
+      'Se indicar um raio, a aprovação passa a permitir movimento numa área circular centrada na localização operacional atual.';
+
+  @override
+  String get operationalIncidentApproveAction => 'Aprovar exceção';
+
+  @override
+  String get operationalIncidentApproveDescription =>
+      'A exceção fica auditada, com motivo obrigatório e expiração limitada.';
+
+  @override
+  String get operationalIncidentApproveSuccess =>
+      'Exceção operacional aprovada.';
+
+  @override
+  String get operationalIncidentApproveError =>
+      'Não foi possível aprovar a exceção operacional.';
+
+  @override
+  String get operationalIncidentNoteFieldLabel => 'Nota';
+
+  @override
+  String get operationalIncidentNoteFieldError =>
+      'Indique uma nota para esta ação.';
+
+  @override
+  String get operationalIncidentAcknowledgeAction => 'Reconhecer';
+
+  @override
+  String get operationalIncidentAcknowledgeDescription =>
+      'Marca o incidente como visto pela operação sem o encerrar.';
+
+  @override
+  String get operationalIncidentDismissAction => 'Descartar falso positivo';
+
+  @override
+  String get operationalIncidentDismissDescription =>
+      'Fecha o incidente como falso positivo e mantém a decisão auditada.';
+
+  @override
+  String get operationalIncidentConfirmAction => 'Confirmar violação';
+
+  @override
+  String get operationalIncidentConfirmDescription =>
+      'Fecha o incidente como confirmado sem aplicar penalizações automáticas.';
+
+  @override
+  String get operationalIncidentNoCandidates =>
+      'Não existem janelas operacionais elegíveis para aprovação preventiva.';
+
+  @override
+  String get operationalIncidentDetailTitle => 'Detalhe do incidente';
+
+  @override
+  String get operationalIncidentNotFound =>
+      'O incidente já não está disponível.';
+
+  @override
+  String get operationalIncidentReviewError =>
+      'Não foi possível concluir a ação sobre o incidente.';
+
+  @override
+  String get operationalIncidentReviewSuccess => 'Ação registada com sucesso.';
+
+  @override
+  String get operationalIncidentTripEvidenceTitle => 'Km da viagem ativa';
+
+  @override
+  String get operationalIncidentPostDropoffEvidenceTitle =>
+      'Km pós-dropoff / retorno à base';
+
+  @override
+  String get operationalIncidentNoTripEvidenceTitle =>
+      'Km sem viagem atribuída';
+
+  @override
+  String get operationalIncidentTotalEvidenceTitle =>
+      'Km totais do ciclo operacional';
+
+  @override
+  String get operationalIncidentLinkedApprovalTitle => 'Exceção ligada';
+
+  @override
+  String get operationalIncidentReviewActionsTitle => 'Ações de revisão';
+
+  @override
+  String get operationalIncidentAuditTrailTitle => 'Trilho de auditoria';
+
+  @override
+  String get operationalIncidentAuditTrailEmpty =>
+      'Ainda não existem eventos registados.';
+
+  @override
+  String get operationalIncidentTypeActiveTrip =>
+      'Desvio sustentado em viagem ativa';
+
+  @override
+  String get operationalIncidentTypeUnauthorizedMovement =>
+      'Movimento operacional não autorizado';
+
+  @override
+  String get operationalIncidentSubreasonAbandonedReturn =>
+      'Retorno à base abandonado';
+
+  @override
+  String get operationalIncidentSubreasonNoTripMovement =>
+      'Movimento sem viagem atribuída';
+
+  @override
+  String get operationalIncidentCurrentStateLabel => 'Estado atual';
+
+  @override
+  String get operationalIncidentTripContextLabel => 'Contexto';
+
+  @override
+  String get operationalIncidentStartedAtLabel => 'Início';
+
+  @override
+  String get operationalIncidentDurationLabel => 'Duração';
+
+  @override
+  String get operationalIncidentCurrentLocationLabel => 'Localização atual';
+
+  @override
+  String get operationalIncidentKmSummaryLabel => 'Resumo km';
+
+  @override
+  String get operationalIncidentNoTripLabel => 'Sem viagem atribuída';
+
+  @override
+  String get operationalIncidentOperationalWindowLabel => 'Janela operacional';
+
+  @override
+  String get operationalIncidentTripStartedAtLabel => 'Início da viagem';
+
+  @override
+  String get operationalIncidentDropoffAtLabel => 'Drop-off';
+
+  @override
+  String get operationalIncidentPostDropoffWindowLabel => 'Janela pós-dropoff';
+
+  @override
+  String get operationalIncidentResolvedAtLabel => 'Resolução';
+
+  @override
+  String get operationalIncidentStatusLabel => 'Estado';
+
+  @override
+  String get operationalIncidentTimelineTitle => 'Marcos temporais';
+
+  @override
+  String operationalIncidentDurationMinutes(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String operationalIncidentDurationHoursMinutes(Object hours, Object minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get operationalStateOnActiveTrip => 'Em viagem ativa';
+
+  @override
+  String get operationalStatePostDropoffWaiting => 'Espera pós-dropoff';
+
+  @override
+  String get operationalStateReturningToBase => 'A regressar à base';
+
+  @override
+  String get operationalStateAtBase => 'Na base';
+
+  @override
+  String get operationalStateApprovedReposition => 'Reposicionamento aprovado';
+
+  @override
+  String get operationalStateOperationalIdle => 'Operacional sem viagem';
+
+  @override
+  String get operationalStateOffDuty => 'Fora de serviço';
+
+  @override
+  String get driverOperationalMonitoringTitle =>
+      'Monitorização operacional do veículo';
+
+  @override
+  String get driverOperationalMonitoringBody =>
+      'Durante o período operacional e de disponibilidade, a empresa monitoriza o uso do veículo de serviço para revisão operacional e auditoria. O acesso é restrito e não existem penalizações automáticas neste MVP.';
 }

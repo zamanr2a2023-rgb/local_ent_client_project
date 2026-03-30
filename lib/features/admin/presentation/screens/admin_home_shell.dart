@@ -38,6 +38,18 @@ class AdminHomeShell extends ConsumerWidget {
         icon: Icons.support_agent_outlined,
       ),
       _AdminModuleItem(
+        title: l10n.operationalIncidentsTitle,
+        description: l10n.operationalIncidentsDescription,
+        routeName: AppRoutes.adminOperationalIncidents,
+        icon: Icons.warning_amber_outlined,
+      ),
+      _AdminModuleItem(
+        title: l10n.operationalReservationsTitle,
+        description: l10n.operationalReservationsDescription,
+        routeName: AppRoutes.opsReservations,
+        icon: Icons.calendar_month_outlined,
+      ),
+      _AdminModuleItem(
         title: l10n.adminSupportSettingsTitle,
         description: l10n.adminSupportSettingsDescription,
         routeName: AppRoutes.adminSupportSettings,
@@ -60,6 +72,12 @@ class AdminHomeShell extends ConsumerWidget {
         description: l10n.adminTransportTypesDescription,
         routeName: AppRoutes.adminTransportTypes,
         icon: Icons.category_outlined,
+      ),
+      _AdminModuleItem(
+        title: l10n.tripPackageManagementTitle,
+        description: l10n.tripPackageManagementDescription,
+        routeName: AppRoutes.adminTripPackages,
+        icon: Icons.luggage_outlined,
       ),
       _AdminModuleItem(
         title: l10n.adminTariffsTitle,

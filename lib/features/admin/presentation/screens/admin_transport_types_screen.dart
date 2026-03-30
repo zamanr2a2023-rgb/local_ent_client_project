@@ -231,14 +231,13 @@ class _AdminTransportTypesScreenState
                     id: payload.id,
                     name: payload.name,
                     description: payload.description,
-                    multiplierText: payload.multiplier,
+                    initialBaseFareText: payload.initialBaseFare,
                   );
                 }
                 return controller.updateType(
                   id: payload.id,
                   name: payload.name,
                   description: payload.description,
-                  multiplierText: payload.multiplier,
                 );
               },
             );

@@ -10,9 +10,23 @@
 
 ## Capacidades administrativas
 - Gestão de utilizadores (`admin` completo; `manager` restrito a operação).
+- Gestão de incidentes operacionais:
+  - lista/detalhe leve para `admin` e `manager` com acesso operacional;
+  - revisão com `acknowledge`, `dismiss`, `confirm` e `approve_exception`;
+  - aprovação preventiva de reposicionamento com motivo e expiração obrigatórios;
+  - sem dashboard analítico pesado nem settings screen nesta fase.
+- Gestão de reservas operacionais one-off:
+  - workspace partilhado por `admin` e `manager`;
+  - lista de reservas futuras `internal_staff`;
+  - criação com cliente, motorista, data/hora, recolha, destino e tipo de transporte;
+  - cancelamento e edição simples de reservas `internal_staff`;
+  - pacotes partilhados não usam o domínio `reservations` no produto ativo.
 - Gestão de frota e associação motorista-viatura.
   - picker de atribuição apresenta thumbnail da viatura (ou placeholder), matrícula, modelo e estado.
 - Gestão de pricing/tarifário e dias especiais.
+  - `admin_default` é a única fonte editável de tarifário;
+  - `public_default` é projeção derivada espelhada por backend;
+  - gravação privilegiada de tarifário passa sempre por callable autenticado `saveAdminTariff`.
 - Gestão de câmbio de apresentação (`config/currency`) com taxas definidas manualmente pelo admin:
   - `1 CVE = X EUR` (`cveToEur`, string decimal);
   - `1 CVE = Y USD` (`cveToUsd`, string decimal);
@@ -36,9 +50,20 @@
 - Gestão de tipos de transporte:
   - criação e edição de `transport_types/{id}` no backoffice admin;
   - `id` imutável em edição;
-  - atualização de `name`, `description` e `multiplier` via callable autenticado `updateTransportType`;
+  - criação usa callable autenticado `createTransportType` com `initialBaseFare`, criando o catálogo e semeando `tariffs/admin_default.baseByTransportType[id]` de forma atómica;
+  - atualização de `name` e `description` via callable autenticado `updateTransportType`;
+  - o catálogo já não transporta multiplicador;
+  - o scope ativo é apenas `criar/editar`; não existe delete/retire neste change;
   - backfill automático de `vehicles.defaultTransportType.name` para viaturas que referenciam esse tipo;
   - viagens e reservas históricas não são regravadas.
+- Gestão de packages pré-pagos:
+  - modelo ativo: `tripPackages` -> `tripPackageDepartures` -> `tripPackageBookings`;
+  - fotografia do template é obrigatória;
+  - admin pode criar, editar, desativar, arquivar e apagar templates elegíveis;
+  - manager só acede ao mesmo módulo quando tem a permissão `tp`;
+  - o módulo administrativo mostra ocupação por saída (`x/y lugares`), estado da saída e badge de sujeição a confirmação;
+  - admin e manager com `tp` podem cancelar saídas e publicar ponto de encontro;
+  - lugares, preço e horário deixam de ser editáveis em saídas já reservadas.
 - Consulta de auditoria e exportação de relatórios.
   - `Relatórios` exporta `CSV` e `XLSX`.
   - Em Android/iOS, a exportação grava ficheiro temporário e abre a share sheet nativa do sistema.
@@ -48,6 +73,7 @@
   - presets rápidos (`Leitura`, `Operacional`) e aplicação em lote para managers não configurados;
   - gravação via callable `setManagerPermissions` com merge seguro de claims e validação de payload `<= 1000 bytes`;
   - espelho no perfil (`users/{uid}.managerPermissions`) com `updatedAt`/`updatedBy`.
+  - catálogo inclui `mt` para gestão de tarifário e `tp` para gestão de trip packages.
 - Consulta de avaliações de motorista com contexto operacional:
   - header com avatar/foto do motorista;
   - linhas com cliente legível, data+hora e feedback quando existir;
@@ -113,6 +139,9 @@
   - contrato `targetId` (singular) removido do runtime
 - Edição de tarifário:
   - admin configura `1..5` faixas contínuas de preço por km em `tariffs/admin_default`;
+  - `Tariff.baseByTransportType` define uma tarifa base obrigatória por tipo de transporte existente;
+  - o save falha se faltar algum tipo de transporte ativo ou se existirem chaves desconhecidas;
+  - a diferenciação por tipo de transporte aplica-se apenas à tarifa base; deixou de existir multiplicador de transporte sobre a tarifa inteira;
   - o contrato ativo do tarifário não inclui preço por minuto de viagem nem tarifa própria de extensão;
   - a única componente temporal monetária configurável é `perWaitMinute`;
   - a edição das faixas de distância é sequencial: a faixa seguinte só desbloqueia quando a anterior estiver completa;
@@ -125,10 +154,10 @@
     - início inclusivo e fim exclusivo;
     - multiplicador entre `0.50` e `3.00`;
   - admin pode configurar multiplicador `holiday` por lista explícita de datas;
-  - `time_range` e `holiday` acumulam entre si e com o multiplicador do transporte quando coincidirem no mesmo pricing lock;
+  - `time_range` e `holiday` acumulam entre si quando coincidirem no mesmo pricing lock;
   - a UI administrativa pode continuar a limitar a edição a 2 casas decimais nesta fase, mas essa limitação não é contrato estrutural do domínio;
   - o contrato ativo do tarifário não suporta multiplicador por dia da semana;
-  - `tariffs/public_default` é espelhado automaticamente por Cloud Function idempotente;
+  - `tariffs/public_default` é espelhado automaticamente por Cloud Function idempotente com projeção determinística completa (overwrite, não patch merge);
   - `public_default` não é editável diretamente por write de cliente/app.
 - Padrão de validação de inputs administrativos:
   - formulários operacionais com `Form` + erro inline;
@@ -149,7 +178,7 @@
     - modos agrupados mostram visão consolidada e tocar numa linha reabre `Detalhe` já filtrado para a entidade/período;
     - exportação `CSV`/`XLSX` usa o dataset filtrado completo até `5000` linhas/grupos;
     - colunas visíveis são otimizadas para leitura; o export inclui o schema rico do modo ativo.
-    - no modo `Detalhe`, a proveniência de pricing exportada inclui o multiplicador combinado e os fatores estruturados (`transportMultiplier`, `timeRangeMultiplier`, `holidayMultiplier`, `pricingScheduleId`, `specialDayId`, `evaluationTimestamp`, `evaluationTimeZone`).
+    - no modo `Detalhe`, a proveniência de pricing exportada inclui o multiplicador combinado dinâmico e os fatores estruturados (`timeRangeMultiplier`, `holidayMultiplier`, `pricingScheduleId`, `specialDayId`, `evaluationTimestamp`, `evaluationTimeZone`); `transportMultiplier` aparece apenas em snapshots históricos v2.
   - `Extrato do Cliente`:
     - arranca por defeito em modo consolidado (`todos os clientes`);
     - seleção exata de cliente é opcional e funciona como filtro adicional do ledger;
@@ -216,11 +245,15 @@
 ## Regras de autorização
 - `admin`: permissões totais de administração.
 - `manager`: subconjunto operacional (suporte e operações de terreno).
+- `manager` com a claim `mt` pode consultar e editar tarifário via módulo dedicado, sempre por callable autenticado.
+- `manager` pode ler incidentes operacionais apenas com `vt + vd`.
+- `manager` pode rever incidentes/aprovar reposicionamento apenas com `ts`.
+- `manager` só acede a reservas operacionais quando tem as permissões `vt + vd + vc`.
 - `manager` não recebe leitura global de `users`; visibilidade transversal de recuperação de password é exclusivamente via `supportRequests`.
 - Enforcement em três camadas para manager:
-  - UI/rota: guards por permissão (`vt`, `vd`, `vr`, `va`, `vs`, `me`).
+  - UI/rota: guards por permissão (`vt`, `vd`, `vr`, `va`, `vs`, `me`, `mt`, `tp`, `ts` quando a ação é mutação operacional).
   - Firestore Rules: gates explícitos `managerCan*` por coleção/ação.
-  - Callables: verificação de claims em operações sensíveis (`cs`, `rp`).
+  - Callables: verificação de claims em operações sensíveis (`cs`, `rp`, revisão de incidentes operacionais, gestão de tarifário) e nas ações de gestão de catálogo quando aplicável.
 - Query safety (“rules are not filters”):
   - no modo manager, consultas de utilizadores evitam query mista insegura;
   - `vc=false`: query apenas `role == driver`;

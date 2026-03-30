@@ -4,7 +4,6 @@ import 'package:local_transport/core/data/firebase/validation/validators/audit_e
 import 'package:local_transport/core/data/firebase/validation/validators/cancellation_policy_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/event_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/reservation_validator.dart';
-import 'package:local_transport/core/data/firebase/validation/validators/reservation_series_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/tariff_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/trip_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/user_validator.dart';
@@ -132,42 +131,84 @@ void main() {
       expect(result.hasWarnings, isTrue);
     });
 
-    test('ReservationSeriesValidator write rejects offsets above 60', () {
-      final validator = ReservationSeriesValidator();
+    test('ReservationValidator requires internal_staff creator metadata', () {
+      final validator = ReservationValidator();
       final result = validator.validateWrite(
-        'reservationSeries/series_1',
+        'reservations/res_internal',
         {
-          'reminderOffsetsMinutes': const <int>[61],
+          'source': 'internal_staff',
+          'clientId': 'client_1',
+          'assignedDriverId': 'driver_1',
+          'scheduledAt': DateTime(2026, 3, 5, 12, 0),
+          'scheduledDayKey': '2026-03-05',
+          'scheduledMinutesLocal': 720,
+          'status': 'scheduled',
+          'pickup': {
+            'latitude': 38.7,
+            'longitude': -9.1,
+            'address': 'Origem',
+          },
+          'destination': {
+            'latitude': 38.71,
+            'longitude': -9.12,
+            'address': 'Destino',
+          },
+          'transportType': {
+            'id': 'standard',
+            'name': 'Standard',
+          },
+          'createdAt': DateTime(2026, 3, 5, 10, 0),
+          'updatedAt': DateTime(2026, 3, 5, 10, 0),
         },
-        FirestoreWriteAction.update,
+        FirestoreWriteAction.create,
       );
 
       expect(result.isValid, isFalse);
       expect(
         result.criticalIssues.any(
-          (issue) => issue.contains('reminderOffsetsMinutes'),
+          (issue) => issue.contains('createdByUserId'),
         ),
         isTrue,
       );
     });
 
-    test('ReservationValidator write rejects offsets above 60', () {
+    test('ReservationValidator accepts package source without createdBy', () {
       final validator = ReservationValidator();
       final result = validator.validateWrite(
-        'reservations/res_1',
+        'reservations/res_package',
         {
-          'reminderOffsetsMinutes': const <int>[61],
+          'source': 'package',
+          'clientId': 'client_1',
+          'assignedDriverId': 'driver_1',
+          'scheduledAt': DateTime(2026, 3, 5, 12, 0),
+          'scheduledDayKey': '2026-03-05',
+          'scheduledMinutesLocal': 720,
+          'status': 'scheduled',
+          'pickup': {
+            'latitude': 38.7,
+            'longitude': -9.1,
+            'address': 'Origem',
+          },
+          'destination': {
+            'latitude': 38.71,
+            'longitude': -9.12,
+            'address': 'Destino',
+          },
+          'transportType': {
+            'id': 'standard',
+            'name': 'Standard',
+          },
+          'vehicleId': 'vehicle_1',
+          'packageId': 'package_1',
+          'packageBookingId': 'booking_1',
+          'packageLegType': 'outbound',
+          'createdAt': DateTime(2026, 3, 5, 10, 0),
+          'updatedAt': DateTime(2026, 3, 5, 10, 0),
         },
-        FirestoreWriteAction.update,
+        FirestoreWriteAction.create,
       );
 
-      expect(result.isValid, isFalse);
-      expect(
-        result.criticalIssues.any(
-          (issue) => issue.contains('reminderOffsetsMinutes'),
-        ),
-        isTrue,
-      );
+      expect(result.isValid, isTrue);
     });
   });
 

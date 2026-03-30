@@ -19,7 +19,9 @@ export const cancellationPolicyAdminFixture = {
 
 export const publicTariffFixture = {
   id: 'public_default',
-  base: toMoney(350),
+  baseByTransportType: {
+    standard: toMoney(350),
+  },
   perKm: toMoney(120),
   perWaitMinute: toMoney(15),
   distanceTiers: [
@@ -32,7 +34,9 @@ export const publicTariffFixture = {
 
 export const adminTariffFixture = {
   id: 'admin_default',
-  base: toMoney(350),
+  baseByTransportType: {
+    standard: toMoney(350),
+  },
   perKm: toMoney(120),
   perWaitMinute: toMoney(15),
   distanceTiers: [

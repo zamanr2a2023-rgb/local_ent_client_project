@@ -122,6 +122,29 @@ class ManagerHomeShell extends ConsumerWidget {
             snapshot.has(ManagerPermission.viewDrivers),
       ),
       _ManagerModuleItem(
+        title: l10n.operationalIncidentsTitle,
+        description: l10n.operationalIncidentsDescription,
+        routeName: AppRoutes.managerOperationalIncidents,
+        icon: Icons.warning_amber_outlined,
+        requiredPermission: ManagerPermission.viewTrips,
+        isEnabled:
+            snapshot.isConfigured &&
+            snapshot.has(ManagerPermission.viewTrips) &&
+            snapshot.has(ManagerPermission.viewDrivers),
+      ),
+      _ManagerModuleItem(
+        title: l10n.operationalReservationsTitle,
+        description: l10n.operationalReservationsDescription,
+        routeName: AppRoutes.opsReservations,
+        icon: Icons.calendar_month_outlined,
+        requiredPermission: ManagerPermission.viewTrips,
+        isEnabled:
+            snapshot.isConfigured &&
+            snapshot.has(ManagerPermission.viewTrips) &&
+            snapshot.has(ManagerPermission.viewDrivers) &&
+            snapshot.has(ManagerPermission.viewClients),
+      ),
+      _ManagerModuleItem(
         title: l10n.managerHomeModuleReportsTitle,
         description: l10n.managerHomeModuleReportsDescription,
         routeName: AppRoutes.managerReports,
@@ -130,6 +153,16 @@ class ManagerHomeShell extends ConsumerWidget {
         isEnabled:
             snapshot.isConfigured &&
             snapshot.has(ManagerPermission.viewReports),
+      ),
+      _ManagerModuleItem(
+        title: l10n.adminTariffsTitle,
+        description: l10n.adminTariffsDescription,
+        routeName: AppRoutes.managerTariffs,
+        icon: Icons.sell_outlined,
+        requiredPermission: ManagerPermission.manageTariffs,
+        isEnabled:
+            snapshot.isConfigured &&
+            snapshot.has(ManagerPermission.manageTariffs),
       ),
       _ManagerModuleItem(
         title: l10n.managerHomeModuleAuditTitle,
@@ -149,6 +182,16 @@ class ManagerHomeShell extends ConsumerWidget {
         isEnabled:
             snapshot.isConfigured &&
             snapshot.has(ManagerPermission.manageEvents),
+      ),
+      _ManagerModuleItem(
+        title: l10n.managerHomeModuleTripPackagesTitle,
+        description: l10n.managerHomeModuleTripPackagesDescription,
+        routeName: AppRoutes.managerTripPackages,
+        icon: Icons.luggage_outlined,
+        requiredPermission: ManagerPermission.manageTripPackages,
+        isEnabled:
+            snapshot.isConfigured &&
+            snapshot.has(ManagerPermission.manageTripPackages),
       ),
     ];
   }

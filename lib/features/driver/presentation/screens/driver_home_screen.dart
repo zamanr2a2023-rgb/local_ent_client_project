@@ -274,6 +274,8 @@ class DriverHomeScreen extends ConsumerWidget {
                     : l10n.driverAvailabilityInactiveHint,
                 onChanged: (value) => controller.toggleAvailability(value),
               ),
+              const SizedBox(height: AppSpacing.s12),
+              const _OperationalMonitoringPolicyCard(),
               if (canShowActiveTrip && stayOnDashboard) ...[
                 const SizedBox(height: AppSpacing.s16),
                 AppPrimaryButton(
@@ -586,6 +588,56 @@ class _AvailabilityCard extends StatelessWidget {
               ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _OperationalMonitoringPolicyCard extends StatelessWidget {
+  const _OperationalMonitoringPolicyCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.s8),
+            decoration: BoxDecoration(
+              color: AppColors.brandContainer,
+              borderRadius: BorderRadius.circular(AppSpacing.s8),
+            ),
+            child: const Icon(
+              Icons.policy_outlined,
+              color: AppColors.onBrandContainer,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  l10n.driverOperationalMonitoringTitle,
+                  style: AppTypography.title,
+                ),
+                const SizedBox(height: AppSpacing.s4),
+                Text(
+                  l10n.driverOperationalMonitoringBody,
+                  style: AppTypography.bodySmall,
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

@@ -14,11 +14,6 @@ import '../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
 import '../features/client/presentation/screens/client_dashboard_screen.dart';
-import '../features/client/presentation/screens/client_reservation_destination_screen.dart';
-import '../features/client/presentation/screens/client_reservation_form_screen.dart';
-import '../features/client/presentation/screens/client_reservation_pickup_screen.dart';
-import '../features/client/presentation/screens/client_reservation_transport_screen.dart';
-import '../features/client/presentation/screens/client_reservations_screen.dart';
 import '../features/client/presentation/screens/client_trip_destination_screen.dart';
 import '../features/client/presentation/screens/client_trip_detail_screen.dart';
 import '../features/client/presentation/screens/client_trip_current_screen.dart';
@@ -28,6 +23,10 @@ import '../features/client/presentation/screens/client_trip_preview_screen.dart'
 import '../features/client/presentation/screens/client_trip_transport_screen.dart';
 import '../features/client/presentation/screens/client_trip_waiting_screen.dart';
 import '../features/client/presentation/screens/client_trips_screen.dart';
+import '../features/trip_packages/presentation/screens/client_trip_package_booking_detail_screen.dart';
+import '../features/trip_packages/presentation/screens/client_trip_package_detail_screen.dart';
+import '../features/trip_packages/presentation/screens/client_trip_packages_screen.dart';
+import '../features/trip_packages/presentation/screens/trip_package_management_screen.dart';
 import '../features/driver/presentation/screens/driver_home_screen.dart';
 import '../features/driver/presentation/screens/driver_active_trip_screen.dart';
 import '../features/driver/presentation/screens/driver_daily_events_screen.dart';
@@ -41,6 +40,8 @@ import '../features/admin/presentation/screens/admin_events_screen.dart';
 import '../features/admin/presentation/screens/admin_fleet_screen.dart';
 import '../features/admin/presentation/screens/admin_home_shell.dart';
 import '../features/admin/presentation/screens/admin_manager_permissions_screen.dart';
+import '../features/admin/presentation/screens/operational_reservation_form_screen.dart';
+import '../features/admin/presentation/screens/operational_reservations_screen.dart';
 import '../features/admin/presentation/screens/admin_reports_screen.dart';
 import '../features/admin/presentation/screens/admin_support_settings_screen.dart';
 import '../features/admin/presentation/screens/admin_tariffs_screen.dart';
@@ -52,7 +53,10 @@ import '../features/manager/presentation/screens/manager_trip_detail_screen.dart
 import '../features/manager/presentation/screens/manager_trips_screen.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/notifications/presentation/widgets/notification_banner_listener.dart';
+import '../features/operational_incidents/presentation/screens/operational_incident_detail_screen.dart';
+import '../features/operational_incidents/presentation/screens/operational_incidents_screen.dart';
 import 'presentation/navigation/app_analytics_route_observer_provider.dart';
+import 'presentation/navigation/initial_route_override_provider.dart';
 import 'presentation/navigation/app_navigator_key.dart';
 import 'presentation/navigation/app_routes.dart';
 import 'presentation/providers/display_currency_controller.dart';
@@ -80,6 +84,7 @@ class LocalTransportApp extends ConsumerWidget {
     final appAnalyticsRouteObserver = ref.watch(
       appAnalyticsRouteObserverProvider,
     );
+    final initialRouteOverride = ref.watch(initialRouteOverrideProvider);
     ref.watch(displayCurrencyControllerProvider);
     ref.watch(currencyFormatterRuntimeBinderProvider);
     final localeOverride = languageState.valueOrNull;
@@ -143,6 +148,28 @@ class LocalTransportApp extends ConsumerWidget {
           );
         }
 
+        final clientTripPackageId = AppRoutes.parseClientTripPackageDetail(
+          settings.name,
+        );
+        if (clientTripPackageId != null) {
+          return MaterialPageRoute(
+            builder: (_) =>
+                ClientTripPackageDetailScreen(packageId: clientTripPackageId),
+            settings: settings,
+          );
+        }
+
+        final clientTripPackageBookingId =
+            AppRoutes.parseClientTripPackageBookingDetail(settings.name);
+        if (clientTripPackageBookingId != null) {
+          return MaterialPageRoute(
+            builder: (_) => ClientTripPackageBookingDetailScreen(
+              bookingId: clientTripPackageBookingId,
+            ),
+            settings: settings,
+          );
+        }
+
         final managerTripId = AppRoutes.parseManagerTripDetail(settings.name);
         if (managerTripId != null) {
           return MaterialPageRoute(
@@ -151,6 +178,41 @@ class LocalTransportApp extends ConsumerWidget {
               child: ManagerPermissionRouteGuard(
                 permission: ManagerPermission.viewTrips,
                 child: ManagerTripDetailScreen(tripId: managerTripId),
+              ),
+            ),
+            settings: settings,
+          );
+        }
+
+        final adminOperationalIncidentId =
+            AppRoutes.parseAdminOperationalIncidentDetail(settings.name);
+        if (adminOperationalIncidentId != null) {
+          return MaterialPageRoute(
+            builder: (_) => RoleRouteGuard(
+              allowedRoles: const {ProfileRole.admin},
+              child: OperationalIncidentDetailScreen(
+                incidentId: adminOperationalIncidentId,
+              ),
+            ),
+            settings: settings,
+          );
+        }
+
+        final managerOperationalIncidentId =
+            AppRoutes.parseManagerOperationalIncidentDetail(settings.name);
+        if (managerOperationalIncidentId != null) {
+          return MaterialPageRoute(
+            builder: (_) => RoleRouteGuard(
+              allowedRoles: const {ProfileRole.admin, ProfileRole.manager},
+              child: ManagerPermissionRouteGuard(
+                permission: ManagerPermission.viewTrips,
+                child: ManagerPermissionRouteGuard(
+                  permission: ManagerPermission.viewDrivers,
+                  child: OperationalIncidentDetailScreen(
+                    incidentId: managerOperationalIncidentId,
+                    isManagerView: true,
+                  ),
+                ),
               ),
             ),
             settings: settings,
@@ -168,7 +230,7 @@ class LocalTransportApp extends ConsumerWidget {
           settings: settings,
         );
       },
-      initialRoute: AppRoutes.roleRouter,
+      initialRoute: initialRouteOverride ?? AppRoutes.roleRouter,
       routes: {
         AppRoutes.adminAudit: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
@@ -198,6 +260,10 @@ class LocalTransportApp extends ConsumerWidget {
           allowedRoles: {ProfileRole.admin},
           child: AdminManagerPermissionsScreen(),
         ),
+        AppRoutes.adminOperationalIncidents: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: OperationalIncidentsScreen(),
+        ),
         AppRoutes.adminReports: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminReportsScreen(),
@@ -210,6 +276,10 @@ class LocalTransportApp extends ConsumerWidget {
           allowedRoles: {ProfileRole.admin},
           child: AdminTariffsScreen(),
         ),
+        AppRoutes.adminTripPackages: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: TripPackageManagementScreen(),
+        ),
         AppRoutes.adminTransportTypes: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminTransportTypesScreen(),
@@ -219,17 +289,7 @@ class LocalTransportApp extends ConsumerWidget {
           child: AdminUsersScreen(),
         ),
         AppRoutes.clientDashboard: (_) => const ClientDashboardScreen(),
-        AppRoutes.clientReservations: (_) => const ClientReservationsScreen(),
-        AppRoutes.clientReservationsNew: (_) =>
-            const ClientReservationFormScreen(),
-        AppRoutes.clientReservationsEdit: (_) =>
-            const ClientReservationFormScreen(),
-        AppRoutes.clientReservationsPickup: (_) =>
-            const ClientReservationPickupScreen(),
-        AppRoutes.clientReservationsDestination: (_) =>
-            const ClientReservationDestinationScreen(),
-        AppRoutes.clientReservationsTransport: (_) =>
-            const ClientReservationTransportScreen(),
+        AppRoutes.clientTripPackages: (_) => const ClientTripPackagesScreen(),
         AppRoutes.clientTrips: (_) => const ClientTripsScreen(),
         AppRoutes.clientTripCurrent: (_) => const ClientTripCurrentScreen(),
         AppRoutes.clientTripDestination: (_) =>
@@ -270,6 +330,13 @@ class LocalTransportApp extends ConsumerWidget {
             child: AdminReportsScreen(),
           ),
         ),
+        AppRoutes.managerTariffs: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.manageTariffs,
+            child: AdminTariffsScreen(),
+          ),
+        ),
         AppRoutes.managerAudit: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin, ProfileRole.manager},
           child: ManagerPermissionRouteGuard(
@@ -277,11 +344,28 @@ class LocalTransportApp extends ConsumerWidget {
             child: AdminAuditScreen(),
           ),
         ),
+        AppRoutes.managerOperationalIncidents: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.viewTrips,
+            child: ManagerPermissionRouteGuard(
+              permission: ManagerPermission.viewDrivers,
+              child: OperationalIncidentsScreen(isManagerView: true),
+            ),
+          ),
+        ),
         AppRoutes.managerEvents: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin, ProfileRole.manager},
           child: ManagerPermissionRouteGuard(
             permission: ManagerPermission.manageEvents,
             child: AdminEventsScreen(),
+          ),
+        ),
+        AppRoutes.managerTripPackages: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.manageTripPackages,
+            child: TripPackageManagementScreen(),
           ),
         ),
         AppRoutes.onboarding: (_) => const OnboardingScreen(),
@@ -296,9 +380,43 @@ class LocalTransportApp extends ConsumerWidget {
             child: SupportRequestsScreen(),
           ),
         ),
+        AppRoutes.opsReservations: (_) => const _OperationalReservationsGuard(
+          child: OperationalReservationsScreen(),
+        ),
+        AppRoutes.opsReservationsNew: (_) =>
+            const _OperationalReservationsGuard(
+              child: OperationalReservationFormScreen(),
+            ),
+        AppRoutes.opsReservationsEdit: (_) =>
+            const _OperationalReservationsGuard(
+              child: OperationalReservationFormScreen(),
+            ),
         AppRoutes.settings: (_) => const SettingsScreen(),
         AppRoutes.roleRouter: (_) => const RoleBasedHomeShell(),
       },
+    );
+  }
+}
+
+class _OperationalReservationsGuard extends StatelessWidget {
+  const _OperationalReservationsGuard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return RoleRouteGuard(
+      allowedRoles: const {ProfileRole.admin, ProfileRole.manager},
+      child: ManagerPermissionRouteGuard(
+        permission: ManagerPermission.viewTrips,
+        child: ManagerPermissionRouteGuard(
+          permission: ManagerPermission.viewDrivers,
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.viewClients,
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }

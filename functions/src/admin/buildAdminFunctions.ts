@@ -23,7 +23,9 @@ import {
 export type AdminFunctions = {
   adminDeleteUser: ReturnType<typeof onCall>;
   setManagerPermissions: ReturnType<typeof onCall>;
+  createTransportType: ReturnType<typeof onCall>;
   updateTransportType: ReturnType<typeof onCall>;
+  saveAdminTariff: ReturnType<typeof onCall>;
   resolveAuditAdminEmails: ReturnType<typeof onCall>;
   resolveAuditSubjectIdentities: ReturnType<typeof onCall>;
   requestPasswordHelp: ReturnType<typeof onCall>;
@@ -175,6 +177,111 @@ export function buildAdminFunctions(params: {
     },
   );
 
+  const createTransportType = onCall(
+    {
+      region: "europe-southwest1",
+    },
+    async (request) => {
+      const requesterId = requireAuthenticatedUid(request.auth);
+      const callerRole = await resolveCallerRole({
+        firestore,
+        auth: request.auth,
+      });
+      assertCallerIsAdmin(callerRole);
+
+      const payload = request.data as Record<string, unknown> | null;
+      const id = typeof payload?.id === "string" ? payload.id.trim() : "";
+      const name = typeof payload?.name === "string" ? payload.name.trim() : "";
+      const description =
+        typeof payload?.description === "string"
+          ? payload.description.trim()
+          : "";
+      const initialBaseFare = parseEuroMoneyPayload(
+        payload?.initialBaseFare,
+        "initialBaseFare",
+      );
+
+      if (!id || !/^[a-z0-9_]+$/.test(id) || id.length > 40) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Identificador do tipo de transporte inválido.",
+        );
+      }
+      if (name.length < 2 || name.length > 120) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Nome do tipo de transporte inválido.",
+        );
+      }
+      if (description.length > 500) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Descrição do tipo de transporte inválida.",
+        );
+      }
+      if (initialBaseFare.amountMinor < 0) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Tarifa base inicial inválida.",
+        );
+      }
+
+      const transportTypeRef = firestore.doc(`transport_types/${id}`);
+      const adminTariffRef = firestore.doc("tariffs/admin_default");
+      await firestore.runTransaction(async (transaction) => {
+        const [transportTypeSnapshot, adminTariffSnapshot] = await Promise.all([
+          transaction.get(transportTypeRef),
+          transaction.get(adminTariffRef),
+        ]);
+
+        if (transportTypeSnapshot.exists) {
+          throw new HttpsError(
+            "already-exists",
+            "Tipo de transporte já existe.",
+          );
+        }
+        if (!adminTariffSnapshot.exists) {
+          throw new HttpsError(
+            "failed-precondition",
+            "Tarifário administrativo em falta.",
+          );
+        }
+        const existingTariff = normalizePersistedTariffForAudit(
+          adminTariffSnapshot.data(),
+        );
+        const existingBaseByTransportType =
+          existingTariff != null && isRecord(existingTariff.baseByTransportType)
+            ? (existingTariff.baseByTransportType as Record<string, MoneyPayload>)
+            : {};
+        const nextBaseByTransportType = {
+          ...existingBaseByTransportType,
+          [id]: initialBaseFare,
+        };
+        transaction.set(transportTypeRef, {
+          name,
+          description,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+        transaction.set(
+          adminTariffRef,
+          {
+            baseByTransportType: sortRecordByKey(nextBaseByTransportType),
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
+      });
+
+      logger.info("Transport type created and seeded into tariff.", {
+        transportTypeId: id,
+        requesterId,
+        initialBaseFareMinor: initialBaseFare.amountMinor,
+      });
+      return { ok: true, transportTypeId: id };
+    },
+  );
+
   const updateTransportType = onCall(
     {
       region: "europe-southwest1",
@@ -194,7 +301,6 @@ export function buildAdminFunctions(params: {
         typeof payload?.description === "string"
           ? payload.description.trim()
           : "";
-      const multiplier = parseTransportTypeMultiplier(payload?.multiplier);
 
       if (!id || name.length < 2 || name.length > 120) {
         throw new HttpsError(
@@ -208,12 +314,6 @@ export function buildAdminFunctions(params: {
           "Descrição do tipo de transporte inválida.",
         );
       }
-      if (multiplier == null || multiplier < 0.5 || multiplier > 10) {
-        throw new HttpsError(
-          "invalid-argument",
-          "Multiplicador do tipo de transporte inválido.",
-        );
-      }
 
       const transportTypeRef = firestore.doc(`transport_types/${id}`);
       const transportTypeSnapshot = await transportTypeRef.get();
@@ -224,7 +324,6 @@ export function buildAdminFunctions(params: {
       await transportTypeRef.update({
         name,
         description,
-        multiplier,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
 
@@ -264,6 +363,79 @@ export function buildAdminFunctions(params: {
       }
 
       return backfillResult;
+    },
+  );
+
+  const saveAdminTariff = onCall(
+    {
+      region: "europe-southwest1",
+    },
+    async (request) => {
+      const requesterId = requireAuthenticatedUid(request.auth);
+      const callerRole = await resolveCallerRole({
+        firestore,
+        auth: request.auth,
+      });
+      if (callerRole === "manager") {
+        assertManagerPermission({
+          role: callerRole,
+          authToken: request.auth?.token ?? null,
+          permission: "mt",
+          context: "saveAdminTariff",
+        });
+      } else {
+        assertCallerIsAdmin(callerRole);
+      }
+
+      const payload = request.data as Record<string, unknown> | null;
+      const tariffPayload = payload?.tariff;
+      const reason =
+        typeof payload?.reason === "string" ? payload.reason.trim() : "";
+      const transportTypesSnapshot = await firestore
+        .collection("transport_types")
+        .orderBy(admin.firestore.FieldPath.documentId())
+        .get();
+      const transportTypeIds = transportTypesSnapshot.docs.map((doc) => doc.id);
+      const normalizedTariff = normalizeCallableTariffPayload({
+        value: tariffPayload,
+        transportTypeIds,
+      });
+
+      const tariffRef = firestore.doc("tariffs/admin_default");
+      const currentSnapshot = await tariffRef.get();
+      const currentData = currentSnapshot.data() ?? null;
+      const beforeValues = normalizePersistedTariffForAudit(currentData) ?? {};
+      const afterValues = normalizeTariffForAudit(normalizedTariff);
+      const currentCreatedAt = currentData?.createdAt;
+      const adminEmail = normalizeOptionalString(request.auth?.token.email);
+      const batch = firestore.batch();
+      batch.set(
+        tariffRef,
+        buildTariffWritePayload({
+          tariff: normalizedTariff,
+          createdAt: currentCreatedAt,
+        }),
+      );
+      batch.set(firestore.collection("audit").doc(), {
+        actionType: "tariff_edit",
+        adminId: requesterId,
+        ...(adminEmail ? { adminEmail } : {}),
+        reason: reason || "Atualização de tarifário",
+        before: beforeValues,
+        after: afterValues,
+        subject: "admin_default",
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      await batch.commit();
+
+      logger.info("Admin tariff saved via callable.", {
+        requesterId,
+        actorRole: callerRole,
+        transportTypeCount: transportTypeIds.length,
+        changed:
+          stableSerialize(beforeValues) !== stableSerialize(afterValues),
+      });
+      return { ok: true };
     },
   );
 
@@ -593,8 +765,7 @@ export function buildAdminFunctions(params: {
       region: "europe-southwest1",
     },
     async (event) => {
-      const snapshot = event.data?.after;
-      if (!snapshot?.exists) {
+      if (!event.data?.after?.exists) {
         logger.error(
           "Admin tariff ausente; sync de public_default cancelado.",
           {
@@ -603,17 +774,27 @@ export function buildAdminFunctions(params: {
         );
         return;
       }
-      const data = snapshot.data();
+      const adminTariffSnapshot = await firestore.doc("tariffs/admin_default").get();
+      if (!adminTariffSnapshot.exists) {
+        logger.error(
+          "Admin tariff ausente após trigger; sync de public_default cancelado.",
+          {
+            sourcePath: "tariffs/admin_default",
+          },
+        );
+        return;
+      }
+      const data = adminTariffSnapshot.data();
       if (!data || typeof data !== "object") {
         logger.error("Admin tariff payload inválido para sync.", {
-          path: snapshot.ref.path,
+          path: adminTariffSnapshot.ref.path,
         });
         return;
       }
       const normalizedPayload = normalizeValue(data);
       if (!isRecord(normalizedPayload)) {
         logger.error("Admin tariff payload não pôde ser normalizado.", {
-          path: snapshot.ref.path,
+          path: adminTariffSnapshot.ref.path,
         });
         return;
       }
@@ -625,14 +806,14 @@ export function buildAdminFunctions(params: {
         stableSerialize(normalizedPayload)
       ) {
         logger.info("Public tariff já está sincronizado com admin_default.", {
-          sourcePath: snapshot.ref.path,
+          sourcePath: adminTariffSnapshot.ref.path,
           targetPath: publicTariffRef.path,
         });
         return;
       }
       await publicTariffRef.set(normalizedPayload);
       logger.info("Public tariff synced from admin_default.", {
-        sourcePath: snapshot.ref.path,
+        sourcePath: adminTariffSnapshot.ref.path,
         targetPath: publicTariffRef.path,
       });
     },
@@ -641,7 +822,9 @@ export function buildAdminFunctions(params: {
   return {
     adminDeleteUser,
     setManagerPermissions,
+    createTransportType,
     updateTransportType,
+    saveAdminTariff,
     resolveAuditAdminEmails,
     resolveAuditSubjectIdentities,
     requestPasswordHelp,
@@ -971,15 +1154,445 @@ function resolveEmail(params: {
   return null;
 }
 
-function parseTransportTypeMultiplier(value: unknown): number | null {
-  if (typeof value === "number" && Number.isFinite(value)) {
-    return value;
+type MoneyPayload = {
+  amountMinor: number;
+  currency: string;
+};
+
+type NormalizedTariffDistanceTier = {
+  startMetersInclusive: number;
+  endMetersExclusive?: number;
+  perKm: MoneyPayload;
+};
+
+type NormalizedTariffMultiplierRule = {
+  id: string;
+  type: "time_range" | "holiday";
+  multiplier: number;
+  timeRange?: {
+    startMinutes: number;
+    endMinutes: number;
+  };
+  holidayDates?: string[];
+};
+
+type NormalizedTariffPayload = {
+  id: "admin_default";
+  baseByTransportType: Record<string, MoneyPayload>;
+  perKm: MoneyPayload;
+  perWaitMinute: MoneyPayload;
+  distanceTiers: NormalizedTariffDistanceTier[];
+  penaltyFees: {
+    lateCancellation: MoneyPayload;
+    noShow: MoneyPayload;
+  };
+  multiplierRules: NormalizedTariffMultiplierRule[];
+};
+
+function parseEuroMoneyPayload(value: unknown, fieldPath: string): MoneyPayload {
+  if (!isRecord(value)) {
+    throw new HttpsError("invalid-argument", `${fieldPath} inválido.`);
   }
-  if (typeof value === "string" && value.trim().length > 0) {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
+  const amountMinor = value.amountMinor;
+  const currency = value.currency;
+  if (!Number.isSafeInteger(amountMinor)) {
+    throw new HttpsError(
+      "invalid-argument",
+      `${fieldPath}.amountMinor inválido.`,
+    );
   }
-  return null;
+  if (currency !== "EUR") {
+    throw new HttpsError(
+      "invalid-argument",
+      `${fieldPath}.currency deve ser EUR.`,
+    );
+  }
+  return {
+    amountMinor: amountMinor as number,
+    currency: "EUR",
+  };
+}
+
+function parseRequiredInteger(
+  value: unknown,
+  fieldPath: string,
+  minimum = 0,
+): number {
+  if (!Number.isSafeInteger(value) || (value as number) < minimum) {
+    throw new HttpsError("invalid-argument", `${fieldPath} inválido.`);
+  }
+  return value as number;
+}
+
+function parseOptionalInteger(
+  value: unknown,
+  fieldPath: string,
+  minimum = 0,
+): number | undefined {
+  if (value == null) {
+    return undefined;
+  }
+  return parseRequiredInteger(value, fieldPath, minimum);
+}
+
+function parseMultiplierValue(value: unknown, fieldPath: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new HttpsError("invalid-argument", `${fieldPath} inválido.`);
+  }
+  const normalized = Number(value.toFixed(2));
+  if (normalized < 0.5 || normalized > 3.0) {
+    throw new HttpsError("invalid-argument", `${fieldPath} inválido.`);
+  }
+  return normalized;
+}
+
+function normalizeHolidayDate(value: unknown, fieldPath: string): string {
+  if (typeof value !== "string") {
+    throw new HttpsError("invalid-argument", `${fieldPath} inválido.`);
+  }
+  const normalized = value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) {
+    throw new HttpsError("invalid-argument", `${fieldPath} inválido.`);
+  }
+  return normalized;
+}
+
+function normalizeCallableTariffPayload(params: {
+  value: unknown;
+  transportTypeIds: string[];
+}): NormalizedTariffPayload {
+  const { value, transportTypeIds } = params;
+  if (!isRecord(value)) {
+    throw new HttpsError("invalid-argument", "Tarifário inválido.");
+  }
+  if (transportTypeIds.length === 0) {
+    throw new HttpsError(
+      "failed-precondition",
+      "É necessário ter tipos de transporte configurados.",
+    );
+  }
+  const id = typeof value.id === "string" ? value.id.trim() : "";
+  if (id !== "admin_default") {
+    throw new HttpsError("invalid-argument", "Tarifário inválido.");
+  }
+  const rawBaseByTransportType = value.baseByTransportType;
+  if (!isRecord(rawBaseByTransportType)) {
+    throw new HttpsError(
+      "invalid-argument",
+      "Tarifa base por tipo de transporte inválida.",
+    );
+  }
+  const providedTransportTypeIds = Object.keys(rawBaseByTransportType)
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0)
+    .sort();
+  const expectedTransportTypeIds = [...transportTypeIds].sort();
+  const hasSameTransportTypes =
+    stableSerialize(providedTransportTypeIds) ===
+    stableSerialize(expectedTransportTypeIds);
+  if (!hasSameTransportTypes) {
+    throw new HttpsError(
+      "invalid-argument",
+      "Tarifa base deve cobrir exatamente os tipos de transporte ativos.",
+    );
+  }
+  const baseByTransportType = sortRecordByKey(
+    expectedTransportTypeIds.reduce(
+      (acc, transportTypeId) => {
+        acc[transportTypeId] = parseEuroMoneyPayload(
+          rawBaseByTransportType[transportTypeId],
+          `tariff.baseByTransportType.${transportTypeId}`,
+        );
+        return acc;
+      },
+      {} as Record<string, MoneyPayload>,
+    ),
+  );
+  const distanceTiers = parseDistanceTiers(value.distanceTiers);
+  const perKm = distanceTiers[0].perKm;
+  return {
+    id: "admin_default",
+    baseByTransportType,
+    perKm,
+    perWaitMinute: parseEuroMoneyPayload(
+      value.perWaitMinute,
+      "tariff.perWaitMinute",
+    ),
+    distanceTiers,
+    penaltyFees: parsePenaltyFees(value.penaltyFees),
+    multiplierRules: parseMultiplierRules(value.multiplierRules),
+  };
+}
+
+function parseDistanceTiers(value: unknown): NormalizedTariffDistanceTier[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new HttpsError(
+      "invalid-argument",
+      "distanceTiers deve conter pelo menos uma faixa.",
+    );
+  }
+  const parsed = value.map((entry, index) => {
+    if (!isRecord(entry)) {
+      throw new HttpsError(
+        "invalid-argument",
+        `distanceTiers[${index}] inválido.`,
+      );
+    }
+    return {
+      startMetersInclusive: parseRequiredInteger(
+        entry.startMetersInclusive,
+        `distanceTiers[${index}].startMetersInclusive`,
+      ),
+      endMetersExclusive: parseOptionalInteger(
+        entry.endMetersExclusive,
+        `distanceTiers[${index}].endMetersExclusive`,
+        1,
+      ),
+      perKm: parseEuroMoneyPayload(entry.perKm, `distanceTiers[${index}].perKm`),
+    };
+  });
+
+  let expectedStart = 0;
+  for (let index = 0; index < parsed.length; index += 1) {
+    const tier = parsed[index];
+    if (tier.startMetersInclusive !== expectedStart) {
+      throw new HttpsError(
+        "invalid-argument",
+        `distanceTiers[${index}].startMetersInclusive inválido.`,
+      );
+    }
+    const isLast = index === parsed.length - 1;
+    if (isLast) {
+      if (tier.endMetersExclusive != null) {
+        throw new HttpsError(
+          "invalid-argument",
+          `distanceTiers[${index}].endMetersExclusive inválido.`,
+        );
+      }
+      continue;
+    }
+    if (
+      tier.endMetersExclusive == null ||
+      tier.endMetersExclusive <= tier.startMetersInclusive
+    ) {
+      throw new HttpsError(
+        "invalid-argument",
+        `distanceTiers[${index}].endMetersExclusive inválido.`,
+      );
+    }
+    expectedStart = tier.endMetersExclusive;
+  }
+  return parsed;
+}
+
+function parsePenaltyFees(value: unknown): {
+  lateCancellation: MoneyPayload;
+  noShow: MoneyPayload;
+} {
+  if (!isRecord(value)) {
+    throw new HttpsError("invalid-argument", "penaltyFees inválido.");
+  }
+  return {
+    lateCancellation: parseEuroMoneyPayload(
+      value.lateCancellation,
+      "penaltyFees.lateCancellation",
+    ),
+    noShow: parseEuroMoneyPayload(value.noShow, "penaltyFees.noShow"),
+  };
+}
+
+function parseMultiplierRules(value: unknown): NormalizedTariffMultiplierRule[] {
+  if (value == null) {
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    throw new HttpsError("invalid-argument", "multiplierRules inválido.");
+  }
+  const parsed: NormalizedTariffMultiplierRule[] = value.map(
+    (entry, index): NormalizedTariffMultiplierRule => {
+    if (!isRecord(entry)) {
+      throw new HttpsError(
+        "invalid-argument",
+        `multiplierRules[${index}] inválido.`,
+      );
+    }
+    const type = typeof entry.type === "string" ? entry.type : "";
+    const id =
+      typeof entry.id === "string" && entry.id.trim().length > 0
+        ? entry.id.trim()
+        : `rule_${index + 1}`;
+    const multiplier = parseMultiplierValue(
+      entry.multiplier,
+      `multiplierRules[${index}].multiplier`,
+    );
+    if (type === "time_range") {
+      if (!isRecord(entry.timeRange)) {
+        throw new HttpsError(
+          "invalid-argument",
+          `multiplierRules[${index}].timeRange inválido.`,
+        );
+      }
+      const startMinutes = parseRequiredInteger(
+        entry.timeRange.startMinutes,
+        `multiplierRules[${index}].timeRange.startMinutes`,
+      );
+      const endMinutes = parseRequiredInteger(
+        entry.timeRange.endMinutes,
+        `multiplierRules[${index}].timeRange.endMinutes`,
+      );
+      if (startMinutes >= 1440 || endMinutes >= 1440 || startMinutes === endMinutes) {
+        throw new HttpsError(
+          "invalid-argument",
+          `multiplierRules[${index}].timeRange inválido.`,
+        );
+      }
+      return {
+        id,
+        type: "time_range",
+        multiplier,
+        timeRange: {
+          startMinutes,
+          endMinutes,
+        },
+      };
+    }
+    if (type === "holiday") {
+      if (!Array.isArray(entry.holidayDates) || entry.holidayDates.length === 0) {
+        throw new HttpsError(
+          "invalid-argument",
+          `multiplierRules[${index}].holidayDates inválido.`,
+        );
+      }
+      const holidayDates = Array.from(
+        new Set(
+          entry.holidayDates.map((holidayDate, holidayIndex) =>
+            normalizeHolidayDate(
+              holidayDate,
+              `multiplierRules[${index}].holidayDates[${holidayIndex}]`,
+            ),
+          ),
+        ),
+      ).sort();
+      return {
+        id,
+        type: "holiday",
+        multiplier,
+        holidayDates,
+      };
+    }
+    throw new HttpsError(
+      "invalid-argument",
+      `multiplierRules[${index}].type inválido.`,
+    );
+    },
+  );
+  const timeRangeRules = parsed.filter((entry) => entry.type === "time_range");
+  if (timeRangeRules.length > 5) {
+    throw new HttpsError(
+      "invalid-argument",
+      "multiplierRules excede o limite de períodos horários.",
+    );
+  }
+  return [...parsed].sort((left, right) => {
+    const typeComparison = left.type.localeCompare(right.type);
+    if (typeComparison !== 0) {
+      return typeComparison;
+    }
+    if (left.type === "time_range" && right.type === "time_range") {
+      const startComparison = (left.timeRange?.startMinutes ?? 0) -
+        (right.timeRange?.startMinutes ?? 0);
+      if (startComparison !== 0) {
+        return startComparison;
+      }
+      const endComparison = (left.timeRange?.endMinutes ?? 0) -
+        (right.timeRange?.endMinutes ?? 0);
+      if (endComparison !== 0) {
+        return endComparison;
+      }
+    }
+    return left.id.localeCompare(right.id);
+  });
+}
+
+function normalizePersistedTariffForAudit(
+  value: unknown,
+): Record<string, unknown> | null {
+  if (!isRecord(value) || !isRecord(value.baseByTransportType)) {
+    return null;
+  }
+  try {
+    const transportTypeIds = Object.keys(value.baseByTransportType)
+      .map((entry) => entry.trim())
+      .filter((entry) => entry.length > 0);
+    if (transportTypeIds.length === 0) {
+      return null;
+    }
+    return normalizeTariffForAudit(
+      normalizeCallableTariffPayload({
+        value: {
+          id: "admin_default",
+          baseByTransportType: value.baseByTransportType,
+          perKm: value.perKm,
+          perWaitMinute: value.perWaitMinute,
+          distanceTiers: value.distanceTiers,
+          penaltyFees: value.penaltyFees,
+          multiplierRules: value.multiplierRules,
+        },
+        transportTypeIds,
+      }),
+    );
+  } catch (error) {
+    logger.warn("Failed to normalize persisted tariff for audit.", { error });
+    return null;
+  }
+}
+
+function normalizeTariffForAudit(
+  tariff: NormalizedTariffPayload,
+): Record<string, unknown> {
+  return {
+    baseByTransportType: sortRecordByKey(tariff.baseByTransportType),
+    perKm: tariff.perKm,
+    perWaitMinute: tariff.perWaitMinute,
+    distanceTiers: tariff.distanceTiers.map((tier) => ({
+      startMetersInclusive: tier.startMetersInclusive,
+      ...(tier.endMetersExclusive == null
+        ? {}
+        : { endMetersExclusive: tier.endMetersExclusive }),
+      perKm: tier.perKm,
+    })),
+    penaltyFees: {
+      lateCancellation: tariff.penaltyFees.lateCancellation,
+      noShow: tariff.penaltyFees.noShow,
+    },
+    multiplierRules: tariff.multiplierRules,
+  };
+}
+
+function buildTariffWritePayload(params: {
+  tariff: NormalizedTariffPayload;
+  createdAt: unknown;
+}): Record<string, unknown> {
+  const { tariff, createdAt } = params;
+  return {
+    ...normalizeTariffForAudit(tariff),
+    createdAt: isFirestoreTimestamp(createdAt)
+      ? createdAt
+      : admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+}
+
+function sortRecordByKey<T>(value: Record<string, T>): Record<string, T> {
+  return Object.entries(value)
+    .sort(([left], [right]) => left.localeCompare(right))
+    .reduce(
+      (acc, [key, entry]) => {
+        acc[key] = entry;
+        return acc;
+      },
+      {} as Record<string, T>,
+    );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

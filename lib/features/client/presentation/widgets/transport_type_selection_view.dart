@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -35,9 +33,6 @@ class TransportTypeSelectionView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final numberFormat = NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toString(),
-    );
     final errorMessage = _copyPresenter.errorMessage(l10n, state.failure);
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.s24),
@@ -74,16 +69,12 @@ class TransportTypeSelectionView extends StatelessWidget {
                               const SizedBox(height: AppSpacing.s12),
                           itemBuilder: (context, index) {
                             final type = state.types[index];
-                            final multiplierText = numberFormat.format(
-                              type.multiplier,
-                            );
                             return _TransportTypeCard(
                               type: type,
                               description: _copyPresenter.description(
                                 l10n,
                                 type,
                               ),
-                              multiplierText: multiplierText,
                               isSelected: state.selectedType?.id == type.id,
                               onTap: () => onSelect(type),
                             );
@@ -105,14 +96,12 @@ class _TransportTypeCard extends StatelessWidget {
   const _TransportTypeCard({
     required this.type,
     required this.description,
-    required this.multiplierText,
     required this.isSelected,
     required this.onTap,
   });
 
   final TransportType type;
   final String description;
-  final String multiplierText;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -142,22 +131,6 @@ class _TransportTypeCard extends StatelessWidget {
                       style: Theme.of(
                         context,
                       ).textTheme.titleMedium?.copyWith(color: textColor),
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.s8,
-                      vertical: AppSpacing.s4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.overlay,
-                      borderRadius: BorderRadius.circular(AppSpacing.s12),
-                    ),
-                    child: Text(
-                      'x$multiplierText',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.labelMedium?.copyWith(color: textColor),
                     ),
                   ),
                 ],

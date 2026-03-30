@@ -79,8 +79,8 @@ class BuildTripRequest {
       rules: tariff.multiplierRules,
       tripStart: tripStart ?? DateTime.now(),
       transportTypeId: transportType.id,
-      transportMultiplier: transportType.multiplier,
     );
+    final baseFare = tariff.baseForTransportType(transportType.id);
     developer.log(
       'Multiplicador aplicado: '
       '${multiplierSelection.multiplier} '
@@ -109,7 +109,7 @@ class BuildTripRequest {
         name: transportType.name,
       ),
       pricingSnapshot: TripPricingSnapshot(
-        base: tariff.base,
+        base: baseFare,
         perKm: tariff.perKm,
         perWaitMinute: tariff.perWaitMinute,
         distanceTiers: tariff.resolvedDistanceTiers,
@@ -120,20 +120,20 @@ class BuildTripRequest {
         pricingSchemaVersion: TripPricingSnapshot.latestPricingSchemaVersion,
         tariffId: tariff.id,
         tariffUpdatedAt: tariff.updatedAt,
+        resolvedBaseTransportTypeId: transportType.id,
+        resolvedBaseSource: 'tariff.baseByTransportType',
         pricingScheduleId: multiplierSelection.timeRangeRuleId,
         specialDayId: multiplierSelection.holidayRuleId,
-        transportMultiplier: multiplierSelection.transportMultiplier,
         timeRangeMultiplier: multiplierSelection.timeRangeMultiplier,
         holidayMultiplier: multiplierSelection.holidayMultiplier,
         evaluationTimestamp: multiplierSelection.evaluationTimestamp,
         evaluationTimeZone: multiplierSelection.evaluationTimeZone,
         multipliers: {
           multiplierSelection.id: multiplierSelection.multiplier,
-          transportType.id: multiplierSelection.multiplier,
         },
         estimatedTotal: Money(
           amountMinor: estimatedTotalMinor,
-          currency: tariff.base.currency,
+          currency: baseFare.currency,
         ),
       ),
     );

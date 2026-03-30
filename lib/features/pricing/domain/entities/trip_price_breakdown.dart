@@ -5,7 +5,7 @@ class TripPriceBreakdown {
     required this.subtotalMinor,
     required this.multiplier,
     required this.multiplierId,
-    required this.transportMultiplier,
+    required this.transportTypeId,
     required this.timeRangeRuleId,
     required this.timeRangeMultiplier,
     required this.holidayRuleId,
@@ -23,7 +23,7 @@ class TripPriceBreakdown {
   final int subtotalMinor;
   final double multiplier;
   final String multiplierId;
-  final double transportMultiplier;
+  final String transportTypeId;
   final String? timeRangeRuleId;
   final double? timeRangeMultiplier;
   final String? holidayRuleId;

@@ -6,7 +6,7 @@ void main() {
   const useCase = ResolveTariffMultiplier();
 
   group('ResolveTariffMultiplier', () {
-    test('combines transport, time range and holiday multipliers', () {
+    test('combines time range and holiday multipliers', () {
       final result = useCase(
         rules: [
           TariffMultiplierRule(
@@ -27,15 +27,13 @@ void main() {
         ],
         tripStart: DateTime.utc(2026, 12, 25, 8, 30),
         transportTypeId: 'standard',
-        transportMultiplier: 1.1,
       );
 
       expect(
         result.id,
         'transport:standard|time:time_range_0800_1000|holiday:holiday',
       );
-      expect(result.multiplier, closeTo(1.98, 0.000001));
-      expect(result.transportMultiplier, 1.1);
+      expect(result.multiplier, closeTo(1.8, 0.000001));
       expect(result.timeRangeRuleId, 'time_range_0800_1000');
       expect(result.timeRangeMultiplier, 1.2);
       expect(result.holidayRuleId, 'holiday');
@@ -58,19 +56,18 @@ void main() {
         ],
         tripStart: DateTime.utc(2026, 3, 20, 8, 30),
         transportTypeId: 'standard',
-        transportMultiplier: 1.1,
       );
 
       expect(
         result.id,
         'transport:standard|time:time_range_0800_1000|holiday:none',
       );
-      expect(result.multiplier, closeTo(1.32, 0.000001));
+      expect(result.multiplier, closeTo(1.2, 0.000001));
       expect(result.timeRangeRuleId, 'time_range_0800_1000');
       expect(result.holidayRuleId, isNull);
     });
 
-    test('falls back to transport multiplier when no rule matches', () {
+    test('falls back to neutral multiplier when no rule matches', () {
       final result = useCase(
         rules: [
           TariffMultiplierRule(
@@ -82,11 +79,10 @@ void main() {
         ],
         tripStart: DateTime.utc(2026, 3, 20, 8, 30),
         transportTypeId: 'standard',
-        transportMultiplier: 1.1,
       );
 
       expect(result.id, 'transport:standard|time:none|holiday:none');
-      expect(result.multiplier, closeTo(1.1, 0.000001));
+      expect(result.multiplier, closeTo(1.0, 0.000001));
       expect(result.timeRangeRuleId, isNull);
       expect(result.holidayRuleId, isNull);
     });
@@ -108,14 +104,13 @@ void main() {
           ],
           tripStart: DateTime.utc(2026, 3, 20, 1, 30),
           transportTypeId: 'standard',
-          transportMultiplier: 1.1,
         );
 
         expect(
           result.id,
           'transport:standard|time:time_range_2200_0200|holiday:none',
         );
-        expect(result.multiplier, closeTo(1.43, 0.000001));
+        expect(result.multiplier, closeTo(1.3, 0.000001));
       },
     );
 
@@ -134,14 +129,13 @@ void main() {
         ],
         tripStart: DateTime.utc(2026, 3, 29, 1, 30),
         transportTypeId: 'standard',
-        transportMultiplier: 1.1,
       );
 
       expect(
         result.id,
         'transport:standard|time:time_range_0200_0300|holiday:none',
       );
-      expect(result.multiplier, closeTo(1.54, 0.000001));
+      expect(result.multiplier, closeTo(1.4, 0.000001));
     });
 
     test(
@@ -170,14 +164,13 @@ void main() {
           ],
           tripStart: DateTime.utc(2026, 3, 20, 9, 30),
           transportTypeId: 'standard',
-          transportMultiplier: 1.1,
         );
 
         expect(
           result.id,
           'transport:standard|time:time_range_high|holiday:none',
         );
-        expect(result.multiplier, closeTo(1.65, 0.000001));
+        expect(result.multiplier, closeTo(1.5, 0.000001));
       },
     );
   });

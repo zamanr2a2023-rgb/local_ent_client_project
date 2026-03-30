@@ -1,102 +1,73 @@
 # Source of Truth: Notifications
 
 ## Objetivo do domínio
-- Entregar notificações operacionais relevantes a cliente e motorista em eventos críticos.
+- Entregar notificações relevantes de viagem, reserva comercial e operações sem depender de polling manual.
+- Garantir que push é um efeito secundário observável, nunca a fonte de verdade do workflow.
 
-## Entidades e contratos
-- Evento no app: `NotificationEvent` + `NotificationEventType`.
-- Evento de reminder de reserva recorrente:
-  - `data.type = "client.reservation_reminder"`
-  - `data.reservationId = <reservationId>`
-  - `data.recurrenceSeriesId = <seriesId>`
-  - `data.stage = "before" | "start"`
-  - `data.offsetMinutes` opcional quando `stage="before"`
-  - envio com `notification + data`.
-- Evento operacional para gestão de frota/trips sem motorista:
-  - `data.type = "ops.trip_unfulfilled"`
-  - `data.tripId = <tripId>`
-  - `data.unfulfilledReason = <reason>`
-  - `data.status = "NO_DRIVERS_AVAILABLE"`
-  - `reason` deve refletir causa operacional explícita (ex.: `no_locations_within_100km`, `nearby_drivers_busy`).
-- Evento operacional para recuperação de password:
-  - `data.type = "ops.password_help_request"`
-  - `data.requestId = <supportRequestId>`
-  - `data.userId = <uid>`
-  - `data.userRole = <role>`
-  - destinatários: todos os utilizadores com papel `admin` e `manager`.
-- Evento administrativo agendado em `events/{eventId}` inclui:
-  - `targetType` (`broadcast` ou `driver`).
-  - `targetIds` (`string[]`) para eventos `driver`.
-  - `reminderOffsetsMinutes` (`number[]`) com offsets em minutos antes de `scheduledAt`.
-  - `reminderSentAtByOffsetMinutes` (`map<string, timestamp>`) para deduplicação por offset enviado.
-- Tokens FCM por utilizador em `users/{uid}/fcmTokens/{token}`.
-- Token inclui estado de ativação e `tokenExpiresAt` para limpeza automática.
+## Eventos ativos
+- Viagem para motorista:
+  - `driver.new_trip_assigned`
+  - `driver.client_extension_requested`
+- Viagem para cliente:
+  - `client.driver_assigned`
+  - `client.driver_arrived`
+  - `client.trip_unfulfilled`
+  - `client.trip_completed_charged`
+- Pacotes partilhados para cliente:
+  - `client.package_departure_reminder`
+  - `client.package_departure_cancelled`
+- Reserva one-off:
+  - `client.reservation_failed`
+- Operações:
+  - `ops.trip_unfulfilled`
+  - `ops.password_help_request`
+- Eventos administrativos agendados para motoristas continuam ativos.
 
 ## Workflow canónico
-1. App inicializa FCM e obtém token.
-2. Token é registado/atualizado em Firestore.
-3. Backend envia notificações em eventos de viagem e eventos administrativos.
-4. Tokens expirados ou inválidos são limpos por rotina agendada.
-5. Reminder job de reservas recorrentes despacha lembretes por `nextReminderAt`.
+1. A app inicializa FCM e regista/atualiza tokens em `users/{uid}/fcmTokens/{token}`.
+2. O backend dispara notificações em eventos de negócio relevantes.
+3. Jobs de pacote usam timestamps persistidos (`reminderAt`, `minimumConfirmedSeatsDeadlineAt`) e marcadores idempotentes para evitar duplicados.
+4. Tokens inválidos/stale são limpos por rotina agendada.
+5. Falhas de envio são registadas, mas não bloqueiam cobrança, refund, cancelamento ou conclusão.
 
-## Regras de entrega e elegibilidade
-- Notificação depende de token ativo e não expirado.
-- Notificações são disparadas por eventos de negócio (atribuição, unfulfilled, reserva falhada, eventos admin).
-- Reminders de reservas recorrentes são elegíveis quando:
-  - `status in ["scheduled","pending","confirmed"]`
-  - `nextReminderAt` dentro da janela `now-2m .. now+1m`.
-- Quando a viagem transita para `NO_DRIVERS_AVAILABLE`, o backend envia alerta para todos os utilizadores com papel `manager`.
-- Falha de envio individual não deve interromper o fluxo operacional principal.
-- No fluxo de recuperação de password, falha de notificação não altera a resposta do callable (`{ok:true}`), para manter anti-enumeração e previsibilidade operacional.
-- Reminders de eventos administrativos para motoristas (`targetType=driver|broadcast`) usam offsets por evento.
-- Em eventos `driver`, o backend notifica todos os IDs incluídos em `targetIds`.
-- Contrato `targetId` (singular) foi removido do runtime.
-- Normalização canónica de offsets:
-  - faixa válida em escrita: `1..60` minutos
-  - máximo: `5` offsets por evento
-  - ordenação descendente e valores únicos
-  - UI do Admin Events mostra offsets em ordem crescente apenas para apresentação
-  - fallback: `[15]` quando ausente/inválido
-  - leitura runtime tolera offsets legacy até `180` para não quebrar reminders existentes
-- Cálculo por bandas:
-  - para offsets `[60,30,15]`: `diff=50` envia `60`, `diff=20` envia `30`, `diff=10` envia `15`.
-  - `diff<=0` não envia reminder.
-  - offset já presente em `reminderSentAtByOffsetMinutes` não é reenviado.
+## Pacotes partilhados
+- Reminder de pacote:
+  - é enviado apenas para bookings confirmados;
+  - ocorre em `reminderAt`;
+  - o offset configurado tem de ser inferior ao cutoff mínimo da saída.
+- Cancelamento de pacote:
+  - é enviado quando a saída é cancelada manualmente por operações ou automaticamente por falta de participantes;
+  - cada booking recebe no máximo uma notificação de cancelamento por ocorrência.
+- Em v1 não existe push dedicado para publicação do ponto de encontro.
+
+## Regras de entrega
+- Tokens ativos usam o contrato canónico `enabled == true`.
+- Cada utilizador só manipula os próprios tokens.
+- Dispatch multicast e fanout são backend-only.
+- Jobs e handlers de notificações têm de ser idempotentes.
+- Falha individual de entrega não cancela a operação principal.
+
+## Higiene de tokens
+- Cada token deve manter timestamp de frescura/última atualização.
+- Tokens inválidos, expirados ou claramente stale são removidos do store canónico.
+- A higiene de tokens aplica-se igualmente a reminders e cancelamentos de packages.
 
 ## Regras de autorização
-- Cada utilizador só manipula os próprios tokens.
-- Emissão de notificações para múltiplos utilizadores é backend-only.
-
-## Integrações e dependências
-- Firebase Messaging no app.
-- Firestore para persistência de tokens.
-- Cloud Functions para dispatch e limpeza.
-
-## Estados de erro e edge cases
-- Token indisponível no dispositivo.
-- Token inválido/removido pelo provider.
-- Utilizador sem tokens ativos no momento do evento.
-- Corrida entre dispatch e remoção TTL/manual de evento: updates de estado pós-envio devem tolerar `not-found`.
-- Reprocessamento/retry de trigger: cálculo de lembrete deve usar snapshot fresco do documento antes do envio.
-- Reexecução de scheduler/callable: dedupe é transacional por claim com lease/reclaim e marcações de envio no documento.
-- Envio multicast usa lotes de até `500` tokens por chamada FCM.
-- Evento `driver` sem `targetIds` válido é ignorado com log explícito.
+- App:
+  - cada utilizador lê/manipula apenas os próprios tokens.
+- Backend:
+  - dispatch operacional, reminder de package e cancelamento de package são server-side.
 
 ## Fora de escopo
-- Segmentação avançada por campanhas de marketing.
+- Marketing/campanhas.
 - Preferências avançadas de canal por tipo de notificação.
-
-## Desvios do baseline MVP
-- Nenhum desvio funcional intencional relevante identificado neste domínio.
+- Push dedicado para publicação do ponto de encontro de packages.
 
 ## Referências de implementação
 - `lib/core/data/firebase/firebase_messaging_initializer.dart`
-- `lib/features/notifications/data/repositories/notification_token_repository_impl.dart`
 - `lib/features/notifications/domain/entities/notification_event_type.dart`
 - `lib/features/notifications/data/mappers/notification_event_mapper.dart`
 - `lib/features/notifications/presentation/widgets/notification_banner_listener.dart`
+- `lib/features/notifications/data/repositories/notification_token_repository_impl.dart`
+- `functions/src/trip_packages/buildTripPackageFunctions.ts`
 - `functions/src/notifications/buildNotificationsFunctions.ts`
-- `functions/src/notifications/eventReminderEvaluator.ts`
-- `functions/src/reservations/buildRecurringReservationFunctions.ts`
-- `functions/src/trips/buildTripsFunctions.ts` (dispatch partilhado)
-- `functions/src/index.ts` (composition root/export surface)

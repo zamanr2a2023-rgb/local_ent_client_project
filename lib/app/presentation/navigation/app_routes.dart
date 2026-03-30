@@ -8,20 +8,16 @@ class AppRoutes {
   static const String adminFleet = '/admin/fleet';
   static const String adminHome = '/admin/home';
   static const String adminManagerPermissions = '/admin/manager-permissions';
+  static const String adminOperationalIncidents =
+      '/admin/operational-incidents';
   static const String adminReports = '/admin/reports';
   static const String adminTariffs = '/admin/tariffs';
+  static const String adminTripPackages = '/admin/trip-packages';
   static const String adminTransportTypes = '/admin/transport-types';
   static const String adminUsers = '/admin/users';
 
   static const String clientDashboard = '/client/dashboard';
-  static const String clientReservations = '/client/reservations';
-  static const String clientReservationsNew = '/client/reservations/new';
-  static const String clientReservationsEdit = '/client/reservations/edit';
-  static const String clientReservationsPickup = '/client/reservations/pickup';
-  static const String clientReservationsDestination =
-      '/client/reservations/destination';
-  static const String clientReservationsTransport =
-      '/client/reservations/transport';
+  static const String clientTripPackages = '/client/trip-packages';
 
   static const String clientTrips = '/client/trips';
   static const String clientTripCurrent = '/client/trip/current';
@@ -39,10 +35,14 @@ class AppRoutes {
 
   static const String managerHome = '/manager/home';
   static const String managerAudit = '/manager/audit';
+  static const String managerOperationalIncidents =
+      '/manager/operational-incidents';
   static const String managerTrips = '/manager/trips';
   static const String managerDrivers = '/manager/drivers';
   static const String managerEvents = '/manager/events';
   static const String managerReports = '/manager/reports';
+  static const String managerTariffs = '/manager/tariffs';
+  static const String managerTripPackages = '/manager/trip-packages';
 
   static const String onboarding = '/onboarding';
   static const String welcome = '/welcome';
@@ -52,29 +52,64 @@ class AppRoutes {
   static const String settings = '/settings';
   static const String adminSupportSettings = '/admin/support-settings';
   static const String supportRequests = '/ops/support-requests';
+  static const String opsReservations = '/ops/reservations';
+  static const String opsReservationsNew = '/ops/reservations/new';
+  static const String opsReservationsEdit = '/ops/reservations/edit';
   static const String roleRouter = '/role-router';
 
   static const String _clientTripDetailPrefix = '/client/trips/';
+  static const String _clientTripPackageDetailPrefix =
+      '/client/trip-packages/package/';
+  static const String _clientTripPackageBookingDetailPrefix =
+      '/client/trip-package-bookings/';
   static const String _driverTripDetailPrefix = '/driver/trips/';
+  static const String _adminOperationalIncidentDetailPrefix =
+      '/admin/operational-incidents/';
   static const String _managerTripDetailPrefix = '/manager/trips/';
+  static const String _managerOperationalIncidentDetailPrefix =
+      '/manager/operational-incidents/';
 
   static String clientTripDetail(String tripId) =>
       '$_clientTripDetailPrefix$tripId';
 
+  static String clientTripPackageDetail(String packageId) =>
+      '$_clientTripPackageDetailPrefix$packageId';
+
+  static String clientTripPackageBookingDetail(String bookingId) =>
+      '$_clientTripPackageBookingDetailPrefix$bookingId';
+
   static String driverTripDetail(String tripId) =>
       '$_driverTripDetailPrefix$tripId';
+
+  static String adminOperationalIncidentDetail(String incidentId) =>
+      '$_adminOperationalIncidentDetailPrefix$incidentId';
 
   static String managerTripDetail(String tripId) =>
       '$_managerTripDetailPrefix$tripId';
 
+  static String managerOperationalIncidentDetail(String incidentId) =>
+      '$_managerOperationalIncidentDetailPrefix$incidentId';
+
   static String? parseClientTripDetail(String? routeName) =>
       _parseTripId(routeName, _clientTripDetailPrefix);
+
+  static String? parseClientTripPackageDetail(String? routeName) =>
+      _parseTripId(routeName, _clientTripPackageDetailPrefix);
+
+  static String? parseClientTripPackageBookingDetail(String? routeName) =>
+      _parseTripId(routeName, _clientTripPackageBookingDetailPrefix);
 
   static String? parseDriverTripDetail(String? routeName) =>
       _parseTripId(routeName, _driverTripDetailPrefix);
 
+  static String? parseAdminOperationalIncidentDetail(String? routeName) =>
+      _parseTripId(routeName, _adminOperationalIncidentDetailPrefix);
+
   static String? parseManagerTripDetail(String? routeName) =>
       _parseTripId(routeName, _managerTripDetailPrefix);
+
+  static String? parseManagerOperationalIncidentDetail(String? routeName) =>
+      _parseTripId(routeName, _managerOperationalIncidentDetailPrefix);
 
   static String? _parseTripId(String? routeName, String routePrefix) {
     if (routeName == null || !routeName.startsWith(routePrefix)) {

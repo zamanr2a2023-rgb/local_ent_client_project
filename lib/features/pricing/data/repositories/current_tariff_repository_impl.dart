@@ -1,10 +1,7 @@
 import 'dart:developer' as developer;
 
 import '../../../../core/data/firebase/validation/firestore_schema_validation_exception.dart';
-import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/tariff.dart';
-import '../../domain/entities/tariff_distance_tier.dart';
-import '../../domain/entities/tariff_penalty_fees.dart';
 import '../../domain/repositories/current_tariff_repository.dart';
 import '../../domain/repositories/tariff_repository.dart';
 
@@ -27,43 +24,30 @@ class CurrentTariffRepositoryImpl implements CurrentTariffRepository {
         return tariff;
       }
       developer.log(
-        'Tarifa não encontrada em $_defaultTariffId; a usar fallback operacional.',
+        'Tarifa não encontrada em $_defaultTariffId.',
         name: 'CurrentTariffRepositoryImpl',
         level: 900,
       );
+      throw StateError(
+        'Tarifa atual ausente para $_defaultTariffId.',
+      );
     } on FirestoreSchemaValidationException catch (error, stackTrace) {
       developer.log(
-        'Tarifa atual inválida em $_defaultTariffId; '
-        'a usar fallback operacional. '
+        'Tarifa atual inválida em $_defaultTariffId. '
         'Issues=${error.issues.join(' | ')}',
         name: 'CurrentTariffRepositoryImpl',
         level: 1000,
         stackTrace: stackTrace,
       );
+      rethrow;
     } catch (error, stackTrace) {
       developer.log(
-        'Falha ao ler tarifa atual em $_defaultTariffId; '
-        'a usar fallback operacional. Error=$error',
+        'Falha ao ler tarifa atual em $_defaultTariffId. Error=$error',
         name: 'CurrentTariffRepositoryImpl',
         level: 1000,
         stackTrace: stackTrace,
       );
+      rethrow;
     }
-
-    return const Tariff(
-      id: _defaultTariffId,
-      base: Money(amountMinor: 250, currency: CurrencyCode.eur),
-      perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
-      perWaitMinute: Money(amountMinor: 10, currency: CurrencyCode.eur),
-      distanceTiers: [
-        TariffDistanceTier(
-          startMetersInclusive: 0,
-          endMetersExclusive: null,
-          perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
-        ),
-      ],
-      penaltyFees: TariffPenaltyFees.empty(),
-      multiplierRules: [],
-    );
   }
 }

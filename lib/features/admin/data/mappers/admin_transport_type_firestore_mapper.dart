@@ -7,12 +7,10 @@ class AdminTransportTypeFirestoreMapper {
   const AdminTransportTypeFirestoreMapper();
 
   AdminTransportType fromJson(Map<String, dynamic> json, String id) {
-    final multiplierValue = json['multiplier'];
     return AdminTransportType(
       id: id,
       name: json['name'] as String? ?? '',
       description: json['description'] as String? ?? '',
-      multiplier: multiplierValue is num ? multiplierValue.toDouble() : 1.0,
       createdAt: _mapTimestamp(json['createdAt']),
       updatedAt: _mapTimestamp(json['updatedAt']),
     );
@@ -22,7 +20,6 @@ class AdminTransportTypeFirestoreMapper {
     return {
       'name': draft.name,
       'description': draft.description,
-      'multiplier': draft.multiplier,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };

@@ -5,6 +5,7 @@ import '../../../../core/services/currency_conversion_engine.dart';
 import '../../domain/entities/currency_fx_config.dart';
 import '../../domain/entities/currency_fx_snapshot.dart';
 import '../../domain/repositories/currency_fx_repository.dart';
+import '../../domain/usecases/get_currency_fx_config.dart';
 import '../../domain/usecases/save_currency_fx_config.dart';
 
 final currencyFxRepositoryProvider = Provider<CurrencyFxRepository>((ref) {
@@ -15,6 +16,14 @@ final currencyFxConfigStreamProvider = StreamProvider<CurrencyFxConfig?>((
   ref,
 ) {
   return ref.watch(currencyFxRepositoryProvider).watchConfig();
+});
+
+final getCurrencyFxConfigProvider = Provider<GetCurrencyFxConfig>((ref) {
+  return GetCurrencyFxConfig(ref.watch(currencyFxRepositoryProvider));
+});
+
+final currencyFxConfigProvider = FutureProvider<CurrencyFxConfig?>((ref) {
+  return ref.watch(getCurrencyFxConfigProvider)();
 });
 
 final saveCurrencyFxConfigProvider = Provider<SaveCurrencyFxConfig>((ref) {

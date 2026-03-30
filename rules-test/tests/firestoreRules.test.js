@@ -24,6 +24,81 @@ import { tripCreateFixtures } from '../src/fixtures/tripCreateFixtures.js';
 
 let testEnv;
 const seededTimestamp = Timestamp.fromDate(new Date('2024-01-01T00:00:00Z'));
+const scheduledTimestamp = Timestamp.fromDate(new Date('2026-04-01T10:00:00Z'));
+
+function buildInternalStaffReservationFixture({
+  clientId,
+  assignedDriverId,
+  createdByUserId,
+  createdByRole,
+  status = 'scheduled',
+  scheduledAt = scheduledTimestamp,
+} = {}) {
+  return {
+    source: 'internal_staff',
+    clientId,
+    assignedDriverId,
+    scheduledAt,
+    scheduledDayKey: '2026-04-01',
+    scheduledMinutesLocal: 600,
+    status,
+    pickup: {
+      latitude: 38.7223,
+      longitude: -9.1393,
+      address: 'Praça do Comércio',
+    },
+    destination: {
+      latitude: 38.7071,
+      longitude: -9.1355,
+      address: 'Cais do Sodré',
+    },
+    transportType: {
+      id: 'standard',
+      name: 'Standard',
+    },
+    createdByUserId,
+    createdByRole,
+    createdAt: seededTimestamp,
+    updatedAt: seededTimestamp,
+  };
+}
+
+function buildPackageReservationFixture({
+  clientId,
+  assignedDriverId,
+  status = 'scheduled',
+  scheduledAt = scheduledTimestamp,
+} = {}) {
+  return {
+    source: 'package',
+    clientId,
+    assignedDriverId,
+    scheduledAt,
+    scheduledDayKey: '2026-04-01',
+    scheduledMinutesLocal: 600,
+    status,
+    pickup: {
+      latitude: 38.7223,
+      longitude: -9.1393,
+      address: 'Praça do Comércio',
+    },
+    destination: {
+      latitude: 38.7071,
+      longitude: -9.1355,
+      address: 'Cais do Sodré',
+    },
+    transportType: {
+      id: 'standard',
+      name: 'Standard',
+    },
+    vehicleId: 'vehicle-1',
+    packageId: 'package-1',
+    packageBookingId: 'booking-1',
+    packageLegType: 'outbound',
+    createdAt: seededTimestamp,
+    updatedAt: seededTimestamp,
+  };
+}
 
 function managerAuthWithPermissions(permissions) {
   return {
@@ -103,37 +178,207 @@ test('permite leitura de viagens para cliente, condutor, manager e admin', async
   await assertFails(getDoc(doc(otherDb, 'trips', 'trip-1')));
 });
 
-test('manager consegue ler reservas operacionais', async () => {
+test('cliente não consegue ler nem gerir reservas', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.admin),
+  ]);
+
+  await seedDocument(
+    testEnv,
+    ['reservations', 'reservation-1'],
+    buildInternalStaffReservationFixture({
+      clientId: roleFixtures.client.uid,
+      assignedDriverId: roleFixtures.driver.uid,
+      createdByUserId: roleFixtures.admin.uid,
+      createdByRole: 'admin',
+    }),
+  );
+
+  const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
+
+  await assertFails(getDoc(doc(clientDb, 'reservations', 'reservation-1')));
+  await assertFails(
+    setDoc(
+      doc(clientDb, 'reservations', 'reservation-client-create'),
+      buildInternalStaffReservationFixture({
+        clientId: roleFixtures.client.uid,
+        assignedDriverId: roleFixtures.driver.uid,
+        createdByUserId: roleFixtures.client.uid,
+        createdByRole: 'client',
+      }),
+    ),
+  );
+  await assertFails(
+    updateDoc(doc(clientDb, 'reservations', 'reservation-1'), {
+      status: 'cancelled',
+      updatedAt: serverTimestamp(),
+    }),
+  );
+  await assertFails(deleteDoc(doc(clientDb, 'reservations', 'reservation-1')));
+});
+
+test('admin consegue criar, cancelar e apagar reservas operacionais', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.admin),
+  ]);
+
+  const adminDb = getAuthedFirestore(testEnv, roleFixtures.admin);
+
+  await assertSucceeds(
+    setDoc(
+      doc(adminDb, 'reservations', 'reservation-admin-create'),
+      buildInternalStaffReservationFixture({
+        clientId: roleFixtures.client.uid,
+        assignedDriverId: roleFixtures.driver.uid,
+        createdByUserId: roleFixtures.admin.uid,
+        createdByRole: 'admin',
+      }),
+    ),
+  );
+
+  await assertSucceeds(
+    updateDoc(doc(adminDb, 'reservations', 'reservation-admin-create'), {
+      status: 'cancelled',
+      updatedAt: serverTimestamp(),
+    }),
+  );
+  await assertSucceeds(
+    deleteDoc(doc(adminDb, 'reservations', 'reservation-admin-create')),
+  );
+});
+
+test('manager com vt, vd e vc consegue ler, criar e cancelar reservas operacionais', async () => {
   await Promise.all([
     seedRole(roleFixtures.client),
     seedRole(roleFixtures.driver),
     seedRole(roleFixtures.manager),
   ]);
 
-  await seedDocument(testEnv, ['reservations', 'reservation-1'], {
-    clientId: roleFixtures.client.uid,
-    assignedDriverId: roleFixtures.driver.uid,
-    status: 'scheduled',
-    pickup: {
-      latitude: 38.7223,
-      longitude: -9.1393,
-      address: 'Praça do Comércio',
-    },
-    destination: {
-      latitude: 38.7071,
-      longitude: -9.1355,
-      address: 'Cais do Sodré',
-    },
-    createdAt: seededTimestamp,
-    updatedAt: seededTimestamp,
-  });
+  await seedDocument(
+    testEnv,
+    ['reservations', 'reservation-1'],
+    buildInternalStaffReservationFixture({
+      clientId: roleFixtures.client.uid,
+      assignedDriverId: roleFixtures.driver.uid,
+      createdByUserId: roleFixtures.manager.uid,
+      createdByRole: 'manager',
+    }),
+  );
 
   const managerDb = getAuthedFirestore(
     testEnv,
-    managerAuthWithPermissions({ vt: true }),
+    managerAuthWithPermissions({vt: true, vd: true, vc: true}),
   );
 
   await assertSucceeds(getDoc(doc(managerDb, 'reservations', 'reservation-1')));
+  await assertSucceeds(
+    setDoc(
+      doc(managerDb, 'reservations', 'reservation-manager-create'),
+      buildInternalStaffReservationFixture({
+        clientId: roleFixtures.client.uid,
+        assignedDriverId: roleFixtures.driver.uid,
+        createdByUserId: roleFixtures.manager.uid,
+        createdByRole: 'manager',
+      }),
+    ),
+  );
+  await assertSucceeds(
+    updateDoc(doc(managerDb, 'reservations', 'reservation-manager-create'), {
+      status: 'cancelled',
+      updatedAt: serverTimestamp(),
+    }),
+  );
+});
+
+test('manager sem vt, vd e vc não consegue aceder a reservas operacionais', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.manager),
+  ]);
+
+  await seedDocument(
+    testEnv,
+    ['reservations', 'reservation-1'],
+    buildInternalStaffReservationFixture({
+      clientId: roleFixtures.client.uid,
+      assignedDriverId: roleFixtures.driver.uid,
+      createdByUserId: roleFixtures.admin.uid,
+      createdByRole: 'admin',
+    }),
+  );
+
+  const managerDb = getAuthedFirestore(
+    testEnv,
+    managerAuthWithPermissions({vt: true, vd: true}),
+  );
+
+  await assertFails(getDoc(doc(managerDb, 'reservations', 'reservation-1')));
+  await assertFails(
+    setDoc(
+      doc(managerDb, 'reservations', 'reservation-manager-denied'),
+      buildInternalStaffReservationFixture({
+        clientId: roleFixtures.client.uid,
+        assignedDriverId: roleFixtures.driver.uid,
+        createdByUserId: roleFixtures.manager.uid,
+        createdByRole: 'manager',
+      }),
+    ),
+  );
+});
+
+test('motorista consegue ler a reserva que lhe foi atribuída', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.admin),
+  ]);
+
+  await seedDocument(
+    testEnv,
+    ['reservations', 'reservation-1'],
+    buildInternalStaffReservationFixture({
+      clientId: roleFixtures.client.uid,
+      assignedDriverId: roleFixtures.driver.uid,
+      createdByUserId: roleFixtures.admin.uid,
+      createdByRole: 'admin',
+    }),
+  );
+
+  const driverDb = getAuthedFirestore(testEnv, roleFixtures.driver);
+
+  await assertSucceeds(getDoc(doc(driverDb, 'reservations', 'reservation-1')));
+});
+
+test('reserva package mantém contrato source-aware sem createdBy e não fica visível para manager', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.admin),
+    seedRole(roleFixtures.manager),
+  ]);
+
+  await seedDocument(
+    testEnv,
+    ['reservations', 'reservation-package-1'],
+    buildPackageReservationFixture({
+      clientId: roleFixtures.client.uid,
+      assignedDriverId: roleFixtures.driver.uid,
+    }),
+  );
+
+  const adminDb = getAuthedFirestore(testEnv, roleFixtures.admin);
+  const managerDb = getAuthedFirestore(
+    testEnv,
+    managerAuthWithPermissions({vt: true, vd: true, vc: true}),
+  );
+
+  await assertSucceeds(getDoc(doc(adminDb, 'reservations', 'reservation-package-1')));
+  await assertFails(getDoc(doc(managerDb, 'reservations', 'reservation-package-1')));
 });
 
 test('usa precedência de claims: token manager vence user doc client', async () => {
@@ -677,9 +922,24 @@ test('aplica split de docs públicos/admin para tarifas e config de cancelamento
     adminTariffFixture
   );
 
+  await seedDocument(
+    testEnv,
+    ['transport_types', 'standard'],
+    {
+      name: 'Standard',
+      description: 'Viagens do dia a dia com conforto.',
+      createdAt: seededTimestamp,
+      updatedAt: seededTimestamp,
+    }
+  );
+
   const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
   const driverDb = getAuthedFirestore(testEnv, roleFixtures.driver);
   const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+  const managerTariffsDb = getAuthedFirestore(
+    testEnv,
+    managerAuthWithPermissions({ mt: true }),
+  );
   const adminDb = getAuthedFirestore(testEnv, roleFixtures.admin);
   const unauthedDb = getUnauthedFirestore(testEnv);
 
@@ -697,10 +957,23 @@ test('aplica split de docs públicos/admin para tarifas e config de cancelamento
   await assertSucceeds(getDoc(doc(driverDb, 'tariffs', 'public_default')));
   await assertSucceeds(getDoc(doc(adminDb, 'tariffs', 'public_default')));
   await assertFails(getDoc(doc(managerDb, 'tariffs', 'public_default')));
+  await assertFails(getDoc(doc(managerTariffsDb, 'tariffs', 'public_default')));
 
   await assertSucceeds(getDoc(doc(adminDb, 'tariffs', 'admin_default')));
   await assertFails(getDoc(doc(clientDb, 'tariffs', 'admin_default')));
   await assertFails(getDoc(doc(managerDb, 'tariffs', 'admin_default')));
+  await assertSucceeds(getDoc(doc(managerTariffsDb, 'tariffs', 'admin_default')));
+
+  await assertFails(
+    updateDoc(doc(adminDb, 'tariffs', 'admin_default'), {
+      updatedAt: serverTimestamp(),
+    }),
+  );
+  await assertFails(
+    updateDoc(doc(adminDb, 'transport_types', 'standard'), {
+      updatedAt: serverTimestamp(),
+    }),
+  );
 });
 
 test('bloqueia self-promotion de role no perfil do cliente', async () => {

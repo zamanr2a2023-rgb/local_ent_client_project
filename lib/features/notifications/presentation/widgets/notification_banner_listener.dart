@@ -140,10 +140,29 @@ class _NotificationBannerListenerState
           title: l10n.notificationClientTripCompletedTitle,
           message: l10n.notificationClientTripCompletedBody,
         );
-      case NotificationEventType.clientReservationReminder:
+      case NotificationEventType.clientPackageDepartureReminder:
         return NotificationBannerContent(
-          title: event.title ?? l10n.notificationClientReservationReminderTitle,
-          message: event.body ?? _resolveReservationReminderBody(l10n, event),
+          title: _fallbackTitle(
+            event,
+            defaultTitle: 'Lembrete do pacote',
+          ),
+          message: _fallbackMessage(
+            event,
+            defaultMessage:
+                'A sua saída do pacote está próxima. Consulte os detalhes da reserva.',
+          ),
+        );
+      case NotificationEventType.clientPackageDepartureCancelled:
+        return NotificationBannerContent(
+          title: _fallbackTitle(
+            event,
+            defaultTitle: 'Saída cancelada',
+          ),
+          message: _fallbackMessage(
+            event,
+            defaultMessage:
+                'A saída do seu pacote foi cancelada. O reembolso será refletido no saldo.',
+          ),
         );
       case NotificationEventType.unknown:
         if (event.hasFallbackContent) {
@@ -177,31 +196,26 @@ class _NotificationBannerListenerState
         reason == 'no_remaining_available_drivers';
   }
 
-  String _resolveReservationReminderBody(
-    AppLocalizations l10n,
-    NotificationEvent event,
-  ) {
-    final seriesName = event.data['seriesName']?.trim();
-    final safeSeriesName = (seriesName == null || seriesName.isEmpty)
-        ? 'agendada'
-        : seriesName;
-    final stage = event.data['stage']?.trim().toLowerCase();
-    if (stage == 'start') {
-      return l10n.notificationClientReservationReminderStartBody(
-        safeSeriesName,
-      );
+  String _fallbackTitle(
+    NotificationEvent event, {
+    required String defaultTitle,
+  }) {
+    final title = event.title?.trim();
+    if (title == null || title.isEmpty) {
+      return defaultTitle;
     }
-    final offsetRaw = event.data['offsetMinutes'];
-    final offset = int.tryParse(offsetRaw ?? '');
-    if (offset != null && offset > 0) {
-      return l10n.notificationClientReservationReminderBeforeBody(
-        safeSeriesName,
-        offset,
-      );
+    return title;
+  }
+
+  String _fallbackMessage(
+    NotificationEvent event, {
+    required String defaultMessage,
+  }) {
+    final body = event.body?.trim();
+    if (body == null || body.isEmpty) {
+      return defaultMessage;
     }
-    return l10n.notificationClientReservationReminderGenericBody(
-      safeSeriesName,
-    );
+    return body;
   }
 }
 

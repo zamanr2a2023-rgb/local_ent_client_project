@@ -270,7 +270,7 @@ class ClientDashboardScreen extends ConsumerWidget {
 
                     _QuickActions(
                       tripsLabel: l10n.clientDashboardTripsCta,
-                      reservationsLabel: l10n.clientDashboardScheduleTitle,
+                      tripPackagesLabel: l10n.clientDashboardTripPackagesTitle,
                       onTrips: () {
                         developer.log(
                           'Aceder às viagens do cliente.',
@@ -278,14 +278,10 @@ class ClientDashboardScreen extends ConsumerWidget {
                         );
                         Navigator.of(context).pushNamed(AppRoutes.clientTrips);
                       },
-                      onReservations: () {
-                        developer.log(
-                          'Aceder ao formulário de nova reserva.',
-                          name: 'ClientDashboardScreen',
-                        );
+                      onTripPackages: () {
                         Navigator.of(
                           context,
-                        ).pushNamed(AppRoutes.clientReservationsNew);
+                        ).pushNamed(AppRoutes.clientTripPackages);
                       },
                     ),
 
@@ -1269,15 +1265,15 @@ class _DebtWarningCard extends StatelessWidget {
 class _QuickActions extends StatelessWidget {
   const _QuickActions({
     required this.tripsLabel,
-    required this.reservationsLabel,
+    required this.tripPackagesLabel,
     required this.onTrips,
-    required this.onReservations,
+    required this.onTripPackages,
   });
 
   final String tripsLabel;
-  final String reservationsLabel;
+  final String tripPackagesLabel;
   final VoidCallback onTrips;
-  final VoidCallback onReservations;
+  final VoidCallback onTripPackages;
 
   @override
   Widget build(BuildContext context) {
@@ -1290,9 +1286,9 @@ class _QuickActions extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.s12),
         _ActionCard(
-          icon: Icons.event_outlined,
-          title: reservationsLabel,
-          onTap: onReservations,
+          icon: Icons.luggage_outlined,
+          title: tripPackagesLabel,
+          onTap: onTripPackages,
         ),
       ],
     );

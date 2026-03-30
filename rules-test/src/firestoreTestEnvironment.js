@@ -5,7 +5,7 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 
 import { parseEmulatorHostAndPort } from './emulatorHostParser.js';
 
-const DEFAULT_PROJECT_ID = 'rules-test-local-transport';
+const DEFAULT_PROJECT_ID = 'demo-local-transport';
 const DEFAULT_FIRESTORE_PORT = 8080;
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
@@ -37,8 +37,11 @@ export async function createFirestoreTestEnvironment() {
   });
 }
 
-export function getAuthedFirestore(testEnv, { uid, token = {} }) {
-  return testEnv.authenticatedContext(uid, token).firestore();
+export function getAuthedFirestore(testEnv, authContext) {
+  const { uid, token, ...claims } = authContext;
+  const resolvedToken =
+    token && typeof token === 'object' ? token : claims;
+  return testEnv.authenticatedContext(uid, resolvedToken).firestore();
 }
 
 export function getUnauthedFirestore(testEnv) {

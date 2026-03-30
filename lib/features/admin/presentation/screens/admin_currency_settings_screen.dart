@@ -7,6 +7,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../../../core/presentation/validators/app_input_formatters.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../core/presentation/validators/form_focus_helper.dart';
@@ -59,7 +60,7 @@ class _AdminCurrencySettingsScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final configAsync = ref.watch(currencyFxConfigStreamProvider);
+    final configAsync = ref.watch(currencyFxConfigProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -78,16 +79,24 @@ class _AdminCurrencySettingsScreenState
               error: error,
               stackTrace: stackTrace,
             );
-            return Center(
-              child: Text(
-                l10n.adminCurrencySettingsLoadError,
-                style: AppTypography.body,
-              ),
+            return ContextualStateView(
+              title: l10n.adminCurrencySettingsTitle,
+              message: l10n.adminCurrencySettingsLoadError,
+              primaryActionLabel: l10n.retryAction,
+              onPrimaryAction: _reloadConfig,
             );
           },
         ),
       ),
     );
+  }
+
+  void _reloadConfig() {
+    developer.log(
+      'A recarregar configuração cambial por ação do utilizador.',
+      name: 'AdminCurrencySettingsScreen',
+    );
+    ref.invalidate(currencyFxConfigProvider);
   }
 
   void _populateInitialValues(CurrencyFxConfig? config) {
@@ -298,6 +307,7 @@ class _AdminCurrencySettingsScreenState
       if (!mounted) {
         return;
       }
+      ref.invalidate(currencyFxConfigProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.adminCurrencySettingsSaveSuccess)),
       );

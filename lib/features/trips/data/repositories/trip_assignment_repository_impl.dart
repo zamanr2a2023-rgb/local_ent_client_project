@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/realtime_db_service.dart';
+import '../../domain/entities/trip_location.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_event.dart';
 import '../../domain/entities/trip_state.dart';
@@ -50,6 +51,53 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       level: 1000,
     );
     return true;
+  }
+
+  @override
+  Future<bool> isReservationAssignmentAvailable({
+    required String driverId,
+    required DateTime scheduledAt,
+    required TripLocation pickup,
+    required TripLocation destination,
+    String? excludeReservationId,
+  }) async {
+    developer.log(
+      'A validar atribuição de reserva para motorista $driverId.',
+      name: 'TripAssignmentRepositoryImpl',
+    );
+    final vehicleId = await _fetchActiveVehicleId(driverId);
+    if (vehicleId == null) {
+      developer.log(
+        'Atribuição de reserva recusada: motorista $driverId sem viatura ativa.',
+        name: 'TripAssignmentRepositoryImpl',
+        level: 1000,
+      );
+      return false;
+    }
+    final window = _buildReservationWindow(
+      start: scheduledAt,
+      pickup: _TripCoordinates(
+        latitude: pickup.latitude,
+        longitude: pickup.longitude,
+      ),
+      destination: _TripCoordinates(
+        latitude: destination.latitude,
+        longitude: destination.longitude,
+      ),
+    );
+    final isAvailable = await _isVehicleAvailableForWindow(
+      driverId: driverId,
+      vehicleId: vehicleId,
+      window: window,
+      excludeReservationId: excludeReservationId,
+    );
+    developer.log(
+      'Validação de reserva concluída para motorista $driverId. '
+      'vehicleId=$vehicleId disponível=$isAvailable.',
+      name: 'TripAssignmentRepositoryImpl',
+      level: 1000,
+    );
+    return isAvailable;
   }
 
   @override
@@ -276,12 +324,17 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     required String driverId,
     required String vehicleId,
     required _ReservationWindow window,
+    String? excludeReservationId,
   }) async {
     final hasActiveTrip = await _hasActiveTrip(vehicleId);
     if (hasActiveTrip) {
       return false;
     }
-    final hasOverlap = await _hasOverlappingReservations(driverId, window);
+    final hasOverlap = await _hasOverlappingReservations(
+      driverId,
+      window,
+      excludeReservationId: excludeReservationId,
+    );
     return !hasOverlap;
   }
 
@@ -306,8 +359,9 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
 
   Future<bool> _hasOverlappingReservations(
     String driverId,
-    _ReservationWindow window,
-  ) async {
+    _ReservationWindow window, {
+    String? excludeReservationId,
+  }) async {
     final dayBounds = _dayBounds(window.start);
     final reservations = await _firestoreService
         .getCollectionQuery<_ReservationSnapshot>(
@@ -325,6 +379,9 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
           ),
         );
     for (final reservation in reservations) {
+      if (reservation.id == excludeReservationId) {
+        continue;
+      }
       if (reservation.scheduledAt == null) {
         developer.log(
           'Reserva ${reservation.id} sem horário, bloqueada.',

@@ -10,7 +10,9 @@ enum ManagerPermission {
   resolvePasswordHelpRequest('rp'),
   manageEvents('me'),
   assignVehicleToDriver('av'),
-  editDriverStatus('ed')
+  editDriverStatus('ed'),
+  manageTariffs('mt'),
+  manageTripPackages('tp')
   ;
 
   const ManagerPermission(this.code);

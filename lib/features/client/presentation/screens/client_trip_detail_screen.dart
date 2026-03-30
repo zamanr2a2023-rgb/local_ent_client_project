@@ -135,10 +135,13 @@ class ClientTripDetailScreen extends ConsumerWidget {
           });
           final summary = ref.watch(buildClientTripSummaryProvider)(trip);
           final payment = trip.payment;
+          final isPackageCovered =
+              trip.packageCoverage?.isIncludedFare ?? false;
           final shouldShowPaymentStatus =
               (trip.state == TripState.completed ||
                   trip.state == TripState.chargeApplied) &&
-              payment.status != TripPaymentStatus.none;
+              payment.status != TripPaymentStatus.none &&
+              !isPackageCovered;
           final shouldShowReceipt = shouldShowPaymentStatus && payment.isPaid;
           final canShowRating =
               isClient &&
@@ -208,6 +211,12 @@ class ClientTripDetailScreen extends ConsumerWidget {
                         sourceCurrency: CurrencyCode.eur,
                       ),
               ),
+              if (isPackageCovered) ...<Widget>[
+                const SizedBox(height: AppSpacing.s16),
+                _PackageCoverageCard(
+                  message: l10n.clientTripPackageIncludedBanner,
+                ),
+              ],
               const SizedBox(height: AppSpacing.s16),
               _TripParticipantsSection(trip: trip),
               const SizedBox(height: AppSpacing.s16),
@@ -529,12 +538,15 @@ class ClientTripDetailScreen extends ConsumerWidget {
   }
 
   String _multiplierCompositionLabel(Trip trip, AppLocalizations l10n) {
-    final labels = <String>[l10n.clientTripPreviewTransportTypeLabel];
+    final labels = <String>[];
     if (trip.pricingSnapshot.pricingScheduleId != null) {
       labels.add(l10n.clientTripPreviewMultiplierTimeRange);
     }
     if (trip.pricingSnapshot.specialDayId != null) {
       labels.add(l10n.clientTripPreviewMultiplierHoliday);
+    }
+    if (labels.isEmpty) {
+      return l10n.clientTripPreviewMultiplierFallback;
     }
     return labels.join(' × ');
   }
@@ -734,6 +746,34 @@ class _DetailCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _PackageCoverageCard extends StatelessWidget {
+  const _PackageCoverageCard({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: AppColors.brandContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.s16),
+        child: Row(
+          children: <Widget>[
+            const Icon(Icons.luggage_outlined, color: AppColors.brand),
+            const SizedBox(width: AppSpacing.s12),
+            Expanded(
+              child: Text(
+                message,
+                style: AppTypography.body.copyWith(color: AppColors.brand),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

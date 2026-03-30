@@ -9,9 +9,7 @@ import '../../domain/usecases/estimate_trip_price.dart';
 import '../../domain/usecases/estimate_trip_price_breakdown.dart';
 import '../../domain/usecases/get_current_tariff.dart';
 import '../../domain/usecases/get_pricing_status.dart';
-import '../../domain/usecases/resolve_pricing_multiplier.dart';
 import '../../domain/usecases/resolve_tariff_multiplier.dart';
-import '../../domain/usecases/save_tariff.dart';
 
 final pricingRepositoryProvider = Provider<PricingRepository>((ref) {
   throw UnimplementedError('PricingRepository deve ser fornecido.');
@@ -61,17 +59,4 @@ final resolveTariffMultiplierProvider = Provider<ResolveTariffMultiplier>((
   ref,
 ) {
   return const ResolveTariffMultiplier();
-});
-
-final resolvePricingMultiplierProvider = Provider<ResolvePricingMultiplier>((
-  ref,
-) {
-  return ResolvePricingMultiplier(
-    ref.watch(pricingScheduleRepositoryProvider),
-    ref.watch(specialDayRepositoryProvider),
-  );
-});
-
-final saveTariffProvider = Provider<SaveTariff>((ref) {
-  return SaveTariff(ref.watch(tariffRepositoryProvider));
 });

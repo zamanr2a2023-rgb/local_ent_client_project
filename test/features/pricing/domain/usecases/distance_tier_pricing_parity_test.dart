@@ -21,10 +21,12 @@ void main() {
       test(scenario.name, () {
         final tariff = Tariff(
           id: 'test_tariff',
-          base: Money(
-            amountMinor: scenario.baseMinor,
-            currency: CurrencyCode.eur,
-          ),
+          baseByTransportType: {
+            'standard': Money(
+              amountMinor: scenario.baseMinor,
+              currency: CurrencyCode.eur,
+            ),
+          },
           perKm: Money(
             amountMinor: scenario.fallbackPerKmMinor,
             currency: CurrencyCode.eur,
@@ -46,13 +48,13 @@ void main() {
 
         final estimatedTotalMinor = estimateTripPrice(
           tariff: tariff,
+          transportTypeId: 'standard',
           distanceMeters: scenario.totalMeters,
           durationMinutes: scenario.durationMinutes,
           multiplierSelection: TariffMultiplierSelection(
             id: 'transport:standard|time:none|holiday:none',
             multiplier: scenario.multiplier,
             transportTypeId: 'standard',
-            transportMultiplier: scenario.multiplier,
             timeRangeRuleId: null,
             timeRangeMultiplier: null,
             holidayRuleId: null,

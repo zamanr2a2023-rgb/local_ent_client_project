@@ -38,14 +38,17 @@ class AdminTransportTypeRepositoryImpl implements AdminTransportTypeRepository {
   @override
   Future<void> createTransportType(AdminTransportTypeDraft draft) {
     developer.log(
-      'A criar tipo de transporte ${draft.id}.',
+      'A criar tipo de transporte ${draft.id} via callable.',
       name: 'AdminTransportTypeRepositoryImpl',
     );
-    final path = 'transport_types/${draft.id}';
-    return _firestoreService.setDocument<Map<String, dynamic>>(
-      path: path,
-      value: _mapper.toCreateJson(draft),
-      toFirestore: (value) => value,
+    return _functionsService.call<void>(
+      name: 'createTransportType',
+      parameters: <String, dynamic>{
+        'id': draft.id,
+        'name': draft.name,
+        'description': draft.description,
+        'initialBaseFare': draft.initialBaseFare.toJson(),
+      },
     );
   }
 
@@ -64,7 +67,6 @@ class AdminTransportTypeRepositoryImpl implements AdminTransportTypeRepository {
           'id': update.id,
           'name': update.name,
           'description': update.description,
-          'multiplier': update.multiplier,
         },
       );
       final payload = response ?? <String, dynamic>{};
