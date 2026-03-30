@@ -27,12 +27,14 @@ export const CRITICAL_CALLABLE_RUNTIME_OPTIONS = {
   region: CALLABLE_REGION,
   minInstances: 0,
   concurrency: CALLABLE_CONCURRENCY,
+  invoker: "public",
 } as const;
 
 export const STANDARD_CALLABLE_RUNTIME_OPTIONS = {
   region: CALLABLE_REGION,
   minInstances: 0,
   concurrency: CALLABLE_CONCURRENCY,
+  invoker: "public",
 } as const;
 
 export const CALLABLE_RUNTIME_OPTIONS = CRITICAL_CALLABLE_RUNTIME_OPTIONS;

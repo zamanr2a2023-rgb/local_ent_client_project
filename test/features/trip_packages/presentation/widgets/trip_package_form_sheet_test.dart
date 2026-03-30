@@ -102,6 +102,42 @@ void main() {
       }, createHttpClient: (_) => _FakeHttpClient());
     },
   );
+
+  testWidgets(
+    'shows loading feedback while package save is pending',
+    (tester) async {
+      final submitCompleter = Completer<void>();
+
+      await HttpOverrides.runZoned(() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('pt', 'PT'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: TripPackageFormSheet(
+                actorId: 'manager-1',
+                package: _buildPackage(),
+                isSubmitting: false,
+                onSubmit: (_) => submitCompleter.future,
+              ),
+            ),
+          ),
+        );
+
+        final saveButtonFinder = find.byType(ElevatedButton);
+        await tester.ensureVisible(saveButtonFinder);
+        await tester.tap(saveButtonFinder);
+        await tester.pump();
+
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(find.byType(TripPackageFormSheet), findsOneWidget);
+
+        submitCompleter.complete();
+        await tester.pumpAndSettle();
+      }, createHttpClient: (_) => _FakeHttpClient());
+    },
+  );
 }
 
 TripPackage _buildPackage() {

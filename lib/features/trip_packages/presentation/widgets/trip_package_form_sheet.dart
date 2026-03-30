@@ -87,6 +87,9 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
   int _slotCounter = 0;
   late int _minimumDeadlineMinutes;
   late int _reminderOffsetMinutes;
+  bool _isSubmittingLocally = false;
+
+  bool get _isSubmitting => widget.isSubmitting || _isSubmittingLocally;
 
   @override
   void initState() {
@@ -186,329 +189,347 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
     final isEditing = widget.package != null;
 
     return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: AppSpacing.s24,
-          right: AppSpacing.s24,
-          top: AppSpacing.s24,
-          bottom: bottomInset + AppSpacing.s24,
-        ),
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
+      child: Stack(
+        children: <Widget>[
+          Padding(
+            padding: EdgeInsets.only(
+              left: AppSpacing.s24,
+              right: AppSpacing.s24,
+              top: AppSpacing.s24,
+              bottom: bottomInset + AppSpacing.s24,
+            ),
+            child: SingleChildScrollView(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        isEditing ? 'Editar pacote' : 'Criar pacote',
-                        style: AppTypography.headline,
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            isEditing ? 'Editar pacote' : 'Criar pacote',
+                            style: AppTypography.headline,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: _isSubmitting
+                              ? null
+                              : () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.close),
+                          color: AppColors.icon,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    _buildPhotoPreview(context),
+                    const SizedBox(height: AppSpacing.s12),
+                    OutlinedButton.icon(
+                      onPressed: _isSubmitting ? null : _pickPhoto,
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: Text(l10n.tripPackageManagementPhotoAction),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    TextFormField(
+                      controller: _nameController,
+                      decoration: const InputDecoration(
+                        labelText: 'Nome do pacote',
+                      ),
+                      validator: AppValidators.compose(<AppFieldValidator>[
+                        AppValidators.requiredTrimmed(
+                          message: 'Introduza o nome do pacote.',
+                        ),
+                        AppValidators.minLength(
+                          min: 3,
+                          message: 'Introduza pelo menos 3 caracteres.',
+                        ),
+                      ]),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    TextFormField(
+                      controller: _destinationLabelController,
+                      decoration: const InputDecoration(labelText: 'Destino'),
+                      validator: AppValidators.requiredTrimmed(
+                        message: 'Introduza o destino.',
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close),
-                      color: AppColors.icon,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                _buildPhotoPreview(context),
-                const SizedBox(height: AppSpacing.s12),
-                OutlinedButton.icon(
-                  onPressed: widget.isSubmitting ? null : _pickPhoto,
-                  icon: const Icon(Icons.photo_library_outlined),
-                  label: Text(l10n.tripPackageManagementPhotoAction),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Nome do pacote',
-                  ),
-                  validator: AppValidators.compose(<AppFieldValidator>[
-                    AppValidators.requiredTrimmed(
-                      message: 'Introduza o nome do pacote.',
-                    ),
-                    AppValidators.minLength(
-                      min: 3,
-                      message: 'Introduza pelo menos 3 caracteres.',
-                    ),
-                  ]),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _destinationLabelController,
-                  decoration: const InputDecoration(labelText: 'Destino'),
-                  validator: AppValidators.requiredTrimmed(
-                    message: 'Introduza o destino.',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                _FieldSection(
-                  label: 'Descrição',
-                  onInfoTap: () => _showFieldInfo(
-                    title: 'Descrição',
-                    description:
-                        'Use este campo para resumir a experiência, as atividades, o que está incluído, o que não está incluído, recomendações e notas de reserva.',
-                  ),
-                  child: TextFormField(
-                    controller: _descriptionController,
-                    decoration: const InputDecoration(),
-                    maxLines: 6,
-                    validator: AppValidators.minLength(
-                      min: 10,
-                      message: 'Introduza uma descrição mais completa.',
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                _FieldSection(
-                  label: 'Fuso horário',
-                  onInfoTap: () => _showFieldInfo(
-                    title: 'Fuso horário',
-                    description:
-                        'Este produto usa sempre o fuso horário de Cabo Verde. O horário é fixo para todas as saídas deste pacote.',
-                  ),
-                  child: InputDecorator(
-                    decoration: const InputDecoration(),
-                    child: Text(
-                      'Cabo Verde ($_capeVerdeTimeZone)',
-                      style: AppTypography.body,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                Text('Dias de operação', style: AppTypography.title),
-                const SizedBox(height: AppSpacing.s8),
-                Wrap(
-                  spacing: AppSpacing.s8,
-                  runSpacing: AppSpacing.s8,
-                  children: TripPackageWeekday.values
-                      .map(
-                        (weekday) => FilterChip(
-                          label: Text(_weekdayLabel(weekday)),
-                          selected: _selectedWeekdays.contains(weekday),
-                          onSelected: widget.isSubmitting
-                              ? null
-                              : (selected) {
-                                  setState(() {
-                                    if (selected) {
-                                      _selectedWeekdays.add(weekday);
-                                    } else {
-                                      _selectedWeekdays.remove(weekday);
-                                    }
-                                  });
-                                },
+                    const SizedBox(height: AppSpacing.s12),
+                    _FieldSection(
+                      label: 'Descrição',
+                      onInfoTap: () => _showFieldInfo(
+                        title: 'Descrição',
+                        description:
+                            'Use este campo para resumir a experiência, as atividades, o que está incluído, o que não está incluído, recomendações e notas de reserva.',
+                      ),
+                      child: TextFormField(
+                        controller: _descriptionController,
+                        decoration: const InputDecoration(),
+                        maxLines: 6,
+                        validator: AppValidators.minLength(
+                          min: 10,
+                          message: 'Introduza uma descrição mais completa.',
                         ),
-                      )
-                      .toList(growable: false),
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text('Horários', style: AppTypography.title),
+                      ),
                     ),
-                    TextButton.icon(
-                      onPressed: widget.isSubmitting ? null : _addSlot,
-                      icon: const Icon(Icons.add),
-                      label: const Text('Adicionar horário'),
+                    const SizedBox(height: AppSpacing.s12),
+                    _FieldSection(
+                      label: 'Fuso horário',
+                      onInfoTap: () => _showFieldInfo(
+                        title: 'Fuso horário',
+                        description:
+                            'Este produto usa sempre o fuso horário de Cabo Verde. O horário é fixo para todas as saídas deste pacote.',
+                      ),
+                      child: InputDecorator(
+                        decoration: const InputDecoration(),
+                        child: Text(
+                          'Cabo Verde ($_capeVerdeTimeZone)',
+                          style: AppTypography.body,
+                        ),
+                      ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.s8),
-                ..._slotDrafts.map(
-                  (slot) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.s12),
-                    child: _SlotEditor(
-                      slot: slot,
-                      onRemove: _slotDrafts.length == 1 || widget.isSubmitting
+                    const SizedBox(height: AppSpacing.s16),
+                    Text('Dias de operação', style: AppTypography.title),
+                    const SizedBox(height: AppSpacing.s8),
+                    Wrap(
+                      spacing: AppSpacing.s8,
+                      runSpacing: AppSpacing.s8,
+                      children: TripPackageWeekday.values
+                          .map(
+                            (weekday) => FilterChip(
+                              label: Text(_weekdayLabel(weekday)),
+                              selected: _selectedWeekdays.contains(weekday),
+                              onSelected: _isSubmitting
+                                  ? null
+                                  : (selected) {
+                                      setState(() {
+                                        if (selected) {
+                                          _selectedWeekdays.add(weekday);
+                                        } else {
+                                          _selectedWeekdays.remove(weekday);
+                                        }
+                                      });
+                                    },
+                            ),
+                          )
+                          .toList(growable: false),
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text('Horários', style: AppTypography.title),
+                        ),
+                        TextButton.icon(
+                          onPressed: _isSubmitting ? null : _addSlot,
+                          icon: const Icon(Icons.add),
+                          label: const Text('Adicionar horário'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.s8),
+                    ..._slotDrafts.map(
+                      (slot) => Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+                        child: _SlotEditor(
+                          slot: slot,
+                          onRemove: _slotDrafts.length == 1 || _isSubmitting
+                              ? null
+                              : () => _removeSlot(slot),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    TextFormField(
+                      controller: _pricePerSeatController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Preço por pessoa',
+                      ),
+                      validator: AppValidators.moneyAmount(
+                        currency: CurrencyCode.eur,
+                        requiredMessage: 'Introduza o preço por pessoa.',
+                        invalidMessage: 'Introduza um preço válido.',
+                        outOfRangeMessage: 'Introduza um preço válido.',
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    TextFormField(
+                      controller: _defaultSeatsTotalController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Número total de vagas',
+                      ),
+                      validator: AppValidators.intRange(
+                        min: 1,
+                        max: 999,
+                        requiredMessage: 'Introduza o número de vagas.',
+                        invalidMessage: 'Introduza um número inteiro válido.',
+                        outOfRangeMessage: 'Introduza entre 1 e 999 vagas.',
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    TextFormField(
+                      controller: _defaultMinimumConfirmedSeatsController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Mínimo de pessoas para confirmar',
+                      ),
+                      validator: AppValidators.intRange(
+                        min: 1,
+                        max: 999,
+                        requiredMessage: 'Introduza o mínimo de confirmação.',
+                        invalidMessage: 'Introduza um número inteiro válido.',
+                        outOfRangeMessage: 'Introduza um valor entre 1 e 999.',
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    _FieldSection(
+                      label: 'Prazo para confirmar ou cancelar',
+                      onInfoTap: () => _showFieldInfo(
+                        title: 'Prazo para confirmar ou cancelar',
+                        description:
+                            'Escolha quanto tempo antes da saída a decisão mínima fica fechada. Depois desse momento, a saída já não deve ser confirmada nem cancelada automaticamente por falta de participantes.',
+                      ),
+                      child: DropdownButtonFormField<int>(
+                        initialValue: _minimumDeadlineMinutes,
+                        decoration: const InputDecoration(),
+                        items: _minimumDeadlineOptions
+                            .map(
+                              (option) => DropdownMenuItem<int>(
+                                value: option.minutes,
+                                child: Text(option.label),
+                              ),
+                            )
+                            .toList(growable: false),
+                        onChanged: _isSubmitting
+                            ? null
+                            : (value) {
+                                if (value == null) {
+                                  return;
+                                }
+                                setState(() {
+                                  _minimumDeadlineMinutes = value;
+                                  if (_reminderOffsetMinutes >=
+                                      _minimumDeadlineMinutes) {
+                                    _reminderOffsetMinutes =
+                                        _bestReminderFallbackForDeadline(
+                                          _minimumDeadlineMinutes,
+                                        );
+                                  }
+                                });
+                              },
+                        validator: (value) =>
+                            value == null ? 'Selecione o prazo mínimo.' : null,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    _FieldSection(
+                      label: 'Envio do lembrete',
+                      onInfoTap: () => _showFieldInfo(
+                        title: 'Envio do lembrete',
+                        description:
+                            'O lembrete é enviado depois da decisão mínima e antes da saída. Escolha um momento que ainda dê contexto útil ao cliente sem colidir com o cutoff de confirmação.',
+                      ),
+                      child: DropdownButtonFormField<int>(
+                        initialValue: _reminderOffsetMinutes,
+                        decoration: const InputDecoration(),
+                        items: _availableReminderOptions
+                            .map(
+                              (option) => DropdownMenuItem<int>(
+                                value: option.minutes,
+                                child: Text(option.label),
+                              ),
+                            )
+                            .toList(growable: false),
+                        onChanged: _isSubmitting
+                            ? null
+                            : (value) {
+                                if (value == null) {
+                                  return;
+                                }
+                                setState(() {
+                                  _reminderOffsetMinutes = value;
+                                });
+                              },
+                        validator: (value) => value == null
+                            ? 'Selecione quando enviar o lembrete.'
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    Text('Ponto de encontro', style: AppTypography.title),
+                    const SizedBox(height: AppSpacing.s8),
+                    SegmentedButton<TripPackageMeetingPointMode>(
+                      segments:
+                          const <ButtonSegment<TripPackageMeetingPointMode>>[
+                            ButtonSegment<TripPackageMeetingPointMode>(
+                              value: TripPackageMeetingPointMode.definedLater,
+                              label: Text('Definido depois'),
+                            ),
+                            ButtonSegment<TripPackageMeetingPointMode>(
+                              value: TripPackageMeetingPointMode.fixed,
+                              label: Text('Fixo'),
+                            ),
+                          ],
+                      selected: <TripPackageMeetingPointMode>{
+                        _meetingPointMode,
+                      },
+                      onSelectionChanged: _isSubmitting
                           ? null
-                          : () => _removeSlot(slot),
+                          : (selection) {
+                              setState(() {
+                                _meetingPointMode = selection.first;
+                              });
+                            },
                     ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _pricePerSeatController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: const InputDecoration(
-                    labelText: 'Preço por pessoa',
-                  ),
-                  validator: AppValidators.moneyAmount(
-                    currency: CurrencyCode.eur,
-                    requiredMessage: 'Introduza o preço por pessoa.',
-                    invalidMessage: 'Introduza um preço válido.',
-                    outOfRangeMessage: 'Introduza um preço válido.',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _defaultSeatsTotalController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Número total de vagas',
-                  ),
-                  validator: AppValidators.intRange(
-                    min: 1,
-                    max: 999,
-                    requiredMessage: 'Introduza o número de vagas.',
-                    invalidMessage: 'Introduza um número inteiro válido.',
-                    outOfRangeMessage: 'Introduza entre 1 e 999 vagas.',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _defaultMinimumConfirmedSeatsController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Mínimo de pessoas para confirmar',
-                  ),
-                  validator: AppValidators.intRange(
-                    min: 1,
-                    max: 999,
-                    requiredMessage: 'Introduza o mínimo de confirmação.',
-                    invalidMessage: 'Introduza um número inteiro válido.',
-                    outOfRangeMessage: 'Introduza um valor entre 1 e 999.',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                _FieldSection(
-                  label: 'Prazo para confirmar ou cancelar',
-                  onInfoTap: () => _showFieldInfo(
-                    title: 'Prazo para confirmar ou cancelar',
-                    description:
-                        'Escolha quanto tempo antes da saída a decisão mínima fica fechada. Depois desse momento, a saída já não deve ser confirmada nem cancelada automaticamente por falta de participantes.',
-                  ),
-                  child: DropdownButtonFormField<int>(
-                    initialValue: _minimumDeadlineMinutes,
-                    decoration: const InputDecoration(),
-                    items: _minimumDeadlineOptions
-                        .map(
-                          (option) => DropdownMenuItem<int>(
-                            value: option.minutes,
-                            child: Text(option.label),
-                          ),
-                        )
-                        .toList(growable: false),
-                    onChanged: widget.isSubmitting
-                        ? null
-                        : (value) {
-                            if (value == null) {
-                              return;
-                            }
-                            setState(() {
-                              _minimumDeadlineMinutes = value;
-                              if (_reminderOffsetMinutes >=
-                                  _minimumDeadlineMinutes) {
-                                _reminderOffsetMinutes =
-                                    _bestReminderFallbackForDeadline(
-                                      _minimumDeadlineMinutes,
-                                    );
-                              }
-                            });
-                          },
-                    validator: (value) =>
-                        value == null ? 'Selecione o prazo mínimo.' : null,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                _FieldSection(
-                  label: 'Envio do lembrete',
-                  onInfoTap: () => _showFieldInfo(
-                    title: 'Envio do lembrete',
-                    description:
-                        'O lembrete é enviado depois da decisão mínima e antes da saída. Escolha um momento que ainda dê contexto útil ao cliente sem colidir com o cutoff de confirmação.',
-                  ),
-                  child: DropdownButtonFormField<int>(
-                    initialValue: _reminderOffsetMinutes,
-                    decoration: const InputDecoration(),
-                    items: _availableReminderOptions
-                        .map(
-                          (option) => DropdownMenuItem<int>(
-                            value: option.minutes,
-                            child: Text(option.label),
-                          ),
-                        )
-                        .toList(growable: false),
-                    onChanged: widget.isSubmitting
-                        ? null
-                        : (value) {
-                            if (value == null) {
-                              return;
-                            }
-                            setState(() {
-                              _reminderOffsetMinutes = value;
-                            });
-                          },
-                    validator: (value) => value == null
-                        ? 'Selecione quando enviar o lembrete.'
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                Text('Ponto de encontro', style: AppTypography.title),
-                const SizedBox(height: AppSpacing.s8),
-                SegmentedButton<TripPackageMeetingPointMode>(
-                  segments: const <ButtonSegment<TripPackageMeetingPointMode>>[
-                    ButtonSegment<TripPackageMeetingPointMode>(
-                      value: TripPackageMeetingPointMode.definedLater,
-                      label: Text('Definido depois'),
+                    if (_meetingPointMode ==
+                        TripPackageMeetingPointMode.fixed) ...<Widget>[
+                      const SizedBox(height: AppSpacing.s12),
+                      TextFormField(
+                        controller: _fixedMeetingPointLabelController,
+                        decoration: const InputDecoration(
+                          labelText: 'Descrição do ponto de encontro fixo',
+                        ),
+                        validator: AppValidators.requiredTrimmed(
+                          message: 'Introduza o ponto de encontro fixo.',
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.s12),
+                    SwitchListTile(
+                      value: _isActive,
+                      onChanged: _isSubmitting
+                          ? null
+                          : (value) {
+                              setState(() {
+                                _isActive = value;
+                              });
+                            },
+                      title: const Text('Pacote ativo'),
+                      contentPadding: EdgeInsets.zero,
                     ),
-                    ButtonSegment<TripPackageMeetingPointMode>(
-                      value: TripPackageMeetingPointMode.fixed,
-                      label: Text('Fixo'),
+                    const SizedBox(height: AppSpacing.s16),
+                    AppPrimaryButton(
+                      label: l10n.saveActionLabel,
+                      onPressed: _isSubmitting ? null : _submit,
                     ),
                   ],
-                  selected: <TripPackageMeetingPointMode>{_meetingPointMode},
-                  onSelectionChanged: widget.isSubmitting
-                      ? null
-                      : (selection) {
-                          setState(() {
-                            _meetingPointMode = selection.first;
-                          });
-                        },
                 ),
-                if (_meetingPointMode ==
-                    TripPackageMeetingPointMode.fixed) ...<Widget>[
-                  const SizedBox(height: AppSpacing.s12),
-                  TextFormField(
-                    controller: _fixedMeetingPointLabelController,
-                    decoration: const InputDecoration(
-                      labelText: 'Descrição do ponto de encontro fixo',
-                    ),
-                    validator: AppValidators.requiredTrimmed(
-                      message: 'Introduza o ponto de encontro fixo.',
-                    ),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.s12),
-                SwitchListTile(
-                  value: _isActive,
-                  onChanged: widget.isSubmitting
-                      ? null
-                      : (value) {
-                          setState(() {
-                            _isActive = value;
-                          });
-                        },
-                  title: const Text('Pacote ativo'),
-                  contentPadding: EdgeInsets.zero,
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                AppPrimaryButton(
-                  label: l10n.saveActionLabel,
-                  onPressed: widget.isSubmitting ? null : _submit,
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+          if (_isSubmitting)
+            Positioned.fill(
+              child: ColoredBox(
+                color: AppColors.overlay.withValues(alpha: 0.24),
+                child: const Center(
+                  child: CircularProgressIndicator(),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -660,52 +681,63 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
           )
         : null;
 
-    await widget.onSubmit(
-      TripPackageDraft(
-        id: widget.package?.id,
-        actorId: widget.actorId,
-        name: _nameController.text.trim(),
-        photoUrl: widget.package?.photoUrl ?? '',
-        destinationLabel: _destinationLabelController.text.trim(),
-        description: description,
-        experience: description,
-        activities: description,
-        includesText: description,
-        excludesText: description,
-        recommendationsText: description,
-        bookingAdvice: description,
-        timeZone: _capeVerdeTimeZone,
-        operatingWeekdays: _selectedWeekdays.toList(growable: false)
-          ..sort(
-            (left, right) => left.isoWeekday.compareTo(right.isoWeekday),
+    setState(() {
+      _isSubmittingLocally = true;
+    });
+    try {
+      await widget.onSubmit(
+        TripPackageDraft(
+          id: widget.package?.id,
+          actorId: widget.actorId,
+          name: _nameController.text.trim(),
+          photoUrl: widget.package?.photoUrl ?? '',
+          destinationLabel: _destinationLabelController.text.trim(),
+          description: description,
+          experience: description,
+          activities: description,
+          includesText: description,
+          excludesText: description,
+          recommendationsText: description,
+          bookingAdvice: description,
+          timeZone: _capeVerdeTimeZone,
+          operatingWeekdays: _selectedWeekdays.toList(growable: false)
+            ..sort(
+              (left, right) => left.isoWeekday.compareTo(right.isoWeekday),
+            ),
+          slotDefinitions: slots,
+          pricePerSeat: Money(
+            amountMinor:
+                AppValidators.parseMoneyToMinor(
+                  raw: _pricePerSeatController.text,
+                  currency: CurrencyCode.eur,
+                ) ??
+                0,
+            currency: CurrencyCode.eur,
           ),
-        slotDefinitions: slots,
-        pricePerSeat: Money(
-          amountMinor:
-              AppValidators.parseMoneyToMinor(
-                raw: _pricePerSeatController.text,
-                currency: CurrencyCode.eur,
-              ) ??
-              0,
-          currency: CurrencyCode.eur,
+          defaultSeatsTotal: seatsTotal,
+          defaultMinimumConfirmedSeats: minimumConfirmedSeats,
+          minimumConfirmedSeatsDeadlineOffsetMinutes: _minimumDeadlineMinutes,
+          defaultReminderOffsetMinutes: _reminderOffsetMinutes,
+          meetingPointMode: _meetingPointMode,
+          fixedMeetingPoint: fixedMeetingPoint,
+          isActive: _isActive,
+          photoBytes: _photoBytes,
+          photoContentType: _photoContentType,
+          snapshotVersion: widget.package?.snapshotVersion,
+          archivedAt: widget.package?.archivedAt,
         ),
-        defaultSeatsTotal: seatsTotal,
-        defaultMinimumConfirmedSeats: minimumConfirmedSeats,
-        minimumConfirmedSeatsDeadlineOffsetMinutes: _minimumDeadlineMinutes,
-        defaultReminderOffsetMinutes: _reminderOffsetMinutes,
-        meetingPointMode: _meetingPointMode,
-        fixedMeetingPoint: fixedMeetingPoint,
-        isActive: _isActive,
-        photoBytes: _photoBytes,
-        photoContentType: _photoContentType,
-        snapshotVersion: widget.package?.snapshotVersion,
-        archivedAt: widget.package?.archivedAt,
-      ),
-    );
-    if (!mounted) {
-      return;
+      );
+      if (!mounted) {
+        return;
+      }
+      Navigator.of(context).pop();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmittingLocally = false;
+        });
+      }
     }
-    Navigator.of(context).pop();
   }
 
   TripLocation? _buildFixedMeetingPointLocation() {
