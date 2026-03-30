@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:intl/intl.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -43,16 +44,20 @@ class _OperationalIncidentMapCardState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final expectedPoints = _decodePolyline(widget.expectedPolyline);
     final actualPoints = widget.actualPathSamples
         .map((sample) => LatLng(sample.latitude, sample.longitude))
         .toList(growable: false);
+    final hasExpectedRoute = expectedPoints.isNotEmpty;
+    final hasActualPath = actualPoints.isNotEmpty;
+    final hasOnlyLatestLocation = !hasExpectedRoute && !hasActualPath;
     final markers = <Marker>{
       Marker(
         markerId: const MarkerId('origin'),
         position: LatLng(widget.origin.latitude, widget.origin.longitude),
         infoWindow: InfoWindow(
-          title: AppLocalizations.of(context).operationalIncidentMapStartMarker,
+          title: l10n.operationalIncidentMapStartMarker,
         ),
       ),
       Marker(
@@ -60,9 +65,7 @@ class _OperationalIncidentMapCardState
         position: LatLng(widget.latest.latitude, widget.latest.longitude),
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure),
         infoWindow: InfoWindow(
-          title: AppLocalizations.of(
-            context,
-          ).operationalIncidentMapLatestMarker,
+          title: l10n.operationalIncidentMapLatestMarker,
         ),
       ),
     };
@@ -98,14 +101,51 @@ class _OperationalIncidentMapCardState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  AppLocalizations.of(context).operationalIncidentMapTitle,
+                  l10n.operationalIncidentMapTitle,
                   style: AppTypography.title,
                 ),
                 const SizedBox(height: AppSpacing.s4),
                 Text(
-                  AppLocalizations.of(context).operationalIncidentMapSubtitle,
+                  _subtitle(
+                    l10n: l10n,
+                    hasExpectedRoute: hasExpectedRoute,
+                    hasActualPath: hasActualPath,
+                  ),
                   style: AppTypography.bodySmall,
                 ),
+                const SizedBox(height: AppSpacing.s12),
+                Wrap(
+                  spacing: AppSpacing.s8,
+                  runSpacing: AppSpacing.s8,
+                  children: <Widget>[
+                    _MapInfoPill(
+                      label: hasExpectedRoute
+                          ? l10n.operationalIncidentMapExpectedRoutePoints(
+                              expectedPoints.length,
+                            )
+                          : l10n.operationalIncidentMapExpectedRouteMissing,
+                    ),
+                    _MapInfoPill(
+                      label: hasActualPath
+                          ? l10n.operationalIncidentMapActualPathPoints(
+                              actualPoints.length,
+                            )
+                          : l10n.operationalIncidentMapActualPathMissing,
+                    ),
+                    _MapInfoPill(
+                      label: hasOnlyLatestLocation
+                          ? l10n.operationalIncidentMapOnlyLatestLocation
+                          : _latestPositionLabel(l10n),
+                    ),
+                  ],
+                ),
+                if (hasOnlyLatestLocation) ...<Widget>[
+                  const SizedBox(height: AppSpacing.s12),
+                  Text(
+                    l10n.operationalIncidentMapLimitedDataHint,
+                    style: AppTypography.caption,
+                  ),
+                ],
               ],
             ),
           ),
@@ -129,6 +169,11 @@ class _OperationalIncidentMapCardState
                 myLocationButtonEnabled: false,
                 zoomControlsEnabled: false,
                 mapToolbarEnabled: false,
+                compassEnabled: false,
+                rotateGesturesEnabled: false,
+                scrollGesturesEnabled: false,
+                tiltGesturesEnabled: false,
+                zoomGesturesEnabled: false,
                 onMapCreated: (controller) {
                   _controller = controller;
                   WidgetsBinding.instance.addPostFrameCallback(
@@ -159,13 +204,14 @@ class _OperationalIncidentMapCardState
     if (points.isEmpty) {
       return;
     }
-    if (points.length == 1) {
+    final distinctPoints = _distinctPoints(points);
+    if (distinctPoints.length == 1) {
       await controller.animateCamera(
-        CameraUpdate.newLatLngZoom(points.first, 14),
+        CameraUpdate.newLatLngZoom(distinctPoints.first, 14),
       );
       return;
     }
-    final bounds = _buildBounds(points);
+    final bounds = _buildBounds(distinctPoints);
     try {
       await controller.animateCamera(
         CameraUpdate.newLatLngBounds(bounds, AppSpacing.s32),
@@ -178,6 +224,45 @@ class _OperationalIncidentMapCardState
         stackTrace: stackTrace,
       );
     }
+  }
+
+  String _latestPositionLabel(AppLocalizations l10n) {
+    final formatter = DateFormat.yMMMd(l10n.localeName).add_Hm();
+    return '${l10n.operationalIncidentMapLatestMarker}: '
+        '${formatter.format(widget.latest.recordedAt.toLocal())}';
+  }
+
+  String _subtitle({
+    required AppLocalizations l10n,
+    required bool hasExpectedRoute,
+    required bool hasActualPath,
+  }) {
+    if (hasExpectedRoute && hasActualPath) {
+      return l10n.operationalIncidentMapSubtitle;
+    }
+    if (hasExpectedRoute) {
+      return l10n.operationalIncidentMapSubtitleExpectedOnly;
+    }
+    if (hasActualPath) {
+      return l10n.operationalIncidentMapSubtitleActualOnly;
+    }
+    return l10n.operationalIncidentMapSubtitleLatestOnly;
+  }
+
+  List<LatLng> _distinctPoints(List<LatLng> points) {
+    const epsilon = 0.00001;
+    final distinct = <LatLng>[];
+    for (final point in points) {
+      final alreadyExists = distinct.any(
+        (existing) =>
+            (existing.latitude - point.latitude).abs() < epsilon &&
+            (existing.longitude - point.longitude).abs() < epsilon,
+      );
+      if (!alreadyExists) {
+        distinct.add(point);
+      }
+    }
+    return distinct;
   }
 
   LatLngBounds _buildBounds(List<LatLng> points) {
@@ -249,4 +334,25 @@ class _DecodedValue {
 
   final int value;
   final int nextIndex;
+}
+
+class _MapInfoPill extends StatelessWidget {
+  const _MapInfoPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s12,
+        vertical: AppSpacing.s8,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppSpacing.s24),
+      ),
+      child: Text(label, style: AppTypography.caption),
+    );
+  }
 }

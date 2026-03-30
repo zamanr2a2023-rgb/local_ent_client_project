@@ -85,30 +85,6 @@ class _ClientTripPackageDetailScreenState
                     Text(package.description, style: AppTypography.body),
                     const SizedBox(height: AppSpacing.s16),
                     _PackageInfoSection(
-                      title: 'Experiencia',
-                      body: package.experience,
-                    ),
-                    _PackageInfoSection(
-                      title: 'Atividades',
-                      body: package.activities,
-                    ),
-                    _PackageInfoSection(
-                      title: 'Inclui',
-                      body: package.includesText,
-                    ),
-                    _PackageInfoSection(
-                      title: 'Nao inclui',
-                      body: package.excludesText,
-                    ),
-                    _PackageInfoSection(
-                      title: 'Recomendacoes',
-                      body: package.recommendationsText,
-                    ),
-                    _PackageInfoSection(
-                      title: 'Reservas',
-                      body: package.bookingAdvice,
-                    ),
-                    _PackageInfoSection(
                       title: 'Ponto de encontro',
                       body:
                           package.meetingPointMode ==

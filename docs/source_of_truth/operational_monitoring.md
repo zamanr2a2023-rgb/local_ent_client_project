@@ -50,6 +50,7 @@
   - limiares de stale telemetry
   - limiares de clearance
   - parâmetros de downsampling/replay
+  - esta configuração é editável na app por `admin` e por `manager` com permissão `ts`
 - Estado corrente por motorista em `driverOperationalStates/{driverId}`:
   - `operationalWindowId`
   - `operationalWindowType`
@@ -184,14 +185,31 @@
   - status
   - resumo km
 - Detalhe do incidente mostra:
-  - mapa leve com polyline esperada + path amostrado
+  - ação de ajuda no topo com explicação breve de como o incidente é disparado e de que o fluxo é apenas de revisão/auditoria
+  - mapa leve, não interativo, com polyline esperada + path amostrado
+  - a câmara do mapa ajusta-se automaticamente para enquadrar todos os pontos relevantes no frame disponível
+  - quando não existe rota suficiente, o mapa continua disponível e assume fallback explícito para a última posição conhecida
+  - labels legíveis para contexto operacional, estado da exceção, viatura e última posição; IDs crus só devem aparecer quando não existir alternativa compreensível
+  - identificadores técnicos de viagem/janela e códigos do trilho de auditoria devem ser convertidos para copy legível antes de chegar à UI
   - timestamps-chave
   - blocos `expected vs actual`
+  - notas de revisão / motivo de resolução quando existirem
   - trilho de auditoria
   - ações de revisão
+- Existe um ecrã dedicado de configuração operacional para ajustar os parâmetros numéricos do documento canónico:
+  - raios
+  - grace periods
+  - tolerâncias km/%
+  - thresholds de stale telemetry / clearance
+  - downsampling do replay
+  - raio de chegada em approvals
+  - as geofences continuam a ser lidas do mesmo documento, mas nesta iteração aparecem apenas como estado de configuração e não como editor cartográfico
 - O motorista não vê decisões internas de violação.
 
 ## Regras de autorização
+- Leitura/escrita de `config/operations_monitoring`:
+  - `admin`
+  - `manager` com `ts`
 - Leitura de `driverOperationalStates`, `tripOperationalMetrics`, `operationalIncidents`, eventos e approvals:
   - `admin`
   - `manager` com `vt + vd`

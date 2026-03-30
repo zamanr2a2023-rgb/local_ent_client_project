@@ -38,23 +38,41 @@ class TripPackageFormSheet extends StatefulWidget {
 }
 
 class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
+  static const String _capeVerdeTimeZone = 'Atlantic/Cape_Verde';
+  static const List<_DurationOption> _minimumDeadlineOptions =
+      <_DurationOption>[
+        _DurationOption(minutes: 60, label: '1 hora antes'),
+        _DurationOption(minutes: 120, label: '2 horas antes'),
+        _DurationOption(minutes: 180, label: '3 horas antes'),
+        _DurationOption(minutes: 360, label: '6 horas antes'),
+        _DurationOption(minutes: 720, label: '12 horas antes'),
+        _DurationOption(minutes: 1440, label: '1 dia antes'),
+        _DurationOption(minutes: 2880, label: '2 dias antes'),
+        _DurationOption(minutes: 4320, label: '3 dias antes'),
+        _DurationOption(minutes: 10080, label: '7 dias antes'),
+        _DurationOption(minutes: 20160, label: '14 dias antes'),
+        _DurationOption(minutes: 43200, label: '30 dias antes'),
+      ];
+  static const List<_DurationOption> _reminderOptions = <_DurationOption>[
+    _DurationOption(minutes: 30, label: '30 minutos antes'),
+    _DurationOption(minutes: 60, label: '1 hora antes'),
+    _DurationOption(minutes: 120, label: '2 horas antes'),
+    _DurationOption(minutes: 180, label: '3 horas antes'),
+    _DurationOption(minutes: 360, label: '6 horas antes'),
+    _DurationOption(minutes: 720, label: '12 horas antes'),
+    _DurationOption(minutes: 1440, label: '1 dia antes'),
+    _DurationOption(minutes: 2880, label: '2 dias antes'),
+    _DurationOption(minutes: 4320, label: '3 dias antes'),
+    _DurationOption(minutes: 10080, label: '7 dias antes'),
+  ];
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _destinationLabelController;
   late final TextEditingController _descriptionController;
-  late final TextEditingController _experienceController;
-  late final TextEditingController _activitiesController;
-  late final TextEditingController _includesController;
-  late final TextEditingController _excludesController;
-  late final TextEditingController _recommendationsController;
-  late final TextEditingController _bookingAdviceController;
-  late final TextEditingController _timeZoneController;
   late final TextEditingController _pricePerSeatController;
   late final TextEditingController _defaultSeatsTotalController;
   late final TextEditingController _defaultMinimumConfirmedSeatsController;
-  late final TextEditingController
-  _minimumConfirmedSeatsDeadlineOffsetMinutesController;
-  late final TextEditingController _defaultReminderOffsetMinutesController;
   late final TextEditingController _fixedMeetingPointLabelController;
 
   final List<_SlotDraft> _slotDrafts = <_SlotDraft>[];
@@ -66,6 +84,8 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
   Uint8List? _photoBytes;
   String? _photoContentType;
   int _slotCounter = 0;
+  late int _minimumDeadlineMinutes;
+  late int _reminderOffsetMinutes;
 
   @override
   void initState() {
@@ -78,29 +98,6 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
     _descriptionController = TextEditingController(
       text: package?.description ?? '',
     );
-    _experienceController = TextEditingController(
-      text: package?.experience ?? '',
-    );
-    _activitiesController = TextEditingController(
-      text: package?.activities ?? '',
-    );
-    _includesController = TextEditingController(
-      text: package?.includesText ?? '',
-    );
-    _excludesController = TextEditingController(
-      text: package?.excludesText ?? '',
-    );
-    _recommendationsController = TextEditingController(
-      text: package?.recommendationsText ?? '',
-    );
-    _bookingAdviceController = TextEditingController(
-      text:
-          package?.bookingAdvice ??
-          'Aconselha-se marcacao antecipada devido a vagas limitadas.',
-    );
-    _timeZoneController = TextEditingController(
-      text: package?.timeZone ?? 'Atlantic/Cape_Verde',
-    );
     _pricePerSeatController = TextEditingController(
       text: package == null
           ? ''
@@ -112,17 +109,17 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
     _defaultMinimumConfirmedSeatsController = TextEditingController(
       text: package?.defaultMinimumConfirmedSeats.toString() ?? '4',
     );
-    _minimumConfirmedSeatsDeadlineOffsetMinutesController =
-        TextEditingController(
-          text:
-              package?.minimumConfirmedSeatsDeadlineOffsetMinutes.toString() ??
-              '1440',
-        );
-    _defaultReminderOffsetMinutesController = TextEditingController(
-      text: package?.defaultReminderOffsetMinutes.toString() ?? '180',
-    );
     _fixedMeetingPointLabelController = TextEditingController(
       text: package?.fixedMeetingPoint?.label ?? '',
+    );
+    _minimumDeadlineMinutes = _resolveDurationSelection(
+      value: package?.minimumConfirmedSeatsDeadlineOffsetMinutes ?? 1440,
+      options: _minimumDeadlineOptions,
+    );
+    _reminderOffsetMinutes = _resolveDurationSelection(
+      value: package?.defaultReminderOffsetMinutes ?? 180,
+      options: _reminderOptions,
+      maxExclusive: _minimumDeadlineMinutes,
     );
 
     _selectedWeekdays.addAll(
@@ -168,18 +165,9 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
     _nameController.dispose();
     _destinationLabelController.dispose();
     _descriptionController.dispose();
-    _experienceController.dispose();
-    _activitiesController.dispose();
-    _includesController.dispose();
-    _excludesController.dispose();
-    _recommendationsController.dispose();
-    _bookingAdviceController.dispose();
-    _timeZoneController.dispose();
     _pricePerSeatController.dispose();
     _defaultSeatsTotalController.dispose();
     _defaultMinimumConfirmedSeatsController.dispose();
-    _minimumConfirmedSeatsDeadlineOffsetMinutesController.dispose();
-    _defaultReminderOffsetMinutesController.dispose();
     _fixedMeetingPointLabelController.dispose();
     for (final slot in _slotDrafts) {
       slot.dispose();
@@ -260,75 +248,26 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
                 const SizedBox(height: AppSpacing.s12),
                 TextFormField(
                   controller: _descriptionController,
-                  decoration: const InputDecoration(labelText: 'Descricao'),
-                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Descricao',
+                    helperText:
+                        'Use este campo para experiencia, atividades, inclui, nao inclui, recomendacoes e notas de reserva.',
+                  ),
+                  maxLines: 6,
                   validator: AppValidators.minLength(
                     min: 10,
                     message: 'Introduza uma descricao mais completa.',
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _experienceController,
-                  decoration: const InputDecoration(labelText: 'Experiencia'),
-                  maxLines: 3,
-                  validator: AppValidators.requiredTrimmed(
-                    message: 'Descreva a experiencia.',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _activitiesController,
-                  decoration: const InputDecoration(labelText: 'Atividades'),
-                  maxLines: 3,
-                  validator: AppValidators.requiredTrimmed(
-                    message: 'Descreva as atividades.',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _includesController,
-                  decoration: const InputDecoration(labelText: 'Inclui'),
-                  maxLines: 3,
-                  validator: AppValidators.requiredTrimmed(
-                    message: 'Preencha o campo Inclui.',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _excludesController,
-                  decoration: const InputDecoration(labelText: 'Nao inclui'),
-                  maxLines: 3,
-                  validator: AppValidators.requiredTrimmed(
-                    message: 'Preencha o campo Nao inclui.',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _recommendationsController,
-                  decoration: const InputDecoration(labelText: 'Recomendacoes'),
-                  maxLines: 3,
-                  validator: AppValidators.requiredTrimmed(
-                    message: 'Preencha o campo Recomendacoes.',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _bookingAdviceController,
+                InputDecorator(
                   decoration: const InputDecoration(
-                    labelText: 'Texto sobre reservas',
+                    labelText: 'Timezone',
+                    helperText: 'Fixo para todas as saidas deste produto.',
                   ),
-                  maxLines: 3,
-                  validator: AppValidators.requiredTrimmed(
-                    message: 'Preencha o texto sobre reservas.',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _timeZoneController,
-                  decoration: const InputDecoration(labelText: 'Timezone'),
-                  validator: AppValidators.requiredTrimmed(
-                    message: 'Introduza a timezone do pacote.',
+                  child: Text(
+                    'Cabo Verde ($_capeVerdeTimeZone)',
+                    style: AppTypography.body,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s16),
@@ -429,36 +368,70 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller:
-                      _minimumConfirmedSeatsDeadlineOffsetMinutesController,
-                  keyboardType: TextInputType.number,
+                DropdownButtonFormField<int>(
+                  initialValue: _minimumDeadlineMinutes,
                   decoration: const InputDecoration(
-                    labelText:
-                        'Antecedencia minima para confirmar ou cancelar (minutos)',
+                    labelText: 'Prazo para confirmar ou cancelar',
+                    helperText:
+                        'Escolha quanto tempo antes da saida a decisao minima fica fechada.',
                   ),
-                  validator: AppValidators.intRange(
-                    min: 1,
-                    max: 43200,
-                    requiredMessage: 'Introduza a antecedencia minima.',
-                    invalidMessage: 'Introduza um numero inteiro valido.',
-                    outOfRangeMessage: 'Introduza um valor entre 1 e 43200.',
-                  ),
+                  items: _minimumDeadlineOptions
+                      .map(
+                        (option) => DropdownMenuItem<int>(
+                          value: option.minutes,
+                          child: Text(option.label),
+                        ),
+                      )
+                      .toList(growable: false),
+                  onChanged: widget.isSubmitting
+                      ? null
+                      : (value) {
+                          if (value == null) {
+                            return;
+                          }
+                          setState(() {
+                            _minimumDeadlineMinutes = value;
+                            if (_reminderOffsetMinutes >=
+                                _minimumDeadlineMinutes) {
+                              _reminderOffsetMinutes =
+                                  _bestReminderFallbackForDeadline(
+                                    _minimumDeadlineMinutes,
+                                  );
+                            }
+                          });
+                        },
+                  validator: (value) =>
+                      value == null ? 'Selecione o prazo minimo.' : null,
                 ),
                 const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _defaultReminderOffsetMinutesController,
-                  keyboardType: TextInputType.number,
+                DropdownButtonFormField<int>(
+                  initialValue: _reminderOffsetMinutes,
                   decoration: const InputDecoration(
-                    labelText: 'Antecedencia do lembrete push (minutos)',
+                    labelText: 'Envio do lembrete',
+                    helperText:
+                        'O lembrete e enviado depois da decisao minima e antes da saida.',
                   ),
-                  validator: AppValidators.intRange(
-                    min: 1,
-                    max: 43200,
-                    requiredMessage: 'Introduza a antecedencia do lembrete.',
-                    invalidMessage: 'Introduza um numero inteiro valido.',
-                    outOfRangeMessage: 'Introduza um valor entre 1 e 43200.',
-                  ),
+                  items: _availableReminderOptions
+                      .map(
+                        (option) => DropdownMenuItem<int>(
+                          value: option.minutes,
+                          child: Text(option.label),
+                        ),
+                      )
+                      .toList(growable: false),
+                  onChanged: widget.isSubmitting
+                      ? null
+                      : (value) {
+                          if (value == null) {
+                            return;
+                          }
+                          setState(() {
+                            _reminderOffsetMinutes = value;
+                          });
+                        },
+                  validator: (value) => value == null
+                      ? 'Selecione quando enviar o lembrete.'
+                      : null,
                 ),
                 const SizedBox(height: AppSpacing.s16),
                 Text('Ponto de encontro', style: AppTypography.title),
@@ -638,16 +611,7 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
     final minimumConfirmedSeats = int.tryParse(
       _defaultMinimumConfirmedSeatsController.text.trim(),
     );
-    final minimumDeadlineMinutes = int.tryParse(
-      _minimumConfirmedSeatsDeadlineOffsetMinutesController.text.trim(),
-    );
-    final reminderOffsetMinutes = int.tryParse(
-      _defaultReminderOffsetMinutesController.text.trim(),
-    );
-    if (seatsTotal == null ||
-        minimumConfirmedSeats == null ||
-        minimumDeadlineMinutes == null ||
-        reminderOffsetMinutes == null) {
+    if (seatsTotal == null || minimumConfirmedSeats == null) {
       _showError('Preencha os campos numericos com valores validos.');
       return;
     }
@@ -655,12 +619,20 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
       _showError('O minimo de confirmacao nao pode exceder as vagas totais.');
       return;
     }
-    if (reminderOffsetMinutes >= minimumDeadlineMinutes) {
+    if (_reminderOffsetMinutes >= _minimumDeadlineMinutes) {
       _showError(
         'O lembrete tem de acontecer depois da decisao minima de confirmacao.',
       );
       return;
     }
+
+    final description = _descriptionController.text.trim();
+    developer.log(
+      'A preparar submissao do pacote '
+      '(edicao=${widget.package != null}, timezone=$_capeVerdeTimeZone, '
+      'prazoMinimo=$_minimumDeadlineMinutes, lembrete=$_reminderOffsetMinutes).',
+      name: 'TripPackageFormSheet',
+    );
 
     final fixedMeetingPoint =
         _meetingPointMode == TripPackageMeetingPointMode.fixed
@@ -677,14 +649,14 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
         name: _nameController.text.trim(),
         photoUrl: widget.package?.photoUrl ?? '',
         destinationLabel: _destinationLabelController.text.trim(),
-        description: _descriptionController.text.trim(),
-        experience: _experienceController.text.trim(),
-        activities: _activitiesController.text.trim(),
-        includesText: _includesController.text.trim(),
-        excludesText: _excludesController.text.trim(),
-        recommendationsText: _recommendationsController.text.trim(),
-        bookingAdvice: _bookingAdviceController.text.trim(),
-        timeZone: _timeZoneController.text.trim(),
+        description: description,
+        experience: description,
+        activities: description,
+        includesText: description,
+        excludesText: description,
+        recommendationsText: description,
+        bookingAdvice: description,
+        timeZone: _capeVerdeTimeZone,
         operatingWeekdays: _selectedWeekdays.toList(growable: false)
           ..sort(
             (left, right) => left.isoWeekday.compareTo(right.isoWeekday),
@@ -701,8 +673,8 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
         ),
         defaultSeatsTotal: seatsTotal,
         defaultMinimumConfirmedSeats: minimumConfirmedSeats,
-        minimumConfirmedSeatsDeadlineOffsetMinutes: minimumDeadlineMinutes,
-        defaultReminderOffsetMinutes: reminderOffsetMinutes,
+        minimumConfirmedSeatsDeadlineOffsetMinutes: _minimumDeadlineMinutes,
+        defaultReminderOffsetMinutes: _reminderOffsetMinutes,
         meetingPointMode: _meetingPointMode,
         fixedMeetingPoint: fixedMeetingPoint,
         isActive: _isActive,
@@ -772,6 +744,43 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
       TripPackageWeekday.sunday => 'Domingo',
     };
   }
+
+  List<_DurationOption> get _availableReminderOptions {
+    return _reminderOptions
+        .where((option) => option.minutes < _minimumDeadlineMinutes)
+        .toList(growable: false);
+  }
+
+  int _resolveDurationSelection({
+    required int value,
+    required List<_DurationOption> options,
+    int? maxExclusive,
+  }) {
+    final validOptions = maxExclusive == null
+        ? options
+        : options.where((option) => option.minutes < maxExclusive).toList();
+    if (validOptions.any((option) => option.minutes == value)) {
+      return value;
+    }
+    return validOptions.last.minutes;
+  }
+
+  int _bestReminderFallbackForDeadline(int deadlineMinutes) {
+    final options = _availableReminderOptions;
+    return options.isNotEmpty
+        ? options.last.minutes
+        : _reminderOptions.first.minutes;
+  }
+}
+
+class _DurationOption {
+  const _DurationOption({
+    required this.minutes,
+    required this.label,
+  });
+
+  final int minutes;
+  final String label;
 }
 
 class _SlotEditor extends StatelessWidget {

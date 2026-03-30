@@ -33,6 +33,12 @@ void main() {
       );
     });
 
+    test('parseDouble aceita vírgula e ponto', () {
+      expect(AppValidators.parseDouble('10.5', requirePositive: true), 10.5);
+      expect(AppValidators.parseDouble('10,5', requirePositive: true), 10.5);
+      expect(AppValidators.parseDouble('0', requirePositive: true), isNull);
+    });
+
     test('parseMoneyToMinor usa arredondamento half-up sem double', () {
       expect(
         AppValidators.parseMoneyToMinor(

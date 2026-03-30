@@ -1102,6 +1102,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminStatusMissingConfigCtaCurrency => 'Abrir câmbio';
 
   @override
+  String get adminStatusMissingConfigOperationalMonitoring =>
+      'Configuración de monitorización operativa';
+
+  @override
+  String get adminStatusMissingConfigCtaOperationalMonitoring =>
+      'Configurar monitorización operativa';
+
+  @override
   String get adminUsersTitle => 'Utilizadores';
 
   @override
@@ -4776,6 +4784,269 @@ class AppLocalizationsEs extends AppLocalizations {
       'Revise desvíos, movimiento posservicio y uso operativo no autorizado del vehículo.';
 
   @override
+  String get operationalMonitoringSettingsTitle =>
+      'Configuración de monitorización operativa';
+
+  @override
+  String get operationalMonitoringSettingsDescription =>
+      'Ajusta radios, tolerancias y umbrales usados para detectar y revisar incidentes operativos.';
+
+  @override
+  String get operationalMonitoringSettingsHeadline =>
+      'Parámetros operativos de los incidentes';
+
+  @override
+  String get operationalMonitoringSettingsLoadError =>
+      'No fue posible cargar la configuración de monitorización operativa.';
+
+  @override
+  String get operationalMonitoringSettingsMissingConfigWarning =>
+      'La configuración todavía no existe. Completa los campos para crear el documento canónico.';
+
+  @override
+  String get operationalMonitoringSettingsValidationRequired =>
+      'Introduce un valor para este parámetro.';
+
+  @override
+  String get operationalMonitoringSettingsValidationInvalid =>
+      'Introduce un número válido.';
+
+  @override
+  String get operationalMonitoringSettingsValidationOutOfRange =>
+      'El valor está fuera del intervalo permitido para este parámetro.';
+
+  @override
+  String get operationalMonitoringSettingsSaveAction => 'Guardar parámetros';
+
+  @override
+  String get operationalMonitoringSettingsSaving => 'Guardando...';
+
+  @override
+  String get operationalMonitoringSettingsSaveSuccess =>
+      'Configuración operativa actualizada con éxito.';
+
+  @override
+  String get operationalMonitoringSettingsSaveError =>
+      'No fue posible guardar la configuración operativa.';
+
+  @override
+  String get operationalMonitoringSettingsMissingAdminError =>
+      'No fue posible identificar al usuario autenticado para guardar la configuración.';
+
+  @override
+  String get operationalMonitoringSettingsLastUpdatedUnknown =>
+      'Última actualización no disponible.';
+
+  @override
+  String operationalMonitoringSettingsLastUpdated(
+    Object dateLabel,
+    Object updatedBy,
+  ) {
+    return 'Última actualización: $dateLabel por $updatedBy';
+  }
+
+  @override
+  String get operationalMonitoringSettingsGeofenceTitle =>
+      'Geofences de contexto';
+
+  @override
+  String get operationalMonitoringSettingsGeofenceBody =>
+      'Las geofences de base y de servicio siguen leyéndose del documento canónico. Esta pantalla expone los parámetros numéricos usados por la detección.';
+
+  @override
+  String get operationalMonitoringSettingsConfiguredLabel => 'Configurado';
+
+  @override
+  String get operationalMonitoringSettingsNotConfiguredLabel =>
+      'No configurado';
+
+  @override
+  String operationalMonitoringSettingsBaseGeofenceStatus(Object statusLabel) {
+    return 'Geofence base: $statusLabel';
+  }
+
+  @override
+  String operationalMonitoringSettingsServiceGeofencesStatus(Object count) {
+    return 'Geofences de servicio: $count';
+  }
+
+  @override
+  String get operationalMonitoringSettingsSectionDeviationTitle =>
+      'Desvío en viaje activo';
+
+  @override
+  String get operationalMonitoringSettingsSectionDeviationBody =>
+      'Controla el corredor esperado, el tiempo sostenido de desvío y las tolerancias de distancia usadas como señal complementaria.';
+
+  @override
+  String get operationalMonitoringSettingsRouteDeviationCorridorLabel =>
+      'Corredor de desvío de ruta (m)';
+
+  @override
+  String get operationalMonitoringSettingsRouteDeviationCorridorHelper =>
+      'Distancia máxima al recorrido esperado antes de iniciar la cuenta de desvío.';
+
+  @override
+  String get operationalMonitoringSettingsSustainedDeviationThresholdLabel =>
+      'Tiempo sostenido de desvío (s)';
+
+  @override
+  String get operationalMonitoringSettingsSustainedDeviationThresholdHelper =>
+      'Tiempo mínimo fuera del corredor para abrir un incidente de viaje activo.';
+
+  @override
+  String get operationalMonitoringSettingsActiveTripVarianceKmLabel =>
+      'Tolerancia de variancia en viaje (km)';
+
+  @override
+  String get operationalMonitoringSettingsActiveTripVarianceKmHelper =>
+      'Señal de apoyo para comparar distancia esperada vs. real durante el viaje.';
+
+  @override
+  String get operationalMonitoringSettingsActiveTripVariancePctLabel =>
+      'Tolerancia de variancia en viaje (%)';
+
+  @override
+  String get operationalMonitoringSettingsActiveTripVariancePctHelper =>
+      'Porcentaje máximo de variancia usado como evidencia complementaria.';
+
+  @override
+  String get operationalMonitoringSettingsSectionPostDropoffTitle =>
+      'Post drop-off';
+
+  @override
+  String get operationalMonitoringSettingsSectionPostDropoffBody =>
+      'Define el radio de espera tras la entrega, el periodo de gracia y la tolerancia del regreso a base.';
+
+  @override
+  String get operationalMonitoringSettingsDropoffRadiusLabel =>
+      'Radio de espera tras drop-off (m)';
+
+  @override
+  String get operationalMonitoringSettingsDropoffRadiusHelper =>
+      'Zona considerada conforme mientras el conductor permanece cerca del punto de entrega.';
+
+  @override
+  String get operationalMonitoringSettingsPostDropoffGraceLabel =>
+      'Periodo de gracia post drop-off (min)';
+
+  @override
+  String get operationalMonitoringSettingsPostDropoffGraceHelper =>
+      'Tiempo concedido tras llegar al destino antes de evaluar incumplimiento.';
+
+  @override
+  String get operationalMonitoringSettingsPostDropoffAllowanceKmLabel =>
+      'Movimiento local permitido tras drop-off (km)';
+
+  @override
+  String get operationalMonitoringSettingsPostDropoffAllowanceKmHelper =>
+      'Margen local aceptado antes de considerar desvío operativo tras la entrega.';
+
+  @override
+  String get operationalMonitoringSettingsPostDropoffVarianceKmLabel =>
+      'Tolerancia de regreso a base (km)';
+
+  @override
+  String get operationalMonitoringSettingsPostDropoffVarianceKmHelper =>
+      'Diferencia máxima en km en el recorrido esperado de regreso.';
+
+  @override
+  String get operationalMonitoringSettingsPostDropoffVariancePctLabel =>
+      'Tolerancia de regreso a base (%)';
+
+  @override
+  String get operationalMonitoringSettingsPostDropoffVariancePctHelper =>
+      'Diferencia máxima en porcentaje en el recorrido esperado de regreso.';
+
+  @override
+  String get operationalMonitoringSettingsSectionNoTripTitle =>
+      'Sin viaje activo';
+
+  @override
+  String get operationalMonitoringSettingsSectionNoTripBody =>
+      'Se aplica al contexto operativo sin viaje activo ni nueva asignación inmediata.';
+
+  @override
+  String get operationalMonitoringSettingsNoTripAllowanceKmLabel =>
+      'Movimiento local permitido sin viaje (km)';
+
+  @override
+  String get operationalMonitoringSettingsNoTripAllowanceKmHelper =>
+      'Margen local tolerado antes de generar incidente sin viaje activo.';
+
+  @override
+  String get operationalMonitoringSettingsNoTripGraceLabel =>
+      'Periodo de gracia sin viaje (min)';
+
+  @override
+  String get operationalMonitoringSettingsNoTripGraceHelper =>
+      'Tiempo antes de vigilar movimiento operativo sin viaje activo.';
+
+  @override
+  String get operationalMonitoringSettingsNextAssignmentLookaheadLabel =>
+      'Ventana para próxima asignación (min)';
+
+  @override
+  String get operationalMonitoringSettingsNextAssignmentLookaheadHelper =>
+      'Suprime incidentes cuando existe una nueva asignación inminente dentro de esta ventana.';
+
+  @override
+  String get operationalMonitoringSettingsSectionTelemetryTitle =>
+      'Telemetría y replay';
+
+  @override
+  String get operationalMonitoringSettingsSectionTelemetryBody =>
+      'Controla stale telemetry, auto-resolución y la densidad del replay guardado como evidencia.';
+
+  @override
+  String get operationalMonitoringSettingsStaleTelemetryLabel =>
+      'Límite de telemetría stale (s)';
+
+  @override
+  String get operationalMonitoringSettingsStaleTelemetryHelper =>
+      'Si no llegan nuevas ubicaciones por encima de este límite, la monitorización se suprime.';
+
+  @override
+  String get operationalMonitoringSettingsIncidentClearanceLabel =>
+      'Tiempo para auto-resolución (s)';
+
+  @override
+  String get operationalMonitoringSettingsIncidentClearanceHelper =>
+      'Tiempo continuo en conformidad necesario para cerrar automáticamente el incidente.';
+
+  @override
+  String get operationalMonitoringSettingsReplayDistanceLabel =>
+      'Distancia mínima entre muestras de replay (m)';
+
+  @override
+  String get operationalMonitoringSettingsReplayDistanceHelper =>
+      'Downsampling mínimo por distancia en el rastro guardado como evidencia.';
+
+  @override
+  String get operationalMonitoringSettingsReplayIntervalLabel =>
+      'Intervalo mínimo entre muestras de replay (s)';
+
+  @override
+  String get operationalMonitoringSettingsReplayIntervalHelper =>
+      'Downsampling mínimo por tiempo en el rastro guardado como evidencia.';
+
+  @override
+  String get operationalMonitoringSettingsSectionApprovalsTitle =>
+      'Aprobaciones operativas';
+
+  @override
+  String get operationalMonitoringSettingsSectionApprovalsBody =>
+      'Ajusta la confirmación de llegada al destino en una aprobación temporal.';
+
+  @override
+  String get operationalMonitoringSettingsApprovalRadiusLabel =>
+      'Radio de llegada al destino aprobado (m)';
+
+  @override
+  String get operationalMonitoringSettingsApprovalRadiusHelper =>
+      'Distancia usada para completar una aprobación con destino específico.';
+
+  @override
   String get operationalIncidentsEmptyState =>
       'No hay incidentes operativos en este momento.';
 
@@ -4815,13 +5086,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get operationalIncidentMapSubtitle =>
-      'Línea azul: esperado. Línea roja: movimiento registrado.';
+      'Revise la ruta esperada, el movimiento registrado y la última posición disponible.';
+
+  @override
+  String get operationalIncidentMapSubtitleExpectedOnly =>
+      'Revise la ruta esperada y la última posición disponible.';
+
+  @override
+  String get operationalIncidentMapSubtitleActualOnly =>
+      'Revise el movimiento registrado y la última posición disponible.';
+
+  @override
+  String get operationalIncidentMapSubtitleLatestOnly =>
+      'Revise la última posición disponible.';
 
   @override
   String get operationalIncidentMapStartMarker => 'Inicio';
 
   @override
   String get operationalIncidentMapLatestMarker => 'Última posición';
+
+  @override
+  String get operationalIncidentMapExpectedRouteMissing =>
+      'No hay ruta esperada disponible.';
+
+  @override
+  String operationalIncidentMapExpectedRoutePoints(Object count) {
+    return 'Ruta esperada: $count puntos';
+  }
+
+  @override
+  String get operationalIncidentMapActualPathMissing =>
+      'Todavía no hay trayecto registrado.';
+
+  @override
+  String operationalIncidentMapActualPathPoints(Object count) {
+    return 'Movimiento registrado: $count puntos';
+  }
+
+  @override
+  String get operationalIncidentMapOnlyLatestLocation =>
+      'El mapa está centrado en la última posición conocida.';
+
+  @override
+  String get operationalIncidentMapLimitedDataHint =>
+      'Todavía no hay puntos suficientes para dibujar el trayecto completo. El mapa muestra la última posición disponible.';
 
   @override
   String get operationalIncidentApproveRepositionTitle =>
@@ -4914,6 +5223,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get operationalIncidentDetailTitle => 'Detalle del incidente';
 
   @override
+  String get operationalIncidentInfoAction => 'Cómo funciona';
+
+  @override
+  String get operationalIncidentInfoTitle =>
+      'Cómo se ha generado este incidente';
+
+  @override
+  String get operationalIncidentInfoDescription =>
+      'Un incidente se abre cuando el vehículo entra en un contexto operativo monitorizado y el sistema detecta movimiento sostenido fuera del comportamiento esperado. Esto puede ocurrir durante un viaje activo, después del drop-off o cuando hay circulación sin viaje asignado.\n\nEn este detalle puede revisar la última posición recibida, la ruta esperada cuando exista, el movimiento registrado, los momentos clave y la decisión tomada por operaciones.\n\nEl incidente existe para revisión y auditoría. En este flujo no hay penalizaciones automáticas ni bloqueos inmediatos.';
+
+  @override
+  String get operationalIncidentInfoDismissAction => 'Entendido';
+
+  @override
   String get operationalIncidentNotFound =>
       'El incidente ya no está disponible.';
 
@@ -4972,7 +5295,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get operationalIncidentCurrentStateLabel => 'Estado actual';
 
   @override
-  String get operationalIncidentTripContextLabel => 'Contexto';
+  String get operationalIncidentTripContextLabel => 'Viaje';
 
   @override
   String get operationalIncidentStartedAtLabel => 'Inicio';
@@ -4981,7 +5304,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get operationalIncidentDurationLabel => 'Duración';
 
   @override
-  String get operationalIncidentCurrentLocationLabel => 'Ubicación actual';
+  String get operationalIncidentCurrentLocationLabel =>
+      'Última posición recibida';
 
   @override
   String get operationalIncidentKmSummaryLabel => 'Resumen km';
@@ -4990,7 +5314,42 @@ class AppLocalizationsEs extends AppLocalizations {
   String get operationalIncidentNoTripLabel => 'Sin viaje asignado';
 
   @override
-  String get operationalIncidentOperationalWindowLabel => 'Ventana operativa';
+  String get operationalIncidentTripContextActiveTrip => 'Viaje en curso';
+
+  @override
+  String get operationalIncidentTripContextPostDropoff =>
+      'Último viaje finalizado';
+
+  @override
+  String get operationalIncidentTripContextNoClientTrip =>
+      'Sin viaje de cliente asociado';
+
+  @override
+  String get operationalIncidentOperationalWindowLabel => 'Contexto operativo';
+
+  @override
+  String get operationalIncidentVehicleLabel => 'Vehículo';
+
+  @override
+  String get operationalIncidentNoVehicleLabel => 'Sin vehículo identificado';
+
+  @override
+  String get operationalIncidentCoordinatesLabel => 'Coordenadas';
+
+  @override
+  String get operationalIncidentNoDataLabel => 'Sin registro';
+
+  @override
+  String get operationalIncidentOpenLabel => 'Pendiente de resolver';
+
+  @override
+  String get operationalIncidentWindowActiveTrip => 'Viaje activo';
+
+  @override
+  String get operationalIncidentWindowPostDropoff => 'Posdrop-off';
+
+  @override
+  String get operationalIncidentWindowNoTripOperational => 'Sin viaje asignado';
 
   @override
   String get operationalIncidentTripStartedAtLabel => 'Inicio del viaje';
@@ -5009,6 +5368,102 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get operationalIncidentTimelineTitle => 'Hitos temporales';
+
+  @override
+  String get operationalIncidentApprovalStatusActive => 'Activa';
+
+  @override
+  String get operationalIncidentApprovalStatusExpired => 'Caducada';
+
+  @override
+  String get operationalIncidentApprovalStatusCompleted => 'Concluida';
+
+  @override
+  String get operationalIncidentApprovalStatusRevoked => 'Revocada';
+
+  @override
+  String get operationalIncidentDecisionNotesTitle => 'Notas y decisión';
+
+  @override
+  String get operationalIncidentResolutionReasonLabel => 'Motivo de resolución';
+
+  @override
+  String get operationalIncidentReviewNoteLabel => 'Nota de revisión';
+
+  @override
+  String get operationalIncidentAuditEventCreated => 'Incidente creado';
+
+  @override
+  String get operationalIncidentAuditEventAcknowledged =>
+      'Incidente reconocido por operaciones';
+
+  @override
+  String get operationalIncidentAuditEventDismissed =>
+      'Incidente marcado como falso positivo';
+
+  @override
+  String get operationalIncidentAuditEventConfirmed =>
+      'Incidente confirmado por operaciones';
+
+  @override
+  String get operationalIncidentAuditEventApprovedException =>
+      'Excepción operativa aprobada';
+
+  @override
+  String get operationalIncidentAuditEventAutoResolved =>
+      'Incidente resuelto automáticamente';
+
+  @override
+  String get operationalIncidentAuditEventApprovalCreated =>
+      'Aprobación operativa creada';
+
+  @override
+  String get operationalIncidentAuditEventTelemetryEvidenceUpdated =>
+      'Evidencia telemática actualizada';
+
+  @override
+  String get operationalIncidentResolutionDismissedByReviewer =>
+      'Cerrado como falso positivo por operaciones';
+
+  @override
+  String get operationalIncidentResolutionConfirmedByReviewer =>
+      'Cerrado como infracción confirmada por operaciones';
+
+  @override
+  String get operationalIncidentResolutionApprovedException =>
+      'Cerrado con aprobación de excepción operativa';
+
+  @override
+  String get operationalIncidentResolutionReturnedToCompliantPath =>
+      'El vehículo volvió a la ruta esperada';
+
+  @override
+  String get operationalIncidentResolutionEnteredWaitingZone =>
+      'El vehículo regresó a la zona de espera permitida';
+
+  @override
+  String get operationalIncidentResolutionEnteredBase =>
+      'El vehículo entró en la base';
+
+  @override
+  String get operationalIncidentResolutionEnteredServiceGeofence =>
+      'El vehículo entró en una zona de servicio autorizada';
+
+  @override
+  String get operationalIncidentResolutionNextAssignmentStarted =>
+      'Se inició una nueva asignación';
+
+  @override
+  String get operationalIncidentResolutionApprovalBecameActive =>
+      'Entró en vigor una aprobación operativa';
+
+  @override
+  String get operationalIncidentResolutionWentOffDuty =>
+      'La monitorización terminó porque el conductor quedó fuera de servicio';
+
+  @override
+  String get operationalIncidentResolutionStaleTelemetry =>
+      'La monitorización se suspendió por falta de ubicación reciente';
 
   @override
   String operationalIncidentDurationMinutes(Object minutes) {

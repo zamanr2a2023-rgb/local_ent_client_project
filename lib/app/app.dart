@@ -55,6 +55,7 @@ import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/notifications/presentation/widgets/notification_banner_listener.dart';
 import '../features/operational_incidents/presentation/screens/operational_incident_detail_screen.dart';
 import '../features/operational_incidents/presentation/screens/operational_incidents_screen.dart';
+import '../features/operational_incidents/presentation/screens/operational_monitoring_settings_screen.dart';
 import 'presentation/navigation/app_analytics_route_observer_provider.dart';
 import 'presentation/navigation/initial_route_override_provider.dart';
 import 'presentation/navigation/app_navigator_key.dart';
@@ -264,6 +265,11 @@ class LocalTransportApp extends ConsumerWidget {
           allowedRoles: {ProfileRole.admin},
           child: OperationalIncidentsScreen(),
         ),
+        AppRoutes.adminOperationalMonitoringSettings: (_) =>
+            const RoleRouteGuard(
+              allowedRoles: {ProfileRole.admin},
+              child: OperationalMonitoringSettingsScreen(),
+            ),
         AppRoutes.adminReports: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminReportsScreen(),
@@ -354,6 +360,14 @@ class LocalTransportApp extends ConsumerWidget {
             ),
           ),
         ),
+        AppRoutes.managerOperationalMonitoringSettings: (_) =>
+            const RoleRouteGuard(
+              allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+              child: ManagerPermissionRouteGuard(
+                permission: ManagerPermission.updateTripSupport,
+                child: OperationalMonitoringSettingsScreen(),
+              ),
+            ),
         AppRoutes.managerEvents: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin, ProfileRole.manager},
           child: ManagerPermissionRouteGuard(

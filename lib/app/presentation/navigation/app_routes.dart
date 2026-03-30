@@ -10,6 +10,8 @@ class AppRoutes {
   static const String adminManagerPermissions = '/admin/manager-permissions';
   static const String adminOperationalIncidents =
       '/admin/operational-incidents';
+  static const String adminOperationalMonitoringSettings =
+      '/admin/operational-monitoring-settings';
   static const String adminReports = '/admin/reports';
   static const String adminTariffs = '/admin/tariffs';
   static const String adminTripPackages = '/admin/trip-packages';
@@ -37,6 +39,8 @@ class AppRoutes {
   static const String managerAudit = '/manager/audit';
   static const String managerOperationalIncidents =
       '/manager/operational-incidents';
+  static const String managerOperationalMonitoringSettings =
+      '/manager/operational-monitoring-settings';
   static const String managerTrips = '/manager/trips';
   static const String managerDrivers = '/manager/drivers';
   static const String managerEvents = '/manager/events';

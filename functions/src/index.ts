@@ -102,6 +102,7 @@ export const cancelTripPackageBooking =
   tripPackageFunctions.cancelTripPackageBooking;
 export const adminDeleteUser = adminFunctions.adminDeleteUser;
 export const setManagerPermissions = adminFunctions.setManagerPermissions;
+export const createTransportType = adminFunctions.createTransportType;
 export const updateTransportType = adminFunctions.updateTransportType;
 export const resolveAuditAdminEmails = adminFunctions.resolveAuditAdminEmails;
 export const resolveAuditSubjectIdentities =

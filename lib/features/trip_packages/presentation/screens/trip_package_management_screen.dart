@@ -438,7 +438,11 @@ class _TripPackageManagementCard extends ConsumerWidget {
                   label:
                       'Minimo ${package.defaultMinimumConfirmedSeats} pessoas',
                 ),
-                _InfoTag(label: package.timeZone),
+                _InfoTag(
+                  label: package.timeZone == 'Atlantic/Cape_Verde'
+                      ? 'Timezone Cabo Verde'
+                      : package.timeZone,
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.s12),

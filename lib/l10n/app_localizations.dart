@@ -2014,6 +2014,18 @@ abstract class AppLocalizations {
   /// **'Abrir câmbio'**
   String get adminStatusMissingConfigCtaCurrency;
 
+  /// No description provided for @adminStatusMissingConfigOperationalMonitoring.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração de monitorização operacional'**
+  String get adminStatusMissingConfigOperationalMonitoring;
+
+  /// No description provided for @adminStatusMissingConfigCtaOperationalMonitoring.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configurar monitorização operacional'**
+  String get adminStatusMissingConfigCtaOperationalMonitoring;
+
   /// No description provided for @adminUsersTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -8469,6 +8481,399 @@ abstract class AppLocalizations {
   /// **'Reveja desvios, movimento pós-serviço e utilização operacional não autorizada.'**
   String get operationalIncidentsDescription;
 
+  /// No description provided for @operationalMonitoringSettingsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração de monitorização operacional'**
+  String get operationalMonitoringSettingsTitle;
+
+  /// No description provided for @operationalMonitoringSettingsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste raios, tolerâncias e limiares usados na deteção e revisão de incidentes operacionais.'**
+  String get operationalMonitoringSettingsDescription;
+
+  /// No description provided for @operationalMonitoringSettingsHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Parâmetros operacionais dos incidentes'**
+  String get operationalMonitoringSettingsHeadline;
+
+  /// No description provided for @operationalMonitoringSettingsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a configuração de monitorização operacional.'**
+  String get operationalMonitoringSettingsLoadError;
+
+  /// No description provided for @operationalMonitoringSettingsMissingConfigWarning.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A configuração ainda não existe. Preencha os campos para criar o documento canónico.'**
+  String get operationalMonitoringSettingsMissingConfigWarning;
+
+  /// No description provided for @operationalMonitoringSettingsValidationRequired.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha um valor para este parâmetro.'**
+  String get operationalMonitoringSettingsValidationRequired;
+
+  /// No description provided for @operationalMonitoringSettingsValidationInvalid.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza um número válido.'**
+  String get operationalMonitoringSettingsValidationInvalid;
+
+  /// No description provided for @operationalMonitoringSettingsValidationOutOfRange.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O valor está fora do intervalo permitido para este parâmetro.'**
+  String get operationalMonitoringSettingsValidationOutOfRange;
+
+  /// No description provided for @operationalMonitoringSettingsSaveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar parâmetros'**
+  String get operationalMonitoringSettingsSaveAction;
+
+  /// No description provided for @operationalMonitoringSettingsSaving.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A guardar...'**
+  String get operationalMonitoringSettingsSaving;
+
+  /// No description provided for @operationalMonitoringSettingsSaveSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração operacional atualizada com sucesso.'**
+  String get operationalMonitoringSettingsSaveSuccess;
+
+  /// No description provided for @operationalMonitoringSettingsSaveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar a configuração operacional.'**
+  String get operationalMonitoringSettingsSaveError;
+
+  /// No description provided for @operationalMonitoringSettingsMissingAdminError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível identificar o utilizador autenticado para guardar a configuração.'**
+  String get operationalMonitoringSettingsMissingAdminError;
+
+  /// No description provided for @operationalMonitoringSettingsLastUpdatedUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última atualização indisponível.'**
+  String get operationalMonitoringSettingsLastUpdatedUnknown;
+
+  /// No description provided for @operationalMonitoringSettingsLastUpdated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última atualização: {dateLabel} por {updatedBy}'**
+  String operationalMonitoringSettingsLastUpdated(
+    Object dateLabel,
+    Object updatedBy,
+  );
+
+  /// No description provided for @operationalMonitoringSettingsGeofenceTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Geofences de contexto'**
+  String get operationalMonitoringSettingsGeofenceTitle;
+
+  /// No description provided for @operationalMonitoringSettingsGeofenceBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'As geofences de base e de serviço continuam a ser lidas do documento canónico. Este ecrã expõe os parâmetros numéricos usados pela deteção.'**
+  String get operationalMonitoringSettingsGeofenceBody;
+
+  /// No description provided for @operationalMonitoringSettingsConfiguredLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configurado'**
+  String get operationalMonitoringSettingsConfiguredLabel;
+
+  /// No description provided for @operationalMonitoringSettingsNotConfiguredLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não configurado'**
+  String get operationalMonitoringSettingsNotConfiguredLabel;
+
+  /// No description provided for @operationalMonitoringSettingsBaseGeofenceStatus.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Geofence base: {statusLabel}'**
+  String operationalMonitoringSettingsBaseGeofenceStatus(Object statusLabel);
+
+  /// No description provided for @operationalMonitoringSettingsServiceGeofencesStatus.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Geofences de serviço: {count}'**
+  String operationalMonitoringSettingsServiceGeofencesStatus(Object count);
+
+  /// No description provided for @operationalMonitoringSettingsSectionDeviationTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Desvio em viagem ativa'**
+  String get operationalMonitoringSettingsSectionDeviationTitle;
+
+  /// No description provided for @operationalMonitoringSettingsSectionDeviationBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Controla o corredor esperado, o tempo sustentado de desvio e as tolerâncias de distância usadas como sinal complementar.'**
+  String get operationalMonitoringSettingsSectionDeviationBody;
+
+  /// No description provided for @operationalMonitoringSettingsRouteDeviationCorridorLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Corredor de desvio da rota (m)'**
+  String get operationalMonitoringSettingsRouteDeviationCorridorLabel;
+
+  /// No description provided for @operationalMonitoringSettingsRouteDeviationCorridorHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância máxima ao percurso esperado antes de iniciar contagem de desvio.'**
+  String get operationalMonitoringSettingsRouteDeviationCorridorHelper;
+
+  /// No description provided for @operationalMonitoringSettingsSustainedDeviationThresholdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo sustentado de desvio (s)'**
+  String get operationalMonitoringSettingsSustainedDeviationThresholdLabel;
+
+  /// No description provided for @operationalMonitoringSettingsSustainedDeviationThresholdHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo mínimo fora do corredor para abrir incidente de viagem ativa.'**
+  String get operationalMonitoringSettingsSustainedDeviationThresholdHelper;
+
+  /// No description provided for @operationalMonitoringSettingsActiveTripVarianceKmLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tolerância de variância em viagem (km)'**
+  String get operationalMonitoringSettingsActiveTripVarianceKmLabel;
+
+  /// No description provided for @operationalMonitoringSettingsActiveTripVarianceKmHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sinal de apoio para comparar distância esperada vs. real em viagem.'**
+  String get operationalMonitoringSettingsActiveTripVarianceKmHelper;
+
+  /// No description provided for @operationalMonitoringSettingsActiveTripVariancePctLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tolerância de variância em viagem (%)'**
+  String get operationalMonitoringSettingsActiveTripVariancePctLabel;
+
+  /// No description provided for @operationalMonitoringSettingsActiveTripVariancePctHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Percentagem máxima de variância usada como evidência complementar.'**
+  String get operationalMonitoringSettingsActiveTripVariancePctHelper;
+
+  /// No description provided for @operationalMonitoringSettingsSectionPostDropoffTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pós-drop-off'**
+  String get operationalMonitoringSettingsSectionPostDropoffTitle;
+
+  /// No description provided for @operationalMonitoringSettingsSectionPostDropoffBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Define o raio de espera após entrega, o período de graça e a tolerância ao regresso à base.'**
+  String get operationalMonitoringSettingsSectionPostDropoffBody;
+
+  /// No description provided for @operationalMonitoringSettingsDropoffRadiusLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Raio de espera após drop-off (m)'**
+  String get operationalMonitoringSettingsDropoffRadiusLabel;
+
+  /// No description provided for @operationalMonitoringSettingsDropoffRadiusHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Zona considerada conforme enquanto o motorista permanece junto ao ponto de entrega.'**
+  String get operationalMonitoringSettingsDropoffRadiusHelper;
+
+  /// No description provided for @operationalMonitoringSettingsPostDropoffGraceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Período de graça pós-drop-off (min)'**
+  String get operationalMonitoringSettingsPostDropoffGraceLabel;
+
+  /// No description provided for @operationalMonitoringSettingsPostDropoffGraceHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo concedido após chegada ao destino antes de avaliar incumprimento.'**
+  String get operationalMonitoringSettingsPostDropoffGraceHelper;
+
+  /// No description provided for @operationalMonitoringSettingsPostDropoffAllowanceKmLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Movimento local permitido após drop-off (km)'**
+  String get operationalMonitoringSettingsPostDropoffAllowanceKmLabel;
+
+  /// No description provided for @operationalMonitoringSettingsPostDropoffAllowanceKmHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Margem local aceite antes de considerar desvio operacional após entrega.'**
+  String get operationalMonitoringSettingsPostDropoffAllowanceKmHelper;
+
+  /// No description provided for @operationalMonitoringSettingsPostDropoffVarianceKmLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tolerância de regresso à base (km)'**
+  String get operationalMonitoringSettingsPostDropoffVarianceKmLabel;
+
+  /// No description provided for @operationalMonitoringSettingsPostDropoffVarianceKmHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Diferença máxima em km no percurso esperado de regresso.'**
+  String get operationalMonitoringSettingsPostDropoffVarianceKmHelper;
+
+  /// No description provided for @operationalMonitoringSettingsPostDropoffVariancePctLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tolerância de regresso à base (%)'**
+  String get operationalMonitoringSettingsPostDropoffVariancePctLabel;
+
+  /// No description provided for @operationalMonitoringSettingsPostDropoffVariancePctHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Diferença máxima em percentagem no percurso esperado de regresso.'**
+  String get operationalMonitoringSettingsPostDropoffVariancePctHelper;
+
+  /// No description provided for @operationalMonitoringSettingsSectionNoTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagem ativa'**
+  String get operationalMonitoringSettingsSectionNoTripTitle;
+
+  /// No description provided for @operationalMonitoringSettingsSectionNoTripBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplica-se ao contexto operacional sem viagem nem nova atribuição imediata.'**
+  String get operationalMonitoringSettingsSectionNoTripBody;
+
+  /// No description provided for @operationalMonitoringSettingsNoTripAllowanceKmLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Movimento local permitido sem viagem (km)'**
+  String get operationalMonitoringSettingsNoTripAllowanceKmLabel;
+
+  /// No description provided for @operationalMonitoringSettingsNoTripAllowanceKmHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Margem local tolerada antes de gerar incidente sem viagem ativa.'**
+  String get operationalMonitoringSettingsNoTripAllowanceKmHelper;
+
+  /// No description provided for @operationalMonitoringSettingsNoTripGraceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Período de graça sem viagem (min)'**
+  String get operationalMonitoringSettingsNoTripGraceLabel;
+
+  /// No description provided for @operationalMonitoringSettingsNoTripGraceHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo antes de vigiar movimento operacional sem viagem ativa.'**
+  String get operationalMonitoringSettingsNoTripGraceHelper;
+
+  /// No description provided for @operationalMonitoringSettingsNextAssignmentLookaheadLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Janela para próxima atribuição (min)'**
+  String get operationalMonitoringSettingsNextAssignmentLookaheadLabel;
+
+  /// No description provided for @operationalMonitoringSettingsNextAssignmentLookaheadHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Suprime incidentes quando existe uma nova atribuição iminente dentro desta janela.'**
+  String get operationalMonitoringSettingsNextAssignmentLookaheadHelper;
+
+  /// No description provided for @operationalMonitoringSettingsSectionTelemetryTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Telemetria e replay'**
+  String get operationalMonitoringSettingsSectionTelemetryTitle;
+
+  /// No description provided for @operationalMonitoringSettingsSectionTelemetryBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Controla stale telemetry, auto-resolução e a densidade do replay guardado como evidência.'**
+  String get operationalMonitoringSettingsSectionTelemetryBody;
+
+  /// No description provided for @operationalMonitoringSettingsStaleTelemetryLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limite de telemetria stale (s)'**
+  String get operationalMonitoringSettingsStaleTelemetryLabel;
+
+  /// No description provided for @operationalMonitoringSettingsStaleTelemetryHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem novas localizações acima deste limite a monitorização fica suprimida.'**
+  String get operationalMonitoringSettingsStaleTelemetryHelper;
+
+  /// No description provided for @operationalMonitoringSettingsIncidentClearanceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo para auto-resolução (s)'**
+  String get operationalMonitoringSettingsIncidentClearanceLabel;
+
+  /// No description provided for @operationalMonitoringSettingsIncidentClearanceHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo contínuo em conformidade necessário para fechar automaticamente o incidente.'**
+  String get operationalMonitoringSettingsIncidentClearanceHelper;
+
+  /// No description provided for @operationalMonitoringSettingsReplayDistanceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância mínima entre amostras de replay (m)'**
+  String get operationalMonitoringSettingsReplayDistanceLabel;
+
+  /// No description provided for @operationalMonitoringSettingsReplayDistanceHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Downsampling mínimo por distância no trilho guardado como evidência.'**
+  String get operationalMonitoringSettingsReplayDistanceHelper;
+
+  /// No description provided for @operationalMonitoringSettingsReplayIntervalLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Intervalo mínimo entre amostras de replay (s)'**
+  String get operationalMonitoringSettingsReplayIntervalLabel;
+
+  /// No description provided for @operationalMonitoringSettingsReplayIntervalHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Downsampling mínimo por tempo no trilho guardado como evidência.'**
+  String get operationalMonitoringSettingsReplayIntervalHelper;
+
+  /// No description provided for @operationalMonitoringSettingsSectionApprovalsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aprovações operacionais'**
+  String get operationalMonitoringSettingsSectionApprovalsTitle;
+
+  /// No description provided for @operationalMonitoringSettingsSectionApprovalsBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajusta a confirmação de chegada ao destino numa aprovação temporária.'**
+  String get operationalMonitoringSettingsSectionApprovalsBody;
+
+  /// No description provided for @operationalMonitoringSettingsApprovalRadiusLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Raio de chegada ao destino aprovado (m)'**
+  String get operationalMonitoringSettingsApprovalRadiusLabel;
+
+  /// No description provided for @operationalMonitoringSettingsApprovalRadiusHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância usada para concluir uma aprovação com destino específico.'**
+  String get operationalMonitoringSettingsApprovalRadiusHelper;
+
   /// No description provided for @operationalIncidentsEmptyState.
   ///
   /// In pt_PT, this message translates to:
@@ -8544,8 +8949,26 @@ abstract class AppLocalizations {
   /// No description provided for @operationalIncidentMapSubtitle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Linha azul: esperado. Linha vermelha: movimento registado.'**
+  /// **'Veja a rota esperada, o movimento registado e a última posição recebida.'**
   String get operationalIncidentMapSubtitle;
+
+  /// No description provided for @operationalIncidentMapSubtitleExpectedOnly.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veja a rota esperada e a última posição recebida.'**
+  String get operationalIncidentMapSubtitleExpectedOnly;
+
+  /// No description provided for @operationalIncidentMapSubtitleActualOnly.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veja o movimento registado e a última posição recebida.'**
+  String get operationalIncidentMapSubtitleActualOnly;
+
+  /// No description provided for @operationalIncidentMapSubtitleLatestOnly.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veja a última posição recebida.'**
+  String get operationalIncidentMapSubtitleLatestOnly;
 
   /// No description provided for @operationalIncidentMapStartMarker.
   ///
@@ -8558,6 +8981,42 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Última posição'**
   String get operationalIncidentMapLatestMarker;
+
+  /// No description provided for @operationalIncidentMapExpectedRouteMissing.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem rota esperada disponível.'**
+  String get operationalIncidentMapExpectedRouteMissing;
+
+  /// No description provided for @operationalIncidentMapExpectedRoutePoints.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rota esperada: {count} pontos'**
+  String operationalIncidentMapExpectedRoutePoints(Object count);
+
+  /// No description provided for @operationalIncidentMapActualPathMissing.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem percurso registado até ao momento.'**
+  String get operationalIncidentMapActualPathMissing;
+
+  /// No description provided for @operationalIncidentMapActualPathPoints.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Movimento registado: {count} pontos'**
+  String operationalIncidentMapActualPathPoints(Object count);
+
+  /// No description provided for @operationalIncidentMapOnlyLatestLocation.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O mapa está centrado na última posição conhecida.'**
+  String get operationalIncidentMapOnlyLatestLocation;
+
+  /// No description provided for @operationalIncidentMapLimitedDataHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não existem pontos suficientes para desenhar o percurso completo. O mapa mostra a última posição disponível.'**
+  String get operationalIncidentMapLimitedDataHint;
 
   /// No description provided for @operationalIncidentApproveRepositionTitle.
   ///
@@ -8709,6 +9168,30 @@ abstract class AppLocalizations {
   /// **'Detalhe do incidente'**
   String get operationalIncidentDetailTitle;
 
+  /// No description provided for @operationalIncidentInfoAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Como funciona'**
+  String get operationalIncidentInfoAction;
+
+  /// No description provided for @operationalIncidentInfoTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Como este incidente foi gerado'**
+  String get operationalIncidentInfoTitle;
+
+  /// No description provided for @operationalIncidentInfoDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Um incidente é aberto quando o veículo entra num contexto operacional monitorizado e o sistema deteta movimento sustentado fora do comportamento esperado. Isso pode acontecer durante uma viagem ativa, após o drop-off ou quando existe circulação sem viagem atribuída.\n\nNeste detalhe encontra a última posição recebida, o percurso esperado quando existir, o movimento registado, os momentos-chave e a decisão tomada pela operação.\n\nO incidente serve para revisão e auditoria. Neste fluxo não existem penalizações automáticas nem bloqueios imediatos.'**
+  String get operationalIncidentInfoDescription;
+
+  /// No description provided for @operationalIncidentInfoDismissAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Percebi'**
+  String get operationalIncidentInfoDismissAction;
+
   /// No description provided for @operationalIncidentNotFound.
   ///
   /// In pt_PT, this message translates to:
@@ -8808,7 +9291,7 @@ abstract class AppLocalizations {
   /// No description provided for @operationalIncidentTripContextLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Contexto'**
+  /// **'Viagem'**
   String get operationalIncidentTripContextLabel;
 
   /// No description provided for @operationalIncidentStartedAtLabel.
@@ -8826,7 +9309,7 @@ abstract class AppLocalizations {
   /// No description provided for @operationalIncidentCurrentLocationLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Localização atual'**
+  /// **'Última posição recebida'**
   String get operationalIncidentCurrentLocationLabel;
 
   /// No description provided for @operationalIncidentKmSummaryLabel.
@@ -8841,11 +9324,77 @@ abstract class AppLocalizations {
   /// **'Sem viagem atribuída'**
   String get operationalIncidentNoTripLabel;
 
+  /// No description provided for @operationalIncidentTripContextActiveTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem em curso'**
+  String get operationalIncidentTripContextActiveTrip;
+
+  /// No description provided for @operationalIncidentTripContextPostDropoff.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última viagem concluída'**
+  String get operationalIncidentTripContextPostDropoff;
+
+  /// No description provided for @operationalIncidentTripContextNoClientTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagem de cliente associada'**
+  String get operationalIncidentTripContextNoClientTrip;
+
   /// No description provided for @operationalIncidentOperationalWindowLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Janela operacional'**
+  /// **'Contexto operacional'**
   String get operationalIncidentOperationalWindowLabel;
+
+  /// No description provided for @operationalIncidentVehicleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viatura'**
+  String get operationalIncidentVehicleLabel;
+
+  /// No description provided for @operationalIncidentNoVehicleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viatura identificada'**
+  String get operationalIncidentNoVehicleLabel;
+
+  /// No description provided for @operationalIncidentCoordinatesLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Coordenadas'**
+  String get operationalIncidentCoordinatesLabel;
+
+  /// No description provided for @operationalIncidentNoDataLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem registo'**
+  String get operationalIncidentNoDataLabel;
+
+  /// No description provided for @operationalIncidentOpenLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Por resolver'**
+  String get operationalIncidentOpenLabel;
+
+  /// No description provided for @operationalIncidentWindowActiveTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem ativa'**
+  String get operationalIncidentWindowActiveTrip;
+
+  /// No description provided for @operationalIncidentWindowPostDropoff.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pós-drop-off'**
+  String get operationalIncidentWindowPostDropoff;
+
+  /// No description provided for @operationalIncidentWindowNoTripOperational.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagem atribuída'**
+  String get operationalIncidentWindowNoTripOperational;
 
   /// No description provided for @operationalIncidentTripStartedAtLabel.
   ///
@@ -8882,6 +9431,162 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Marcos temporais'**
   String get operationalIncidentTimelineTitle;
+
+  /// No description provided for @operationalIncidentApprovalStatusActive.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ativa'**
+  String get operationalIncidentApprovalStatusActive;
+
+  /// No description provided for @operationalIncidentApprovalStatusExpired.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Expirada'**
+  String get operationalIncidentApprovalStatusExpired;
+
+  /// No description provided for @operationalIncidentApprovalStatusCompleted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Concluída'**
+  String get operationalIncidentApprovalStatusCompleted;
+
+  /// No description provided for @operationalIncidentApprovalStatusRevoked.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Revogada'**
+  String get operationalIncidentApprovalStatusRevoked;
+
+  /// No description provided for @operationalIncidentDecisionNotesTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Notas e decisão'**
+  String get operationalIncidentDecisionNotesTitle;
+
+  /// No description provided for @operationalIncidentResolutionReasonLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo de resolução'**
+  String get operationalIncidentResolutionReasonLabel;
+
+  /// No description provided for @operationalIncidentReviewNoteLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nota de revisão'**
+  String get operationalIncidentReviewNoteLabel;
+
+  /// No description provided for @operationalIncidentAuditEventCreated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Incidente criado'**
+  String get operationalIncidentAuditEventCreated;
+
+  /// No description provided for @operationalIncidentAuditEventAcknowledged.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Incidente reconhecido pela operação'**
+  String get operationalIncidentAuditEventAcknowledged;
+
+  /// No description provided for @operationalIncidentAuditEventDismissed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Incidente marcado como falso positivo'**
+  String get operationalIncidentAuditEventDismissed;
+
+  /// No description provided for @operationalIncidentAuditEventConfirmed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Incidente confirmado pela operação'**
+  String get operationalIncidentAuditEventConfirmed;
+
+  /// No description provided for @operationalIncidentAuditEventApprovedException.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exceção operacional aprovada'**
+  String get operationalIncidentAuditEventApprovedException;
+
+  /// No description provided for @operationalIncidentAuditEventAutoResolved.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Incidente resolvido automaticamente'**
+  String get operationalIncidentAuditEventAutoResolved;
+
+  /// No description provided for @operationalIncidentAuditEventApprovalCreated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aprovação operacional criada'**
+  String get operationalIncidentAuditEventApprovalCreated;
+
+  /// No description provided for @operationalIncidentAuditEventTelemetryEvidenceUpdated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Evidência telemática atualizada'**
+  String get operationalIncidentAuditEventTelemetryEvidenceUpdated;
+
+  /// No description provided for @operationalIncidentResolutionDismissedByReviewer.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fechado como falso positivo pela operação'**
+  String get operationalIncidentResolutionDismissedByReviewer;
+
+  /// No description provided for @operationalIncidentResolutionConfirmedByReviewer.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fechado como violação confirmada pela operação'**
+  String get operationalIncidentResolutionConfirmedByReviewer;
+
+  /// No description provided for @operationalIncidentResolutionApprovedException.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fechado com aprovação de exceção operacional'**
+  String get operationalIncidentResolutionApprovedException;
+
+  /// No description provided for @operationalIncidentResolutionReturnedToCompliantPath.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O veículo voltou ao percurso esperado'**
+  String get operationalIncidentResolutionReturnedToCompliantPath;
+
+  /// No description provided for @operationalIncidentResolutionEnteredWaitingZone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O veículo regressou à zona de espera permitida'**
+  String get operationalIncidentResolutionEnteredWaitingZone;
+
+  /// No description provided for @operationalIncidentResolutionEnteredBase.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O veículo entrou na base'**
+  String get operationalIncidentResolutionEnteredBase;
+
+  /// No description provided for @operationalIncidentResolutionEnteredServiceGeofence.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O veículo entrou numa zona de serviço autorizada'**
+  String get operationalIncidentResolutionEnteredServiceGeofence;
+
+  /// No description provided for @operationalIncidentResolutionNextAssignmentStarted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Foi iniciada uma nova atribuição'**
+  String get operationalIncidentResolutionNextAssignmentStarted;
+
+  /// No description provided for @operationalIncidentResolutionApprovalBecameActive.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Entrou em vigor uma aprovação operacional'**
+  String get operationalIncidentResolutionApprovalBecameActive;
+
+  /// No description provided for @operationalIncidentResolutionWentOffDuty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A monitorização terminou porque o motorista ficou fora de serviço'**
+  String get operationalIncidentResolutionWentOffDuty;
+
+  /// No description provided for @operationalIncidentResolutionStaleTelemetry.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A monitorização foi suspensa por falta de localização recente'**
+  String get operationalIncidentResolutionStaleTelemetry;
 
   /// No description provided for @operationalIncidentDurationMinutes.
   ///

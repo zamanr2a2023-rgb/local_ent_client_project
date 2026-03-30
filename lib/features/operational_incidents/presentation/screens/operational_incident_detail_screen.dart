@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
+import '../../../../app/ui/components/app_bottom_sheet.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
@@ -13,6 +14,7 @@ import '../../domain/entities/operational_incident.dart';
 import '../../domain/entities/operational_incident_event.dart';
 import '../../domain/entities/operational_movement_approval.dart';
 import '../../domain/entities/operational_monitoring_enums.dart';
+import '../formatters/operational_incident_trip_reference_presenter.dart';
 import '../providers/operational_incident_providers.dart';
 import '../widgets/operational_incident_evidence_card.dart';
 import '../widgets/operational_incident_map_card.dart';
@@ -56,6 +58,13 @@ class _OperationalIncidentDetailScreenState
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.operationalIncidentDetailTitle),
+        actions: <Widget>[
+          IconButton(
+            tooltip: l10n.operationalIncidentInfoAction,
+            onPressed: _showIncidentInfoSheet,
+            icon: const Icon(Icons.info_outline),
+          ),
+        ],
       ),
       body: SafeArea(
         child: incidentAsync.when(
@@ -83,6 +92,10 @@ class _OperationalIncidentDetailScreenState
                   ),
                   const SizedBox(height: AppSpacing.s16),
                   _TimelineSection(incident: incident),
+                  if (_hasDecisionNotes(incident)) ...<Widget>[
+                    const SizedBox(height: AppSpacing.s16),
+                    _DecisionNotesSection(incident: incident),
+                  ],
                   const SizedBox(height: AppSpacing.s16),
                   OperationalIncidentEvidenceCard(
                     title: l10n.operationalIncidentTripEvidenceTitle,
@@ -212,16 +225,38 @@ class _OperationalIncidentDetailScreenState
       }
     }
   }
+
+  bool _hasDecisionNotes(OperationalIncident incident) {
+    final resolutionReason = incident.resolutionReason?.trim();
+    final reviewNote = incident.reviewNote?.trim();
+    return (resolutionReason != null && resolutionReason.isNotEmpty) ||
+        (reviewNote != null && reviewNote.isNotEmpty);
+  }
+
+  Future<void> _showIncidentInfoSheet() {
+    final l10n = AppLocalizations.of(context);
+    return AppBottomSheet.show(
+      context: context,
+      title: l10n.operationalIncidentInfoTitle,
+      description: l10n.operationalIncidentInfoDescription,
+      primaryActionLabel: l10n.operationalIncidentInfoDismissAction,
+      onPrimaryAction: () => Navigator.of(context).pop(),
+    );
+  }
 }
 
 class _HeaderSection extends StatelessWidget {
   const _HeaderSection({required this.incident});
+
+  static const OperationalIncidentTripReferencePresenter
+  _tripReferencePresenter = OperationalIncidentTripReferencePresenter();
 
   final OperationalIncident incident;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final formatter = DateFormat.yMMMd(l10n.localeName).add_Hm();
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -267,18 +302,24 @@ class _HeaderSection extends StatelessWidget {
                 value: _stateLabel(l10n, incident.currentState),
               ),
               _HeaderValue(
+                label: l10n.operationalIncidentVehicleLabel,
+                value: _vehicleLabel(l10n, incident),
+              ),
+              _HeaderValue(
                 label: l10n.operationalIncidentTripContextLabel,
-                value: incident.tripId ?? l10n.operationalIncidentNoTripLabel,
+                value: _tripContextLabel(l10n, incident),
               ),
               _HeaderValue(
                 label: l10n.operationalIncidentOperationalWindowLabel,
-                value: incident.operationalWindowId,
+                value: _windowTypeLabel(l10n, incident.operationalWindowType),
               ),
               _HeaderValue(
                 label: l10n.operationalIncidentCurrentLocationLabel,
-                value:
-                    '${incident.latestCoordinates.latitude.toStringAsFixed(5)}, '
-                    '${incident.latestCoordinates.longitude.toStringAsFixed(5)}',
+                value: formatter.format(incident.latestCoordinates.recordedAt),
+              ),
+              _HeaderValue(
+                label: l10n.operationalIncidentCoordinatesLabel,
+                value: _coordinatesLabel(incident),
               ),
             ],
           ),
@@ -322,6 +363,43 @@ class _HeaderSection extends StatelessWidget {
       case OperationalState.offDuty:
         return l10n.operationalStateOffDuty;
     }
+  }
+
+  String _vehicleLabel(AppLocalizations l10n, OperationalIncident incident) {
+    final plate = incident.vehiclePlate?.trim();
+    if (plate != null && plate.isNotEmpty) {
+      return plate;
+    }
+    return l10n.operationalIncidentNoVehicleLabel;
+  }
+
+  String _tripContextLabel(
+    AppLocalizations l10n,
+    OperationalIncident incident,
+  ) {
+    return _tripReferencePresenter.present(
+      tripId: incident.tripId,
+      noTripLabel: l10n.operationalIncidentNoTripLabel,
+    );
+  }
+
+  String _windowTypeLabel(
+    AppLocalizations l10n,
+    OperationalWindowType type,
+  ) {
+    switch (type) {
+      case OperationalWindowType.activeTrip:
+        return l10n.operationalIncidentWindowActiveTrip;
+      case OperationalWindowType.postDropoff:
+        return l10n.operationalIncidentWindowPostDropoff;
+      case OperationalWindowType.noTripOperational:
+        return l10n.operationalIncidentWindowNoTripOperational;
+    }
+  }
+
+  String _coordinatesLabel(OperationalIncident incident) {
+    return '${incident.latestCoordinates.latitude.toStringAsFixed(5)}, '
+        '${incident.latestCoordinates.longitude.toStringAsFixed(5)}';
   }
 }
 
@@ -379,33 +457,133 @@ class _TimelineSection extends StatelessWidget {
           ),
           _TimelineRow(
             label: l10n.operationalIncidentTripStartedAtLabel,
-            value: _optionalDate(formatter, incident.tripStartedAt),
+            value: _optionalDate(
+              formatter,
+              incident.tripStartedAt,
+              fallbackLabel: l10n.operationalIncidentNoDataLabel,
+            ),
           ),
           _TimelineRow(
             label: l10n.operationalIncidentDropoffAtLabel,
-            value: _optionalDate(formatter, incident.dropoffAt),
+            value: _optionalDate(
+              formatter,
+              incident.dropoffAt,
+              fallbackLabel: l10n.operationalIncidentNoDataLabel,
+            ),
           ),
           _TimelineRow(
             label: l10n.operationalIncidentPostDropoffWindowLabel,
             value: _optionalDate(
               formatter,
               incident.postDropoffWindowStartedAt,
+              fallbackLabel: l10n.operationalIncidentNoDataLabel,
             ),
           ),
           _TimelineRow(
             label: l10n.operationalIncidentResolvedAtLabel,
-            value: _optionalDate(formatter, incident.resolvedAt),
+            value: _optionalDate(
+              formatter,
+              incident.resolvedAt,
+              fallbackLabel: l10n.operationalIncidentOpenLabel,
+            ),
           ),
         ],
       ),
     );
   }
 
-  String _optionalDate(DateFormat formatter, DateTime? value) {
+  String _optionalDate(
+    DateFormat formatter,
+    DateTime? value, {
+    required String fallbackLabel,
+  }) {
     if (value == null) {
-      return '—';
+      return fallbackLabel;
     }
     return formatter.format(value.toLocal());
+  }
+}
+
+class _DecisionNotesSection extends StatelessWidget {
+  const _DecisionNotesSection({required this.incident});
+
+  final OperationalIncident incident;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final resolutionReason = incident.resolutionReason?.trim();
+    final reviewNote = incident.reviewNote?.trim();
+    final hasResolutionReason =
+        resolutionReason != null && resolutionReason.isNotEmpty;
+    final hasReviewNote = reviewNote != null && reviewNote.isNotEmpty;
+    final resolutionReasonValue = resolutionReason ?? '';
+    final resolutionReasonText = hasResolutionReason
+        ? _resolutionReasonLabel(l10n, resolutionReasonValue)
+        : '';
+    final reviewNoteText = reviewNote ?? '';
+    if (!hasResolutionReason && !hasReviewNote) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        border: Border.all(color: AppColors.border),
+      ),
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            l10n.operationalIncidentDecisionNotesTitle,
+            style: AppTypography.title,
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          if (hasResolutionReason)
+            _TimelineRow(
+              label: l10n.operationalIncidentResolutionReasonLabel,
+              value: resolutionReasonText,
+            ),
+          if (hasReviewNote)
+            _TimelineRow(
+              label: l10n.operationalIncidentReviewNoteLabel,
+              value: reviewNoteText,
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _resolutionReasonLabel(AppLocalizations l10n, String value) {
+    switch (value) {
+      case 'dismissed_by_reviewer':
+        return l10n.operationalIncidentResolutionDismissedByReviewer;
+      case 'confirmed_by_reviewer':
+        return l10n.operationalIncidentResolutionConfirmedByReviewer;
+      case 'approved_exception':
+        return l10n.operationalIncidentResolutionApprovedException;
+      case 'returned_to_compliant_path':
+        return l10n.operationalIncidentResolutionReturnedToCompliantPath;
+      case 'entered_waiting_zone':
+        return l10n.operationalIncidentResolutionEnteredWaitingZone;
+      case 'entered_base':
+        return l10n.operationalIncidentResolutionEnteredBase;
+      case 'entered_service_geofence':
+        return l10n.operationalIncidentResolutionEnteredServiceGeofence;
+      case 'next_assignment_started':
+        return l10n.operationalIncidentResolutionNextAssignmentStarted;
+      case 'approval_became_active':
+        return l10n.operationalIncidentResolutionApprovalBecameActive;
+      case 'went_off_duty':
+        return l10n.operationalIncidentResolutionWentOffDuty;
+      case 'monitoring_suppressed_due_to_stale_telemetry':
+        return l10n.operationalIncidentResolutionStaleTelemetry;
+      default:
+        return _humanizeTechnicalLabel(value);
+    }
   }
 }
 
@@ -420,9 +598,18 @@ class _TimelineRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.s8),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Expanded(child: Text(label, style: AppTypography.bodySmall)),
-          Text(value, style: AppTypography.bodySmall),
+          const SizedBox(width: AppSpacing.s12),
+          Flexible(
+            child: Text(
+              value,
+              style: AppTypography.bodySmall,
+              textAlign: TextAlign.right,
+              softWrap: true,
+            ),
+          ),
         ],
       ),
     );
@@ -467,11 +654,27 @@ class _ApprovalSection extends StatelessWidget {
           ),
           _TimelineRow(
             label: l10n.operationalIncidentStatusLabel,
-            value: approval!.status.name,
+            value: _approvalStatusLabel(l10n, approval!.status),
           ),
         ],
       ),
     );
+  }
+
+  String _approvalStatusLabel(
+    AppLocalizations l10n,
+    OperationalApprovalStatus status,
+  ) {
+    switch (status) {
+      case OperationalApprovalStatus.active:
+        return l10n.operationalIncidentApprovalStatusActive;
+      case OperationalApprovalStatus.expired:
+        return l10n.operationalIncidentApprovalStatusExpired;
+      case OperationalApprovalStatus.completed:
+        return l10n.operationalIncidentApprovalStatusCompleted;
+      case OperationalApprovalStatus.revoked:
+        return l10n.operationalIncidentApprovalStatusRevoked;
+    }
   }
 }
 
@@ -575,7 +778,7 @@ class _EventsSection extends StatelessWidget {
                 children: events
                     .map((event) {
                       final createdAt = event.createdAt;
-                      final action = event.action;
+                      final action = _eventActionLabel(l10n, event.action);
                       final note = event.note;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.s12),
@@ -641,4 +844,45 @@ class _EventsSection extends StatelessWidget {
       ),
     );
   }
+
+  String _eventActionLabel(AppLocalizations l10n, String action) {
+    switch (action) {
+      case 'created':
+      case 'incident_opened':
+        return l10n.operationalIncidentAuditEventCreated;
+      case 'acknowledged':
+      case 'acknowledge':
+        return l10n.operationalIncidentAuditEventAcknowledged;
+      case 'dismissed':
+      case 'dismiss':
+        return l10n.operationalIncidentAuditEventDismissed;
+      case 'confirmed':
+      case 'confirm':
+        return l10n.operationalIncidentAuditEventConfirmed;
+      case 'approved_exception':
+      case 'approve_exception':
+        return l10n.operationalIncidentAuditEventApprovedException;
+      case 'auto_resolved':
+        return l10n.operationalIncidentAuditEventAutoResolved;
+      case 'approval_created':
+        return l10n.operationalIncidentAuditEventApprovalCreated;
+      case 'telemetry_evidence_updated':
+        return l10n.operationalIncidentAuditEventTelemetryEvidenceUpdated;
+      default:
+        return _humanizeTechnicalLabel(action);
+    }
+  }
+}
+
+String _humanizeTechnicalLabel(String value) {
+  final normalized = value.trim();
+  if (normalized.isEmpty) {
+    return value;
+  }
+  final spaced = normalized.replaceAll(RegExp('[_-]+'), ' ');
+  final compact = spaced.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (compact.isEmpty) {
+    return value;
+  }
+  return compact[0].toUpperCase() + compact.substring(1);
 }

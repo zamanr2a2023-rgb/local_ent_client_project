@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/presentation/validators/app_input_formatters.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
 import '../../domain/entities/operational_approval_draft.dart';
 import '../../domain/entities/operational_coordinate.dart';
 import '../../domain/entities/operational_reposition_candidate.dart';
@@ -158,7 +161,12 @@ class _OperationalRepositionApprovalSheetState
                 const SizedBox(height: AppSpacing.s16),
                 TextFormField(
                   controller: _radiusController,
-                  keyboardType: TextInputType.number,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: <TextInputFormatter>[
+                    AppInputFormatters.decimalLocalized(),
+                  ],
                   decoration: InputDecoration(
                     labelText: l10n.operationalIncidentAllowedRadiusFieldLabel,
                     hintText: l10n.operationalIncidentAllowedRadiusFieldHint,
@@ -169,7 +177,10 @@ class _OperationalRepositionApprovalSheetState
                     if (normalized == null || normalized.isEmpty) {
                       return null;
                     }
-                    final parsed = double.tryParse(normalized);
+                    final parsed = AppValidators.parseDouble(
+                      normalized,
+                      requirePositive: true,
+                    );
                     if (parsed == null || parsed <= 0) {
                       return l10n.operationalIncidentAllowedRadiusFieldError;
                     }
@@ -215,7 +226,10 @@ class _OperationalRepositionApprovalSheetState
     if (!_formKey.currentState!.validate() || candidate == null) {
       return;
     }
-    final radius = double.tryParse(_radiusController.text.trim());
+    final radius = AppValidators.parseDouble(
+      _radiusController.text.trim(),
+      requirePositive: true,
+    );
     final center = candidate.latestLocation == null
         ? null
         : OperationalCoordinate(

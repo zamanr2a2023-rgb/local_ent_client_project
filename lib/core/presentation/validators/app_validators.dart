@@ -245,6 +245,14 @@ class AppValidators {
     return rounded.toInt();
   }
 
+  static double? parseDouble(
+    String raw, {
+    bool requirePositive = false,
+  }) {
+    final ratio = parseDecimal(raw, requirePositive: requirePositive);
+    return ratio?.toDouble();
+  }
+
   static String? normalizeDecimalInput(String raw) {
     var sanitized = raw.trim();
     if (sanitized.isEmpty) {

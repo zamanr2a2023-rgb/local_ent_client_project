@@ -29,6 +29,7 @@ class AppBottomSheet extends StatelessWidget {
   }) {
     return showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -46,7 +47,8 @@ class AppBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
+    final mediaQuery = MediaQuery.of(context);
+    final bottomPadding = mediaQuery.viewInsets.bottom;
 
     return AnimatedPadding(
       duration: AppMotion.regular,
@@ -57,19 +59,38 @@ class AppBottomSheet extends StatelessWidget {
         top: AppSpacing.s24,
         bottom: AppSpacing.s24 + bottomPadding,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: AppTypography.headline),
-          const SizedBox(height: AppSpacing.s8),
-          Text(description, style: AppTypography.body),
-          const SizedBox(height: AppSpacing.s24),
-          AppPrimaryButton(
-            label: primaryActionLabel,
-            onPressed: onPrimaryAction,
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: mediaQuery.size.height * 0.85,
           ),
-        ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Flexible(
+                fit: FlexFit.loose,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: AppTypography.headline),
+                      const SizedBox(height: AppSpacing.s8),
+                      Text(description, style: AppTypography.body),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              AppPrimaryButton(
+                label: primaryActionLabel,
+                onPressed: onPrimaryAction,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
