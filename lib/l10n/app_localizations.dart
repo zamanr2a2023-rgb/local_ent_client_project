@@ -761,6 +761,12 @@ abstract class AppLocalizations {
   /// **'Faixa horária'**
   String get clientTripPreviewMultiplierTimeRange;
 
+  /// No description provided for @clientTripPreviewMultiplierBadge.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço ajustado por {reason} (×{multiplier})'**
+  String clientTripPreviewMultiplierBadge(Object reason, Object multiplier);
+
   /// No description provided for @clientTripPreviewPriceDetailsToggle.
   ///
   /// In pt_PT, this message translates to:
@@ -778,6 +784,15 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Subtotal'**
   String get clientTripPreviewPriceSubtotal;
+
+  /// No description provided for @clientTripPreviewPriceMultiplierAdjustment.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste ao preço por {reason} (×{multiplier})'**
+  String clientTripPreviewPriceMultiplierAdjustment(
+    Object reason,
+    Object multiplier,
+  );
 
   /// No description provided for @clientTripPreviewPriceTotal.
   ///

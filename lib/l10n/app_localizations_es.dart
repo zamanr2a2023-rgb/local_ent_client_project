@@ -372,6 +372,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientTripPreviewMultiplierTimeRange => 'Faixa horária';
 
   @override
+  String clientTripPreviewMultiplierBadge(Object reason, Object multiplier) {
+    return 'Preço ajustado por $reason (×$multiplier)';
+  }
+
+  @override
   String get clientTripPreviewPriceDetailsToggle => 'Ver detalhe do preço';
 
   @override
@@ -379,6 +384,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clientTripPreviewPriceSubtotal => 'Subtotal';
+
+  @override
+  String clientTripPreviewPriceMultiplierAdjustment(
+    Object reason,
+    Object multiplier,
+  ) {
+    return 'Ajuste ao preço por $reason (×$multiplier)';
+  }
 
   @override
   String get clientTripPreviewPriceTotal => 'Total estimado';

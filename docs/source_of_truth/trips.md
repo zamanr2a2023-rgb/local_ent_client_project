@@ -105,8 +105,9 @@
   - distância estimada;
   - duração estimada;
   - horário de referência do cálculo (`Hoje, HH:mm` ou `dd/MM, HH:mm`);
-  - badge de ajuste dinâmico quando existe regra `time_range` e/ou `holiday` ativa.
+  - badge de ajuste dinâmico apenas quando o multiplicador altera efetivamente o preço estimado; o texto deve explicar o motivo aplicado (`faixa horária`, `feriado`, ou ambos).
 - O breakdown completo do preço é exibido numa secção expandível `Ver detalhe do preço`.
+- No breakdown, a linha de ajuste dinâmico é omitida quando o multiplicador não altera o preço (`x1,00` / valor `0`).
 - O objetivo é progressive disclosure: manter o ecrã limpo em mobile sem perder transparência de cálculo.
 - O cálculo do preview usa `referenceAt = now()` no momento de avaliação do tarifário/multiplicador.
 - Quando o pedido é confirmado, o pricing lock da viagem imediata é persistido no snapshot com base em `requestedAt`; a cobrança e o receipt reutilizam esse lock sem reavaliação temporal.

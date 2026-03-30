@@ -31,5 +31,32 @@ void main() {
 
       expect(result, 'TRIP-42');
     });
+
+    test('maps seeded active trip ids to user friendly labels', () {
+      final result = presenter.present(
+        tripId: 'trip_ops_route_deviation',
+        noTripLabel: 'Sem viagem',
+      );
+
+      expect(result, 'Viagem ativa');
+    });
+
+    test('maps seeded post drop-off ids to user friendly labels', () {
+      final result = presenter.present(
+        tripId: 'trip_ops_post_dropoff',
+        noTripLabel: 'Sem viagem',
+      );
+
+      expect(result, 'Pós-drop-off');
+    });
+
+    test('humanizes unknown technical trip ids', () {
+      final result = presenter.present(
+        tripId: 'trip_ops_false_positive',
+        noTripLabel: 'Sem viagem',
+      );
+
+      expect(result, 'Falso positivo');
+    });
   });
 }

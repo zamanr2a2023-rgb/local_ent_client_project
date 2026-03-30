@@ -86,3 +86,41 @@ test('admin pode escrever em /vehicles e utilizador comum não', async () => {
     clientStorage.ref('vehicles/vehicle-1/photo.txt').putString('fleet'),
   );
 });
+
+test('admin e manager com claim tp podem escrever em /tripPackages', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.admin),
+    seedRole(roleFixtures.manager),
+    seedRole(roleFixtures.client)
+  ]);
+
+  const adminStorage = getAuthedStorage(testEnv, roleFixtures.admin);
+  const managerTripPackageStorage = getAuthedStorage(testEnv, {
+    uid: roleFixtures.manager.uid,
+    role: roleFixtures.manager.role,
+    mp: { tp: true }
+  });
+  const managerWithoutTripPackagePermission = getAuthedStorage(testEnv, {
+    uid: roleFixtures.manager.uid,
+    role: roleFixtures.manager.role,
+    mp: { tp: false }
+  });
+  const clientStorage = getAuthedStorage(testEnv, roleFixtures.client);
+
+  await assertSucceeds(
+    adminStorage.ref('tripPackages/package-1/photo.txt').putString('cover'),
+  );
+  await assertSucceeds(
+    managerTripPackageStorage
+      .ref('tripPackages/package-1/photo.txt')
+      .putString('cover'),
+  );
+  await assertFails(
+    managerWithoutTripPackagePermission
+      .ref('tripPackages/package-1/photo.txt')
+      .putString('cover'),
+  );
+  await assertFails(
+    clientStorage.ref('tripPackages/package-1/photo.txt').putString('cover'),
+  );
+});

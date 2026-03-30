@@ -115,9 +115,23 @@
   "clientTripPreviewMultiplierFallback": "Ajuste dinâmico",
   "clientTripPreviewMultiplierHoliday": "Feriado",
   "clientTripPreviewMultiplierTimeRange": "Faixa horária",
+  "clientTripPreviewMultiplierBadge": "Preço ajustado por {reason} (×{multiplier})",
+  "@clientTripPreviewMultiplierBadge": {
+    "placeholders": {
+      "reason": {},
+      "multiplier": {}
+    }
+  },
   "clientTripPreviewPriceDetailsToggle": "Ver detalhe do preço",
   "clientTripPreviewPriceBase": "Tarifa base do tipo selecionado",
   "clientTripPreviewPriceSubtotal": "Subtotal",
+  "clientTripPreviewPriceMultiplierAdjustment": "Ajuste ao preço por {reason} (×{multiplier})",
+  "@clientTripPreviewPriceMultiplierAdjustment": {
+    "placeholders": {
+      "reason": {},
+      "multiplier": {}
+    }
+  },
   "clientTripPreviewPriceTotal": "Total estimado",
   "clientTripPreviewPriceWaitingHint": "Espera: 0 min (não incluído na estimativa).",
   "clientTripPreviewPricePenaltiesHint": "Penalizações: 0 (aplicadas só em casos específicos).",

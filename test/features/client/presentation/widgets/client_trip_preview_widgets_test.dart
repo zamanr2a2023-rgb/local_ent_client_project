@@ -143,6 +143,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tarifa base do tipo selecionado'), findsOneWidget);
+    expect(
+      find.text('Ajuste ao preço por Faixa horária (×1,20)'),
+      findsOneWidget,
+    );
     expect(find.text('Total estimado'), findsOneWidget);
 
     await tester.tap(find.text('Ver detalhe do preço'));
@@ -150,4 +154,68 @@ void main() {
 
     expect(find.text('Tarifa base do tipo selecionado'), findsNothing);
   });
+
+  testWidgets(
+    'price details panel hides multiplier row when adjustment is neutral',
+    (tester) async {
+      final tariff = Tariff(
+        id: 'tariff_1',
+        baseByTransportType: const {
+          'standard': Money(amountMinor: 200, currency: CurrencyCode.eur),
+        },
+        perKm: const Money(amountMinor: 150, currency: CurrencyCode.eur),
+        perWaitMinute: const Money(amountMinor: 5, currency: CurrencyCode.eur),
+        penaltyFees: const TariffPenaltyFees.empty(),
+      );
+      final breakdown = TripPriceBreakdown(
+        baseMinor: 200,
+        distanceMinor: 1260,
+        subtotalMinor: 1460,
+        multiplier: 1,
+        multiplierId: 'transport:standard|time:time_range_1|holiday:none',
+        transportTypeId: 'standard',
+        timeRangeRuleId: 'time_range_1',
+        timeRangeMultiplier: 1,
+        holidayRuleId: null,
+        holidayMultiplier: null,
+        evaluationTimestamp: DateTime.utc(2026, 3, 20, 8, 30),
+        evaluationTimeZone: 'Europe/Lisbon',
+        multiplierChargeMinor: 0,
+        totalMinor: 1460,
+        distanceKm: 8.4,
+        durationMinutes: 18,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('pt', 'PT'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) {
+              return Scaffold(
+                body: TripPreviewPriceDetailsPanel(
+                  breakdown: breakdown,
+                  tariff: tariff,
+                  multiplierLabel: 'Faixa horária',
+                  locale: 'pt_PT',
+                  moneyFormatter: euroCurrencyFormatter,
+                  l10n: AppLocalizations.of(context),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Ver detalhe do preço'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Ajuste ao preço por Faixa horária (×1,00)'),
+        findsNothing,
+      );
+      expect(find.text('0,00 €'), findsNothing);
+    },
+  );
 }

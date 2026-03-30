@@ -167,6 +167,10 @@
   - cria bookings próprios via callable;
   - cancela bookings próprios dentro do cutoff;
   - vê ocupação, estado e ponto de encontro da própria reserva.
+- Firebase Storage
+  - fotografias de templates usam `tripPackages/{packageId}/{fileName}`;
+  - leitura exige utilizador autenticado;
+  - escrita é exclusiva de `admin` ou `manager` com claim `tp`.
 
 ## Fora de escopo
 - Legs `outbound/return`.
@@ -181,4 +185,5 @@
 - `functions/src/trip_packages/buildTripPackageFunctions.ts`
 - `functions/src/trip_packages/tripPackageTime.ts`
 - `firestore.rules`
+- `storage.rules`
 - `firestore.indexes.json`
