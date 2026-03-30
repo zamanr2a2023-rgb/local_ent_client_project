@@ -2,12 +2,17 @@ import test from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import {
   Timestamp,
+  collection,
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  orderBy,
+  query,
   serverTimestamp,
   setDoc,
-  updateDoc
+  updateDoc,
+  where,
 } from 'firebase/firestore';
 import { createFirestoreTestEnvironment, getAuthedFirestore, getUnauthedFirestore } from '../src/firestoreTestEnvironment.js';
 import { seedDocument } from '../src/firestoreSeeder.js';
@@ -352,6 +357,87 @@ test('motorista consegue ler a reserva que lhe foi atribuída', async () => {
   const driverDb = getAuthedFirestore(testEnv, roleFixtures.driver);
 
   await assertSucceeds(getDoc(doc(driverDb, 'reservations', 'reservation-1')));
+});
+
+test('motorista consegue consultar eventos diários que lhe pertencem', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.admin),
+  ]);
+
+  await Promise.all([
+    seedDocument(testEnv, ['events', 'event-driver-1'], {
+      targetType: 'driver',
+      targetIds: [roleFixtures.driver.uid],
+      title: 'Motorista alvo',
+      message: 'Mensagem',
+      scheduledAt: Timestamp.fromDate(new Date('2026-04-01T08:00:00Z')),
+      reminderOffsetsMinutes: [15],
+      createdByAdminId: roleFixtures.admin.uid,
+      status: 'scheduled',
+      createdAt: seededTimestamp,
+      updatedAt: seededTimestamp,
+    }),
+    seedDocument(testEnv, ['events', 'event-driver-other'], {
+      targetType: 'driver',
+      targetIds: ['driver-2'],
+      title: 'Outro motorista',
+      message: 'Mensagem',
+      scheduledAt: Timestamp.fromDate(new Date('2026-04-01T09:00:00Z')),
+      reminderOffsetsMinutes: [15],
+      createdByAdminId: roleFixtures.admin.uid,
+      status: 'scheduled',
+      createdAt: seededTimestamp,
+      updatedAt: seededTimestamp,
+    }),
+  ]);
+
+  const driverDb = getAuthedFirestore(testEnv, roleFixtures.driver);
+  const driverDailyEventsQuery = query(
+    collection(driverDb, 'events'),
+    where('targetType', '==', 'driver'),
+    where('targetIds', 'array-contains', roleFixtures.driver.uid),
+    where('status', '==', 'scheduled'),
+    where('scheduledAt', '>=', Timestamp.fromDate(new Date('2026-04-01T00:00:00Z'))),
+    where('scheduledAt', '<=', Timestamp.fromDate(new Date('2026-04-01T23:59:59Z'))),
+    orderBy('scheduledAt'),
+  );
+
+  await assertSucceeds(getDocs(driverDailyEventsQuery));
+});
+
+test('motorista não consegue consultar eventos diários de outro motorista', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.driver),
+    seedRole({ uid: 'driver-2', role: 'driver' }),
+    seedRole(roleFixtures.admin),
+  ]);
+
+  await seedDocument(testEnv, ['events', 'event-driver-other'], {
+    targetType: 'driver',
+    targetIds: ['driver-2'],
+    title: 'Outro motorista',
+    message: 'Mensagem',
+    scheduledAt: Timestamp.fromDate(new Date('2026-04-01T09:00:00Z')),
+    reminderOffsetsMinutes: [15],
+    createdByAdminId: roleFixtures.admin.uid,
+    status: 'scheduled',
+    createdAt: seededTimestamp,
+    updatedAt: seededTimestamp,
+  });
+
+  const driverDb = getAuthedFirestore(testEnv, roleFixtures.driver);
+  const otherDriverEventsQuery = query(
+    collection(driverDb, 'events'),
+    where('targetType', '==', 'driver'),
+    where('targetIds', 'array-contains', 'driver-2'),
+    where('status', '==', 'scheduled'),
+    where('scheduledAt', '>=', Timestamp.fromDate(new Date('2026-04-01T00:00:00Z'))),
+    where('scheduledAt', '<=', Timestamp.fromDate(new Date('2026-04-01T23:59:59Z'))),
+    orderBy('scheduledAt'),
+  );
+
+  await assertFails(getDocs(otherDriverEventsQuery));
 });
 
 test('reserva package mantém contrato source-aware sem createdBy e não fica visível para manager', async () => {

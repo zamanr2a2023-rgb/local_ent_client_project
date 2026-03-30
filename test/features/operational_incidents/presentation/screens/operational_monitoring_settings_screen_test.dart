@@ -4,6 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_transport/app/theme/app_theme.dart';
+import 'package:local_transport/features/admin/application/providers/admin_audit_domain_providers.dart';
+import 'package:local_transport/features/admin/domain/entities/audit_entry.dart';
+import 'package:local_transport/features/admin/domain/entities/audit_entry_draft.dart';
+import 'package:local_transport/features/admin/domain/entities/audit_query.dart';
+import 'package:local_transport/features/admin/domain/entities/audit_subject_identity.dart';
+import 'package:local_transport/features/admin/domain/repositories/admin_audit_repository.dart';
+import 'package:local_transport/features/admin/domain/usecases/resolve_audit_subject_identities.dart';
 import 'package:local_transport/features/auth/application/providers/auth_domain_providers.dart';
 import 'package:local_transport/features/auth/domain/entities/auth_status.dart';
 import 'package:local_transport/features/auth/domain/entities/manager_permissions_snapshot.dart';
@@ -21,7 +28,7 @@ void main() {
     tester,
   ) async {
     final repository = _FakeOperationalMonitoringConfigRepository(
-      initialConfig: const OperationalMonitoringConfig(
+      initialConfig: OperationalMonitoringConfig(
         dropoffWaitingRadiusMeters: 250,
         postDropoffGracePeriodMinutes: 8,
         routeDeviationCorridorMeters: 300,
@@ -94,6 +101,155 @@ void main() {
     );
     expect(repository.lastSavedDraft!.updatedBy, 'admin-1');
   });
+
+  testWidgets(
+    'shows email in last updated metadata when identity is resolved',
+    (
+      tester,
+    ) async {
+      final repository = _FakeOperationalMonitoringConfigRepository(
+        initialConfig: OperationalMonitoringConfig(
+          dropoffWaitingRadiusMeters: 250,
+          postDropoffGracePeriodMinutes: 8,
+          routeDeviationCorridorMeters: 300,
+          sustainedDeviationThresholdSeconds: 180,
+          activeTripVarianceToleranceKm: 1.5,
+          activeTripVarianceTolerancePct: 12,
+          postDropoffLocalMovementAllowanceKm: 0.5,
+          postDropoffVarianceToleranceKm: 0.8,
+          postDropoffVarianceTolerancePct: 18,
+          noTripLocalMovementAllowanceKm: 1,
+          noTripMovementGracePeriodMinutes: 10,
+          nextAssignmentSuppressionLookaheadMinutes: 30,
+          staleTelemetryThresholdSeconds: 180,
+          incidentClearanceThresholdSeconds: 180,
+          replaySampleMinDistanceMeters: 75,
+          replaySampleMinIntervalSeconds: 30,
+          approvalDestinationArrivalRadiusMeters: 300,
+          hasBaseGeofence: true,
+          serviceGeofenceCount: 2,
+          updatedAt: DateTime(2026, 3, 29, 14, 45),
+          updatedBy: 'admin-0',
+        ),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(
+            _FakeAuthRepository(userId: 'admin-1'),
+          ),
+          operationalMonitoringConfigRepositoryProvider.overrideWithValue(
+            repository,
+          ),
+          resolveAuditSubjectIdentitiesProvider.overrideWithValue(
+            ResolveAuditSubjectIdentities(
+              const _FakeAdminAuditRepository(
+                identities: <String, AuditSubjectIdentity>{
+                  'admin-0': AuditSubjectIdentity(email: 'ops@example.com'),
+                },
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(() async {
+        await repository.dispose();
+        container.dispose();
+      });
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            locale: const Locale('pt', 'PT'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const OperationalMonitoringSettingsScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Última atualização: 29/03/2026 14:45 por ops@example.com'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('opens field explanation in bottom sheet', (tester) async {
+    final repository = _FakeOperationalMonitoringConfigRepository(
+      initialConfig: OperationalMonitoringConfig(
+        dropoffWaitingRadiusMeters: 250,
+        postDropoffGracePeriodMinutes: 8,
+        routeDeviationCorridorMeters: 300,
+        sustainedDeviationThresholdSeconds: 180,
+        activeTripVarianceToleranceKm: 1.5,
+        activeTripVarianceTolerancePct: 12,
+        postDropoffLocalMovementAllowanceKm: 0.5,
+        postDropoffVarianceToleranceKm: 0.8,
+        postDropoffVarianceTolerancePct: 18,
+        noTripLocalMovementAllowanceKm: 1,
+        noTripMovementGracePeriodMinutes: 10,
+        nextAssignmentSuppressionLookaheadMinutes: 30,
+        staleTelemetryThresholdSeconds: 180,
+        incidentClearanceThresholdSeconds: 180,
+        replaySampleMinDistanceMeters: 75,
+        replaySampleMinIntervalSeconds: 30,
+        approvalDestinationArrivalRadiusMeters: 300,
+        hasBaseGeofence: true,
+        serviceGeofenceCount: 2,
+        updatedBy: 'admin-0',
+      ),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(
+          _FakeAuthRepository(userId: 'admin-1'),
+        ),
+        operationalMonitoringConfigRepositoryProvider.overrideWithValue(
+          repository,
+        ),
+      ],
+    );
+    addTearDown(() async {
+      await repository.dispose();
+      container.dispose();
+    });
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('pt', 'PT'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const OperationalMonitoringSettingsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final infoButton = find.byTooltip('Corredor de desvio da rota (m)');
+    await tester.scrollUntilVisible(
+      infoButton,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(infoButton);
+    await tester.pumpAndSettle();
+    await tester.tap(infoButton, warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Distância máxima ao percurso esperado antes de iniciar contagem de desvio.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Intervalo permitido: 1 a 5000'), findsOneWidget);
+  });
 }
 
 class _FakeOperationalMonitoringConfigRepository
@@ -152,6 +308,40 @@ class _FakeOperationalMonitoringConfigRepository
 
   Future<void> dispose() async {
     await _controller.close();
+  }
+}
+
+class _FakeAdminAuditRepository implements AdminAuditRepository {
+  const _FakeAdminAuditRepository({
+    this.identities = const <String, AuditSubjectIdentity>{},
+  });
+
+  final Map<String, AuditSubjectIdentity> identities;
+
+  @override
+  Future<void> createAuditEntry(AuditEntryDraft entry) async {}
+
+  @override
+  Future<Map<String, String>> resolveAdminEmails(
+    Iterable<String> adminIds,
+  ) async {
+    return const <String, String>{};
+  }
+
+  @override
+  Future<Map<String, AuditSubjectIdentity>> resolveSubjectIdentities(
+    Iterable<String> userIds,
+  ) async {
+    return Map<String, AuditSubjectIdentity>.fromEntries(
+      userIds
+          .where(identities.containsKey)
+          .map((userId) => MapEntry(userId, identities[userId]!)),
+    );
+  }
+
+  @override
+  Stream<List<AuditEntry>> watchAuditEntries(AuditQuery query) {
+    return const Stream<List<AuditEntry>>.empty();
   }
 }
 

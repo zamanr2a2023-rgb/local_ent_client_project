@@ -203,6 +203,8 @@
   - thresholds de stale telemetry / clearance
   - downsampling do replay
   - raio de chegada em approvals
+  - cada input expõe ajuda contextual por ícone `info`, abrindo bottom sheet curto com explicação do parâmetro e intervalo permitido, em vez de helper text persistente por baixo de todos os campos
+  - o resumo no topo mostra metadata de última atualização com identidade legível (preferencialmente email; fallback para identificador técnico quando não há resolução)
   - as geofences continuam a ser lidas do mesmo documento, mas nesta iteração aparecem apenas como estado de configuração e não como editor cartográfico
 - O motorista não vê decisões internas de violação.
 

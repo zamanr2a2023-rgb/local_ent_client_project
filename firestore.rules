@@ -142,6 +142,15 @@ service cloud.firestore {
         && (offsets.size() < 5 || isReminderOffsetInWriteRange(offsets[4]));
     }
 
+    function canReadScheduledEvent(data) {
+      return isAdmin()
+        || (isManager() && managerCanMe())
+        || (isSignedIn()
+          && !isManager()
+          && (data.targetType == 'broadcast'
+            || data.targetIds.hasAny([request.auth.uid])));
+    }
+
     function tripClientId(data) {
       return data.clientId;
     }
@@ -721,13 +730,7 @@ service cloud.firestore {
     }
 
     match /events/{eventId} {
-      allow read: if isAdmin()
-        || (isManager() && managerCanMe())
-        || (isSignedIn()
-          && !isManager()
-          && (resource.data.targetType == 'broadcast'
-            || (resource.data.targetIds is list
-              && resource.data.targetIds.hasAny([request.auth.uid]))));
+      allow read: if canReadScheduledEvent(resource.data);
       allow create: if (isAdmin() || managerCanMe())
         && hasValidReminderOffsetsForWrite(
           request.resource.data.reminderOffsetsMinutes

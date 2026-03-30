@@ -12,10 +12,12 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../../../core/presentation/validators/app_input_formatters.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
+import '../../../../core/presentation/validators/form_focus_helper.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../application/providers/operational_monitoring_config_domain_providers.dart';
 import '../../domain/entities/operational_monitoring_config.dart';
 import '../providers/operational_monitoring_config_providers.dart';
+import '../providers/operational_monitoring_updated_by_label_provider.dart';
 
 class OperationalMonitoringSettingsScreen extends ConsumerStatefulWidget {
   const OperationalMonitoringSettingsScreen({super.key});
@@ -28,8 +30,11 @@ class OperationalMonitoringSettingsScreen extends ConsumerStatefulWidget {
 class _OperationalMonitoringSettingsScreenState
     extends ConsumerState<OperationalMonitoringSettingsScreen> {
   final _formKey = GlobalKey<FormState>();
+  final Map<String, GlobalKey<FormFieldState<String>>> _fieldKeys =
+      <String, GlobalKey<FormFieldState<String>>>{};
   final Map<String, TextEditingController> _controllers =
       <String, TextEditingController>{};
+  final Map<String, FocusNode> _focusNodes = <String, FocusNode>{};
   bool _initialized = false;
   bool _isSaving = false;
   String? _errorMessage;
@@ -38,6 +43,9 @@ class _OperationalMonitoringSettingsScreenState
   void dispose() {
     for (final controller in _controllers.values) {
       controller.dispose();
+    }
+    for (final focusNode in _focusNodes.values) {
+      focusNode.dispose();
     }
     super.dispose();
   }
@@ -133,6 +141,11 @@ class _OperationalMonitoringSettingsScreenState
   Widget _buildForm(BuildContext context, OperationalMonitoringConfig? config) {
     final l10n = AppLocalizations.of(context);
     final sections = _buildSections(l10n);
+    final updatedBy = config?.updatedBy?.trim();
+    final updatedByLabelAsync = updatedBy == null || updatedBy.isEmpty
+        ? const AsyncValue<String?>.data(null)
+        : ref.watch(operationalMonitoringUpdatedByLabelProvider(updatedBy));
+    final updatedByLabel = updatedByLabelAsync.valueOrNull?.trim();
 
     return Form(
       key: _formKey,
@@ -149,64 +162,27 @@ class _OperationalMonitoringSettingsScreenState
             l10n.operationalMonitoringSettingsDescription,
             style: AppTypography.body,
           ),
-          const SizedBox(height: AppSpacing.s12),
-          if (config == null)
-            Text(
-              l10n.operationalMonitoringSettingsMissingConfigWarning,
-              style: AppTypography.bodySmall.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
-            )
-          else
-            Text(
-              _buildConfigMetadata(l10n, config),
-              style: AppTypography.caption,
-            ),
           const SizedBox(height: AppSpacing.s16),
-          _GeofenceStatusCard(config: config),
+          _ConfigurationOverviewCard(
+            metadataLabel: config == null
+                ? l10n.operationalMonitoringSettingsMissingConfigWarning
+                : _buildConfigMetadata(
+                    l10n,
+                    config,
+                    updatedByLabel?.isNotEmpty ?? false
+                        ? updatedByLabel!
+                        : updatedBy,
+                  ),
+            isMissingConfig: config == null,
+            config: config,
+          ),
           const SizedBox(height: AppSpacing.s24),
           for (final section in sections) ...<Widget>[
-            Text(section.title, style: AppTypography.title),
-            const SizedBox(height: AppSpacing.s8),
-            Text(section.description, style: AppTypography.bodySmall),
+            _SettingsSectionCard(
+              section: section,
+              buildField: (field) => _buildFieldCard(context, field),
+            ),
             const SizedBox(height: AppSpacing.s16),
-            for (final field in section.fields) ...<Widget>[
-              TextFormField(
-                controller: _controllerFor(field.id),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: <TextInputFormatter>[
-                  AppInputFormatters.decimalLocalized(maxDecimalDigits: 3),
-                ],
-                decoration: InputDecoration(
-                  labelText: field.label,
-                  hintText: field.hintText,
-                  helperText: field.helperText,
-                ),
-                validator: (value) => _validateNumericField(
-                  value: value,
-                  minValue: field.minValue,
-                  maxValue: field.maxValue,
-                  requiredMessage:
-                      l10n.operationalMonitoringSettingsValidationRequired,
-                  invalidMessage:
-                      l10n.operationalMonitoringSettingsValidationInvalid,
-                  outOfRangeMessage:
-                      l10n.operationalMonitoringSettingsValidationOutOfRange,
-                ),
-                onChanged: (_) {
-                  if (_errorMessage == null) {
-                    return;
-                  }
-                  setState(() {
-                    _errorMessage = null;
-                  });
-                },
-              ),
-              const SizedBox(height: AppSpacing.s16),
-            ],
-            const SizedBox(height: AppSpacing.s8),
           ],
           if (_errorMessage != null) ...<Widget>[
             Text(
@@ -230,8 +206,12 @@ class _OperationalMonitoringSettingsScreenState
 
   Future<void> _handleSave() async {
     final l10n = AppLocalizations.of(context);
-    final form = _formKey.currentState;
-    if (form == null || !form.validate()) {
+    final isValid = await FormFocusHelper.focusFirstInvalidOnSubmit(
+      context: context,
+      formKey: _formKey,
+      orderedTargets: _buildFocusTargets(),
+    );
+    if (!isValid) {
       return;
     }
 
@@ -249,6 +229,10 @@ class _OperationalMonitoringSettingsScreenState
     });
 
     try {
+      developer.log(
+        'A guardar configuração de monitorização operacional com ${_controllers.length} parâmetros.',
+        name: 'OperationalMonitoringSettingsScreen',
+      );
       await ref.read(saveOperationalMonitoringConfigProvider)(
         OperationalMonitoringConfigDraft(
           dropoffWaitingRadiusMeters: _readDouble(
@@ -525,9 +509,10 @@ class _OperationalMonitoringSettingsScreenState
   String _buildConfigMetadata(
     AppLocalizations l10n,
     OperationalMonitoringConfig config,
+    String? updatedByLabel,
   ) {
     final updatedAt = config.updatedAt;
-    final updatedBy = config.updatedBy?.trim();
+    final updatedBy = updatedByLabel?.trim();
     if (updatedAt == null || updatedBy == null || updatedBy.isEmpty) {
       return l10n.operationalMonitoringSettingsLastUpdatedUnknown;
     }
@@ -543,6 +528,29 @@ class _OperationalMonitoringSettingsScreenState
 
   TextEditingController _controllerFor(String id) {
     return _controllers.putIfAbsent(id, TextEditingController.new);
+  }
+
+  GlobalKey<FormFieldState<String>> _fieldKeyFor(String id) {
+    return _fieldKeys.putIfAbsent(id, GlobalKey<FormFieldState<String>>.new);
+  }
+
+  FocusNode _focusNodeFor(String id) {
+    return _focusNodes.putIfAbsent(id, FocusNode.new);
+  }
+
+  List<FormFieldFocusTarget> _buildFocusTargets() {
+    final targets = <FormFieldFocusTarget>[];
+    for (final section in _buildSections(AppLocalizations.of(context))) {
+      for (final field in section.fields) {
+        targets.add(
+          FormFieldFocusTarget(
+            fieldKey: _fieldKeyFor(field.id),
+            focusNode: _focusNodeFor(field.id),
+          ),
+        );
+      }
+    }
+    return targets;
   }
 
   double _readDouble(String id) {
@@ -586,11 +594,127 @@ class _OperationalMonitoringSettingsScreenState
               .replaceFirst(RegExp(r'\.$'), '');
     return formatted.replaceAll('.', ',');
   }
+
+  Widget _buildFieldCard(BuildContext context, _SettingsField field) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.s12),
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Text(field.label, style: AppTypography.body),
+              ),
+              IconButton(
+                tooltip: field.label,
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _showFieldInfoSheet(context, field),
+                icon: const Icon(Icons.info_outline),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s4),
+          Text(
+            '${field.minValue} - ${field.maxValue}',
+            style: AppTypography.caption,
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          TextFormField(
+            key: _fieldKeyFor(field.id),
+            focusNode: _focusNodeFor(field.id),
+            controller: _controllerFor(field.id),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            textInputAction: TextInputAction.next,
+            inputFormatters: <TextInputFormatter>[
+              AppInputFormatters.decimalLocalized(maxDecimalDigits: 3),
+            ],
+            decoration: InputDecoration(
+              hintText: field.hintText,
+            ),
+            validator: (value) => _validateNumericField(
+              value: value,
+              minValue: field.minValue,
+              maxValue: field.maxValue,
+              requiredMessage:
+                  l10n.operationalMonitoringSettingsValidationRequired,
+              invalidMessage:
+                  l10n.operationalMonitoringSettingsValidationInvalid,
+              outOfRangeMessage:
+                  l10n.operationalMonitoringSettingsValidationOutOfRange,
+            ),
+            onChanged: (_) {
+              if (_errorMessage == null) {
+                return;
+              }
+              setState(() {
+                _errorMessage = null;
+              });
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showFieldInfoSheet(
+    BuildContext context,
+    _SettingsField field,
+  ) {
+    developer.log(
+      'A abrir ajuda contextual do parâmetro ${field.id}.',
+      name: 'OperationalMonitoringSettingsScreen',
+    );
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s24,
+              0,
+              AppSpacing.s24,
+              AppSpacing.s24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(field.label, style: AppTypography.title),
+                const SizedBox(height: AppSpacing.s12),
+                Text(field.helperText, style: AppTypography.body),
+                const SizedBox(height: AppSpacing.s12),
+                Text(
+                  'Intervalo permitido: ${field.minValue} a ${field.maxValue}',
+                  style: AppTypography.caption,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
-class _GeofenceStatusCard extends StatelessWidget {
-  const _GeofenceStatusCard({required this.config});
+class _ConfigurationOverviewCard extends StatelessWidget {
+  const _ConfigurationOverviewCard({
+    required this.metadataLabel,
+    required this.isMissingConfig,
+    required this.config,
+  });
 
+  final String metadataLabel;
+  final bool isMissingConfig;
   final OperationalMonitoringConfig? config;
 
   @override
@@ -609,30 +733,114 @@ class _GeofenceStatusCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            l10n.operationalMonitoringSettingsGeofenceTitle,
-            style: AppTypography.title,
+            isMissingConfig
+                ? l10n.operationalMonitoringSettingsMissingConfigWarning
+                : metadataLabel,
+            style:
+                (isMissingConfig
+                        ? AppTypography.bodySmall
+                        : AppTypography.caption)
+                    .copyWith(
+                      color: isMissingConfig
+                          ? Theme.of(context).colorScheme.error
+                          : null,
+                    ),
+          ),
+          const SizedBox(height: AppSpacing.s16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: _OverviewMetric(
+                  label: l10n.operationalMonitoringSettingsGeofenceTitle,
+                  value: l10n.operationalMonitoringSettingsBaseGeofenceStatus(
+                    hasBaseGeofence
+                        ? l10n.operationalMonitoringSettingsConfiguredLabel
+                        : l10n.operationalMonitoringSettingsNotConfiguredLabel,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              Expanded(
+                child: _OverviewMetric(
+                  label: l10n
+                      .operationalMonitoringSettingsServiceGeofencesStatus(
+                        serviceGeofenceCount,
+                      ),
+                  value: serviceGeofenceCount.toString(),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.s8),
           Text(
             l10n.operationalMonitoringSettingsGeofenceBody,
             style: AppTypography.bodySmall,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OverviewMetric extends StatelessWidget {
+  const _OverviewMetric({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s12),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(label, style: AppTypography.caption),
+          const SizedBox(height: AppSpacing.s6),
+          Text(value, style: AppTypography.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsSectionCard extends StatelessWidget {
+  const _SettingsSectionCard({
+    required this.section,
+    required this.buildField,
+  });
+
+  final _SettingsSection section;
+  final Widget Function(_SettingsField field) buildField;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            section.title,
+            style: AppTypography.title,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            section.description,
+            style: AppTypography.bodySmall,
+          ),
           const SizedBox(height: AppSpacing.s12),
-          Text(
-            l10n.operationalMonitoringSettingsBaseGeofenceStatus(
-              hasBaseGeofence
-                  ? l10n.operationalMonitoringSettingsConfiguredLabel
-                  : l10n.operationalMonitoringSettingsNotConfiguredLabel,
-            ),
-            style: AppTypography.bodySmall,
-          ),
-          const SizedBox(height: AppSpacing.s4),
-          Text(
-            l10n.operationalMonitoringSettingsServiceGeofencesStatus(
-              serviceGeofenceCount,
-            ),
-            style: AppTypography.bodySmall,
-          ),
+          for (final field in section.fields) buildField(field),
         ],
       ),
     );
