@@ -138,6 +138,45 @@ void main() {
       }, createHttpClient: (_) => _FakeHttpClient());
     },
   );
+
+  testWidgets(
+    'shows delete action while editing and delegates deletion',
+    (tester) async {
+      var deleteWasRequested = false;
+
+      await HttpOverrides.runZoned(() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('pt', 'PT'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: TripPackageFormSheet(
+                actorId: 'manager-1',
+                package: _buildPackage(),
+                isSubmitting: false,
+                onSubmit: (_) async {},
+                onDelete: () async {
+                  deleteWasRequested = true;
+                  return true;
+                },
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        expect(find.text('Eliminar pacote'), findsOneWidget);
+
+        await tester.ensureVisible(find.text('Eliminar pacote'));
+        await tester.tap(find.text('Eliminar pacote'));
+        await tester.pumpAndSettle();
+
+        expect(deleteWasRequested, isTrue);
+      }, createHttpClient: (_) => _FakeHttpClient());
+    },
+  );
 }
 
 TripPackage _buildPackage() {

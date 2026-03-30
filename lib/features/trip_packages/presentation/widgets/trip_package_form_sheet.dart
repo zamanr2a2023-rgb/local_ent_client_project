@@ -25,6 +25,7 @@ class TripPackageFormSheet extends StatefulWidget {
     required this.actorId,
     required this.onSubmit,
     required this.isSubmitting,
+    this.onDelete,
     this.package,
     super.key,
   });
@@ -32,6 +33,7 @@ class TripPackageFormSheet extends StatefulWidget {
   final String actorId;
   final Future<void> Function(TripPackageDraft draft) onSubmit;
   final bool isSubmitting;
+  final Future<bool> Function()? onDelete;
   final TripPackage? package;
 
   @override
@@ -515,6 +517,21 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
                       label: l10n.saveActionLabel,
                       onPressed: _isSubmitting ? null : _submit,
                     ),
+                    if (isEditing && widget.onDelete != null) ...<Widget>[
+                      const SizedBox(height: AppSpacing.s12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: _isSubmitting ? null : _deletePackage,
+                          icon: const Icon(Icons.delete_outline),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.error,
+                            side: const BorderSide(color: AppColors.error),
+                          ),
+                          label: const Text('Eliminar pacote'),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -585,6 +602,29 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
         error: error,
         stackTrace: stackTrace,
       );
+    }
+  }
+
+  Future<void> _deletePackage() async {
+    final onDelete = widget.onDelete;
+    if (onDelete == null) {
+      return;
+    }
+    setState(() {
+      _isSubmittingLocally = true;
+    });
+    try {
+      final wasDeleted = await onDelete();
+      if (!mounted || !wasDeleted) {
+        return;
+      }
+      Navigator.of(context).pop();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmittingLocally = false;
+        });
+      }
     }
   }
 

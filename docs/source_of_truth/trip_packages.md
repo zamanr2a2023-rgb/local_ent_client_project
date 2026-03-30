@@ -66,6 +66,7 @@
    No backoffice v1, a configuração operacional usa um único campo `description` para todo o conteúdo editorial visível ao operador; os restantes campos textuais do modelo canónico continuam a ser preenchidos por compatibilidade técnica com o mesmo conteúdo.
    O timezone do template fica fixo em `Atlantic/Cape_Verde` e é apenas informativo na UI de gestão.
    A UI de gestão mostra explicações contextuais destes campos através de ícones `info` com bottom sheet, evitando helper text persistente debaixo dos inputs.
+   Quando o template já existe, a folha de edição expõe também a ação destrutiva de eliminar, mantendo a mesma confirmação e elegibilidade do fluxo de delete administrativo.
 2. O backend materializa saídas futuras para um horizonte fixo de `90` dias.
 3. O cliente vê apenas templates ativos no catálogo, com:
    - fotografia obrigatória;
@@ -74,7 +75,11 @@
    - ocupação `x/y lugares`;
    - barra de progresso;
    - badge `Saída sujeita a confirmação` enquanto `seatsBooked < minimumConfirmedSeats`.
-4. O cliente escolhe uma saída concreta e um número de lugares.
+4. O cliente escolhe uma saída concreta numa lista compacta e confirma a reserva num painel persistente com:
+   - saída selecionada;
+   - contador de lugares;
+   - total em tempo real;
+   - CTA de reserva sempre visível, sem obrigar a percorrer toda a lista.
 5. `confirmTripPackageBooking` exige `idempotencyKey` e executa uma transação server-side sobre:
    - `tripPackageBookingOperations/{operationId}`
    - `tripPackageDepartures/{departureId}`
@@ -159,6 +164,7 @@
   - vê ocupação e estado de saídas;
   - cancela saídas;
   - publica pontos de encontro.
+  - a UI de gestão mostra apenas um resumo inline das próximas saídas; a gestão completa de saídas abre numa superfície dedicada para evitar listas extensas e excesso de ações visíveis em simultâneo.
 - `manager` com claim `tp`
   - usa o mesmo módulo operacional/comercial de packages.
 - `client`

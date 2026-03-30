@@ -2,25 +2,20 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
-import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../application/providers/trip_package_domain_providers.dart';
 import '../../domain/entities/trip_package.dart';
-import '../../domain/entities/trip_package_departure.dart';
-import '../../domain/entities/trip_package_departure_availability.dart';
-import '../../domain/entities/trip_package_departure_status.dart';
 import '../../domain/entities/trip_package_draft.dart';
-import '../../domain/entities/trip_package_meeting_point_status.dart';
 import '../providers/trip_package_providers.dart';
 import '../widgets/trip_package_form_sheet.dart';
+import '../widgets/trip_package_management_card.dart';
 
 class TripPackageManagementScreen extends ConsumerStatefulWidget {
   const TripPackageManagementScreen({super.key});
@@ -75,7 +70,7 @@ class _TripPackageManagementScreenState
               ...packages.map(
                 (package) => Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.s12),
-                  child: _TripPackageManagementCard(
+                  child: TripPackageManagementCard(
                     package: package,
                     isSubmitting: _isSubmitting,
                     onEdit: () => _openForm(package: package),
@@ -110,6 +105,7 @@ class _TripPackageManagementScreenState
         package: package,
         isSubmitting: _isSubmitting,
         onSubmit: _savePackage,
+        onDelete: package == null ? null : () => _deletePackage(package.id),
       ),
     );
   }
@@ -119,17 +115,25 @@ class _TripPackageManagementScreenState
       _isSubmitting = true;
     });
     try {
+      developer.log(
+        'A guardar o template do pacote ${draft.id ?? 'novo'}.',
+        name: 'TripPackageManagementScreen.savePackage',
+      );
       await ref.read(tripPackageRepositoryProvider).savePackage(draft);
       if (!mounted) {
         return;
       }
+      developer.log(
+        'Template do pacote guardado com sucesso.',
+        name: 'TripPackageManagementScreen.savePackage',
+      );
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).saveSuccessLabel)),
       );
     } catch (error, stackTrace) {
       developer.log(
         'Falha ao guardar o template do pacote.',
-        name: 'TripPackageManagementScreen',
+        name: 'TripPackageManagementScreen.savePackage',
         error: error,
         stackTrace: stackTrace,
       );
@@ -169,27 +173,29 @@ class _TripPackageManagementScreenState
           .archivePackage(
             packageId,
           ),
+      actionLogMessage: 'A arquivar o pacote $packageId.',
       successMessage: 'Pacote arquivado com sucesso.',
       failureLogName: 'TripPackageManagementScreen.archivePackage',
       failureMessage: 'Nao foi possivel arquivar o pacote.',
     );
   }
 
-  Future<void> _deletePackage(String packageId) async {
+  Future<bool> _deletePackage(String packageId) async {
     final confirmed = await _confirmAction(
       title: 'Eliminar pacote',
       body:
           'Esta operacao so sera aceite se o pacote nao tiver reservas nem saidas futuras.',
     );
     if (!confirmed) {
-      return;
+      return false;
     }
-    await _runRepositoryAction(
+    return _runRepositoryAction(
       action: () => ref
           .read(tripPackageRepositoryProvider)
           .deletePackage(
             packageId,
           ),
+      actionLogMessage: 'A eliminar o pacote $packageId.',
       successMessage: 'Pacote eliminado com sucesso.',
       failureLogName: 'TripPackageManagementScreen.deletePackage',
       failureMessage: 'Nao foi possivel eliminar o pacote.',
@@ -211,6 +217,7 @@ class _TripPackageManagementScreenState
           .cancelDeparture(
             departureId,
           ),
+      actionLogMessage: 'A cancelar a saida $departureId.',
       successMessage: 'Saida cancelada com sucesso.',
       failureLogName: 'TripPackageManagementScreen.cancelDeparture',
       failureMessage: 'Nao foi possivel cancelar a saida.',
@@ -255,6 +262,8 @@ class _TripPackageManagementScreenState
             departureId: departureId,
             label: label.trim(),
           ),
+      actionLogMessage:
+          'A publicar o ponto de encontro para a saida $departureId.',
       successMessage: 'Ponto de encontro publicado.',
       failureLogName:
           'TripPackageManagementScreen.publishDepartureMeetingPoint',
@@ -320,8 +329,9 @@ class _TripPackageManagementScreenState
     return result ?? false;
   }
 
-  Future<void> _runRepositoryAction({
+  Future<bool> _runRepositoryAction({
     required Future<void> Function() action,
+    required String actionLogMessage,
     required String successMessage,
     required String failureLogName,
     required String failureMessage,
@@ -330,13 +340,22 @@ class _TripPackageManagementScreenState
       _isSubmitting = true;
     });
     try {
+      developer.log(
+        actionLogMessage,
+        name: failureLogName,
+      );
       await action();
       if (!mounted) {
-        return;
+        return true;
       }
+      developer.log(
+        successMessage,
+        name: failureLogName,
+      );
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(successMessage)),
       );
+      return true;
     } catch (error, stackTrace) {
       developer.log(
         failureMessage,
@@ -345,11 +364,12 @@ class _TripPackageManagementScreenState
         stackTrace: stackTrace,
       );
       if (!mounted) {
-        return;
+        return false;
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(failureMessage)),
       );
+      return false;
     } finally {
       if (mounted) {
         setState(() {
@@ -357,307 +377,6 @@ class _TripPackageManagementScreenState
         });
       }
     }
-  }
-}
-
-class _TripPackageManagementCard extends ConsumerWidget {
-  const _TripPackageManagementCard({
-    required this.package,
-    required this.isSubmitting,
-    required this.onEdit,
-    required this.onToggleActive,
-    required this.onArchive,
-    required this.onDelete,
-    required this.onCancelDeparture,
-    required this.onPublishMeetingPoint,
-  });
-
-  final TripPackage package;
-  final bool isSubmitting;
-  final VoidCallback onEdit;
-  final VoidCallback onToggleActive;
-  final VoidCallback onArchive;
-  final VoidCallback onDelete;
-  final ValueChanged<String> onCancelDeparture;
-  final ValueChanged<String> onPublishMeetingPoint;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final departuresAsync = ref.watch(
-      managementTripPackageDeparturesProvider(package.id),
-    );
-    final locale = Localizations.localeOf(context).toString();
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppSpacing.s12),
-              child: Image.network(
-                package.photoUrl,
-                height: 160,
-                width: double.infinity,
-                fit: BoxFit.cover,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s12),
-            Row(
-              children: <Widget>[
-                Expanded(child: Text(package.name, style: AppTypography.title)),
-                Chip(
-                  label: Text(
-                    package.isArchived
-                        ? 'Arquivado'
-                        : package.isActive
-                        ? 'Ativo'
-                        : 'Desativado',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            Text(package.destinationLabel, style: AppTypography.label),
-            const SizedBox(height: AppSpacing.s8),
-            Text(package.description, style: AppTypography.bodySmall),
-            const SizedBox(height: AppSpacing.s12),
-            Wrap(
-              spacing: AppSpacing.s8,
-              runSpacing: AppSpacing.s8,
-              children: <Widget>[
-                _InfoTag(
-                  label: euroCurrencyFormatter.formatMoney(
-                    package.pricePerSeat,
-                    locale: locale,
-                  ),
-                ),
-                _InfoTag(label: '${package.defaultSeatsTotal} vagas'),
-                _InfoTag(
-                  label:
-                      'Minimo ${package.defaultMinimumConfirmedSeats} pessoas',
-                ),
-                _InfoTag(
-                  label: package.timeZone == 'Atlantic/Cape_Verde'
-                      ? 'Timezone Cabo Verde'
-                      : package.timeZone,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s12),
-            Wrap(
-              spacing: AppSpacing.s8,
-              runSpacing: AppSpacing.s8,
-              children: <Widget>[
-                OutlinedButton(
-                  onPressed: isSubmitting ? null : onEdit,
-                  child: const Text('Editar'),
-                ),
-                OutlinedButton(
-                  onPressed: isSubmitting ? null : onToggleActive,
-                  child: Text(package.isActive ? 'Desativar' : 'Ativar'),
-                ),
-                OutlinedButton(
-                  onPressed: isSubmitting ? null : onArchive,
-                  child: const Text('Arquivar'),
-                ),
-                OutlinedButton(
-                  onPressed: isSubmitting ? null : onDelete,
-                  child: const Text('Eliminar'),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s16),
-            Text('Saidas futuras', style: AppTypography.title),
-            const SizedBox(height: AppSpacing.s8),
-            departuresAsync.when(
-              data: (departures) {
-                if (departures.isEmpty) {
-                  return const Text(
-                    'Sem saidas materializadas.',
-                    style: AppTypography.bodySmall,
-                  );
-                }
-                return Column(
-                  children: departures
-                      .map(
-                        (departure) => Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: AppSpacing.s12,
-                          ),
-                          child: _ManagementDepartureTile(
-                            departure: departure,
-                            onCancel: isSubmitting
-                                ? null
-                                : () => onCancelDeparture(departure.id),
-                            onPublishMeetingPoint: isSubmitting
-                                ? null
-                                : () => onPublishMeetingPoint(departure.id),
-                          ),
-                        ),
-                      )
-                      .toList(growable: false),
-                );
-              },
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.s12),
-                child: LinearProgressIndicator(),
-              ),
-              error: (error, stackTrace) => const Text(
-                'Nao foi possivel carregar as saidas.',
-                style: AppTypography.bodySmall,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ManagementDepartureTile extends StatelessWidget {
-  const _ManagementDepartureTile({
-    required this.departure,
-    required this.onCancel,
-    required this.onPublishMeetingPoint,
-  });
-
-  final TripPackageDeparture departure;
-  final VoidCallback? onCancel;
-  final VoidCallback? onPublishMeetingPoint;
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
-    final availability = departure.availabilityAt(DateTime.now());
-    final meetingPointLabel = switch (departure.meetingPointStatus) {
-      TripPackageMeetingPointStatus.pending => 'Por publicar',
-      TripPackageMeetingPointStatus.published =>
-        departure.meetingPoint?.label ?? 'Publicado',
-    };
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.s16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
-        color: AppColors.brandContainer,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  DateFormat(
-                    'dd/MM/yyyy HH:mm',
-                    locale,
-                  ).format(departure.startsAt.toLocal()),
-                  style: AppTypography.title,
-                ),
-              ),
-              Chip(
-                label: Text(
-                  '${_statusLabel(departure.status)} · ${_availabilityLabel(availability)}',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          Text(
-            '${departure.seatsBooked}/${departure.seatsTotal} lugares reservados',
-            style: AppTypography.bodySmall,
-          ),
-          const SizedBox(height: AppSpacing.s4),
-          Text(
-            'Minimo: ${departure.minimumConfirmedSeats} · Ponto de encontro: $meetingPointLabel',
-            style: AppTypography.caption,
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppSpacing.s8),
-            child: LinearProgressIndicator(
-              value: departure.occupancyRatio.clamp(0, 1),
-              minHeight: 8,
-              backgroundColor: AppColors.surface,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                availability == TripPackageDepartureAvailability.soldOut
-                    ? AppColors.error
-                    : AppColors.brand,
-              ),
-            ),
-          ),
-          if (departure.isSubjectToConfirmation) ...<Widget>[
-            const SizedBox(height: AppSpacing.s8),
-            const Text(
-              'Saida sujeita a confirmacao.',
-              style: AppTypography.caption,
-            ),
-          ],
-          const SizedBox(height: AppSpacing.s12),
-          Wrap(
-            spacing: AppSpacing.s8,
-            runSpacing: AppSpacing.s8,
-            children: <Widget>[
-              OutlinedButton(
-                onPressed:
-                    departure.status == TripPackageDepartureStatus.cancelled
-                    ? null
-                    : onCancel,
-                child: const Text('Cancelar saida'),
-              ),
-              OutlinedButton(
-                onPressed:
-                    departure.meetingPointStatus ==
-                        TripPackageMeetingPointStatus.published
-                    ? null
-                    : onPublishMeetingPoint,
-                child: const Text('Publicar ponto de encontro'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _statusLabel(TripPackageDepartureStatus status) {
-    return switch (status) {
-      TripPackageDepartureStatus.scheduled => 'Agendada',
-      TripPackageDepartureStatus.cancelled => 'Cancelada',
-      TripPackageDepartureStatus.completed => 'Concluida',
-    };
-  }
-
-  String _availabilityLabel(TripPackageDepartureAvailability availability) {
-    return switch (availability) {
-      TripPackageDepartureAvailability.open => 'Disponivel',
-      TripPackageDepartureAvailability.soldOut => 'Esgotado',
-      TripPackageDepartureAvailability.closed => 'Fechado',
-    };
-  }
-}
-
-class _InfoTag extends StatelessWidget {
-  const _InfoTag({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s12,
-        vertical: AppSpacing.s8,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.brandContainer,
-        borderRadius: BorderRadius.circular(AppSpacing.s24),
-      ),
-      child: Text(label, style: AppTypography.caption),
-    );
   }
 }
 
