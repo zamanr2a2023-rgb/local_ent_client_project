@@ -56,6 +56,30 @@ void main() {
       );
     });
 
+    test('parseMoneyToMinor aceita texto formatado com simbolo euro', () {
+      expect(
+        AppValidators.parseMoneyToMinor(
+          raw: '€1.00',
+          currency: CurrencyCode.eur,
+        ),
+        100,
+      );
+      expect(
+        AppValidators.parseMoneyToMinor(
+          raw: '1,00 €',
+          currency: CurrencyCode.eur,
+        ),
+        100,
+      );
+      expect(
+        AppValidators.parseMoneyToMinor(
+          raw: 'EUR 12,50',
+          currency: CurrencyCode.eur,
+        ),
+        1250,
+      );
+    });
+
     test('intRange valida limites e formato', () {
       final validator = AppValidators.intRange(
         min: 1,

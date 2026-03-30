@@ -66,6 +66,24 @@ void main() {
       );
     });
 
+    test('creates transport type with formatter-produced euro text', () async {
+      final repository = _FakeAdminTransportTypeRepository();
+      final controller = AdminTransportTypeActionController(
+        CreateAdminTransportType(repository),
+        UpdateAdminTransportType(repository),
+      );
+
+      final success = await controller.createType(
+        name: 'Standard Plus',
+        description: 'Mais espaço',
+        initialBaseFareText: '€1.00',
+      );
+
+      expect(success, isTrue);
+      expect(repository.createdDraft, isNotNull);
+      expect(repository.createdDraft!.initialBaseFare.amountMinor, 100);
+    });
+
     test('updates transport type with parsed base fare', () async {
       final repository = _FakeAdminTransportTypeRepository();
       final controller = AdminTransportTypeActionController(

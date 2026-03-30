@@ -8,6 +8,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/ui/components/app_bottom_sheet.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -138,7 +139,7 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
         <TripPackageSlotDefinition>[
           const TripPackageSlotDefinition(
             slotId: 'slot_1',
-            label: 'Manha',
+            label: 'Manhã',
             startMinutesLocal: 8 * 60,
             endMinutesLocal: 12 * 60,
           ),
@@ -246,32 +247,41 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _descriptionController,
-                  decoration: const InputDecoration(
-                    labelText: 'Descricao',
-                    helperText:
-                        'Use este campo para experiencia, atividades, inclui, nao inclui, recomendacoes e notas de reserva.',
+                _FieldSection(
+                  label: 'Descrição',
+                  onInfoTap: () => _showFieldInfo(
+                    title: 'Descrição',
+                    description:
+                        'Use este campo para resumir a experiência, as atividades, o que está incluído, o que não está incluído, recomendações e notas de reserva.',
                   ),
-                  maxLines: 6,
-                  validator: AppValidators.minLength(
-                    min: 10,
-                    message: 'Introduza uma descricao mais completa.',
+                  child: TextFormField(
+                    controller: _descriptionController,
+                    decoration: const InputDecoration(),
+                    maxLines: 6,
+                    validator: AppValidators.minLength(
+                      min: 10,
+                      message: 'Introduza uma descrição mais completa.',
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s12),
-                InputDecorator(
-                  decoration: const InputDecoration(
-                    labelText: 'Timezone',
-                    helperText: 'Fixo para todas as saidas deste produto.',
+                _FieldSection(
+                  label: 'Fuso horário',
+                  onInfoTap: () => _showFieldInfo(
+                    title: 'Fuso horário',
+                    description:
+                        'Este produto usa sempre o fuso horário de Cabo Verde. O horário é fixo para todas as saídas deste pacote.',
                   ),
-                  child: Text(
-                    'Cabo Verde ($_capeVerdeTimeZone)',
-                    style: AppTypography.body,
+                  child: InputDecorator(
+                    decoration: const InputDecoration(),
+                    child: Text(
+                      'Cabo Verde ($_capeVerdeTimeZone)',
+                      style: AppTypography.body,
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s16),
-                Text('Dias de operacao', style: AppTypography.title),
+                Text('Dias de operação', style: AppTypography.title),
                 const SizedBox(height: AppSpacing.s8),
                 Wrap(
                   spacing: AppSpacing.s8,
@@ -300,12 +310,12 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
                 Row(
                   children: <Widget>[
                     Expanded(
-                      child: Text('Horarios', style: AppTypography.title),
+                      child: Text('Horários', style: AppTypography.title),
                     ),
                     TextButton.icon(
                       onPressed: widget.isSubmitting ? null : _addSlot,
                       icon: const Icon(Icons.add),
-                      label: const Text('Adicionar horario'),
+                      label: const Text('Adicionar horário'),
                     ),
                   ],
                 ),
@@ -328,13 +338,13 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
                     decimal: true,
                   ),
                   decoration: const InputDecoration(
-                    labelText: 'Preco por pessoa',
+                    labelText: 'Preço por pessoa',
                   ),
                   validator: AppValidators.moneyAmount(
                     currency: CurrencyCode.eur,
-                    requiredMessage: 'Introduza o preco por pessoa.',
-                    invalidMessage: 'Introduza um preco valido.',
-                    outOfRangeMessage: 'Introduza um preco valido.',
+                    requiredMessage: 'Introduza o preço por pessoa.',
+                    invalidMessage: 'Introduza um preço válido.',
+                    outOfRangeMessage: 'Introduza um preço válido.',
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s12),
@@ -342,13 +352,13 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
                   controller: _defaultSeatsTotalController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
-                    labelText: 'Numero total de vagas',
+                    labelText: 'Número total de vagas',
                   ),
                   validator: AppValidators.intRange(
                     min: 1,
                     max: 999,
-                    requiredMessage: 'Introduza o numero de vagas.',
-                    invalidMessage: 'Introduza um numero inteiro valido.',
+                    requiredMessage: 'Introduza o número de vagas.',
+                    invalidMessage: 'Introduza um número inteiro válido.',
                     outOfRangeMessage: 'Introduza entre 1 e 999 vagas.',
                   ),
                 ),
@@ -357,81 +367,89 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
                   controller: _defaultMinimumConfirmedSeatsController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
-                    labelText: 'Minimo de pessoas para confirmar',
+                    labelText: 'Mínimo de pessoas para confirmar',
                   ),
                   validator: AppValidators.intRange(
                     min: 1,
                     max: 999,
-                    requiredMessage: 'Introduza o minimo de confirmacao.',
-                    invalidMessage: 'Introduza um numero inteiro valido.',
+                    requiredMessage: 'Introduza o mínimo de confirmação.',
+                    invalidMessage: 'Introduza um número inteiro válido.',
                     outOfRangeMessage: 'Introduza um valor entre 1 e 999.',
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s12),
-                DropdownButtonFormField<int>(
-                  initialValue: _minimumDeadlineMinutes,
-                  decoration: const InputDecoration(
-                    labelText: 'Prazo para confirmar ou cancelar',
-                    helperText:
-                        'Escolha quanto tempo antes da saida a decisao minima fica fechada.',
+                _FieldSection(
+                  label: 'Prazo para confirmar ou cancelar',
+                  onInfoTap: () => _showFieldInfo(
+                    title: 'Prazo para confirmar ou cancelar',
+                    description:
+                        'Escolha quanto tempo antes da saída a decisão mínima fica fechada. Depois desse momento, a saída já não deve ser confirmada nem cancelada automaticamente por falta de participantes.',
                   ),
-                  items: _minimumDeadlineOptions
-                      .map(
-                        (option) => DropdownMenuItem<int>(
-                          value: option.minutes,
-                          child: Text(option.label),
-                        ),
-                      )
-                      .toList(growable: false),
-                  onChanged: widget.isSubmitting
-                      ? null
-                      : (value) {
-                          if (value == null) {
-                            return;
-                          }
-                          setState(() {
-                            _minimumDeadlineMinutes = value;
-                            if (_reminderOffsetMinutes >=
-                                _minimumDeadlineMinutes) {
-                              _reminderOffsetMinutes =
-                                  _bestReminderFallbackForDeadline(
-                                    _minimumDeadlineMinutes,
-                                  );
+                  child: DropdownButtonFormField<int>(
+                    initialValue: _minimumDeadlineMinutes,
+                    decoration: const InputDecoration(),
+                    items: _minimumDeadlineOptions
+                        .map(
+                          (option) => DropdownMenuItem<int>(
+                            value: option.minutes,
+                            child: Text(option.label),
+                          ),
+                        )
+                        .toList(growable: false),
+                    onChanged: widget.isSubmitting
+                        ? null
+                        : (value) {
+                            if (value == null) {
+                              return;
                             }
-                          });
-                        },
-                  validator: (value) =>
-                      value == null ? 'Selecione o prazo minimo.' : null,
+                            setState(() {
+                              _minimumDeadlineMinutes = value;
+                              if (_reminderOffsetMinutes >=
+                                  _minimumDeadlineMinutes) {
+                                _reminderOffsetMinutes =
+                                    _bestReminderFallbackForDeadline(
+                                      _minimumDeadlineMinutes,
+                                    );
+                              }
+                            });
+                          },
+                    validator: (value) =>
+                        value == null ? 'Selecione o prazo mínimo.' : null,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.s12),
-                DropdownButtonFormField<int>(
-                  initialValue: _reminderOffsetMinutes,
-                  decoration: const InputDecoration(
-                    labelText: 'Envio do lembrete',
-                    helperText:
-                        'O lembrete e enviado depois da decisao minima e antes da saida.',
+                _FieldSection(
+                  label: 'Envio do lembrete',
+                  onInfoTap: () => _showFieldInfo(
+                    title: 'Envio do lembrete',
+                    description:
+                        'O lembrete é enviado depois da decisão mínima e antes da saída. Escolha um momento que ainda dê contexto útil ao cliente sem colidir com o cutoff de confirmação.',
                   ),
-                  items: _availableReminderOptions
-                      .map(
-                        (option) => DropdownMenuItem<int>(
-                          value: option.minutes,
-                          child: Text(option.label),
-                        ),
-                      )
-                      .toList(growable: false),
-                  onChanged: widget.isSubmitting
-                      ? null
-                      : (value) {
-                          if (value == null) {
-                            return;
-                          }
-                          setState(() {
-                            _reminderOffsetMinutes = value;
-                          });
-                        },
-                  validator: (value) => value == null
-                      ? 'Selecione quando enviar o lembrete.'
-                      : null,
+                  child: DropdownButtonFormField<int>(
+                    initialValue: _reminderOffsetMinutes,
+                    decoration: const InputDecoration(),
+                    items: _availableReminderOptions
+                        .map(
+                          (option) => DropdownMenuItem<int>(
+                            value: option.minutes,
+                            child: Text(option.label),
+                          ),
+                        )
+                        .toList(growable: false),
+                    onChanged: widget.isSubmitting
+                        ? null
+                        : (value) {
+                            if (value == null) {
+                              return;
+                            }
+                            setState(() {
+                              _reminderOffsetMinutes = value;
+                            });
+                          },
+                    validator: (value) => value == null
+                        ? 'Selecione quando enviar o lembrete.'
+                        : null,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.s16),
                 Text('Ponto de encontro', style: AppTypography.title),
@@ -462,7 +480,7 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
                   TextFormField(
                     controller: _fixedMeetingPointLabelController,
                     decoration: const InputDecoration(
-                      labelText: 'Descricao do ponto de encontro fixo',
+                      labelText: 'Descrição do ponto de encontro fixo',
                     ),
                     validator: AppValidators.requiredTrimmed(
                       message: 'Introduza o ponto de encontro fixo.',
@@ -555,7 +573,7 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
       _slotDrafts.add(
         _SlotDraft(
           id: 'slot_$_slotCounter',
-          labelController: TextEditingController(text: 'Horario $_slotCounter'),
+          labelController: TextEditingController(text: 'Horário $_slotCounter'),
           startController: TextEditingController(text: '08:00'),
           endController: TextEditingController(text: '12:00'),
         ),
@@ -576,11 +594,11 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
     }
     if ((_photoBytes == null) &&
         (widget.package?.photoUrl.trim().isEmpty ?? true)) {
-      _showError('A fotografia do pacote e obrigatoria.');
+      _showError('A fotografia do pacote é obrigatória.');
       return;
     }
     if (_selectedWeekdays.isEmpty) {
-      _showError('Selecione pelo menos um dia de operacao.');
+      _showError('Selecione pelo menos um dia de operação.');
       return;
     }
 
@@ -590,11 +608,11 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
       final startMinutes = _parseClock(slot.startController.text);
       final endMinutes = _parseClock(slot.endController.text);
       if (label.isEmpty || startMinutes == null || endMinutes == null) {
-        _showError('Preencha todos os horarios com um formato HH:mm valido.');
+        _showError('Preencha todos os horários com um formato HH:mm válido.');
         return;
       }
       if (endMinutes <= startMinutes) {
-        _showError('A hora final tem de ser posterior a hora inicial.');
+        _showError('A hora final tem de ser posterior à hora inicial.');
         return;
       }
       slots.add(
@@ -612,16 +630,16 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
       _defaultMinimumConfirmedSeatsController.text.trim(),
     );
     if (seatsTotal == null || minimumConfirmedSeats == null) {
-      _showError('Preencha os campos numericos com valores validos.');
+      _showError('Preencha os campos numéricos com valores válidos.');
       return;
     }
     if (minimumConfirmedSeats > seatsTotal) {
-      _showError('O minimo de confirmacao nao pode exceder as vagas totais.');
+      _showError('O mínimo de confirmação não pode exceder as vagas totais.');
       return;
     }
     if (_reminderOffsetMinutes >= _minimumDeadlineMinutes) {
       _showError(
-        'O lembrete tem de acontecer depois da decisao minima de confirmacao.',
+        'O lembrete tem de acontecer depois da decisão mínima de confirmação.',
       );
       return;
     }
@@ -736,13 +754,26 @@ class _TripPackageFormSheetState extends State<TripPackageFormSheet> {
   String _weekdayLabel(TripPackageWeekday weekday) {
     return switch (weekday) {
       TripPackageWeekday.monday => 'Segunda',
-      TripPackageWeekday.tuesday => 'Terca',
+      TripPackageWeekday.tuesday => 'Terça',
       TripPackageWeekday.wednesday => 'Quarta',
       TripPackageWeekday.thursday => 'Quinta',
       TripPackageWeekday.friday => 'Sexta',
-      TripPackageWeekday.saturday => 'Sabado',
+      TripPackageWeekday.saturday => 'Sábado',
       TripPackageWeekday.sunday => 'Domingo',
     };
+  }
+
+  Future<void> _showFieldInfo({
+    required String title,
+    required String description,
+  }) {
+    return AppBottomSheet.show(
+      context: context,
+      title: title,
+      description: description,
+      primaryActionLabel: 'Fechar',
+      onPrimaryAction: () => Navigator.of(context).pop(),
+    );
   }
 
   List<_DurationOption> get _availableReminderOptions {
@@ -809,7 +840,7 @@ class _SlotEditor extends StatelessWidget {
                   controller: slot.labelController,
                   decoration: const InputDecoration(labelText: 'Etiqueta'),
                   validator: AppValidators.requiredTrimmed(
-                    message: 'Introduza a etiqueta do horario.',
+                    message: 'Introduza a etiqueta do horário.',
                   ),
                 ),
               ),
@@ -826,9 +857,9 @@ class _SlotEditor extends StatelessWidget {
               Expanded(
                 child: TextFormField(
                   controller: slot.startController,
-                  decoration: const InputDecoration(labelText: 'Inicio'),
+                  decoration: const InputDecoration(labelText: 'Início'),
                   validator: AppValidators.timeHHmm(
-                    requiredMessage: 'Introduza a hora de inicio.',
+                    requiredMessage: 'Introduza a hora de início.',
                     invalidMessage: 'Use o formato HH:mm.',
                   ),
                 ),
@@ -869,5 +900,61 @@ class _SlotDraft {
     labelController.dispose();
     startController.dispose();
     endController.dispose();
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel({
+    required this.text,
+    this.onInfoTap,
+  });
+
+  final String text;
+  final VoidCallback? onInfoTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(text),
+        if (onInfoTap != null) ...<Widget>[
+          const SizedBox(width: AppSpacing.s4),
+          GestureDetector(
+            onTap: onInfoTap,
+            behavior: HitTestBehavior.opaque,
+            child: const Icon(
+              Icons.info_outline,
+              size: 18,
+              color: AppColors.textTertiary,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _FieldSection extends StatelessWidget {
+  const _FieldSection({
+    required this.label,
+    required this.child,
+    this.onInfoTap,
+  });
+
+  final String label;
+  final Widget child;
+  final VoidCallback? onInfoTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _FieldLabel(text: label, onInfoTap: onInfoTap),
+        const SizedBox(height: AppSpacing.s8),
+        child,
+      ],
+    );
   }
 }

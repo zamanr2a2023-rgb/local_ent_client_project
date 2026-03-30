@@ -1,12 +1,5 @@
-import '../../../../core/domain/services/short_reference_formatter.dart';
-
 class OperationalIncidentTripReferencePresenter {
-  const OperationalIncidentTripReferencePresenter({
-    ShortReferenceFormatter shortReferenceFormatter =
-        const ShortReferenceFormatter(),
-  }) : _shortReferenceFormatter = shortReferenceFormatter;
-
-  final ShortReferenceFormatter _shortReferenceFormatter;
+  const OperationalIncidentTripReferencePresenter();
 
   String present({
     required String? tripId,
@@ -16,6 +9,6 @@ class OperationalIncidentTripReferencePresenter {
     if (normalizedTripId.isEmpty) {
       return noTripLabel;
     }
-    return _shortReferenceFormatter.format(normalizedTripId);
+    return normalizedTripId;
   }
 }

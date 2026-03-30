@@ -121,7 +121,7 @@ function buildOperationalMonitoringScenarios({
           heading: 52,
           speed: 38,
         }),
-        expectedPolyline: 'demo-active-trip-route',
+        expectedPolyline: 'k}ikFr_xv@sv@b`@sv@n_@ct@nZ',
         actualPathSamples: [
           buildLocationSample({
             latitude: 38.7223,
@@ -208,7 +208,7 @@ function buildOperationalMonitoringScenarios({
           heading: 335,
           speed: 24,
         }),
-        expectedPolyline: 'demo-post-dropoff-return',
+        expectedPolyline: 'k~fkFzgwv@ce@v[_l@~Wwj@jW',
         actualPathSamples: [
           buildLocationSample({
             latitude: 38.7071,
@@ -384,7 +384,7 @@ function buildOperationalMonitoringScenarios({
           heading: 18,
           speed: 0,
         }),
-        expectedPolyline: 'demo-return-base-short',
+        expectedPolyline: 'gogkFvnwv@w`@fEkk@rI',
         actualPathSamples: [
           buildLocationSample({
             latitude: 38.7098,
@@ -473,7 +473,7 @@ function buildOperationalMonitoringScenarios({
           heading: 220,
           speed: 0,
         }),
-        expectedPolyline: 'demo-active-trip-confirmed',
+        expectedPolyline: 'k}ikFr_xv@vVzzAbo@vzBrv@neBns@z_B',
         actualPathSamples: [
           buildLocationSample({
             latitude: 38.7223,

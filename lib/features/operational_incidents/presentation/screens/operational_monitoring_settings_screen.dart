@@ -17,7 +17,6 @@ import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../application/providers/operational_monitoring_config_domain_providers.dart';
 import '../../domain/entities/operational_monitoring_config.dart';
 import '../providers/operational_monitoring_config_providers.dart';
-import '../providers/operational_monitoring_updated_by_label_provider.dart';
 
 class OperationalMonitoringSettingsScreen extends ConsumerStatefulWidget {
   const OperationalMonitoringSettingsScreen({super.key});
@@ -138,14 +137,9 @@ class _OperationalMonitoringSettingsScreenState
     }
   }
 
-  Widget _buildForm(BuildContext context, OperationalMonitoringConfig? config) {
+  Widget _buildForm(BuildContext context, OperationalMonitoringConfig? _) {
     final l10n = AppLocalizations.of(context);
     final sections = _buildSections(l10n);
-    final updatedBy = config?.updatedBy?.trim();
-    final updatedByLabelAsync = updatedBy == null || updatedBy.isEmpty
-        ? const AsyncValue<String?>.data(null)
-        : ref.watch(operationalMonitoringUpdatedByLabelProvider(updatedBy));
-    final updatedByLabel = updatedByLabelAsync.valueOrNull?.trim();
 
     return Form(
       key: _formKey,
@@ -161,20 +155,6 @@ class _OperationalMonitoringSettingsScreenState
           Text(
             l10n.operationalMonitoringSettingsDescription,
             style: AppTypography.body,
-          ),
-          const SizedBox(height: AppSpacing.s16),
-          _ConfigurationOverviewCard(
-            metadataLabel: config == null
-                ? l10n.operationalMonitoringSettingsMissingConfigWarning
-                : _buildConfigMetadata(
-                    l10n,
-                    config,
-                    updatedByLabel?.isNotEmpty ?? false
-                        ? updatedByLabel!
-                        : updatedBy,
-                  ),
-            isMissingConfig: config == null,
-            config: config,
           ),
           const SizedBox(height: AppSpacing.s24),
           for (final section in sections) ...<Widget>[
@@ -506,26 +486,6 @@ class _OperationalMonitoringSettingsScreenState
     ];
   }
 
-  String _buildConfigMetadata(
-    AppLocalizations l10n,
-    OperationalMonitoringConfig config,
-    String? updatedByLabel,
-  ) {
-    final updatedAt = config.updatedAt;
-    final updatedBy = updatedByLabel?.trim();
-    if (updatedAt == null || updatedBy == null || updatedBy.isEmpty) {
-      return l10n.operationalMonitoringSettingsLastUpdatedUnknown;
-    }
-    final date = updatedAt.toLocal();
-    final dateLabel =
-        '${date.day.toString().padLeft(2, '0')}/'
-        '${date.month.toString().padLeft(2, '0')}/'
-        '${date.year.toString().padLeft(4, '0')} '
-        '${date.hour.toString().padLeft(2, '0')}:'
-        '${date.minute.toString().padLeft(2, '0')}';
-    return l10n.operationalMonitoringSettingsLastUpdated(dateLabel, updatedBy);
-  }
-
   TextEditingController _controllerFor(String id) {
     return _controllers.putIfAbsent(id, TextEditingController.new);
   }
@@ -702,109 +662,6 @@ class _OperationalMonitoringSettingsScreenState
           ),
         );
       },
-    );
-  }
-}
-
-class _ConfigurationOverviewCard extends StatelessWidget {
-  const _ConfigurationOverviewCard({
-    required this.metadataLabel,
-    required this.isMissingConfig,
-    required this.config,
-  });
-
-  final String metadataLabel;
-  final bool isMissingConfig;
-  final OperationalMonitoringConfig? config;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final hasBaseGeofence = config?.hasBaseGeofence ?? false;
-    final serviceGeofenceCount = config?.serviceGeofenceCount ?? 0;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.s16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.s12),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            isMissingConfig
-                ? l10n.operationalMonitoringSettingsMissingConfigWarning
-                : metadataLabel,
-            style:
-                (isMissingConfig
-                        ? AppTypography.bodySmall
-                        : AppTypography.caption)
-                    .copyWith(
-                      color: isMissingConfig
-                          ? Theme.of(context).colorScheme.error
-                          : null,
-                    ),
-          ),
-          const SizedBox(height: AppSpacing.s16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Expanded(
-                child: _OverviewMetric(
-                  label: l10n.operationalMonitoringSettingsGeofenceTitle,
-                  value: l10n.operationalMonitoringSettingsBaseGeofenceStatus(
-                    hasBaseGeofence
-                        ? l10n.operationalMonitoringSettingsConfiguredLabel
-                        : l10n.operationalMonitoringSettingsNotConfiguredLabel,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.s12),
-              Expanded(
-                child: _OverviewMetric(
-                  label: l10n
-                      .operationalMonitoringSettingsServiceGeofencesStatus(
-                        serviceGeofenceCount,
-                      ),
-                  value: serviceGeofenceCount.toString(),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          Text(
-            l10n.operationalMonitoringSettingsGeofenceBody,
-            style: AppTypography.bodySmall,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OverviewMetric extends StatelessWidget {
-  const _OverviewMetric({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.s12),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppSpacing.s12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(label, style: AppTypography.caption),
-          const SizedBox(height: AppSpacing.s6),
-          Text(value, style: AppTypography.bodySmall),
-        ],
-      ),
     );
   }
 }

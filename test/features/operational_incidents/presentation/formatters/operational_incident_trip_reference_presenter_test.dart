@@ -14,13 +14,13 @@ void main() {
       expect(result, 'Sem viagem');
     });
 
-    test('formats long trip ids with shared short formatter', () {
+    test('keeps full trip ids readable', () {
       final result = presenter.present(
         tripId: 'trip_1234567890',
         noTripLabel: 'Sem viagem',
       );
 
-      expect(result, 'trip...7890');
+      expect(result, 'trip_1234567890');
     });
 
     test('keeps short trip ids readable', () {

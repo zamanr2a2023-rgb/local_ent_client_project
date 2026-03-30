@@ -49,11 +49,30 @@ void main() {
         expect(find.text('Cabo Verde (Atlantic/Cape_Verde)'), findsOneWidget);
         expect(find.text('1 dia antes'), findsWidgets);
         expect(find.text('3 horas antes'), findsWidgets);
+        expect(find.text('Descrição'), findsOneWidget);
 
         await tester.enterText(
-          find.widgetWithText(TextFormField, 'Descricao'),
-          'Descricao consolidada do pacote com toda a informacao comercial.',
+          find.byType(TextFormField).at(2),
+          'Descrição consolidada do pacote com toda a informação comercial.',
         );
+
+        final descriptionInfoFinder = find.ancestor(
+          of: find.byIcon(Icons.info_outline).first,
+          matching: find.byType(GestureDetector),
+        );
+        await tester.ensureVisible(descriptionInfoFinder.first);
+        await tester.tap(descriptionInfoFinder.first);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Use este campo para resumir a experiência, as atividades, o que está incluído, o que não está incluído, recomendações e notas de reserva.',
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Fechar'));
+        await tester.pumpAndSettle();
 
         final saveButtonFinder = find.byType(ElevatedButton);
         await tester.ensureVisible(saveButtonFinder);
@@ -63,7 +82,7 @@ void main() {
         expect(submittedDraft, isNotNull);
         expect(
           submittedDraft!.description,
-          'Descricao consolidada do pacote com toda a informacao comercial.',
+          'Descrição consolidada do pacote com toda a informação comercial.',
         );
         expect(submittedDraft!.experience, submittedDraft!.description);
         expect(submittedDraft!.activities, submittedDraft!.description);
@@ -91,12 +110,12 @@ TripPackage _buildPackage() {
     name: 'Praia do Tarrafal',
     photoUrl: 'https://example.com/package.jpg',
     destinationLabel: 'Tarrafal',
-    description: 'Descricao atual.',
-    experience: 'Experiencia atual.',
+    description: 'Descrição atual.',
+    experience: 'Experiência atual.',
     activities: 'Atividades atuais.',
     includesText: 'Inclui atual.',
-    excludesText: 'Nao inclui atual.',
-    recommendationsText: 'Recomendacoes atuais.',
+    excludesText: 'Não inclui atual.',
+    recommendationsText: 'Recomendações atuais.',
     bookingAdvice: 'Reservas atuais.',
     timeZone: 'Atlantic/Cape_Verde',
     operatingWeekdays: <TripPackageWeekday>[
@@ -106,7 +125,7 @@ TripPackage _buildPackage() {
     slotDefinitions: <TripPackageSlotDefinition>[
       TripPackageSlotDefinition(
         slotId: 'slot_1',
-        label: 'Manha',
+        label: 'Manhã',
         startMinutesLocal: 480,
         endMinutesLocal: 720,
       ),

@@ -65,6 +65,7 @@
 1. `admin` ou `manager` com permissão `tp` cria/edita um template em `tripPackages`.
    No backoffice v1, a configuração operacional usa um único campo `description` para todo o conteúdo editorial visível ao operador; os restantes campos textuais do modelo canónico continuam a ser preenchidos por compatibilidade técnica com o mesmo conteúdo.
    O timezone do template fica fixo em `Atlantic/Cape_Verde` e é apenas informativo na UI de gestão.
+   A UI de gestão mostra explicações contextuais destes campos através de ícones `info` com bottom sheet, evitando helper text persistente debaixo dos inputs.
 2. O backend materializa saídas futuras para um horizonte fixo de `90` dias.
 3. O cliente vê apenas templates ativos no catálogo, com:
    - fotografia obrigatória;

@@ -9,6 +9,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../domain/entities/operational_location_sample.dart';
+import '../formatters/operational_incident_map_route_resolver.dart';
 
 class OperationalIncidentMapCard extends StatefulWidget {
   const OperationalIncidentMapCard({
@@ -31,6 +32,9 @@ class OperationalIncidentMapCard extends StatefulWidget {
 
 class _OperationalIncidentMapCardState
     extends State<OperationalIncidentMapCard> {
+  static const OperationalIncidentMapRouteResolver _routeResolver =
+      OperationalIncidentMapRouteResolver();
+
   GoogleMapController? _controller;
 
   @override
@@ -45,7 +49,11 @@ class _OperationalIncidentMapCardState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final expectedPoints = _decodePolyline(widget.expectedPolyline);
+    final expectedPoints = _routeResolver.resolveExpectedRoute(
+      encodedPolyline: widget.expectedPolyline,
+      origin: widget.origin,
+      latest: widget.latest,
+    );
     final actualPoints = widget.actualPathSamples
         .map((sample) => LatLng(sample.latitude, sample.longitude))
         .toList(growable: false);
@@ -196,7 +204,11 @@ class _OperationalIncidentMapCardState
     final points = <LatLng>[
       LatLng(widget.origin.latitude, widget.origin.longitude),
       LatLng(widget.latest.latitude, widget.latest.longitude),
-      ..._decodePolyline(widget.expectedPolyline),
+      ..._routeResolver.resolveExpectedRoute(
+        encodedPolyline: widget.expectedPolyline,
+        origin: widget.origin,
+        latest: widget.latest,
+      ),
       ...widget.actualPathSamples.map(
         (sample) => LatLng(sample.latitude, sample.longitude),
       ),
@@ -290,50 +302,6 @@ class _OperationalIncidentMapCardState
     );
   }
 
-  List<LatLng> _decodePolyline(String? encoded) {
-    if (encoded == null || encoded.isEmpty) {
-      return const <LatLng>[];
-    }
-    final points = <LatLng>[];
-    var index = 0;
-    var latitude = 0;
-    var longitude = 0;
-
-    while (index < encoded.length) {
-      final latitudeResult = _decodePolylineValue(encoded, index);
-      latitude += latitudeResult.value;
-      index = latitudeResult.nextIndex;
-
-      final longitudeResult = _decodePolylineValue(encoded, index);
-      longitude += longitudeResult.value;
-      index = longitudeResult.nextIndex;
-
-      points.add(LatLng(latitude / 1e5, longitude / 1e5));
-    }
-    return points;
-  }
-
-  _DecodedValue _decodePolylineValue(String encoded, int startIndex) {
-    var result = 0;
-    var shift = 0;
-    var index = startIndex;
-    var value = 0;
-    do {
-      value = encoded.codeUnitAt(index) - 63;
-      result |= (value & 0x1f) << shift;
-      shift += 5;
-      index += 1;
-    } while (value >= 0x20 && index < encoded.length);
-    final decoded = (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
-    return _DecodedValue(value: decoded, nextIndex: index);
-  }
-}
-
-class _DecodedValue {
-  const _DecodedValue({required this.value, required this.nextIndex});
-
-  final int value;
-  final int nextIndex;
 }
 
 class _MapInfoPill extends StatelessWidget {

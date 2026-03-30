@@ -28,6 +28,11 @@ class LogoutUser {
   final RemoveNotificationToken _removeNotificationToken;
   bool _isRunning = false;
 
+  static const Duration _driverCleanupTimeout = Duration(seconds: 5);
+  static const Duration _notificationTokenRemovalTimeout = Duration(
+    seconds: 5,
+  );
+
   Future<void> call() async {
     if (_isRunning) {
       developer.log(
@@ -70,48 +75,48 @@ class LogoutUser {
           'A executar limpeza de sessão do motorista.',
           name: 'LogoutUser',
         );
-        try {
-          await _cleanupDriverSession(userId);
-        } on TimeoutException catch (error, stackTrace) {
-          developer.log(
-            'Timeout ao limpar sessão do motorista.',
-            name: 'LogoutUser',
-            error: error,
-            stackTrace: stackTrace,
-          );
-        } catch (error, stackTrace) {
-          developer.log(
-            'Falha ao limpar sessão do motorista.',
-            name: 'LogoutUser',
-            error: error,
-            stackTrace: stackTrace,
-          );
-        }
+        await _runBestEffortStep(
+          operationName: 'limpar sessão do motorista',
+          timeout: _driverCleanupTimeout,
+          action: () => _cleanupDriverSession(userId),
+        );
       }
       developer.log(
         'A remover token de notificações antes do logout.',
         name: 'LogoutUser',
       );
-      try {
-        await _removeNotificationToken(userId: userId);
-      } on TimeoutException catch (error, stackTrace) {
-        developer.log(
-          'Timeout ao remover token de notificações.',
-          name: 'LogoutUser',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      } catch (error, stackTrace) {
-        developer.log(
-          'Falha ao remover token de notificações.',
-          name: 'LogoutUser',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }
+      await _runBestEffortStep(
+        operationName: 'remover token de notificações',
+        timeout: _notificationTokenRemovalTimeout,
+        action: () => _removeNotificationToken(userId: userId),
+      );
       await _signOut();
     } finally {
       _isRunning = false;
+    }
+  }
+
+  Future<void> _runBestEffortStep({
+    required String operationName,
+    required Duration timeout,
+    required Future<void> Function() action,
+  }) async {
+    try {
+      await action().timeout(timeout);
+    } on TimeoutException catch (error, stackTrace) {
+      developer.log(
+        'Timeout ao $operationName. O logout vai continuar.',
+        name: 'LogoutUser',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha ao $operationName. O logout vai continuar.',
+        name: 'LogoutUser',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 }
