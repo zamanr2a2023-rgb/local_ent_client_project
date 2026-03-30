@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import '../entities/driver_status.dart';
@@ -18,10 +19,34 @@ class SaveDriverStatusForDriver {
     final currentStatus = await _store.fetchStatus(driverId);
     final mergedStatus = _mergeStatus(currentStatus, status);
     await _store.saveStatus(driverId, mergedStatus);
-    await _presenceStore.syncAvailability(
-      driverId: driverId,
-      isAvailable: mergedStatus.isAvailable,
+    developer.log(
+      'driverStatus persistido para $driverId. A sincronizar presença em background.',
+      name: 'SaveDriverStatusForDriver',
     );
+    unawaited(_syncPresenceAvailability(driverId, mergedStatus.isAvailable));
+  }
+
+  Future<void> _syncPresenceAvailability(
+    String driverId,
+    bool isAvailable,
+  ) async {
+    try {
+      await _presenceStore.syncAvailability(
+        driverId: driverId,
+        isAvailable: isAvailable,
+      );
+      developer.log(
+        'Presença operacional sincronizada para $driverId.',
+        name: 'SaveDriverStatusForDriver',
+      );
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha na sincronização secundária de presença para $driverId.',
+        name: 'SaveDriverStatusForDriver',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   DriverStatus _mergeStatus(DriverStatus? current, DriverStatus incoming) {

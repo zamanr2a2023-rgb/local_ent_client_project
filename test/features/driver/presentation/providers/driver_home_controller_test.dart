@@ -50,6 +50,42 @@ void main() {
       controller.dispose();
     },
   );
+
+  test(
+    'toggle availability releases UI after status save even if presence sync is pending',
+    () async {
+      final statusStore = _FakeDriverStatusStore(
+        fetchedStatus: const DriverStatus(
+          isAvailable: false,
+          isActive: true,
+          availabilityEnabled: true,
+        ),
+      );
+      final presenceStore = _CompleterDriverPresenceStore();
+      final controller = DriverHomeController(
+        getCurrentUserId: GetCurrentUserId(_FakeAuthRepository(userId: 'd1')),
+        getDriverStatusForDriver: GetDriverStatusForDriver(statusStore),
+        saveDriverStatusForDriver: SaveDriverStatusForDriver(
+          statusStore,
+          presenceStore,
+        ),
+        locationSharingCoordinator: _FakeDriverLocationSharingCoordinator(),
+      );
+
+      await _waitForDriverHomeIdle(controller);
+
+      unawaited(controller.toggleAvailability(true));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      expect(statusStore.saveCalls, 1);
+      expect(presenceStore.syncCalls, 1);
+      expect(controller.state.isAvailable, true);
+      expect(controller.state.isLoading, false);
+
+      presenceStore.completeSync();
+      controller.dispose();
+    },
+  );
 }
 
 Future<void> _waitForDriverHomeIdle(DriverHomeController controller) async {
@@ -94,6 +130,38 @@ class _FakeDriverPresenceStore implements DriverPresenceStore {
 
   @override
   Future<void> updateHeartbeat(String driverId) async {}
+}
+
+class _CompleterDriverPresenceStore implements DriverPresenceStore {
+  int syncCalls = 0;
+  final Completer<void> _syncCompleter = Completer<void>();
+
+  @override
+  Future<void> startSession({
+    required String driverId,
+    required bool isAvailable,
+  }) async {}
+
+  @override
+  Future<void> stopSession(String driverId) async {}
+
+  @override
+  Future<void> syncAvailability({
+    required String driverId,
+    required bool isAvailable,
+  }) {
+    syncCalls += 1;
+    return _syncCompleter.future;
+  }
+
+  @override
+  Future<void> updateHeartbeat(String driverId) async {}
+
+  void completeSync() {
+    if (!_syncCompleter.isCompleted) {
+      _syncCompleter.complete();
+    }
+  }
 }
 
 class _FakeDriverLocationSharingCoordinator
