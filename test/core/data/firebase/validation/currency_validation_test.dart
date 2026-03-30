@@ -21,6 +21,19 @@ void main() {
   group('UserValidator uiCurrency', () {
     final validator = UserValidator();
 
+    test('accepts partial uiCurrency update without role', () {
+      final result = validator.validateWrite(
+        'users/user_1',
+        {
+          'uiCurrency': 'USD',
+          'updatedAt': DateTime(2026, 3, 5),
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isTrue);
+    });
+
     test('accepts allowed uiCurrency values on update', () {
       final result = validator.validateWrite(
         'users/user_1',
@@ -51,6 +64,47 @@ void main() {
         result.criticalIssues.any((issue) => issue.contains('uiCurrency')),
         isTrue,
       );
+    });
+
+    test('requires role on create', () {
+      final result = validator.validateWrite(
+        'users/user_1',
+        {
+          'name': 'Teste',
+          'phone': '912345678',
+          'isActive': true,
+          'createdAt': DateTime(2026, 3, 5),
+          'updatedAt': DateTime(2026, 3, 5),
+        },
+        FirestoreWriteAction.create,
+      );
+
+      expect(result.isValid, isFalse);
+      expect(
+        result.criticalIssues.any((issue) => issue.contains('role em falta')),
+        isTrue,
+      );
+    });
+
+    test('accepts documented manager permissions mt and tp', () {
+      final result = validator.validateRead(
+        'users/user_manager',
+        {
+          'role': 'manager',
+          'name': 'Gestor',
+          'phone': '+351910000000',
+          'isActive': true,
+          'createdAt': DateTime(2026, 3, 5),
+          'updatedAt': DateTime(2026, 3, 5),
+          'managerPermissions': {
+            'mt': true,
+            'tp': true,
+          },
+        },
+      );
+
+      expect(result.isValid, isTrue);
+      expect(result.hasWarnings, isFalse);
     });
   });
 

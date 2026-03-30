@@ -12,7 +12,7 @@ import 'package:local_transport/features/admin/presentation/providers/admin_tran
 
 void main() {
   group('AdminTransportTypeActionController', () {
-    test('rejects invalid transport type id before calling backend', () async {
+    test('rejects invalid base fare before calling backend', () async {
       final repository = _FakeAdminTransportTypeRepository();
       final controller = AdminTransportTypeActionController(
         CreateAdminTransportType(repository),
@@ -20,10 +20,9 @@ void main() {
       );
 
       final success = await controller.createType(
-        id: 'standard-plus',
         name: 'Standard Plus',
         description: 'Mais espaço',
-        initialBaseFareText: '12,50',
+        initialBaseFareText: 'abc',
       );
 
       expect(success, isFalse);
@@ -46,7 +45,6 @@ void main() {
       );
 
       final success = await controller.createType(
-        id: 'standard_plus',
         name: 'Standard Plus',
         description: 'Mais espaço',
         initialBaseFareText: '12,50',
@@ -58,7 +56,6 @@ void main() {
         AdminTransportTypeActionStatus.success,
       );
       expect(repository.createdDraft, isNotNull);
-      expect(repository.createdDraft!.id, 'standard_plus');
       expect(
         repository.createdDraft!.initialBaseFare.amountMinor,
         1250,
@@ -68,12 +65,34 @@ void main() {
         CurrencyCode.eur,
       );
     });
+
+    test('updates transport type with parsed base fare', () async {
+      final repository = _FakeAdminTransportTypeRepository();
+      final controller = AdminTransportTypeActionController(
+        CreateAdminTransportType(repository),
+        UpdateAdminTransportType(repository),
+      );
+
+      final success = await controller.updateType(
+        id: 'standard_plus',
+        name: 'Standard Plus',
+        description: 'Mais espaço',
+        baseFareText: '15,00',
+      );
+
+      expect(success, isTrue);
+      expect(repository.updatedDraft, isNotNull);
+      expect(repository.updatedDraft!.id, 'standard_plus');
+      expect(repository.updatedDraft!.baseFare.amountMinor, 1500);
+      expect(repository.updatedDraft!.baseFare.currency, CurrencyCode.eur);
+    });
   });
 }
 
 class _FakeAdminTransportTypeRepository
     implements AdminTransportTypeRepository {
   AdminTransportTypeDraft? createdDraft;
+  AdminTransportTypeUpdate? updatedDraft;
 
   @override
   Future<void> createTransportType(AdminTransportTypeDraft draft) async {
@@ -84,6 +103,7 @@ class _FakeAdminTransportTypeRepository
   Future<AdminTransportTypeUpdateResult> updateTransportType(
     AdminTransportTypeUpdate update,
   ) async {
+    updatedDraft = update;
     return const AdminTransportTypeUpdateResult(
       matchedVehicles: 0,
       updatedVehicles: 0,

@@ -4,6 +4,7 @@ import 'package:local_transport/l10n/app_localizations.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/services/currency_formatter.dart';
 import '../../domain/entities/admin_transport_type.dart';
 
 class AdminTransportTypeCard extends StatelessWidget {
@@ -19,6 +20,10 @@ class AdminTransportTypeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final formattedBaseFare = type.baseFare == null
+        ? null
+        : euroCurrencyFormatter.formatMoney(type.baseFare!, locale: locale);
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -38,6 +43,14 @@ class AdminTransportTypeCard extends StatelessWidget {
                     type.name,
                     style: AppTypography.title,
                   ),
+                  if (formattedBaseFare != null) ...[
+                    const SizedBox(height: AppSpacing.s8),
+                    Text(
+                      '${l10n.adminTransportTypesBaseFareLabel}: '
+                      '$formattedBaseFare',
+                      style: AppTypography.bodySmall,
+                    ),
+                  ],
                   if (type.description.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.s8),
                     Text(

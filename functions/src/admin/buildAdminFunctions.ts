@@ -190,7 +190,8 @@ export function buildAdminFunctions(params: {
       assertCallerIsAdmin(callerRole);
 
       const payload = request.data as Record<string, unknown> | null;
-      const id = typeof payload?.id === "string" ? payload.id.trim() : "";
+      const requestedId =
+        typeof payload?.id === "string" ? payload.id.trim() : "";
       const name = typeof payload?.name === "string" ? payload.name.trim() : "";
       const description =
         typeof payload?.description === "string"
@@ -201,7 +202,10 @@ export function buildAdminFunctions(params: {
         "initialBaseFare",
       );
 
-      if (!id || !/^[a-z0-9_]+$/.test(id) || id.length > 40) {
+      if (
+        requestedId &&
+        (!/^[a-z0-9_]+$/.test(requestedId) || requestedId.length > 40)
+      ) {
         throw new HttpsError(
           "invalid-argument",
           "Identificador do tipo de transporte inválido.",
@@ -226,9 +230,19 @@ export function buildAdminFunctions(params: {
         );
       }
 
-      const transportTypeRef = firestore.doc(`transport_types/${id}`);
+      let transportTypeId = "";
       const adminTariffRef = firestore.doc("tariffs/admin_default");
       await firestore.runTransaction(async (transaction) => {
+        transportTypeId =
+          requestedId ||
+          (await allocateTransportTypeId({
+            firestore,
+            transaction,
+            name,
+          }));
+        const transportTypeRef = firestore.doc(
+          `transport_types/${transportTypeId}`,
+        );
         const [transportTypeSnapshot, adminTariffSnapshot] = await Promise.all([
           transaction.get(transportTypeRef),
           transaction.get(adminTariffRef),
@@ -255,7 +269,7 @@ export function buildAdminFunctions(params: {
             : {};
         const nextBaseByTransportType = {
           ...existingBaseByTransportType,
-          [id]: initialBaseFare,
+          [transportTypeId]: initialBaseFare,
         };
         transaction.set(transportTypeRef, {
           name,
@@ -274,11 +288,11 @@ export function buildAdminFunctions(params: {
       });
 
       logger.info("Transport type created and seeded into tariff.", {
-        transportTypeId: id,
+        transportTypeId,
         requesterId,
         initialBaseFareMinor: initialBaseFare.amountMinor,
       });
-      return { ok: true, transportTypeId: id };
+      return { ok: true, transportTypeId };
     },
   );
 
@@ -301,6 +315,7 @@ export function buildAdminFunctions(params: {
         typeof payload?.description === "string"
           ? payload.description.trim()
           : "";
+      const baseFare = parseEuroMoneyPayload(payload?.baseFare, "baseFare");
 
       if (!id || name.length < 2 || name.length > 120) {
         throw new HttpsError(
@@ -316,20 +331,54 @@ export function buildAdminFunctions(params: {
       }
 
       const transportTypeRef = firestore.doc(`transport_types/${id}`);
-      const transportTypeSnapshot = await transportTypeRef.get();
-      if (!transportTypeSnapshot.exists) {
-        throw new HttpsError("not-found", "Tipo de transporte não encontrado.");
-      }
-
-      await transportTypeRef.update({
-        name,
-        description,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      const adminTariffRef = firestore.doc("tariffs/admin_default");
+      await firestore.runTransaction(async (transaction) => {
+        const [transportTypeSnapshot, adminTariffSnapshot] = await Promise.all([
+          transaction.get(transportTypeRef),
+          transaction.get(adminTariffRef),
+        ]);
+        if (!transportTypeSnapshot.exists) {
+          throw new HttpsError(
+            "not-found",
+            "Tipo de transporte não encontrado.",
+          );
+        }
+        if (!adminTariffSnapshot.exists) {
+          throw new HttpsError(
+            "failed-precondition",
+            "Tarifário administrativo em falta.",
+          );
+        }
+        const existingTariff = normalizePersistedTariffForAudit(
+          adminTariffSnapshot.data(),
+        );
+        const existingBaseByTransportType =
+          existingTariff != null && isRecord(existingTariff.baseByTransportType)
+            ? (existingTariff.baseByTransportType as Record<string, MoneyPayload>)
+            : {};
+        const nextBaseByTransportType = {
+          ...existingBaseByTransportType,
+          [id]: baseFare,
+        };
+        transaction.update(transportTypeRef, {
+          name,
+          description,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+        transaction.set(
+          adminTariffRef,
+          {
+            baseByTransportType: sortRecordByKey(nextBaseByTransportType),
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
       });
 
       logger.info("Transport type updated; starting vehicle backfill.", {
         transportTypeId: id,
         requesterId,
+        baseFareMinor: baseFare.amountMinor,
       });
 
       const backfillResult = await backfillVehicleTransportTypeName({
@@ -1581,6 +1630,47 @@ function buildTariffWritePayload(params: {
       : admin.firestore.FieldValue.serverTimestamp(),
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   };
+}
+
+async function allocateTransportTypeId(params: {
+  firestore: admin.firestore.Firestore;
+  transaction: admin.firestore.Transaction;
+  name: string;
+}): Promise<string> {
+  const { firestore, transaction, name } = params;
+  const baseId = slugifyTransportTypeId(name);
+  for (let suffix = 0; suffix < 1000; suffix += 1) {
+    const candidate =
+      suffix == 0 ? baseId : `${truncateTransportTypeId(baseId, suffix)}_${suffix}`;
+    const snapshot = await transaction.get(
+      firestore.doc(`transport_types/${candidate}`),
+    );
+    if (!snapshot.exists) {
+      return candidate;
+    }
+  }
+  throw new HttpsError(
+    "already-exists",
+    "Não foi possível gerar um identificador único para o tipo de transporte.",
+  );
+}
+
+function slugifyTransportTypeId(value: string): string {
+  const normalized = value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .replace(/_+/g, "_");
+  const fallback = normalized || "transport";
+  return truncateTransportTypeId(fallback, 0);
+}
+
+function truncateTransportTypeId(baseId: string, suffix: number): string {
+  const suffixLength = suffix == 0 ? 0 : `_${suffix}`.length;
+  const maxBaseLength = Math.max(1, 40 - suffixLength);
+  return baseId.slice(0, maxBaseLength).replace(/_+$/g, "") || "transport";
 }
 
 function sortRecordByKey<T>(value: Record<string, T>): Record<string, T> {

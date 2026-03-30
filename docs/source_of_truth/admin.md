@@ -49,9 +49,10 @@
 - Ajustes de saldo e consulta operacional.
 - Gestão de tipos de transporte:
   - criação e edição de `transport_types/{id}` no backoffice admin;
+  - o identificador técnico é gerado automaticamente a partir do nome e não é apresentado na UI administrativa;
   - `id` imutável em edição;
   - criação usa callable autenticado `createTransportType` com `initialBaseFare`, criando o catálogo e semeando `tariffs/admin_default.baseByTransportType[id]` de forma atómica;
-  - atualização de `name` e `description` via callable autenticado `updateTransportType`;
+  - atualização de `name`, `description` e `baseFare` via callable autenticado `updateTransportType`;
   - o catálogo já não transporta multiplicador;
   - o scope ativo é apenas `criar/editar`; não existe delete/retire neste change;
   - backfill automático de `vehicles.defaultTransportType.name` para viaturas que referenciam esse tipo;
@@ -146,6 +147,7 @@
   - a única componente temporal monetária configurável é `perWaitMinute`;
   - a edição das faixas de distância é sequencial: a faixa seguinte só desbloqueia quando a anterior estiver completa;
   - valores monetários na UI são editados em unidades major formatadas (ex.: `12,50`), com persistência em `amountMinor`;
+  - o formulário de tipos de transporte usa o mesmo padrão de input monetário do módulo de tarifário;
   - com multi-moeda de UI: edição pode ser feita em `CVE`/`EUR`/`USD`, com helper em tempo real `≈ €X.XX` e persistência sempre em EUR (`amountMinor`);
   - se a moeda de exibição mudar com o formulário aberto, os valores monetários já introduzidos são reconvertidos para a nova moeda de UI; nunca são reinterpretados na nova moeda;
   - admin configura `1..5` períodos de multiplicador `time_range` com regras:

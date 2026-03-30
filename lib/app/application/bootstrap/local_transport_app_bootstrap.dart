@@ -102,27 +102,65 @@ class LocalTransportAppBootstrap {
     AppConfig? appConfig,
     List<Override> overrides = const <Override>[],
   }) async {
+    final startupCompleter = Completer<void>();
+    ProviderContainer? container;
+
+    runZonedGuarded(
+      () {
+        unawaited(
+          _startApplication(
+            appConfig: appConfig,
+            overrides: overrides,
+            onContainerReady: (value) {
+              container = value;
+            },
+            startupCompleter: startupCompleter,
+          ),
+        );
+      },
+      (error, stackTrace) {
+        final resolvedContainer = container;
+        if (resolvedContainer == null) {
+          debugPrint(
+            'LocalTransportAppBootstrap: erro fatal antes da inicialização do container: $error',
+          );
+          debugPrintStack(stackTrace: stackTrace);
+        } else {
+          unawaited(
+            resolvedContainer
+                .read(crashReportingServiceProvider)
+                .recordError(
+                  error,
+                  stackTrace,
+                  reason: 'runZonedGuarded',
+                  fatal: true,
+                ),
+          );
+        }
+        if (!startupCompleter.isCompleted) {
+          startupCompleter.completeError(error, stackTrace);
+        }
+      },
+    );
+
+    await startupCompleter.future;
+  }
+
+  Future<void> _startApplication({
+    required AppConfig? appConfig,
+    required List<Override> overrides,
+    required void Function(ProviderContainer container) onContainerReady,
+    required Completer<void> startupCompleter,
+  }) async {
     final container = await initialize(
       appConfig: appConfig,
       overrides: overrides,
     );
-    runZonedGuarded(
-      () {
-        runApp(buildApp(container: container));
-      },
-      (error, stackTrace) {
-        unawaited(
-          container
-              .read(crashReportingServiceProvider)
-              .recordError(
-                error,
-                stackTrace,
-                reason: 'runZonedGuarded',
-                fatal: true,
-              ),
-        );
-      },
-    );
+    onContainerReady(container);
+    runApp(buildApp(container: container));
+    if (!startupCompleter.isCompleted) {
+      startupCompleter.complete();
+    }
   }
 
   Future<void> _initializeMessaging(ProviderContainer container) async {

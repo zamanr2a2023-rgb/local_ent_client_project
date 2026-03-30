@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -8,24 +9,23 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../core/domain/value_objects/money.dart';
-import '../../../../core/presentation/validators/app_input_formatters.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../core/presentation/validators/form_focus_helper.dart';
+import '../formatters/admin_tariff_money_codec.dart';
+import '../formatters/admin_tariff_money_input_formatter.dart';
 import '../../domain/entities/admin_transport_type.dart';
 
 enum AdminTransportTypeFormMode { create, edit }
 
 class AdminTransportTypeFormPayload {
-  final String id;
   final String name;
   final String description;
-  final String initialBaseFare;
+  final String baseFare;
 
   const AdminTransportTypeFormPayload({
-    required this.id,
     required this.name,
     required this.description,
-    required this.initialBaseFare,
+    required this.baseFare,
   });
 }
 
@@ -53,45 +53,61 @@ class AdminTransportTypeFormSheet extends StatefulWidget {
 class _AdminTransportTypeFormSheetState
     extends State<AdminTransportTypeFormSheet> {
   final _formKey = GlobalKey<FormState>();
-  final _idFieldKey = GlobalKey<FormFieldState<String>>();
   final _nameFieldKey = GlobalKey<FormFieldState<String>>();
+  final _baseFareFieldKey = GlobalKey<FormFieldState<String>>();
   final _descriptionFieldKey = GlobalKey<FormFieldState<String>>();
-  final _initialBaseFareFieldKey = GlobalKey<FormFieldState<String>>();
-  late final TextEditingController _idController;
+  final AdminTariffMoneyCodec _moneyCodec = const AdminTariffMoneyCodec();
   late final TextEditingController _nameController;
   late final TextEditingController _descriptionController;
-  late final TextEditingController _initialBaseFareController;
-  late final FocusNode _idFocusNode;
+  late final TextEditingController _baseFareController;
   late final FocusNode _nameFocusNode;
+  late final FocusNode _baseFareFocusNode;
   late final FocusNode _descriptionFocusNode;
-  late final FocusNode _initialBaseFareFocusNode;
 
   @override
   void initState() {
     super.initState();
     final transportType = widget.transportType;
-    _idController = TextEditingController(text: transportType?.id ?? '');
     _nameController = TextEditingController(text: transportType?.name ?? '');
     _descriptionController = TextEditingController(
       text: transportType?.description ?? '',
     );
-    _initialBaseFareController = TextEditingController(text: '');
-    _idFocusNode = FocusNode();
+    _baseFareController = TextEditingController(
+      text: _formatBaseFare(transportType?.baseFare),
+    );
     _nameFocusNode = FocusNode();
+    _baseFareFocusNode = FocusNode();
     _descriptionFocusNode = FocusNode();
-    _initialBaseFareFocusNode = FocusNode();
+  }
+
+  @override
+  void didUpdateWidget(covariant AdminTransportTypeFormSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final previousBaseFare = oldWidget.transportType?.baseFare;
+    final nextBaseFare = widget.transportType?.baseFare;
+    if (previousBaseFare == nextBaseFare ||
+        _baseFareController.text.trim().isNotEmpty) {
+      return;
+    }
+    final formattedBaseFare = _formatBaseFare(nextBaseFare);
+    if (formattedBaseFare.isEmpty) {
+      return;
+    }
+    _baseFareController.value = TextEditingValue(
+      text: formattedBaseFare,
+      selection: TextSelection.collapsed(offset: formattedBaseFare.length),
+      composing: TextRange.empty,
+    );
   }
 
   @override
   void dispose() {
-    _idController.dispose();
     _nameController.dispose();
     _descriptionController.dispose();
-    _initialBaseFareController.dispose();
-    _idFocusNode.dispose();
+    _baseFareController.dispose();
     _nameFocusNode.dispose();
+    _baseFareFocusNode.dispose();
     _descriptionFocusNode.dispose();
-    _initialBaseFareFocusNode.dispose();
     super.dispose();
   }
 
@@ -118,6 +134,7 @@ class _AdminTransportTypeFormSheetState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isCreate = widget.mode == AdminTransportTypeFormMode.create;
+    final locale = Intl.getCurrentLocale();
     final rawBottomInset = MediaQuery.of(context).viewInsets.bottom;
     final safeBottomInset = rawBottomInset.isFinite && rawBottomInset > 0
         ? rawBottomInset
@@ -159,29 +176,6 @@ class _AdminTransportTypeFormSheetState
                 ),
                 const SizedBox(height: AppSpacing.s16),
                 TextFormField(
-                  key: _idFieldKey,
-                  focusNode: _idFocusNode,
-                  controller: _idController,
-                  enabled: isCreate,
-                  decoration: _inputDecoration(
-                    l10n.adminTransportTypesIdLabel,
-                  ),
-                  textInputAction: TextInputAction.next,
-                  inputFormatters: [AppInputFormatters.slugId(maxLength: 40)],
-                  validator: AppValidators.compose([
-                    AppValidators.requiredTrimmed(
-                      message: l10n.adminTransportTypesMissingFieldsError,
-                    ),
-                    AppValidators.maxLength(
-                      max: 40,
-                      message: 'Introduza no máximo 40 caracteres.',
-                      trim: true,
-                    ),
-                  ]),
-                  onChanged: isCreate ? (_) => setState(() {}) : null,
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
                   key: _nameFieldKey,
                   focusNode: _nameFocusNode,
                   controller: _nameController,
@@ -206,6 +200,36 @@ class _AdminTransportTypeFormSheetState
                 ),
                 const SizedBox(height: AppSpacing.s12),
                 TextFormField(
+                  key: _baseFareFieldKey,
+                  focusNode: _baseFareFocusNode,
+                  controller: _baseFareController,
+                  decoration: _inputDecoration(
+                    isCreate
+                        ? l10n.adminTransportTypesMultiplierLabel
+                        : l10n.adminTransportTypesBaseFareLabel,
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  inputFormatters: [
+                    AdminTariffMoneyInputFormatter(
+                      codec: _moneyCodec,
+                      currency: CurrencyCode.eur,
+                      locale: locale,
+                    ),
+                  ],
+                  textInputAction: TextInputAction.next,
+                  validator: AppValidators.moneyAmount(
+                    currency: CurrencyCode.eur,
+                    requiredMessage: l10n.adminTransportTypesMissingFieldsError,
+                    invalidMessage: 'Introduza uma tarifa base válida.',
+                    outOfRangeMessage: 'Introduza uma tarifa base válida.',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                TextFormField(
                   key: _descriptionFieldKey,
                   focusNode: _descriptionFocusNode,
                   controller: _descriptionController,
@@ -220,33 +244,6 @@ class _AdminTransportTypeFormSheetState
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
-                if (isCreate) ...[
-                  const SizedBox(height: AppSpacing.s12),
-                  TextFormField(
-                    key: _initialBaseFareFieldKey,
-                    focusNode: _initialBaseFareFocusNode,
-                    controller: _initialBaseFareController,
-                    decoration: _inputDecoration(
-                      l10n.adminTransportTypesMultiplierLabel,
-                    ),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                    inputFormatters: [
-                      AppInputFormatters.decimalLocalized(maxDecimalDigits: 2),
-                    ],
-                    textInputAction: TextInputAction.done,
-                    validator: AppValidators.moneyAmount(
-                      currency: CurrencyCode.eur,
-                      requiredMessage:
-                          l10n.adminTransportTypesMissingFieldsError,
-                      invalidMessage: 'Introduza uma tarifa base válida.',
-                      outOfRangeMessage: 'Introduza uma tarifa base válida.',
-                    ),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                ],
                 if (widget.errorMessage != null) ...[
                   const SizedBox(height: AppSpacing.s8),
                   Text(
@@ -282,21 +279,18 @@ class _AdminTransportTypeFormSheetState
       context: context,
       formKey: _formKey,
       orderedTargets: <FormFieldFocusTarget>[
-        if (widget.mode == AdminTransportTypeFormMode.create)
-          FormFieldFocusTarget(fieldKey: _idFieldKey, focusNode: _idFocusNode),
         FormFieldFocusTarget(
           fieldKey: _nameFieldKey,
           focusNode: _nameFocusNode,
         ),
         FormFieldFocusTarget(
+          fieldKey: _baseFareFieldKey,
+          focusNode: _baseFareFocusNode,
+        ),
+        FormFieldFocusTarget(
           fieldKey: _descriptionFieldKey,
           focusNode: _descriptionFocusNode,
         ),
-        if (widget.mode == AdminTransportTypeFormMode.create)
-          FormFieldFocusTarget(
-            fieldKey: _initialBaseFareFieldKey,
-            focusNode: _initialBaseFareFocusNode,
-          ),
       ],
     );
     if (!isValid) {
@@ -304,10 +298,9 @@ class _AdminTransportTypeFormSheetState
     }
 
     final payload = AdminTransportTypeFormPayload(
-      id: _idController.text,
       name: _nameController.text,
       description: _descriptionController.text,
-      initialBaseFare: _initialBaseFareController.text,
+      baseFare: _baseFareController.text,
     );
     final success = await widget.onSubmit(payload);
     if (!mounted || !success) {
@@ -317,19 +310,26 @@ class _AdminTransportTypeFormSheetState
   }
 
   bool _canSubmit() {
-    final id = _idController.text.trim();
     final name = _nameController.text.trim();
     final description = _descriptionController.text;
-    if (id.isEmpty || name.length < 2 || description.length > 500) {
+    if (name.length < 2 || description.length > 500) {
       return false;
     }
-    if (widget.mode != AdminTransportTypeFormMode.create) {
-      return true;
-    }
     return AppValidators.parseMoneyToMinor(
-          raw: _initialBaseFareController.text.trim(),
+          raw: _baseFareController.text.trim(),
           currency: CurrencyCode.eur,
         ) !=
         null;
+  }
+
+  String _formatBaseFare(Money? value) {
+    if (value == null) {
+      return '';
+    }
+    return _moneyCodec.formatMinor(
+      amountMinor: value.amountMinor,
+      currency: value.currency,
+      locale: Intl.getCurrentLocale(),
+    );
   }
 }

@@ -26,6 +26,8 @@ class UserValidator implements FirestoreCollectionValidator {
     'me',
     'av',
     'ed',
+    'mt',
+    'tp',
     'updatedAt',
     'updatedBy',
   };
@@ -83,7 +85,7 @@ class UserValidator implements FirestoreCollectionValidator {
       builder.requireTimestamp(data, 'createdAt');
       builder.requireTimestamp(data, 'updatedAt');
     }
-    _validateRole(builder, data, isWrite: true);
+    _validateRole(builder, data, action: action, isWrite: true);
     builder.optionalString(data, 'name');
     builder.optionalString(data, 'phone');
     builder.optionalString(data, 'email');
@@ -117,11 +119,12 @@ class UserValidator implements FirestoreCollectionValidator {
   void _validateRole(
     FirestoreValidationBuilder builder,
     Map<String, dynamic> data, {
+    FirestoreWriteAction? action,
     required bool isWrite,
   }) {
     final role = data['role'];
     if (role == null) {
-      if (isWrite) {
+      if (isWrite && action == FirestoreWriteAction.create) {
         builder.critical('role em falta.');
       }
       return;

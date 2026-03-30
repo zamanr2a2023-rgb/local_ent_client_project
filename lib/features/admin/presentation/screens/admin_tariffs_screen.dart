@@ -185,11 +185,14 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                       style: AppTypography.body,
                     ),
                     if (state.status == AdminTariffStatus.error &&
-                        state.errorMessage == 'load_failed')
+                        _shouldShowLoadError(state.errorMessage))
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.s16),
                         child: Text(
-                          l10n.adminTariffsLoadError,
+                          _resolveLoadErrorMessage(
+                            l10n: l10n,
+                            errorMessage: state.errorMessage,
+                          ),
                           style: AppTypography.body.copyWith(
                             color: Theme.of(context).colorScheme.error,
                           ),
@@ -503,6 +506,21 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
         ],
       ],
     );
+  }
+
+  bool _shouldShowLoadError(String? errorMessage) {
+    return errorMessage == 'load_failed' ||
+        errorMessage == 'load_invalid_schema';
+  }
+
+  String _resolveLoadErrorMessage({
+    required AppLocalizations l10n,
+    required String? errorMessage,
+  }) {
+    if (errorMessage == 'load_invalid_schema') {
+      return l10n.adminTariffsInvalidSchemaError;
+    }
+    return l10n.adminTariffsLoadError;
   }
 
   Widget _decimalField({

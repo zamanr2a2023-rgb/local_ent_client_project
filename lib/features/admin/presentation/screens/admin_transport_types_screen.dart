@@ -11,8 +11,10 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/scrollable_page_body.dart';
 import '../../../../app/ui/components/separated_sliver_list.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/admin_transport_type.dart';
 import '../../domain/entities/admin_transport_type_update_result.dart';
+import '../../application/providers/admin_transport_type_base_fare_map_provider.dart';
 import '../providers/admin_transport_type_action_controller.dart';
 import '../providers/admin_transport_type_action_state.dart';
 import '../providers/admin_transport_type_list_provider.dart';
@@ -93,7 +95,6 @@ class _AdminTransportTypesScreenState
               AppPrimaryButton(
                 label: l10n.adminTransportTypesPrimaryAction,
                 onPressed: () => _openTransportTypeSheet(
-                  context,
                   mode: AdminTransportTypeFormMode.create,
                 ),
               ),
@@ -113,10 +114,16 @@ class _AdminTransportTypesScreenState
 
   List<Widget> _buildTypesSlivers(BuildContext context, AppLocalizations l10n) {
     final typesAsync = ref.watch(adminTransportTypeListProvider);
+    final baseFareMapAsync = ref.watch(adminTransportTypeBaseFareMapProvider);
 
     return typesAsync.when(
       data: (types) {
-        if (types.isEmpty) {
+        final baseFareMap =
+            baseFareMapAsync.valueOrNull ?? const <String, Money>{};
+        final hydratedTypes = types
+            .map((type) => type.copyWith(baseFare: baseFareMap[type.id]))
+            .toList(growable: false);
+        if (hydratedTypes.isEmpty) {
           return <Widget>[
             _buildStateSliver(
               _EmptyState(
@@ -134,11 +141,10 @@ class _AdminTransportTypesScreenState
               separatorBuilder: (_, _) =>
                   const SizedBox(height: AppSpacing.s12),
               itemBuilder: (context, index) {
-                final type = types[index];
+                final type = hydratedTypes[index];
                 return AdminTransportTypeCard(
                   type: type,
                   onEdit: () => _openTransportTypeSheet(
-                    context,
                     mode: AdminTransportTypeFormMode.edit,
                     transportType: type,
                   ),
@@ -195,18 +201,31 @@ class _AdminTransportTypesScreenState
     );
   }
 
-  void _openTransportTypeSheet(
-    BuildContext context, {
+  Future<void> _openTransportTypeSheet({
     required AdminTransportTypeFormMode mode,
     AdminTransportType? transportType,
-  }) {
+  }) async {
+    var resolvedTransportType = transportType;
+    if (mode == AdminTransportTypeFormMode.edit &&
+        resolvedTransportType != null &&
+        resolvedTransportType.baseFare == null) {
+      final baseFareMap = await ref.read(
+        adminTransportTypeBaseFareMapProvider.future,
+      );
+      if (!mounted) {
+        return;
+      }
+      resolvedTransportType = resolvedTransportType.copyWith(
+        baseFare: baseFareMap[resolvedTransportType.id],
+      );
+    }
     developer.log(
       mode == AdminTransportTypeFormMode.create
           ? 'A abrir criação de tipo de transporte.'
-          : 'A abrir edição de tipo de transporte ${transportType?.id}.',
+          : 'A abrir edição de tipo de transporte ${resolvedTransportType?.id}.',
       name: 'AdminTransportTypesScreen',
     );
-    showModalBottomSheet<void>(
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
@@ -219,7 +238,7 @@ class _AdminTransportTypesScreenState
             final state = ref.watch(adminTransportTypeActionControllerProvider);
             return AdminTransportTypeFormSheet(
               mode: mode,
-              transportType: transportType,
+              transportType: resolvedTransportType,
               isSubmitting: state.isLoading,
               errorMessage: _sheetErrorMessage(state, context),
               onSubmit: (payload) {
@@ -228,16 +247,16 @@ class _AdminTransportTypesScreenState
                 );
                 if (mode == AdminTransportTypeFormMode.create) {
                   return controller.createType(
-                    id: payload.id,
                     name: payload.name,
                     description: payload.description,
-                    initialBaseFareText: payload.initialBaseFare,
+                    initialBaseFareText: payload.baseFare,
                   );
                 }
                 return controller.updateType(
-                  id: payload.id,
+                  id: resolvedTransportType!.id,
                   name: payload.name,
                   description: payload.description,
+                  baseFareText: payload.baseFare,
                 );
               },
             );

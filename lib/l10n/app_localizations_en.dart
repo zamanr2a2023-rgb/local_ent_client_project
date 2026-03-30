@@ -1533,6 +1533,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTariffsLoadError => 'Não foi possível carregar o tarifário.';
 
   @override
+  String get adminTariffsInvalidSchemaError =>
+      'O tarifário guardado tem um formato antigo. Atualize o documento Firestore de tarifas para continuar.';
+
+  @override
   String get adminTariffsMissingFieldsError =>
       'Preencha todos os valores numéricos.';
 
@@ -3064,9 +3068,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTransportTypesEditTitle => 'Editar tipo de transporte';
 
   @override
-  String get adminTransportTypesIdLabel => 'Identificador';
-
-  @override
   String get adminTransportTypesNameLabel => 'Nome';
 
   @override
@@ -3074,6 +3075,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminTransportTypesMultiplierLabel => 'Tarifa base inicial';
+
+  @override
+  String get adminTransportTypesBaseFareLabel => 'Tarifa base';
 
   @override
   String get adminTransportTypesCreateAction => 'Criar tipo';

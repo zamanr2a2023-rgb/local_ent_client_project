@@ -38,13 +38,12 @@ class AdminTransportTypeRepositoryImpl implements AdminTransportTypeRepository {
   @override
   Future<void> createTransportType(AdminTransportTypeDraft draft) {
     developer.log(
-      'A criar tipo de transporte ${draft.id} via callable.',
+      'A criar tipo de transporte ${draft.name} via callable.',
       name: 'AdminTransportTypeRepositoryImpl',
     );
     return _functionsService.call<void>(
       name: 'createTransportType',
       parameters: <String, dynamic>{
-        'id': draft.id,
         'name': draft.name,
         'description': draft.description,
         'initialBaseFare': draft.initialBaseFare.toJson(),
@@ -67,6 +66,7 @@ class AdminTransportTypeRepositoryImpl implements AdminTransportTypeRepository {
           'id': update.id,
           'name': update.name,
           'description': update.description,
+          'baseFare': update.baseFare.toJson(),
         },
       );
       final payload = response ?? <String, dynamic>{};

@@ -2782,6 +2782,12 @@ abstract class AppLocalizations {
   /// **'Não foi possível carregar o tarifário.'**
   String get adminTariffsLoadError;
 
+  /// No description provided for @adminTariffsInvalidSchemaError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O tarifário guardado tem um formato antigo. Atualize o documento Firestore de tarifas para continuar.'**
+  String get adminTariffsInvalidSchemaError;
+
   /// No description provided for @adminTariffsMissingFieldsError.
   ///
   /// In pt_PT, this message translates to:
@@ -5542,12 +5548,6 @@ abstract class AppLocalizations {
   /// **'Editar tipo de transporte'**
   String get adminTransportTypesEditTitle;
 
-  /// No description provided for @adminTransportTypesIdLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Identificador'**
-  String get adminTransportTypesIdLabel;
-
   /// No description provided for @adminTransportTypesNameLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -5565,6 +5565,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Tarifa base inicial'**
   String get adminTransportTypesMultiplierLabel;
+
+  /// No description provided for @adminTransportTypesBaseFareLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa base'**
+  String get adminTransportTypesBaseFareLabel;
 
   /// No description provided for @adminTransportTypesCreateAction.
   ///

@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/data/firebase/validation/firestore_schema_validation_exception.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../pricing/domain/entities/tariff.dart';
 import '../../../pricing/domain/repositories/tariff_repository.dart';
@@ -21,6 +22,10 @@ final adminTariffControllerProvider =
     });
 
 class AdminTariffController extends StateNotifier<AdminTariffState> {
+  static const _loadFailed = 'load_failed';
+  static const _loadInvalidSchema = 'load_invalid_schema';
+  static const _missingAdmin = 'missing_admin';
+  static const _saveFailed = 'save_failed';
   AdminTariffController({
     required TariffRepository tariffRepository,
     required SaveTariffWithAudit saveTariff,
@@ -55,6 +60,25 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
         throw StateError('Tarifário $_adminTariffId ausente.');
       }
       state = state.copyWith(status: AdminTariffStatus.idle, tariff: tariff);
+    } on FirestoreSchemaValidationException catch (error, stackTrace) {
+      final isAdminTariffSchemaFailure =
+          error.path == 'tariffs/$_adminTariffId' &&
+          error.issues.any((issue) => issue.contains('baseByTransportType'));
+      developer.log(
+        'Schema inválido ao carregar tarifário $_adminTariffId. '
+        'Issues=${error.issues.join(' | ')}. '
+        'Remediação: executar `cd functions && npm run migrate:tariff:base-by-transport-type -- --apply` '
+        'após garantir que o projeto Firebase apontado contém o documento legado correto.',
+        name: 'AdminTariffController',
+        level: 1000,
+        stackTrace: stackTrace,
+      );
+      state = state.copyWith(
+        status: AdminTariffStatus.error,
+        errorMessage: isAdminTariffSchemaFailure
+            ? _loadInvalidSchema
+            : _loadFailed,
+      );
     } catch (error, stackTrace) {
       developer.log(
         'Erro ao carregar tarifário: $error',
@@ -63,7 +87,7 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
       );
       state = state.copyWith(
         status: AdminTariffStatus.error,
-        errorMessage: 'load_failed',
+        errorMessage: _loadFailed,
       );
     }
   }
@@ -80,7 +104,7 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
         );
         state = state.copyWith(
           status: AdminTariffStatus.error,
-          errorMessage: 'missing_admin',
+          errorMessage: _missingAdmin,
         );
         return;
       }
@@ -99,7 +123,7 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
       );
       state = state.copyWith(
         status: AdminTariffStatus.error,
-        errorMessage: 'save_failed',
+        errorMessage: _saveFailed,
       );
     }
   }
