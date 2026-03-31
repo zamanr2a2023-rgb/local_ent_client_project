@@ -167,12 +167,18 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
 
   @override
   Future<String> confirmBooking(TripPackageBookingRequest request) async {
+    final scheduledAtIso = request.scheduledAt.toUtc().toIso8601String();
+    developer.log(
+      'A confirmar booking do pacote ${request.packageId} para '
+      '$scheduledAtIso.',
+      name: 'TripPackageRepositoryImpl',
+    );
     final payload = await _functionsService.call<Map<String, dynamic>>(
       name: 'confirmTripPackageBooking',
       parameters: <String, dynamic>{
         'packageId': request.packageId,
         'pickup': _packageMapper.locationToJson(request.pickup),
-        'scheduledAt': request.scheduledAt,
+        'scheduledAt': scheduledAtIso,
         'transportType': _packageMapper.transportSnapshotToJson(
           request.transportType,
         ),
