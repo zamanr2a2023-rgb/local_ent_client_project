@@ -18,6 +18,8 @@
   - `client.package_booking_cancelled`
   - `client.package_booking_refunded_pre_execution_failure`
   - `client.package_operational_update`
+- Packages para motorista:
+  - `driver.package_booking_assigned`
 - Reserva one-off:
   - `client.reservation_failed`
 - Operações:
@@ -28,17 +30,20 @@
 ## Workflow canónico
 1. A app inicializa FCM e regista/atualiza tokens em `users/{uid}/fcmTokens/{token}`.
 2. O backend dispara notificações em eventos de negócio relevantes.
-3. Handlers de package usam os timestamps canónicos persistidos (`scheduledAt`, `clientCancellationClosesAt`, threshold de ativação) e guardas idempotentes para evitar duplicados.
+3. Handlers de package usam os timestamps canónicos persistidos (`scheduledAt`, `clientCancellationClosesAt`, início da janela de atribuição, retry de atribuição e threshold de ativação final) e guardas idempotentes para evitar duplicados.
 4. Tokens inválidos/stale são limpos por rotina agendada.
 5. Falhas de envio são registadas, mas não bloqueiam cobrança, refund, cancelamento ou conclusão.
 
 ## Packages comerciais
 - Compra confirmada:
   - enviada após checkout e persistência de booking + reservation.
+- Atribuição de motorista:
+  - enviada ao motorista quando a reserva do package passa a ter `assignedDriverId` e `vehicleId`;
+  - não deve duplicar em retries posteriores nem em reprocessamento idempotente.
 - Cancelamento pelo cliente:
   - enviada quando o cancelamento é aceite dentro da janela permitida.
 - Falha operacional pré-execução com refund:
-  - enviada quando a ativação falha antes da execução e o refund full é aplicado.
+  - enviada quando o package chega à hora sem motorista atribuído, ou quando a ativação falha antes da execução, e o refund full é aplicado.
 - Atualização operacional relevante:
   - enviada quando a ativação conclui a criação do `Trip` e a atribuição final fica disponível para o cliente.
 - Notificações de package são best-effort e nunca bloqueiam a transição canónica de negócio.

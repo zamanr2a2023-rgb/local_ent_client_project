@@ -15,6 +15,7 @@ import '../../application/providers/trip_package_domain_providers.dart';
 import '../../domain/entities/trip_package.dart';
 import '../../domain/entities/trip_package_booking_request.dart';
 import '../../domain/entities/trip_package_transport_snapshot.dart';
+import '../../domain/exceptions/trip_package_booking_exceptions.dart';
 import '../providers/trip_package_providers.dart';
 import '../widgets/trip_package_cover_image.dart';
 import '../widgets/trip_package_location_picker_sheet.dart';
@@ -337,8 +338,13 @@ class _ClientTripPackageDetailScreenState
       if (!mounted) {
         return;
       }
+      final message = switch (error) {
+        TripPackageBookingLateAvailabilityException(:final message) => message,
+        TripPackageBookingSubmissionException(:final message) => message,
+        _ => l10n.clientTripPackageConfirmError,
+      };
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.clientTripPackageConfirmError)),
+        SnackBar(content: Text(message)),
       );
     } finally {
       if (mounted) {

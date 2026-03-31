@@ -1,10 +1,14 @@
 import {
   TRIP_PACKAGE_ACTIVATION_LEAD_MINUTES,
+  TRIP_PACKAGE_ASSIGNMENT_RETRY_MINUTES,
+  TRIP_PACKAGE_ASSIGNMENT_WINDOW_LEAD_MINUTES,
   TRIP_PACKAGE_CANCELLATION_REASON_CODES,
   TRIP_PACKAGE_CLIENT_CANCELLATION_WINDOW_MINUTES,
   TRIP_PACKAGE_MIN_BOOKING_LEAD_MINUTES,
   TRIP_PACKAGE_OPERATION_TIMEZONE,
   buildTripPackageActivationAt,
+  buildNextTripPackageAssignmentAttemptAt,
+  buildTripPackageAssignmentWindowStartsAt,
   buildTripPackageBookingOperationId,
   buildTripPackageBookingRequestHash,
   buildTripPackageChargeLedgerId,
@@ -31,12 +35,20 @@ function testCanonicalConstants(): void {
     "Expected 15 minutes booking lead time.",
   );
   assert(
+    TRIP_PACKAGE_ASSIGNMENT_WINDOW_LEAD_MINUTES === 60,
+    "Expected 60 minutes assignment window lead.",
+  );
+  assert(
+    TRIP_PACKAGE_ASSIGNMENT_RETRY_MINUTES === 15,
+    "Expected 15 minutes assignment retry interval.",
+  );
+  assert(
     TRIP_PACKAGE_CLIENT_CANCELLATION_WINDOW_MINUTES === 60,
     "Expected 60 minutes cancellation window.",
   );
   assert(
     TRIP_PACKAGE_ACTIVATION_LEAD_MINUTES === 15,
-    "Expected 15 minutes activation lead.",
+    "Expected 15 minutes trip activation lead.",
   );
   assert(
     TRIP_PACKAGE_CANCELLATION_REASON_CODES.operationalPreExecutionFailed ===
@@ -49,9 +61,20 @@ function testThresholds(): void {
   const scheduledAt = new Date("2026-06-01T10:00:00.000Z");
 
   assert(
+    buildTripPackageAssignmentWindowStartsAt(scheduledAt).toISOString() ===
+      "2026-06-01T09:00:00.000Z",
+    "Expected assignment window start at scheduledAt - 60 minutes.",
+  );
+  assert(
     buildTripPackageActivationAt(scheduledAt).toISOString() ===
       "2026-06-01T09:45:00.000Z",
     "Expected activation at scheduledAt - 15 minutes.",
+  );
+  assert(
+    buildNextTripPackageAssignmentAttemptAt(
+      new Date("2026-06-01T09:00:00.000Z"),
+    ).toISOString() === "2026-06-01T09:15:00.000Z",
+    "Expected next assignment attempt after 15 minutes.",
   );
   assert(
     buildTripPackageClientCancellationClosesAt(scheduledAt).toISOString() ===

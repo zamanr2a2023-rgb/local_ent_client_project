@@ -13,18 +13,20 @@ import { CALLABLE_RUNTIME_OPTIONS, OPERATION_CURRENCY_CODE } from "../shared/con
 import { dispatchNotificationToTargets } from "../shared/notifications/fcmFanout";
 import { type TripsFunctions } from "../trips/buildTripsFunctions";
 import {
-  addDaysToLocalDayKey,
   buildLocalDayKey,
   getLocalDateParts,
-  resolveLocalDateTime,
 } from "./tripPackageTime";
 import {
   TRIP_PACKAGE_ACTIVATION_LEAD_MINUTES,
+  TRIP_PACKAGE_ASSIGNMENT_RETRY_MINUTES,
+  TRIP_PACKAGE_ASSIGNMENT_WINDOW_LEAD_MINUTES,
   TRIP_PACKAGE_BOOKING_STATUSES,
   TRIP_PACKAGE_CANCELLATION_REASON_CODES,
   TRIP_PACKAGE_OPERATION_TIMEZONE,
   TRIP_PACKAGE_REFUND_STATUSES,
   buildTripPackageActivationAt,
+  buildNextTripPackageAssignmentAttemptAt,
+  buildTripPackageAssignmentWindowStartsAt,
   buildTripPackageBookingOperationId,
   buildTripPackageBookingRequestHash,
   buildTripPackageChargeLedgerId,
@@ -46,9 +48,13 @@ const ACTIVE_RESERVATION_STATUSES = [
 const JOB_BATCH_LIMIT = 50;
 const DRIVER_STATUS_COLLECTION = "driverStatus";
 const PACKAGE_SOURCE = "package";
-const PACKAGE_CURRENT_TRIP_CONFLICT_WINDOW_MINUTES = 60;
 const AVERAGE_SPEED_KMH = 35;
 const MIN_OPERATION_WINDOW_MINUTES = 15;
+const TRIP_PACKAGE_ASSIGNMENT_STATUSES = {
+  pending: "pending",
+  assigned: "assigned",
+  failed: "failed",
+} as const;
 const ACTIVE_TRIP_STATUSES = new Set<string>([
   "REQUESTED",
   "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
@@ -114,6 +120,8 @@ type TripPackageBookingDocument = {
   packageId: string;
   reservationId: string;
   tripId?: string | null;
+  assignedDriverId?: string | null;
+  assignedVehicleId?: string | null;
   packageSnapshot: TripPackageSnapshotDocument;
   pickup: TripLocationPayload;
   destinationSnapshot: TripLocationPayload;
@@ -125,6 +133,11 @@ type TripPackageBookingDocument = {
   refundStatus: string;
   chargedAmount: MoneyPayload;
   refundedAmount: MoneyPayload;
+  assignmentStatus?: string;
+  assignmentWindowStartsAt?: admin.firestore.Timestamp | null;
+  nextAssignmentAttemptAt?: admin.firestore.Timestamp | null;
+  lastAssignmentAttemptAt?: admin.firestore.Timestamp | null;
+  assignmentAttemptsCount?: number;
   cancellation?: {
     reasonCode: string;
     reasonLabel?: string;
@@ -157,6 +170,8 @@ type ParsedTripPackageBooking = {
   packageId: string;
   reservationId: string;
   tripId: string | null;
+  assignedDriverId: string | null;
+  assignedVehicleId: string | null;
   packageSnapshot: TripPackageSnapshotDocument;
   pickup: TripLocationPayload;
   destinationSnapshot: TripLocationPayload;
@@ -168,6 +183,11 @@ type ParsedTripPackageBooking = {
   refundStatus: string;
   chargedAmount: MoneyPayload;
   refundedAmount: MoneyPayload;
+  assignmentStatus: string;
+  assignmentWindowStartsAt: Date | null;
+  nextAssignmentAttemptAt: Date | null;
+  lastAssignmentAttemptAt: Date | null;
+  assignmentAttemptsCount: number;
   cancellation: TripPackageBookingDocument["cancellation"];
 };
 
@@ -501,6 +521,25 @@ export function buildTripPackageFunctions(params: {
       }
 
       if (
+        reservation.assignedDriverId != null &&
+        (booking.assignedDriverId !== reservation.assignedDriverId ||
+            booking.assignedVehicleId !== reservation.vehicleId ||
+            booking.assignmentStatus !==
+                TRIP_PACKAGE_ASSIGNMENT_STATUSES.assigned)
+      ) {
+        await bookingRef.set(
+          {
+            assignedDriverId: reservation.assignedDriverId,
+            assignedVehicleId: reservation.vehicleId,
+            assignmentStatus: TRIP_PACKAGE_ASSIGNMENT_STATUSES.assigned,
+            nextAssignmentAttemptAt: null,
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
+      }
+
+      if (
         reservation.status === RESERVATION_STATUS_CANCELLED &&
         booking.status === TRIP_PACKAGE_BOOKING_STATUSES.confirmed &&
         reservation.tripId == null
@@ -567,10 +606,17 @@ export function buildTripPackageFunctions(params: {
   );
 
   async function activateDueTripPackageBookingsJob(): Promise<void> {
-    const activationCutoff = new Date(
-      Date.now() + TRIP_PACKAGE_ACTIVATION_LEAD_MINUTES * 60 * 1000,
+    const now = new Date();
+    const assignmentCutoff = new Date(
+      now.getTime() +
+        TRIP_PACKAGE_ASSIGNMENT_WINDOW_LEAD_MINUTES * 60 * 1000,
     );
-    logger.info("Scanning due trip package reservations for activation.", {
+    const activationCutoff = new Date(
+      now.getTime() + TRIP_PACKAGE_ACTIVATION_LEAD_MINUTES * 60 * 1000,
+    );
+    logger.info("Scanning due trip package reservations for assignment/activation.", {
+      now: now.toISOString(),
+      assignmentCutoff: assignmentCutoff.toISOString(),
       activationCutoff: activationCutoff.toISOString(),
     });
     const snapshot = await firestore
@@ -580,7 +626,7 @@ export function buildTripPackageFunctions(params: {
       .where(
         "scheduledAt",
         "<=",
-        admin.firestore.Timestamp.fromDate(activationCutoff),
+        admin.firestore.Timestamp.fromDate(assignmentCutoff),
       )
       .orderBy("scheduledAt")
       .limit(JOB_BATCH_LIMIT)
@@ -601,12 +647,14 @@ export function buildTripPackageFunctions(params: {
         continue;
       }
       try {
-        await activateTripPackageBooking({
+        await processTripPackageReservationJobItem({
           firestore,
           messaging,
           tripsFunctions,
           bookingId,
-          trigger: "schedule",
+          reservationId: reservationDoc.id,
+          now,
+          activationCutoff,
         });
       } catch (error) {
         logger.error("Trip package activation job item failed.", {
@@ -659,24 +707,6 @@ async function confirmTripPackageBookingCore(params: {
     allowedTransportTypes: packageDocument.allowedTransportTypes,
   });
 
-  const viability = await validateMinimumOperationalViability({
-    firestore,
-    scheduledAt: payload.scheduledAt,
-    pickup: payload.pickup,
-    destination: packageDocument.destination,
-    transportType: selectedTransportType,
-  });
-  if (!viability.available) {
-    throw new HttpsError(
-      "failed-precondition",
-      viability.reasonLabel ??
-        "Sem viabilidade operacional mínima para o horário escolhido.",
-      {
-        reasonCode: viability.reasonCode,
-      },
-    );
-  }
-
   const bookingRef = firestore.collection("tripPackageBookings").doc();
   const reservationRef = firestore.collection("reservations").doc();
   const bookingId = bookingRef.id;
@@ -691,6 +721,40 @@ async function confirmTripPackageBookingCore(params: {
   });
   const clientCancellationClosesAt =
     buildTripPackageClientCancellationClosesAt(payload.scheduledAt);
+  const assignmentWindowStartsAt = buildTripPackageAssignmentWindowStartsAt(
+    payload.scheduledAt,
+  );
+  const shouldAttemptImmediateAssignment =
+    assignmentWindowStartsAt.getTime() <= now.getTime();
+  let immediateAssignment: { driverId: string; vehicleId: string } | null = null;
+  if (shouldAttemptImmediateAssignment) {
+    logger.error("CRITICAL: package purchase entered immediate assignment path.", {
+      packageId: payload.packageId,
+      scheduledAt: payload.scheduledAt.toISOString(),
+      reservationId,
+      assignmentWindowStartsAt: assignmentWindowStartsAt.toISOString(),
+    });
+    immediateAssignment = await selectActivationAssignment({
+      firestore,
+      reservationId,
+      scheduledAt: payload.scheduledAt,
+      pickup: payload.pickup,
+      destination: packageDocument.destination,
+      transportType: selectedTransportType,
+      preferredDriverId: null,
+      preferredVehicleId: null,
+    });
+    if (immediateAssignment == null) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Não existem motoristas disponíveis para confirmar este package " +
+          "com menos de 1 hora de antecedência.",
+        {
+          reasonCode: "no_immediate_package_assignment_available",
+        },
+      );
+    }
+  }
   const zeroAmount = buildMoneyPayload(0);
 
   await firestore.runTransaction(async (transaction) => {
@@ -723,6 +787,8 @@ async function confirmTripPackageBookingCore(params: {
       clientId,
       packageId: payload.packageId,
       reservationId,
+      assignedDriverId: immediateAssignment?.driverId ?? null,
+      assignedVehicleId: immediateAssignment?.vehicleId ?? null,
       packageSnapshot: buildPackageSnapshot({
         packageId: payload.packageId,
         packageDocument: freshPackage,
@@ -737,6 +803,15 @@ async function confirmTripPackageBookingCore(params: {
       refundStatus: TRIP_PACKAGE_REFUND_STATUSES.none,
       chargedAmount: freshPackage.price,
       refundedAmount: zeroAmount,
+      assignmentStatus:
+        immediateAssignment == null ?
+          TRIP_PACKAGE_ASSIGNMENT_STATUSES.pending :
+          TRIP_PACKAGE_ASSIGNMENT_STATUSES.assigned,
+      assignmentWindowStartsAt,
+      nextAssignmentAttemptAt:
+        immediateAssignment == null ? assignmentWindowStartsAt : null,
+      lastAssignmentAttemptAt: immediateAssignment == null ? null : now,
+      assignmentAttemptsCount: immediateAssignment == null ? 0 : 1,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     } satisfies Record<string, unknown>);
@@ -756,6 +831,8 @@ async function confirmTripPackageBookingCore(params: {
       pickup: payload.pickup,
       destination: freshPackage.destination,
       transportType: freshSelectedTransportType,
+      assignedDriverId: immediateAssignment?.driverId ?? null,
+      vehicleId: immediateAssignment?.vehicleId ?? null,
       packageId: payload.packageId,
       packageBookingId: bookingId,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -801,7 +878,20 @@ async function confirmTripPackageBookingCore(params: {
     context: "trip_package_booking_confirmed",
   });
 
+  if (immediateAssignment != null) {
+    await sendDriverNotificationBestEffort({
+      firestore,
+      messaging,
+      driverId: immediateAssignment.driverId,
+      bookingId,
+      scheduledAt: payload.scheduledAt,
+      pickupAddress: payload.pickup.address,
+      destinationAddress: packageSnapshotDocument.destination.address,
+    });
+  }
+
   if (
+    immediateAssignment != null &&
     buildTripPackageActivationAt(payload.scheduledAt).getTime() <= now.getTime()
   ) {
     try {
@@ -827,8 +917,108 @@ async function confirmTripPackageBookingCore(params: {
     reservationId,
     scheduledAt: payload.scheduledAt.toISOString(),
     transportTypeId: selectedTransportType.id,
+    assignmentStatus:
+      immediateAssignment == null ?
+        TRIP_PACKAGE_ASSIGNMENT_STATUSES.pending :
+        TRIP_PACKAGE_ASSIGNMENT_STATUSES.assigned,
   });
   return bookingId;
+}
+
+async function processTripPackageReservationJobItem(params: {
+  firestore: admin.firestore.Firestore;
+  messaging: admin.messaging.Messaging;
+  tripsFunctions: TripsFunctions;
+  bookingId: string;
+  reservationId: string;
+  now: Date;
+  activationCutoff: Date;
+}): Promise<void> {
+  const {
+    firestore,
+    messaging,
+    tripsFunctions,
+    bookingId,
+    reservationId,
+    now,
+    activationCutoff,
+  } = params;
+  const bookingSnapshot = await firestore.doc(`tripPackageBookings/${bookingId}`).get();
+  if (!bookingSnapshot.exists) {
+    logger.warn("Trip package job skipped: booking missing.", {
+      bookingId,
+      reservationId,
+    });
+    return;
+  }
+  const booking = parseBookingDocument(bookingId, bookingSnapshot.data());
+  if (booking.status !== TRIP_PACKAGE_BOOKING_STATUSES.confirmed) {
+    return;
+  }
+  if (booking.tripId) {
+    return;
+  }
+
+  if (booking.assignedDriverId) {
+    if (booking.scheduledAt.getTime() <= activationCutoff.getTime()) {
+      await activateTripPackageBooking({
+        firestore,
+        messaging,
+        tripsFunctions,
+        bookingId,
+        trigger: "schedule",
+      });
+    }
+    return;
+  }
+
+  if (booking.scheduledAt.getTime() <= now.getTime()) {
+    logger.error("CRITICAL: package booking reached scheduledAt without driver assignment.", {
+      bookingId,
+      reservationId,
+      scheduledAt: booking.scheduledAt.toISOString(),
+    });
+    await cancelTripPackageBookingPreExecution({
+      firestore,
+      messaging,
+      bookingId,
+      cancellationReasonCode:
+        TRIP_PACKAGE_CANCELLATION_REASON_CODES.operationalPreExecutionFailed,
+      cancellationReasonLabel:
+        "Falha operacional antes da execução: não foi possível atribuir " +
+        "um motorista até à hora marcada.",
+      cancelledBy: "system",
+      enforceClientCancellationWindow: false,
+    });
+    return;
+  }
+
+  if (
+    booking.assignmentWindowStartsAt == null ||
+    booking.assignmentWindowStartsAt.getTime() > now.getTime()
+  ) {
+    return;
+  }
+  if (
+    booking.nextAssignmentAttemptAt != null &&
+    booking.nextAssignmentAttemptAt.getTime() > now.getTime()
+  ) {
+    return;
+  }
+
+  logger.error("CRITICAL: package booking entering assignment retry.", {
+    bookingId,
+    reservationId,
+    scheduledAt: booking.scheduledAt.toISOString(),
+    retryNumber: booking.assignmentAttemptsCount + 1,
+    retryIntervalMinutes: TRIP_PACKAGE_ASSIGNMENT_RETRY_MINUTES,
+  });
+  await attemptTripPackageAssignment({
+    firestore,
+    messaging,
+    booking,
+    now,
+  });
 }
 
 async function activateTripPackageBooking(params: {
@@ -1006,6 +1196,89 @@ async function activateTripPackageBooking(params: {
   });
 }
 
+async function attemptTripPackageAssignment(params: {
+  firestore: admin.firestore.Firestore;
+  messaging: admin.messaging.Messaging;
+  booking: ParsedTripPackageBooking;
+  now: Date;
+}): Promise<void> {
+  const { firestore, messaging, booking, now } = params;
+  const assignment = await selectActivationAssignment({
+    firestore,
+    reservationId: booking.reservationId,
+    scheduledAt: booking.scheduledAt,
+    pickup: booking.pickup,
+    destination: booking.destinationSnapshot,
+    transportType: booking.transportType,
+    preferredDriverId: null,
+    preferredVehicleId: null,
+  });
+
+  const bookingRef = firestore.doc(`tripPackageBookings/${booking.id}`);
+  const reservationRef = firestore.doc(`reservations/${booking.reservationId}`);
+  const nextAttemptsCount = booking.assignmentAttemptsCount + 1;
+  if (assignment == null) {
+    const nextAttemptAt = buildNextTripPackageAssignmentAttemptAt(now);
+    await bookingRef.set(
+      {
+        assignmentStatus: TRIP_PACKAGE_ASSIGNMENT_STATUSES.pending,
+        lastAssignmentAttemptAt: now,
+        nextAssignmentAttemptAt: nextAttemptAt,
+        assignmentAttemptsCount: nextAttemptsCount,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+    logger.error("CRITICAL: package assignment retry did not find a candidate.", {
+      bookingId: booking.id,
+      reservationId: booking.reservationId,
+      nextAssignmentAttemptAt: nextAttemptAt.toISOString(),
+      assignmentAttemptsCount: nextAttemptsCount,
+    });
+    return;
+  }
+
+  await Promise.all([
+    reservationRef.set(
+      {
+        assignedDriverId: assignment.driverId,
+        vehicleId: assignment.vehicleId,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    ),
+    bookingRef.set(
+      {
+        assignedDriverId: assignment.driverId,
+        assignedVehicleId: assignment.vehicleId,
+        assignmentStatus: TRIP_PACKAGE_ASSIGNMENT_STATUSES.assigned,
+        lastAssignmentAttemptAt: now,
+        nextAssignmentAttemptAt: null,
+        assignmentAttemptsCount: nextAttemptsCount,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    ),
+  ]);
+
+  logger.error("CRITICAL: package assignment completed.", {
+    bookingId: booking.id,
+    reservationId: booking.reservationId,
+    assignedDriverId: assignment.driverId,
+    vehicleId: assignment.vehicleId,
+    assignmentAttemptsCount: nextAttemptsCount,
+  });
+  await sendDriverNotificationBestEffort({
+    firestore,
+    messaging,
+    driverId: assignment.driverId,
+    bookingId: booking.id,
+    scheduledAt: booking.scheduledAt,
+    pickupAddress: booking.pickup.address,
+    destinationAddress: booking.destinationSnapshot.address,
+  });
+}
+
 async function cancelTripPackageBookingPreExecution(params: {
   firestore: admin.firestore.Firestore;
   messaging: admin.messaging.Messaging;
@@ -1122,6 +1395,13 @@ async function cancelTripPackageBookingPreExecution(params: {
         status: TRIP_PACKAGE_BOOKING_STATUSES.cancelled,
         refundStatus: TRIP_PACKAGE_REFUND_STATUSES.full,
         refundedAmount: booking.chargedAmount,
+        assignmentStatus:
+          cancellationReasonCode ===
+              TRIP_PACKAGE_CANCELLATION_REASON_CODES
+                .operationalPreExecutionFailed ?
+            TRIP_PACKAGE_ASSIGNMENT_STATUSES.failed :
+            booking.assignmentStatus,
+        nextAssignmentAttemptAt: null,
         cancellation: {
           reasonCode: cancellationReasonCode,
           reasonLabel: cancellationReasonLabel,
@@ -1203,146 +1483,6 @@ async function cancelTripPackageBookingPreExecution(params: {
     },
     context: "trip_package_booking_cancelled",
   });
-}
-
-async function validateMinimumOperationalViability(params: {
-  firestore: admin.firestore.Firestore;
-  scheduledAt: Date;
-  pickup: TripLocationPayload;
-  destination: TripLocationPayload;
-  transportType: TransportSnapshotPayload;
-}): Promise<{
-  available: boolean;
-  reasonCode?: string;
-  reasonLabel?: string;
-}> {
-  const {
-    firestore,
-    scheduledAt,
-    pickup,
-    destination,
-    transportType,
-  } = params;
-  const window = buildReservationWindow({ start: scheduledAt, pickup, destination });
-  const candidates = await countViablePlanningCandidates({
-    firestore,
-    scheduledAt,
-    window,
-    transportType,
-  });
-  const scheduledPackages = await countOverlappingScheduledPackageReservations({
-    firestore,
-    scheduledAt,
-    window,
-    transportType,
-  });
-  logger.info("Trip package minimum viability evaluated.", {
-    scheduledAt: scheduledAt.toISOString(),
-    transportTypeId: transportType.id,
-    viableCandidates: candidates,
-    overlappingScheduledPackages: scheduledPackages,
-  });
-  if (candidates <= scheduledPackages) {
-    return {
-      available: false,
-      reasonCode: "minimum_operational_viability_unavailable",
-      reasonLabel:
-        "Não existe viabilidade operacional mínima para o horário e transporte escolhidos.",
-    };
-  }
-  return { available: true };
-}
-
-async function countViablePlanningCandidates(params: {
-  firestore: admin.firestore.Firestore;
-  scheduledAt: Date;
-  window: ReservationWindow;
-  transportType: TransportSnapshotPayload;
-}): Promise<number> {
-  const { firestore, scheduledAt, window, transportType } = params;
-  const snapshot = await firestore
-    .collection(DRIVER_STATUS_COLLECTION)
-    .where("isActive", "==", true)
-    .where("availabilityEnabled", "==", true)
-    .get();
-  if (snapshot.empty) {
-    return 0;
-  }
-  const vehicleCache = new Map<string, VehicleSnapshot | null>();
-  let viableCandidates = 0;
-  for (const doc of snapshot.docs) {
-    const candidate = parseDriverCandidate(doc.id, doc.data());
-    if (!candidate) {
-      continue;
-    }
-    const compatibleVehicle = await resolveCompatibleVehicle({
-      firestore,
-      vehicleId: candidate.vehicleId,
-      expectedTransportTypeId: transportType.id,
-      cache: vehicleCache,
-    });
-    if (!compatibleVehicle) {
-      continue;
-    }
-    if (
-      shouldTreatCurrentTripAsConflict({
-        scheduledAt,
-        candidate,
-      })
-    ) {
-      continue;
-    }
-    if (
-      await hasAssignedOperationalConflict({
-        firestore,
-        candidate,
-        window,
-      })
-    ) {
-      continue;
-    }
-    viableCandidates += 1;
-  }
-  return viableCandidates;
-}
-
-async function countOverlappingScheduledPackageReservations(params: {
-  firestore: admin.firestore.Firestore;
-  scheduledAt: Date;
-  window: ReservationWindow;
-  transportType: TransportSnapshotPayload;
-}): Promise<number> {
-  const { firestore, scheduledAt, window, transportType } = params;
-  const { dayStart, dayEnd } = buildLocalDayBounds(scheduledAt);
-  const snapshot = await firestore
-    .collection("reservations")
-    .where("source", "==", PACKAGE_SOURCE)
-    .where("status", "==", RESERVATION_STATUS_SCHEDULED)
-    .where("scheduledAt", ">=", admin.firestore.Timestamp.fromDate(dayStart))
-    .where("scheduledAt", "<", admin.firestore.Timestamp.fromDate(dayEnd))
-    .get();
-  if (snapshot.empty) {
-    return 0;
-  }
-  let overlappingReservations = 0;
-  for (const doc of snapshot.docs) {
-    const reservation = parseReservationDocument(doc.id, doc.data());
-    if (
-      reservation.tripId != null ||
-      reservation.transportType.id !== transportType.id
-    ) {
-      continue;
-    }
-    const reservationWindow = buildReservationWindow({
-      start: reservation.scheduledAt,
-      pickup: reservation.pickup,
-      destination: reservation.destination,
-    });
-    if (windowsOverlap(window, reservationWindow)) {
-      overlappingReservations += 1;
-    }
-  }
-  return overlappingReservations;
 }
 
 async function selectActivationAssignment(params: {
@@ -1507,21 +1647,6 @@ async function hasAssignedOperationalConflict(params: {
     }
   }
   return false;
-}
-
-function shouldTreatCurrentTripAsConflict(params: {
-  scheduledAt: Date;
-  candidate: DriverCandidate;
-}): boolean {
-  const { scheduledAt, candidate } = params;
-  if (!candidate.currentTripId && !candidate.isBusy) {
-    return false;
-  }
-  const now = new Date();
-  return (
-    scheduledAt.getTime() <=
-    now.getTime() + PACKAGE_CURRENT_TRIP_CONFLICT_WINDOW_MINUTES * 60 * 1000
-  );
 }
 
 async function hasCurrentTripConflict(params: {
@@ -1702,6 +1827,68 @@ async function sendClientNotificationBestEffort(params: {
   }
 }
 
+async function sendDriverNotificationBestEffort(params: {
+  firestore: admin.firestore.Firestore;
+  messaging: admin.messaging.Messaging;
+  driverId: string;
+  bookingId: string;
+  scheduledAt: Date;
+  pickupAddress: string;
+  destinationAddress: string;
+}): Promise<void> {
+  const {
+    firestore,
+    messaging,
+    driverId,
+    bookingId,
+    scheduledAt,
+    pickupAddress,
+    destinationAddress,
+  } = params;
+  try {
+    const tokens = await fetchUserNotificationTokens({
+      firestore,
+      userId: driverId,
+    });
+    if (tokens.length === 0) {
+      logger.info("Trip package driver notification skipped: no driver tokens.", {
+        driverId,
+        bookingId,
+      });
+      return;
+    }
+    await dispatchNotificationToTargets({
+      firestore,
+      messaging,
+      targets: [
+        {
+          userId: driverId,
+          tokens,
+        },
+      ],
+      message: {
+        notification: {
+          title: "Nova reserva de package atribuída",
+          body:
+            `Recolha em ${pickupAddress} com destino ${destinationAddress} ` +
+            `às ${scheduledAt.toISOString()}.`,
+        },
+        data: {
+          bookingId,
+          type: "driver.package_booking_assigned",
+        },
+      },
+      context: "trip_package_driver_assignment",
+    });
+  } catch (error) {
+    logger.error("Trip package driver notification failed but was ignored.", {
+      driverId,
+      bookingId,
+      error,
+    });
+  }
+}
+
 async function fetchUserNotificationTokens(params: {
   firestore: admin.firestore.Firestore;
   userId: string;
@@ -1875,6 +2062,8 @@ function parseBookingDocument(
     packageId: requireNonEmptyString(data.packageId, "packageId"),
     reservationId: requireNonEmptyString(data.reservationId, "reservationId"),
     tripId: optionalNonEmptyString(data.tripId),
+    assignedDriverId: optionalNonEmptyString(data.assignedDriverId),
+    assignedVehicleId: optionalNonEmptyString(data.assignedVehicleId),
     packageSnapshot: parsePackageSnapshotDocument(data.packageSnapshot),
     pickup: parseLocationPayload(data.pickup, "pickup"),
     destinationSnapshot: parseLocationPayload(
@@ -1892,6 +2081,13 @@ function parseBookingDocument(
     refundStatus: requireNonEmptyString(data.refundStatus, "refundStatus"),
     chargedAmount: parseMoneyPayload(data.chargedAmount, "chargedAmount"),
     refundedAmount: parseMoneyPayload(data.refundedAmount, "refundedAmount"),
+    assignmentStatus:
+      optionalNonEmptyString(data.assignmentStatus) ??
+      TRIP_PACKAGE_ASSIGNMENT_STATUSES.pending,
+    assignmentWindowStartsAt: parseOptionalDateLike(data.assignmentWindowStartsAt),
+    nextAssignmentAttemptAt: parseOptionalDateLike(data.nextAssignmentAttemptAt),
+    lastAssignmentAttemptAt: parseOptionalDateLike(data.lastAssignmentAttemptAt),
+    assignmentAttemptsCount: parseOptionalIntegerLike(data.assignmentAttemptsCount) ?? 0,
     cancellation: parseCancellationPayload(data.cancellation),
   };
 }
@@ -2077,6 +2273,17 @@ function parseDateLike(value: unknown, fieldName: string): Date {
   throw new HttpsError("invalid-argument", `${fieldName} inválido.`);
 }
 
+function parseOptionalDateLike(value: unknown): Date | null {
+  if (value == null) {
+    return null;
+  }
+  try {
+    return parseDateLike(value, "optionalDate");
+  } catch (_) {
+    return null;
+  }
+}
+
 function parseOptionalTimestamp(
   value: unknown,
 ): admin.firestore.Timestamp | null {
@@ -2084,6 +2291,17 @@ function parseOptionalTimestamp(
     return value;
   }
   return null;
+}
+
+function parseOptionalIntegerLike(value: unknown): number | null {
+  if (value == null) {
+    return null;
+  }
+  try {
+    return parseIntegerLike(value, "optionalInteger");
+  } catch (_) {
+    return null;
+  }
 }
 
 function parseCancellationPayload(
@@ -2156,26 +2374,6 @@ function assertBalanceLimit(params: {
 function buildScheduledMinutesLocal(value: Date): number {
   const parts = getLocalDateParts(value, TRIP_PACKAGE_OPERATION_TIMEZONE);
   return parts.hour * 60 + parts.minute;
-}
-
-function buildLocalDayBounds(value: Date): {
-  dayStart: Date;
-  dayEnd: Date;
-} {
-  const dayKey = buildLocalDayKey(value, TRIP_PACKAGE_OPERATION_TIMEZONE);
-  const nextDayKey = addDaysToLocalDayKey(dayKey, 1);
-  return {
-    dayStart: resolveLocalDateTime({
-      localDayKey: dayKey,
-      minutesLocal: 0,
-      timeZone: TRIP_PACKAGE_OPERATION_TIMEZONE,
-    }),
-    dayEnd: resolveLocalDateTime({
-      localDayKey: nextDayKey,
-      minutesLocal: 0,
-      timeZone: TRIP_PACKAGE_OPERATION_TIMEZONE,
-    }),
-  };
 }
 
 type ReservationWindow = {

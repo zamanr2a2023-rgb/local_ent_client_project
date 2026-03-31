@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 
 import '../../../../core/data/firebase/firebase_storage_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
@@ -12,6 +13,7 @@ import '../../domain/entities/trip_package_booking.dart';
 import '../../domain/entities/trip_package_booking_request.dart';
 import '../../domain/entities/trip_package_delete_result.dart';
 import '../../domain/entities/trip_package_draft.dart';
+import '../../domain/exceptions/trip_package_booking_exceptions.dart';
 import '../../domain/repositories/trip_package_repository.dart';
 import '../mappers/trip_package_booking_firestore_mapper.dart';
 import '../mappers/trip_package_firestore_mapper.dart';
@@ -173,23 +175,41 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
       '$scheduledAtIso.',
       name: 'TripPackageRepositoryImpl',
     );
-    final payload = await _functionsService.call<Map<String, dynamic>>(
-      name: 'confirmTripPackageBooking',
-      parameters: <String, dynamic>{
-        'packageId': request.packageId,
-        'pickup': _packageMapper.locationToJson(request.pickup),
-        'scheduledAt': scheduledAtIso,
-        'transportType': _packageMapper.transportSnapshotToJson(
-          request.transportType,
-        ),
-        'idempotencyKey': request.idempotencyKey,
-      },
-    );
+    final payload = await _callConfirmBooking(request, scheduledAtIso);
     final bookingId = (payload?['bookingId'] as String? ?? '').trim();
     if (bookingId.isEmpty) {
       throw StateError('Callable confirmTripPackageBooking sem bookingId.');
     }
     return bookingId;
+  }
+
+  Future<Map<String, dynamic>?> _callConfirmBooking(
+    TripPackageBookingRequest request,
+    String scheduledAtIso,
+  ) async {
+    try {
+      return await _functionsService.call<Map<String, dynamic>>(
+        name: 'confirmTripPackageBooking',
+        parameters: <String, dynamic>{
+          'packageId': request.packageId,
+          'pickup': _packageMapper.locationToJson(request.pickup),
+          'scheduledAt': scheduledAtIso,
+          'transportType': _packageMapper.transportSnapshotToJson(
+            request.transportType,
+          ),
+          'idempotencyKey': request.idempotencyKey,
+        },
+      );
+    } on FirebaseFunctionsException catch (error, stackTrace) {
+      final mapped = _mapConfirmBookingException(error);
+      developer.log(
+        'Erro tipado ao confirmar booking do pacote: $mapped',
+        name: 'TripPackageRepositoryImpl',
+        stackTrace: stackTrace,
+        level: 1000,
+      );
+      throw mapped;
+    }
   }
 
   @override
@@ -212,5 +232,18 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
       return parsed;
     }
     return 0;
+  }
+
+  Exception _mapConfirmBookingException(FirebaseFunctionsException error) {
+    final message = error.message?.trim();
+    if (error.code == 'failed-precondition' &&
+        message != null &&
+        message.contains('menos de 1 hora de antecedência')) {
+      return TripPackageBookingLateAvailabilityException(message: message);
+    }
+    return TripPackageBookingSubmissionException(
+      code: error.code,
+      message: message ?? 'Não foi possível confirmar o pacote.',
+    );
   }
 }

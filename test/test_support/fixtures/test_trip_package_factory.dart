@@ -34,11 +34,19 @@ TripPackageBooking buildTestTripPackageBooking({
   String packageId = 'package-1',
   String reservationId = 'reservation-1',
   String? tripId,
+  String? assignedDriverId,
+  String? assignedVehicleId,
   TripPackageBookingStatus status = TripPackageBookingStatus.confirmed,
   TripPackageRefundStatus refundStatus = TripPackageRefundStatus.none,
+  TripPackageBookingAssignmentStatus assignmentStatus =
+      TripPackageBookingAssignmentStatus.pending,
   TripPackageCancellation? cancellation,
   DateTime? scheduledAt,
   DateTime? clientCancellationClosesAt,
+  DateTime? assignmentWindowStartsAt,
+  DateTime? nextAssignmentAttemptAt,
+  DateTime? lastAssignmentAttemptAt,
+  int assignmentAttemptsCount = 0,
 }) {
   final bookingScheduledAt = scheduledAt ?? DateTime.utc(2026, 4, 4, 9, 0);
   return TripPackageBooking(
@@ -47,6 +55,9 @@ TripPackageBooking buildTestTripPackageBooking({
     packageId: packageId,
     reservationId: reservationId,
     tripId: tripId,
+    assignedDriverId: assignedDriverId,
+    assignedVehicleId: assignedVehicleId,
+    assignmentStatus: assignmentStatus,
     packageSnapshot: buildTestTripPackageSnapshot(packageId: packageId),
     pickup: _pickup(),
     destinationSnapshot: _destination(),
@@ -62,6 +73,12 @@ TripPackageBooking buildTestTripPackageBooking({
     refundedAmount: refundStatus == TripPackageRefundStatus.full
         ? const Money(amountMinor: 2500, currency: CurrencyCode.eur)
         : const Money(amountMinor: 0, currency: CurrencyCode.eur),
+    assignmentWindowStartsAt:
+        assignmentWindowStartsAt ??
+        bookingScheduledAt.subtract(const Duration(hours: 1)),
+    nextAssignmentAttemptAt: nextAssignmentAttemptAt,
+    lastAssignmentAttemptAt: lastAssignmentAttemptAt,
+    assignmentAttemptsCount: assignmentAttemptsCount,
     cancellation: cancellation,
   );
 }

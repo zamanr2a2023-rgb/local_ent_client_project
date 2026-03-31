@@ -20,6 +20,8 @@ void main() {
         'packageId': 'package-1',
         'reservationId': 'reservation-1',
         'tripId': 'trip-1',
+        'assignedDriverId': 'driver-1',
+        'assignedVehicleId': 'vehicle-1',
         'packageSnapshot': <String, dynamic>{
           'packageId': 'package-1',
           'snapshotVersion': 3,
@@ -70,6 +72,15 @@ void main() {
           'amountMinor': 2500,
           'currency': 'EUR',
         },
+        'assignmentStatus': 'assigned',
+        'assignmentWindowStartsAt': Timestamp.fromDate(
+          DateTime.utc(2026, 4, 10, 8),
+        ),
+        'nextAssignmentAttemptAt': null,
+        'lastAssignmentAttemptAt': Timestamp.fromDate(
+          DateTime.utc(2026, 4, 10, 8, 5),
+        ),
+        'assignmentAttemptsCount': 2,
         'cancellation': <String, dynamic>{
           'reasonCode': 'admin_cancelled',
           'reasonLabel': 'Cancelado pela equipa de suporte.',
@@ -87,6 +98,13 @@ void main() {
       expect(booking.pickup.address, 'Praia');
       expect(booking.destinationSnapshot.address, 'Tarrafal');
       expect(booking.transportType.id, 'van');
+      expect(booking.assignedDriverId, 'driver-1');
+      expect(booking.assignedVehicleId, 'vehicle-1');
+      expect(
+        booking.assignmentStatus,
+        TripPackageBookingAssignmentStatus.assigned,
+      );
+      expect(booking.assignmentAttemptsCount, 2);
       expect(
         booking.clientCancellationClosesAt.toUtc(),
         DateTime.utc(2026, 4, 10, 8),

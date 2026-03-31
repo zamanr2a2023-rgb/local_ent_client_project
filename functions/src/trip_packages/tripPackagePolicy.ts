@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 export const TRIP_PACKAGE_OPERATION_TIMEZONE = "Europe/Lisbon";
 export const TRIP_PACKAGE_MIN_BOOKING_LEAD_MINUTES = 15;
 export const TRIP_PACKAGE_CLIENT_CANCELLATION_WINDOW_MINUTES = 60;
+export const TRIP_PACKAGE_ASSIGNMENT_WINDOW_LEAD_MINUTES = 60;
+export const TRIP_PACKAGE_ASSIGNMENT_RETRY_MINUTES = 15;
 export const TRIP_PACKAGE_ACTIVATION_LEAD_MINUTES = 15;
 
 export const TRIP_PACKAGE_BOOKING_STATUSES = {
@@ -34,9 +36,26 @@ export type TripPackageCancellationReasonCode =
     keyof typeof TRIP_PACKAGE_CANCELLATION_REASON_CODES
   ];
 
+export function buildTripPackageAssignmentWindowStartsAt(
+  scheduledAt: Date,
+): Date {
+  return new Date(
+    scheduledAt.getTime() -
+      TRIP_PACKAGE_ASSIGNMENT_WINDOW_LEAD_MINUTES * 60 * 1000,
+  );
+}
+
 export function buildTripPackageActivationAt(scheduledAt: Date): Date {
   return new Date(
     scheduledAt.getTime() - TRIP_PACKAGE_ACTIVATION_LEAD_MINUTES * 60 * 1000,
+  );
+}
+
+export function buildNextTripPackageAssignmentAttemptAt(
+  baseAt: Date,
+): Date {
+  return new Date(
+    baseAt.getTime() + TRIP_PACKAGE_ASSIGNMENT_RETRY_MINUTES * 60 * 1000,
   );
 }
 

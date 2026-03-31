@@ -21,6 +21,11 @@ class TripPackageBookingFirestoreMapper {
       packageId: _readString(json, 'packageId'),
       reservationId: _readString(json, 'reservationId'),
       tripId: _readNullableString(json, 'tripId'),
+      assignedDriverId: _readNullableString(json, 'assignedDriverId'),
+      assignedVehicleId: _readNullableString(json, 'assignedVehicleId'),
+      assignmentStatus: _mapAssignmentStatus(
+        json['assignmentStatus'] as String?,
+      ),
       packageSnapshot: packageMapper.snapshotFromJson(json['packageSnapshot']),
       pickup: packageMapper.readLocation(
         json['pickup'],
@@ -53,6 +58,13 @@ class TripPackageBookingFirestoreMapper {
         json['refundedAmount'],
         fieldName: 'tripPackageBookings.refundedAmount',
       ),
+      assignmentWindowStartsAt: _readDate(json['assignmentWindowStartsAt']),
+      nextAssignmentAttemptAt: _readDate(json['nextAssignmentAttemptAt']),
+      lastAssignmentAttemptAt: _readDate(json['lastAssignmentAttemptAt']),
+      assignmentAttemptsCount: _readInt(
+        json['assignmentAttemptsCount'],
+        fallback: 0,
+      ),
       cancellation: packageMapper.readCancellation(json['cancellation']),
       createdAt: _readDate(json['createdAt']),
       updatedAt: _readDate(json['updatedAt']),
@@ -76,6 +88,17 @@ class TripPackageBookingFirestoreMapper {
         return TripPackageRefundStatus.full;
       default:
         return TripPackageRefundStatus.none;
+    }
+  }
+
+  TripPackageBookingAssignmentStatus _mapAssignmentStatus(String? value) {
+    switch (value) {
+      case 'assigned':
+        return TripPackageBookingAssignmentStatus.assigned;
+      case 'failed':
+        return TripPackageBookingAssignmentStatus.failed;
+      default:
+        return TripPackageBookingAssignmentStatus.pending;
     }
   }
 
@@ -112,5 +135,15 @@ class TripPackageBookingFirestoreMapper {
       return value;
     }
     return null;
+  }
+
+  int _readInt(Object? value, {required int fallback}) {
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.round();
+    }
+    return fallback;
   }
 }

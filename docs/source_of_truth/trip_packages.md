@@ -16,6 +16,7 @@
   - `isActive`, `archivedAt`, `snapshotVersion`, `createdAt`, `updatedAt`
 - Booking comercial: `tripPackageBookings/{bookingId}`
   - `clientId`, `packageId`, `reservationId`, `tripId?`
+  - `assignedDriverId?`, `assignedVehicleId?`
   - `packageSnapshot`
   - `pickup`
   - `destinationSnapshot`
@@ -27,6 +28,11 @@
   - `clientCancellationClosesAt`
   - `status = confirmed | cancelled | completed`
   - `refundStatus = none | full`
+  - `assignmentStatus = pending | assigned | failed`
+  - `assignmentWindowStartsAt`
+  - `nextAssignmentAttemptAt?`
+  - `lastAssignmentAttemptAt?`
+  - `assignmentAttemptsCount`
   - `cancellation = { reasonCode, reasonLabel?, cancelledAt, cancelledBy }`
   - `createdAt`, `updatedAt`
 - Operação idempotente de checkout: `tripPackageBookingOperations/{operationId}`
@@ -54,29 +60,37 @@
    - package ativo e não arquivado;
    - `allowedTransportTypes` não vazio;
    - `scheduledAt >= now + 15min`;
-   - viabilidade operacional mínima conservadora para `scheduledAt` e `transportType`.
-5. A validação de viabilidade mínima é prudente e conservadora de planeamento:
-   - exige pelo menos um candidato operacional compatível;
-   - exclui conflitos conhecidos em `reservations` e `trips`;
-   - não é promessa absoluta de dispatch final;
-   - não usa heurísticas excessivamente restritivas que bloqueiem vendas válidas.
-6. Se a validação passar, o backend executa numa operação idempotente:
+   - `transportType` permitido;
+   - se `scheduledAt - now <= 60min`, disponibilidade imediata de motorista/viatura para confirmar a compra tardia.
+5. Se a compra acontecer com mais de `60` minutos de antecedência, o backend executa numa operação idempotente:
    - débito imediato do package;
    - criação do `tripPackageBooking`;
-   - criação da `reservation` com `source = package`;
-   - registo de ativação operacional para `scheduledAt - 15min`.
-7. Se `scheduledAt - 15min <= now` no momento da compra, a ativação corre imediatamente com o mesmo guard idempotente.
-8. A ativação operacional:
-   - seleciona `driver` e `vehicle`;
-   - atualiza a `reservation`;
+   - criação da `reservation` com `source = package` e sem `assignedDriverId`;
+   - registo do início da janela operacional em `scheduledAt - 60min`.
+6. Se a compra acontecer entre `15` e `60` minutos antes da viagem:
+   - o backend tenta atribuição imediata de `driver` e `vehicle`;
+   - se não encontrar candidato, a compra falha sem booking, reserva nem cobrança;
+   - se encontrar candidato, confirma a compra e deixa a reserva já atribuída ao motorista.
+7. A partir de `scheduledAt - 60min`, o job operacional tenta atribuição de `15 em 15` minutos enquanto:
+   - o booking estiver `confirmed`;
+   - a reserva continuar `scheduled`;
+   - ainda não existir `assignedDriverId`;
+   - `now < scheduledAt`.
+8. Quando a atribuição acontece:
+   - a `reservation` passa a ter `assignedDriverId` e `vehicleId`;
+   - o booking reflete a atribuição em campos próprios;
+   - o motorista recebe notificação best-effort;
+   - a `Trip` ainda não é criada nesse momento.
+9. A ativação operacional final continua separada da atribuição:
+   - usa a reserva já atribuída;
    - cria `Trip` package-covered sem nova cobrança;
    - persiste o linkage `booking -> reservation -> trip`.
-9. Se a ativação falhar antes da execução, o outcome canónico é sempre:
+10. Se chegar ao `scheduledAt` sem atribuição, ou se a ativação falhar antes da execução, o outcome canónico é sempre:
    - booking `cancelled`
    - reservation `cancelled`
    - refund `full`
    - `reasonCode = operational_pre_execution_failed`
-10. Quando a execução termina com sucesso, o booking transita para `completed`.
+11. Quando a execução termina com sucesso, o booking transita para `completed`.
 
 ## Política de cancelamento
 - Compra permitida apenas para `scheduledAt >= now + 15min`.
@@ -84,6 +98,7 @@
 - O cliente pode cancelar apenas enquanto `now < clientCancellationClosesAt`.
 - Entre `15` e `60` minutos antes da viagem:
   - a compra continua permitida;
+  - exige motorista disponível no momento do checkout;
   - a UI mostra explicitamente que já não haverá cancelamento pelo cliente.
 - Dentro da última hora o cliente não pode cancelar.
 - Cancelamento administrativo explícito de booking futuro segue o mesmo outcome canónico pré-execução:
@@ -104,7 +119,7 @@
 
 ## Tempo canónico
 - O timezone operacional canónico é `Europe/Lisbon`.
-- `scheduledAt`, `clientCancellationClosesAt`, `scheduledDayKey`, `scheduledMinutesLocal` e o threshold de ativação `scheduledAt - 15min` são calculados e apresentados com a mesma base temporal canónica.
+- `scheduledAt`, `clientCancellationClosesAt`, `scheduledDayKey`, `scheduledMinutesLocal`, o início da janela de atribuição `scheduledAt - 60min` e a ativação final `scheduledAt - 15min` são calculados e apresentados com a mesma base temporal canónica.
 - A UI do cliente e do backoffice não deve depender de `toLocal()` implícito para lógica de negócio de packages.
 
 ## Regras financeiras
@@ -121,6 +136,7 @@
   - `client.package_booking_cancelled`
   - `client.package_booking_refunded_pre_execution_failure`
   - `client.package_operational_update`
+  - `driver.package_booking_assigned`
 - Notificações são best-effort:
   - falha de envio não reverte compra, cancelamento, refund nem ativação.
 

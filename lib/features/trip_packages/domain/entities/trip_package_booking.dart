@@ -15,12 +15,19 @@ enum TripPackageRefundStatus {
   full,
 }
 
+enum TripPackageBookingAssignmentStatus {
+  pending,
+  assigned,
+  failed,
+}
+
 class TripPackageBooking {
   const TripPackageBooking({
     required this.id,
     required this.clientId,
     required this.packageId,
     required this.reservationId,
+    required this.assignmentStatus,
     required this.packageSnapshot,
     required this.pickup,
     required this.destinationSnapshot,
@@ -33,6 +40,12 @@ class TripPackageBooking {
     required this.chargedAmount,
     required this.refundedAmount,
     this.tripId,
+    this.assignedDriverId,
+    this.assignedVehicleId,
+    this.assignmentWindowStartsAt,
+    this.nextAssignmentAttemptAt,
+    this.lastAssignmentAttemptAt,
+    this.assignmentAttemptsCount = 0,
     this.cancellation,
     this.createdAt,
     this.updatedAt,
@@ -43,6 +56,9 @@ class TripPackageBooking {
   final String packageId;
   final String reservationId;
   final String? tripId;
+  final String? assignedDriverId;
+  final String? assignedVehicleId;
+  final TripPackageBookingAssignmentStatus assignmentStatus;
   final TripPackageSnapshot packageSnapshot;
   final TripLocation pickup;
   final TripLocation destinationSnapshot;
@@ -54,6 +70,10 @@ class TripPackageBooking {
   final TripPackageRefundStatus refundStatus;
   final Money chargedAmount;
   final Money refundedAmount;
+  final DateTime? assignmentWindowStartsAt;
+  final DateTime? nextAssignmentAttemptAt;
+  final DateTime? lastAssignmentAttemptAt;
+  final int assignmentAttemptsCount;
   final TripPackageCancellation? cancellation;
   final DateTime? createdAt;
   final DateTime? updatedAt;

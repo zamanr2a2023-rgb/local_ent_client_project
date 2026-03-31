@@ -15,6 +15,7 @@ class FakeTripPackageRepository implements TripPackageRepository {
     Map<String, TripPackageBooking?> bookingsById =
         const <String, TripPackageBooking?>{},
     List<TripPackageBooking> clientBookings = const <TripPackageBooking>[],
+    this.confirmBookingError,
     this.confirmBookingResult = 'booking-1',
     this.deletePackageResult = const TripPackageDeleteResult.empty(),
   }) : _managementPackages = managementPackages,
@@ -28,6 +29,7 @@ class FakeTripPackageRepository implements TripPackageRepository {
   final Map<String, TripPackage?> _packagesById;
   final Map<String, TripPackageBooking?> _bookingsById;
   final List<TripPackageBooking> _clientBookings;
+  final Exception? confirmBookingError;
   final String confirmBookingResult;
   final TripPackageDeleteResult deletePackageResult;
 
@@ -76,6 +78,9 @@ class FakeTripPackageRepository implements TripPackageRepository {
   @override
   Future<String> confirmBooking(TripPackageBookingRequest request) async {
     confirmRequests.add(request);
+    if (confirmBookingError != null) {
+      throw confirmBookingError!;
+    }
     return confirmBookingResult;
   }
 
