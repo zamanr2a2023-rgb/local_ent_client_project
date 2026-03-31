@@ -13,9 +13,11 @@
   - `client.driver_arrived`
   - `client.trip_unfulfilled`
   - `client.trip_completed_charged`
-- Pacotes partilhados para cliente:
-  - `client.package_departure_reminder`
-  - `client.package_departure_cancelled`
+- Packages para cliente:
+  - `client.package_booking_confirmed`
+  - `client.package_booking_cancelled`
+  - `client.package_booking_refunded_pre_execution_failure`
+  - `client.package_operational_update`
 - Reserva one-off:
   - `client.reservation_failed`
 - Operações:
@@ -26,19 +28,20 @@
 ## Workflow canónico
 1. A app inicializa FCM e regista/atualiza tokens em `users/{uid}/fcmTokens/{token}`.
 2. O backend dispara notificações em eventos de negócio relevantes.
-3. Jobs de pacote usam timestamps persistidos (`reminderAt`, `minimumConfirmedSeatsDeadlineAt`) e marcadores idempotentes para evitar duplicados.
+3. Handlers de package usam os timestamps canónicos persistidos (`scheduledAt`, `clientCancellationClosesAt`, threshold de ativação) e guardas idempotentes para evitar duplicados.
 4. Tokens inválidos/stale são limpos por rotina agendada.
 5. Falhas de envio são registadas, mas não bloqueiam cobrança, refund, cancelamento ou conclusão.
 
-## Pacotes partilhados
-- Reminder de pacote:
-  - é enviado apenas para bookings confirmados;
-  - ocorre em `reminderAt`;
-  - o offset configurado tem de ser inferior ao cutoff mínimo da saída.
-- Cancelamento de pacote:
-  - é enviado quando a saída é cancelada manualmente por operações ou automaticamente por falta de participantes;
-  - cada booking recebe no máximo uma notificação de cancelamento por ocorrência.
-- Em v1 não existe push dedicado para publicação do ponto de encontro.
+## Packages comerciais
+- Compra confirmada:
+  - enviada após checkout e persistência de booking + reservation.
+- Cancelamento pelo cliente:
+  - enviada quando o cancelamento é aceite dentro da janela permitida.
+- Falha operacional pré-execução com refund:
+  - enviada quando a ativação falha antes da execução e o refund full é aplicado.
+- Atualização operacional relevante:
+  - enviada quando a ativação conclui a criação do `Trip` e a atribuição final fica disponível para o cliente.
+- Notificações de package são best-effort e nunca bloqueiam a transição canónica de negócio.
 
 ## Regras de entrega
 - Tokens ativos usam o contrato canónico `enabled == true`.
@@ -50,18 +53,19 @@
 ## Higiene de tokens
 - Cada token deve manter timestamp de frescura/última atualização.
 - Tokens inválidos, expirados ou claramente stale são removidos do store canónico.
-- A higiene de tokens aplica-se igualmente a reminders e cancelamentos de packages.
+- A higiene de tokens aplica-se igualmente aos eventos de package comercial.
 
 ## Regras de autorização
 - App:
   - cada utilizador lê/manipula apenas os próprios tokens.
 - Backend:
-  - dispatch operacional, reminder de package e cancelamento de package são server-side.
+  - dispatch operacional e notificações de package são server-side.
 
 ## Fora de escopo
 - Marketing/campanhas.
 - Preferências avançadas de canal por tipo de notificação.
-- Push dedicado para publicação do ponto de encontro de packages.
+- Qualquer reminder próprio de package.
+- Push dedicado para meeting point, porque esse conceito não existe no produto ativo.
 
 ## Referências de implementação
 - `lib/core/data/firebase/firebase_messaging_initializer.dart`

@@ -113,8 +113,8 @@ class OperationalIncidentMapRouteResolver {
         math.cos(startLatitude) *
             math.cos(endLatitude) *
             math.pow(math.sin(longitudeDelta / 2), 2);
-    final angularDistance = 2 *
-        math.atan2(math.sqrt(haversine as num), math.sqrt(1 - haversine));
+    final angularDistance =
+        2 * math.atan2(math.sqrt(haversine as num), math.sqrt(1 - haversine));
     return _earthRadiusMeters * angularDistance;
   }
 

@@ -436,6 +436,10 @@ service cloud.firestore {
       return data.source == 'internal_staff';
     }
 
+    function isPackageReservation(data) {
+      return data.source == 'package';
+    }
+
     function isInternalStaffReservationCreateAllowed() {
       return request.resource.data.source == 'internal_staff'
         && request.resource.data.clientId is string
@@ -645,13 +649,6 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    match /tripPackageDepartures/{departureId} {
-      allow read: if isAdmin()
-        || managerCanTp()
-        || isSignedIn();
-      allow create, update, delete: if false;
-    }
-
     match /tripPackageBookings/{bookingId} {
       allow read: if isAdmin()
         || managerCanTp()
@@ -709,7 +706,8 @@ service cloud.firestore {
     match /reservations/{reservationId} {
       allow read: if isAdmin()
         || (canManageOperationalReservations()
-          && isInternalStaffReservation(resource.data))
+          && (isInternalStaffReservation(resource.data)
+            || isPackageReservation(resource.data)))
         || (isSignedIn()
           && resource.data.assignedDriverId == request.auth.uid);
       allow create: if canManageOperationalReservations()

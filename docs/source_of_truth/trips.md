@@ -158,9 +158,16 @@
   - `snapshotId` canónico é o próprio `tripId`.
 
 ## Relação com trip packages
-- No produto ativo, `tripPackages` é um domínio comercial separado.
-- Uma saída de package não cria automaticamente um `Trip` operacional em v1.
-- Qualquer integração futura entre `tripPackageDepartures` e operação de frota deve ser modelada explicitamente por `serviceRunId` ou agregado equivalente, fora do contrato canónico atual de `trips`.
+- No produto ativo, `tripPackages` é um domínio comercial separado do `Trip`.
+- O package é comprado primeiro como booking comercial; o `Trip` nasce apenas na ativação operacional posterior.
+- A ativação de um package confirmado cria um `Trip` package-covered sem nova cobrança.
+- O `Trip` package-covered guarda metadata operacional mínima para correlação e reporting:
+  - `packageBookingId`
+  - `packageId`
+  - `packageSnapshotVersion`
+  - `fareCoverage = included`
+- O estado comercial continua no booking; `Trip` não substitui nem reinterpreta o booking.
+- Não existem `tripPackageDepartures` nem legs `outbound/return` no contrato ativo.
 
 ## Persistência financeira ativa
 - `trips.finalCost` é `Money`.
@@ -248,6 +255,7 @@
 - UI usa `failed-precondition` + `details.reason == "LIMIT_EXCEEDED"` para UX consistente.
 - Cobrança final usa sempre o `pricingSnapshot` da viagem (não a tarifa corrente) para evitar drift após alterações de tarifário.
 - Reporting e reconstrução histórica leem sempre do `TripPricingSnapshot` persistido; não reinterpretam viagens antigas a partir do tarifário atual nem do catálogo atual de tipos de transporte.
+- Para viagens package-covered, suporte e reporting correlacionam `tripPackageBooking`, `reservation` e `trip` através dos snapshots persistidos; alterações posteriores ao template do package ou ao transporte não reescrevem este histórico.
 - Depois do pricing lock, o multiplicador da viagem principal não é reavaliado em `acceptedAt`, `startedAt`, `completedAt` nem no fecho financeiro.
 
 ## Runtime de Callables (custos/latência)

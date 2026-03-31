@@ -301,7 +301,6 @@ class _OperationalIncidentMapCardState
       northeast: LatLng(maxLat, maxLng),
     );
   }
-
 }
 
 class _MapInfoPill extends StatelessWidget {

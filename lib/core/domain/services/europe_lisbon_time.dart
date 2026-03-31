@@ -43,6 +43,50 @@ EuropeLisbonTime projectInstantToEuropeLisbon(DateTime instant) {
   );
 }
 
+DateTime europeLisbonLocalDateTimeToInstant({
+  required int year,
+  required int month,
+  required int day,
+  required int hour,
+  required int minute,
+}) {
+  final offsets = <Duration>[
+    Duration.zero,
+    const Duration(hours: 1),
+  ];
+  for (final offset in offsets) {
+    final candidate = DateTime.utc(
+      year,
+      month,
+      day,
+      hour,
+      minute,
+    ).subtract(offset);
+    final projected = projectInstantToEuropeLisbon(candidate);
+    if (projected.year == year &&
+        projected.month == month &&
+        projected.day == day &&
+        projected.hour == hour &&
+        projected.minute == minute) {
+      return candidate;
+    }
+  }
+  throw StateError('Hora inválida no fuso horário Europe/Lisbon.');
+}
+
+String buildEuropeLisbonDayKey(DateTime instant) {
+  final projected = projectInstantToEuropeLisbon(instant);
+  final year = projected.year.toString().padLeft(4, '0');
+  final month = projected.month.toString().padLeft(2, '0');
+  final day = projected.day.toString().padLeft(2, '0');
+  return '$year-$month-$day';
+}
+
+int buildEuropeLisbonMinutesLocal(DateTime instant) {
+  final projected = projectInstantToEuropeLisbon(instant);
+  return projected.minutesSinceMidnight;
+}
+
 bool _isEuropeLisbonDst(DateTime utcInstant) {
   final year = utcInstant.year;
   final start = _lastSundayTransitionUtc(year, 3);

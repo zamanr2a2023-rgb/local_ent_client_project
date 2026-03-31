@@ -265,7 +265,10 @@ class _OperationalReservationCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.s16),
           _ReservationLine(
             icon: Icons.drive_eta_outlined,
-            text: driverName ?? reservation.assignedDriverId,
+            text:
+                driverName ??
+                reservation.assignedDriverId ??
+                'Motorista por atribuir',
           ),
           const SizedBox(height: AppSpacing.s8),
           _ReservationLine(

@@ -1219,6 +1219,19 @@ export type TripsFunctions = {
   cancelTripPackageBooking: ReturnType<typeof onCall>;
   cancelTripPackageReturnLeg: ReturnType<typeof onCall>;
   activateTripPackageLeg: ReturnType<typeof onTaskDispatched>;
+  createPackageCoveredTripFromReservation: (params: {
+    reservationId: string;
+    clientId: string;
+    pickup: TripLocationPayload;
+    destination: TripLocationPayload;
+    transportType: TransportTypePayload;
+    scheduledAt: Date;
+    assignedDriverId: string;
+    vehicleId: string;
+    bookingId: string;
+    packageId: string;
+    packageSnapshotVersion: number;
+  }) => Promise<string | null>;
   assignDriverOnTripCreation: ReturnType<typeof onDocumentCreated>;
   syncDriverVehicleAssignment: ReturnType<typeof onDocumentWritten>;
   handleTripStatusUpdates: ReturnType<typeof onDocumentUpdated>;
@@ -6576,6 +6589,40 @@ export function buildTripsFunctions(params: {
     return createdTripId;
   }
 
+  async function createPackageCoveredTripFromReservation(params: {
+    reservationId: string;
+    clientId: string;
+    pickup: TripLocationPayload;
+    destination: TripLocationPayload;
+    transportType: TransportTypePayload;
+    scheduledAt: Date;
+    assignedDriverId: string;
+    vehicleId: string;
+    bookingId: string;
+    packageId: string;
+    packageSnapshotVersion: number;
+  }): Promise<string | null> {
+    const tariffSeed = await fetchCurrentTariffSeed();
+    return createTripFromReservation({
+      reservationId: params.reservationId,
+      clientId: params.clientId,
+      pickup: params.pickup,
+      destination: params.destination,
+      transportType: params.transportType,
+      tariffSeed,
+      scheduledAt: params.scheduledAt,
+      assignedDriverId: params.assignedDriverId,
+      vehicleId: params.vehicleId,
+      tripId: `pkg_${params.bookingId}`,
+      extraTripFields: {
+        packageBookingId: params.bookingId,
+        packageId: params.packageId,
+        fareCoverage: TRIP_PACKAGE_FARE_COVERAGE_INCLUDED,
+        packageSnapshotVersion: params.packageSnapshotVersion,
+      },
+    });
+  }
+
   type ConfirmTripPackageBookingPayload = {
     packageId: string;
     pickup: TripLocationPayload;
@@ -9481,6 +9528,7 @@ export function buildTripsFunctions(params: {
     cancelTripPackageBooking,
     cancelTripPackageReturnLeg,
     activateTripPackageLeg,
+    createPackageCoveredTripFromReservation,
     assignDriverOnTripCreation,
     syncDriverVehicleAssignment,
     handleTripStatusUpdates,

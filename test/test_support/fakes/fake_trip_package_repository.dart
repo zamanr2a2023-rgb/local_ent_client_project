@@ -4,7 +4,6 @@ import 'package:local_transport/features/trip_packages/domain/entities/trip_pack
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_booking.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_booking_request.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_delete_result.dart';
-import 'package:local_transport/features/trip_packages/domain/entities/trip_package_departure.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_draft.dart';
 import 'package:local_transport/features/trip_packages/domain/repositories/trip_package_repository.dart';
 
@@ -13,33 +12,29 @@ class FakeTripPackageRepository implements TripPackageRepository {
     List<TripPackage> managementPackages = const <TripPackage>[],
     List<TripPackage>? activePackages,
     Map<String, TripPackage?> packagesById = const <String, TripPackage?>{},
-    Map<String, List<TripPackageDeparture>> clientDeparturesByPackage =
-        const <String, List<TripPackageDeparture>>{},
-    Map<String, List<TripPackageDeparture>> managementDeparturesByPackage =
-        const <String, List<TripPackageDeparture>>{},
     Map<String, TripPackageBooking?> bookingsById =
         const <String, TripPackageBooking?>{},
+    List<TripPackageBooking> clientBookings = const <TripPackageBooking>[],
     this.confirmBookingResult = 'booking-1',
     this.deletePackageResult = const TripPackageDeleteResult.empty(),
   }) : _managementPackages = managementPackages,
        _activePackages = activePackages ?? managementPackages,
        _packagesById = packagesById,
-       _clientDeparturesByPackage = clientDeparturesByPackage,
-       _managementDeparturesByPackage = managementDeparturesByPackage,
-       _bookingsById = bookingsById;
+       _bookingsById = bookingsById,
+       _clientBookings = clientBookings;
 
   final List<TripPackage> _managementPackages;
   final List<TripPackage> _activePackages;
   final Map<String, TripPackage?> _packagesById;
-  final Map<String, List<TripPackageDeparture>> _clientDeparturesByPackage;
-  final Map<String, List<TripPackageDeparture>> _managementDeparturesByPackage;
   final Map<String, TripPackageBooking?> _bookingsById;
+  final List<TripPackageBooking> _clientBookings;
   final String confirmBookingResult;
   final TripPackageDeleteResult deletePackageResult;
 
   final List<TripPackageBookingRequest> confirmRequests =
       <TripPackageBookingRequest>[];
   final List<String> deletedPackageIds = <String>[];
+  final List<String> cancelledBookingIds = <String>[];
 
   @override
   Stream<List<TripPackage>> watchManagementPackages() =>
@@ -54,48 +49,12 @@ class FakeTripPackageRepository implements TripPackageRepository {
       Stream<TripPackage?>.value(_packagesById[packageId]);
 
   @override
-  Stream<TripPackageDeparture?> watchDeparture(String departureId) {
-    TripPackageDeparture? departure;
-    for (final departures in _clientDeparturesByPackage.values) {
-      departure = departures.cast<TripPackageDeparture?>().firstWhere(
-        (item) => item?.id == departureId,
-        orElse: () => null,
-      );
-      if (departure != null) {
-        break;
-      }
-    }
-    if (departure == null) {
-      for (final departures in _managementDeparturesByPackage.values) {
-        departure = departures.cast<TripPackageDeparture?>().firstWhere(
-          (item) => item?.id == departureId,
-          orElse: () => null,
-        );
-        if (departure != null) {
-          break;
-        }
-      }
-    }
-    return Stream<TripPackageDeparture?>.value(departure);
-  }
-
-  @override
-  Stream<List<TripPackageDeparture>> watchClientDeparturesForPackage(
-    String packageId,
-  ) => Stream<List<TripPackageDeparture>>.value(
-    _clientDeparturesByPackage[packageId] ?? const <TripPackageDeparture>[],
-  );
-
-  @override
-  Stream<List<TripPackageDeparture>> watchManagementDeparturesForPackage(
-    String packageId,
-  ) => Stream<List<TripPackageDeparture>>.value(
-    _managementDeparturesByPackage[packageId] ?? const <TripPackageDeparture>[],
-  );
-
-  @override
   Stream<List<TripPackageBooking>> watchClientBookings(String clientId) =>
-      const Stream<List<TripPackageBooking>>.empty();
+      Stream<List<TripPackageBooking>>.value(
+        _clientBookings
+            .where((booking) => booking.clientId == clientId)
+            .toList(),
+      );
 
   @override
   Stream<TripPackageBooking?> watchBooking(String bookingId) =>
@@ -115,22 +74,13 @@ class FakeTripPackageRepository implements TripPackageRepository {
   }
 
   @override
-  Future<void> cancelDeparture(String departureId) async {}
-
-  @override
-  Future<void> publishDepartureMeetingPoint({
-    required String departureId,
-    required String label,
-    double? latitude,
-    double? longitude,
-  }) async {}
-
-  @override
   Future<String> confirmBooking(TripPackageBookingRequest request) async {
     confirmRequests.add(request);
     return confirmBookingResult;
   }
 
   @override
-  Future<void> cancelBooking(String bookingId) async {}
+  Future<void> cancelBooking(String bookingId) async {
+    cancelledBookingIds.add(bookingId);
+  }
 }

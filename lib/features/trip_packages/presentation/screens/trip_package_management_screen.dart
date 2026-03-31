@@ -54,7 +54,7 @@ class _TripPackageManagementScreenState
               ),
               const SizedBox(height: AppSpacing.s8),
               Text(
-                'Gerir templates, vagas, minimos de confirmacao e saidas futuras partilhadas.',
+                'Gerir produtos comerciais com destino fixo, preço fixo e tipos de transporte permitidos.',
                 style: AppTypography.body,
               ),
               const SizedBox(height: AppSpacing.s16),
@@ -65,7 +65,7 @@ class _TripPackageManagementScreenState
               const SizedBox(height: AppSpacing.s16),
               if (packages.isEmpty)
                 Text(
-                  'Ainda nao existem pacotes configurados.',
+                  'Ainda não existem packages configurados.',
                   style: AppTypography.body,
                 ),
               ...packages.map(
@@ -78,8 +78,6 @@ class _TripPackageManagementScreenState
                     onToggleActive: () => _toggleActive(package),
                     onArchive: () => _archivePackage(package.id),
                     onDelete: () => _deletePackage(package.id),
-                    onCancelDeparture: _cancelDeparture,
-                    onPublishMeetingPoint: _publishMeetingPoint,
                   ),
                 ),
               ),
@@ -117,23 +115,19 @@ class _TripPackageManagementScreenState
     });
     try {
       developer.log(
-        'A guardar o template do pacote ${draft.id ?? 'novo'}.',
+        'A guardar o template do package ${draft.id ?? 'novo'}.',
         name: 'TripPackageManagementScreen.savePackage',
       );
       await ref.read(tripPackageRepositoryProvider).savePackage(draft);
       if (!mounted) {
         return;
       }
-      developer.log(
-        'Template do pacote guardado com sucesso.',
-        name: 'TripPackageManagementScreen.savePackage',
-      );
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).saveSuccessLabel)),
       );
     } catch (error, stackTrace) {
       developer.log(
-        'Falha ao guardar o template do pacote.',
+        'Falha ao guardar o template do package.',
         name: 'TripPackageManagementScreen.savePackage',
         error: error,
         stackTrace: stackTrace,
@@ -155,36 +149,46 @@ class _TripPackageManagementScreenState
 
   Future<void> _toggleActive(TripPackage package) {
     return _savePackage(
-      _draftFromPackage(package, isActive: !package.isActive),
+      TripPackageDraft(
+        id: package.id,
+        actorId: ref.read(getCurrentUserIdProvider)() ?? '',
+        name: package.name,
+        photoUrl: package.photoUrl,
+        description: package.description,
+        destination: package.destination,
+        price: package.price,
+        allowedTransportTypes: package.allowedTransportTypes,
+        isActive: !package.isActive,
+        snapshotVersion: package.snapshotVersion,
+        archivedAt: package.archivedAt,
+      ),
     );
   }
 
   Future<void> _archivePackage(String packageId) async {
     final confirmed = await _confirmAction(
-      title: 'Arquivar pacote',
+      title: 'Arquivar package',
       body:
-          'O pacote deixa de aparecer na operacao ativa e fica apenas para consulta administrativa.',
+          'O package deixa de aparecer no catálogo para novas compras. Bookings já confirmados mantêm-se válidos.',
     );
     if (!confirmed) {
       return;
     }
     await _runRepositoryAction(
-      action: () => ref
-          .read(tripPackageRepositoryProvider)
-          .archivePackage(
-            packageId,
-          ),
-      actionLogMessage: 'A arquivar o pacote $packageId.',
-      successMessage: 'Pacote arquivado com sucesso.',
+      action: () =>
+          ref.read(tripPackageRepositoryProvider).archivePackage(packageId),
+      actionLogMessage: 'A arquivar o package $packageId.',
+      successMessage: 'Package arquivado com sucesso.',
       failureLogName: 'TripPackageManagementScreen.archivePackage',
-      failureMessage: 'Nao foi possivel arquivar o pacote.',
+      failureMessage: 'Não foi possível arquivar o package.',
     );
   }
 
   Future<bool> _deletePackage(String packageId) async {
     final confirmed = await _confirmAction(
-      title: 'Eliminar pacote',
-      body: _buildDeleteConfirmationBody(),
+      title: 'Eliminar package',
+      body:
+          'Eliminar o template bloqueia novas vendas. Bookings futuros já confirmados continuam válidos até existir cancelamento explícito.',
     );
     if (!confirmed) {
       return false;
@@ -194,7 +198,7 @@ class _TripPackageManagementScreenState
     });
     try {
       developer.log(
-        'A eliminar o pacote $packageId com reconciliacao de historico.',
+        'A eliminar o package $packageId.',
         name: 'TripPackageManagementScreen.deletePackage',
       );
       final result = await ref
@@ -203,18 +207,13 @@ class _TripPackageManagementScreenState
       if (!mounted) {
         return true;
       }
-      final successMessage = _buildDeleteSuccessMessage(result);
-      developer.log(
-        successMessage,
-        name: 'TripPackageManagementScreen.deletePackage',
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_buildDeleteSuccessMessage(result))),
       );
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(successMessage)));
       return true;
     } catch (error, stackTrace) {
       developer.log(
-        'Nao foi possivel eliminar o pacote.',
+        'Não foi possível eliminar o package.',
         name: 'TripPackageManagementScreen.deletePackage',
         error: error,
         stackTrace: stackTrace,
@@ -223,7 +222,7 @@ class _TripPackageManagementScreenState
         return false;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Nao foi possivel eliminar o pacote.')),
+        const SnackBar(content: Text('Não foi possível eliminar o package.')),
       );
       return false;
     } finally {
@@ -235,114 +234,52 @@ class _TripPackageManagementScreenState
     }
   }
 
-  Future<void> _cancelDeparture(String departureId) async {
-    final confirmed = await _confirmAction(
-      title: 'Cancelar saida',
-      body:
-          'A saida sera cancelada e os clientes afetados deverao receber notificacao e reembolso.',
-    );
-    if (!confirmed) {
-      return;
+  Future<void> _runRepositoryAction({
+    required Future<void> Function() action,
+    required String actionLogMessage,
+    required String successMessage,
+    required String failureLogName,
+    required String failureMessage,
+  }) async {
+    setState(() {
+      _isSubmitting = true;
+    });
+    try {
+      developer.log(actionLogMessage, name: failureLogName);
+      await action();
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(successMessage)));
+    } catch (error, stackTrace) {
+      developer.log(
+        failureMessage,
+        name: failureLogName,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(failureMessage)));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
     }
-    await _runRepositoryAction(
-      action: () => ref
-          .read(tripPackageRepositoryProvider)
-          .cancelDeparture(
-            departureId,
-          ),
-      actionLogMessage: 'A cancelar a saida $departureId.',
-      successMessage: 'Saida cancelada com sucesso.',
-      failureLogName: 'TripPackageManagementScreen.cancelDeparture',
-      failureMessage: 'Nao foi possivel cancelar a saida.',
-    );
-  }
-
-  Future<void> _publishMeetingPoint(String departureId) async {
-    final label = await showDialog<String>(
-      context: context,
-      builder: (context) {
-        final controller = TextEditingController();
-        return AlertDialog(
-          title: const Text('Publicar ponto de encontro'),
-          content: TextField(
-            controller: controller,
-            decoration: const InputDecoration(
-              labelText: 'Descricao do ponto de encontro',
-            ),
-            autofocus: true,
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              onPressed: () =>
-                  Navigator.of(context).pop(controller.text.trim()),
-              child: const Text('Publicar'),
-            ),
-          ],
-        );
-      },
-    );
-    if (label == null || label.trim().isEmpty) {
-      return;
-    }
-    await _runRepositoryAction(
-      action: () => ref
-          .read(tripPackageRepositoryProvider)
-          .publishDepartureMeetingPoint(
-            departureId: departureId,
-            label: label.trim(),
-          ),
-      actionLogMessage:
-          'A publicar o ponto de encontro para a saida $departureId.',
-      successMessage: 'Ponto de encontro publicado.',
-      failureLogName:
-          'TripPackageManagementScreen.publishDepartureMeetingPoint',
-      failureMessage: 'Nao foi possivel publicar o ponto de encontro.',
-    );
-  }
-
-  TripPackageDraft _draftFromPackage(
-    TripPackage package, {
-    required bool isActive,
-  }) {
-    return TripPackageDraft(
-      id: package.id,
-      actorId: ref.read(getCurrentUserIdProvider)() ?? '',
-      name: package.name,
-      photoUrl: package.photoUrl,
-      destinationLabel: package.destinationLabel,
-      description: package.description,
-      experience: package.experience,
-      activities: package.activities,
-      includesText: package.includesText,
-      excludesText: package.excludesText,
-      recommendationsText: package.recommendationsText,
-      bookingAdvice: package.bookingAdvice,
-      timeZone: package.timeZone,
-      operatingWeekdays: package.operatingWeekdays,
-      slotDefinitions: package.slotDefinitions,
-      pricePerSeat: package.pricePerSeat,
-      defaultSeatsTotal: package.defaultSeatsTotal,
-      defaultMinimumConfirmedSeats: package.defaultMinimumConfirmedSeats,
-      minimumConfirmedSeatsDeadlineOffsetMinutes:
-          package.minimumConfirmedSeatsDeadlineOffsetMinutes,
-      defaultReminderOffsetMinutes: package.defaultReminderOffsetMinutes,
-      meetingPointMode: package.meetingPointMode,
-      fixedMeetingPoint: package.fixedMeetingPoint,
-      isActive: isActive,
-      snapshotVersion: package.snapshotVersion,
-      archivedAt: package.archivedAt,
-    );
   }
 
   Future<bool> _confirmAction({
     required String title,
     required String body,
   }) async {
-    final result = await showDialog<bool>(
+    final decision = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),
@@ -354,99 +291,21 @@ class _TripPackageManagementScreenState
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Continuar'),
+            child: const Text('Confirmar'),
           ),
         ],
       ),
     );
-    return result ?? false;
-  }
-
-  String _buildDeleteConfirmationBody() {
-    return 'O template sera eliminado do catalogo. '
-        'As saidas futuras serao canceladas e as reservas futuras afetadas '
-        'serao reembolsadas automaticamente. '
-        'O historico associado, incluindo viagens ligadas, sera preservado.';
+    return decision ?? false;
   }
 
   String _buildDeleteSuccessMessage(TripPackageDeleteResult result) {
-    final details = <String>[
-      if (result.cancelledDeparturesCount > 0)
-        _describeCount(
-          count: result.cancelledDeparturesCount,
-          singular: 'saida futura cancelada',
-          plural: 'saidas futuras canceladas',
-        ),
-      if (result.refundedBookingsCount > 0)
-        _describeCount(
-          count: result.refundedBookingsCount,
-          singular: 'reserva reembolsada',
-          plural: 'reservas reembolsadas',
-        ),
-    ];
-    if (details.isEmpty) {
-      return 'Pacote eliminado com sucesso.';
+    if (result.cancelledDeparturesCount == 0 &&
+        result.refundedBookingsCount == 0) {
+      return 'Package eliminado com sucesso.';
     }
-    return 'Pacote eliminado. ${details.join(' e ')}.';
-  }
-
-  String _describeCount({
-    required int count,
-    required String singular,
-    required String plural,
-  }) {
-    final noun = count == 1 ? singular : plural;
-    return '$count $noun';
-  }
-
-  Future<bool> _runRepositoryAction({
-    required Future<void> Function() action,
-    required String actionLogMessage,
-    required String successMessage,
-    required String failureLogName,
-    required String failureMessage,
-  }) async {
-    setState(() {
-      _isSubmitting = true;
-    });
-    try {
-      developer.log(
-        actionLogMessage,
-        name: failureLogName,
-      );
-      await action();
-      if (!mounted) {
-        return true;
-      }
-      developer.log(
-        successMessage,
-        name: failureLogName,
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(successMessage)),
-      );
-      return true;
-    } catch (error, stackTrace) {
-      developer.log(
-        failureMessage,
-        name: failureLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      if (!mounted) {
-        return false;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failureMessage)),
-      );
-      return false;
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
-      }
-    }
+    return 'Package eliminado com sucesso. '
+        'Bookings reembolsados: ${result.refundedBookingsCount}.';
   }
 }
 
@@ -467,15 +326,11 @@ class _TripPackageErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(
-              message,
-              style: AppTypography.body,
-              textAlign: TextAlign.center,
-            ),
+            Text(message, style: AppTypography.body),
             const SizedBox(height: AppSpacing.s12),
             OutlinedButton(
               onPressed: onRetry,
-              child: Text(AppLocalizations.of(context).retryActionLabel),
+              child: const Text('Tentar novamente'),
             ),
           ],
         ),

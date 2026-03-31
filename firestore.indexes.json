@@ -355,54 +355,11 @@
       ]
     },
     {
-      "collectionGroup": "tripPackageDepartures",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "packageId", "order": "ASCENDING" },
-        { "fieldPath": "startsAt", "order": "ASCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "tripPackageDepartures",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "reminderSentAt", "order": "ASCENDING" },
-        { "fieldPath": "reminderAt", "order": "ASCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "tripPackageDepartures",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "minimumEvaluationProcessedAt", "order": "ASCENDING" },
-        { "fieldPath": "minimumConfirmedSeatsDeadlineAt", "order": "ASCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "tripPackageDepartures",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "completedAt", "order": "ASCENDING" },
-        { "fieldPath": "endsAt", "order": "ASCENDING" }
-      ]
-    },
-    {
       "collectionGroup": "tripPackageBookings",
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "clientId", "order": "ASCENDING" },
         { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "tripPackageBookings",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "departureId", "order": "ASCENDING" },
-        { "fieldPath": "status", "order": "ASCENDING" }
       ]
     },
     {
@@ -510,73 +467,8 @@
       "indexes": []
     },
     {
-      "collectionGroup": "tripPackages",
-      "fieldPath": "experience",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "tripPackages",
-      "fieldPath": "activities",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "tripPackages",
-      "fieldPath": "includesText",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "tripPackages",
-      "fieldPath": "excludesText",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "tripPackages",
-      "fieldPath": "recommendationsText",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "tripPackages",
-      "fieldPath": "bookingAdvice",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "tripPackages",
-      "fieldPath": "operatingWeekdays",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "tripPackages",
-      "fieldPath": "slotDefinitions",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "tripPackages",
-      "fieldPath": "fixedMeetingPoint",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "tripPackageDepartures",
-      "fieldPath": "templateSnapshot",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "tripPackageDepartures",
-      "fieldPath": "meetingPoint",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "tripPackageDepartures",
-      "fieldPath": "cancellation",
-      "indexes": []
-    },
-    {
       "collectionGroup": "tripPackageBookings",
       "fieldPath": "packageSnapshot",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "tripPackageBookings",
-      "fieldPath": "departureSnapshot",
       "indexes": []
     },
     {

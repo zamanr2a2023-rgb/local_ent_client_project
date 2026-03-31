@@ -180,19 +180,15 @@ class TripFirestoreMapper {
   TripPackageCoverage? _mapPackageCoverage(Map<String, dynamic> json) {
     final bookingId = (json['packageBookingId'] as String?)?.trim();
     final packageId = (json['packageId'] as String?)?.trim();
-    final packageLegType = (json['packageLegType'] as String?)?.trim();
     if (bookingId == null ||
         bookingId.isEmpty ||
         packageId == null ||
-        packageId.isEmpty ||
-        packageLegType == null ||
-        packageLegType.isEmpty) {
+        packageId.isEmpty) {
       return null;
     }
     return TripPackageCoverage(
       bookingId: bookingId,
       packageId: packageId,
-      packageLegType: packageLegType,
       snapshotVersion:
           _parseOptionalIntegerLike(json['packageSnapshotVersion']) ?? 1,
       isIncludedFare: (json['fareCoverage'] as String?)?.trim() == 'included',

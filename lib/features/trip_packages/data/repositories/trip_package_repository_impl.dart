@@ -11,7 +11,6 @@ import '../../domain/entities/trip_package.dart';
 import '../../domain/entities/trip_package_booking.dart';
 import '../../domain/entities/trip_package_booking_request.dart';
 import '../../domain/entities/trip_package_delete_result.dart';
-import '../../domain/entities/trip_package_departure.dart';
 import '../../domain/entities/trip_package_draft.dart';
 import '../../domain/repositories/trip_package_repository.dart';
 import '../mappers/trip_package_booking_firestore_mapper.dart';
@@ -70,42 +69,6 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
   }
 
   @override
-  Stream<TripPackageDeparture?> watchDeparture(String departureId) {
-    return _firestoreService.streamDocument(
-      path: 'tripPackageDepartures/$departureId',
-      fromFirestore: (json) =>
-          _packageMapper.fromDepartureJson(json, id: departureId),
-    );
-  }
-
-  @override
-  Stream<List<TripPackageDeparture>> watchClientDeparturesForPackage(
-    String packageId,
-  ) {
-    return _streamDeparturesForPackage(packageId);
-  }
-
-  @override
-  Stream<List<TripPackageDeparture>> watchManagementDeparturesForPackage(
-    String packageId,
-  ) {
-    return _streamDeparturesForPackage(packageId);
-  }
-
-  Stream<List<TripPackageDeparture>> _streamDeparturesForPackage(
-    String packageId,
-  ) {
-    return _firestoreService.streamCollection(
-      path: 'tripPackageDepartures',
-      queryBuilder: (collection) => collection
-          .where('packageId', isEqualTo: packageId)
-          .orderBy('startsAt'),
-      fromFirestore: (json, id) =>
-          _packageMapper.fromDepartureJson(json, id: id),
-    );
-  }
-
-  @override
   Stream<List<TripPackageBooking>> watchClientBookings(String clientId) {
     return _firestoreService.streamCollection(
       path: 'tripPackageBookings',
@@ -151,25 +114,10 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
       id: packageId,
       name: draft.name,
       photoUrl: photoUrl,
-      destinationLabel: draft.destinationLabel,
       description: draft.description,
-      experience: draft.experience,
-      activities: draft.activities,
-      includesText: draft.includesText,
-      excludesText: draft.excludesText,
-      recommendationsText: draft.recommendationsText,
-      bookingAdvice: draft.bookingAdvice,
-      timeZone: draft.timeZone,
-      operatingWeekdays: draft.operatingWeekdays,
-      slotDefinitions: draft.slotDefinitions,
-      pricePerSeat: draft.pricePerSeat,
-      defaultSeatsTotal: draft.defaultSeatsTotal,
-      defaultMinimumConfirmedSeats: draft.defaultMinimumConfirmedSeats,
-      minimumConfirmedSeatsDeadlineOffsetMinutes:
-          draft.minimumConfirmedSeatsDeadlineOffsetMinutes,
-      defaultReminderOffsetMinutes: draft.defaultReminderOffsetMinutes,
-      meetingPointMode: draft.meetingPointMode,
-      fixedMeetingPoint: draft.fixedMeetingPoint,
+      destination: draft.destination,
+      price: draft.price,
+      allowedTransportTypes: draft.allowedTransportTypes,
       isActive: draft.isActive,
       snapshotVersion: draft.id == null ? 1 : (draft.snapshotVersion ?? 0) + 1,
       archivedAt: draft.archivedAt,
@@ -218,39 +166,16 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
   }
 
   @override
-  Future<void> cancelDeparture(String departureId) {
-    return _functionsService.call<void>(
-      name: 'cancelTripPackageDeparture',
-      parameters: <String, dynamic>{'departureId': departureId},
-    );
-  }
-
-  @override
-  Future<void> publishDepartureMeetingPoint({
-    required String departureId,
-    required String label,
-    double? latitude,
-    double? longitude,
-  }) {
-    return _functionsService.call<void>(
-      name: 'publishTripPackageDepartureMeetingPoint',
-      parameters: <String, dynamic>{
-        'departureId': departureId,
-        'label': label,
-        if (latitude != null) 'latitude': latitude,
-        if (longitude != null) 'longitude': longitude,
-      },
-    );
-  }
-
-  @override
   Future<String> confirmBooking(TripPackageBookingRequest request) async {
     final payload = await _functionsService.call<Map<String, dynamic>>(
       name: 'confirmTripPackageBooking',
       parameters: <String, dynamic>{
         'packageId': request.packageId,
-        'departureId': request.departureId,
-        'seatCount': request.seatCount,
+        'pickup': _packageMapper.locationToJson(request.pickup),
+        'scheduledAt': request.scheduledAt,
+        'transportType': _packageMapper.transportSnapshotToJson(
+          request.transportType,
+        ),
         'idempotencyKey': request.idempotencyKey,
       },
     );

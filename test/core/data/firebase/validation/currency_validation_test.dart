@@ -255,7 +255,6 @@ void main() {
           'vehicleId': 'vehicle_1',
           'packageId': 'package_1',
           'packageBookingId': 'booking_1',
-          'packageLegType': 'outbound',
           'createdAt': DateTime(2026, 3, 5, 10, 0),
           'updatedAt': DateTime(2026, 3, 5, 10, 0),
         },

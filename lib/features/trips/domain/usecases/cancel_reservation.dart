@@ -22,10 +22,10 @@ class CancelReservation {
       transportType: reservation.transportType,
       createdByUserId: reservation.createdByUserId,
       createdByRole: reservation.createdByRole,
+      tripId: reservation.tripId,
       vehicleId: reservation.vehicleId,
       packageId: reservation.packageId,
       packageBookingId: reservation.packageBookingId,
-      packageLegType: reservation.packageLegType,
       createdAt: reservation.createdAt,
       updatedAt: reservation.updatedAt,
     );

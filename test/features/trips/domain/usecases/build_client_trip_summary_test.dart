@@ -23,7 +23,6 @@ void main() {
           packageCoverage: const TripPackageCoverage(
             bookingId: 'booking_1',
             packageId: 'package_1',
-            packageLegType: 'outbound',
             snapshotVersion: 2,
             isIncludedFare: true,
           ),

@@ -7,7 +7,7 @@ class Reservation {
   final String id;
   final ReservationSource source;
   final String clientId;
-  final String assignedDriverId;
+  final String? assignedDriverId;
   final DateTime scheduledAt;
   final ReservationStatus status;
   final TripLocation pickup;
@@ -15,10 +15,10 @@ class Reservation {
   final TripTransportType transportType;
   final String? createdByUserId;
   final String? createdByRole;
+  final String? tripId;
   final String? vehicleId;
   final String? packageId;
   final String? packageBookingId;
-  final String? packageLegType;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -34,10 +34,10 @@ class Reservation {
     required this.transportType,
     this.createdByUserId,
     this.createdByRole,
+    this.tripId,
     this.vehicleId,
     this.packageId,
     this.packageBookingId,
-    this.packageLegType,
     this.createdAt,
     this.updatedAt,
   });

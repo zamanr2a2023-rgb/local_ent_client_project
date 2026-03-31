@@ -49,37 +49,55 @@ class TripPackageBookingOperationValidator
   }) {
     if (requireFields) {
       builder.requireNonEmptyString(data, 'clientId');
+      builder.requireNonEmptyString(data, 'idempotencyKey');
       builder.requireNonEmptyString(data, 'requestHash');
       builder.requireNonEmptyString(data, 'status');
-      builder.requireNonEmptyString(data, 'bookingId');
       builder.requireTimestamp(data, 'createdAt');
       builder.requireTimestamp(data, 'updatedAt');
     } else {
       builder.optionalNonEmptyString(data, 'clientId');
+      builder.optionalNonEmptyString(data, 'idempotencyKey');
       builder.optionalNonEmptyString(data, 'requestHash');
       builder.optionalNonEmptyString(data, 'status');
-      builder.optionalNonEmptyString(data, 'bookingId');
       builder.optionalTimestamp(data, 'createdAt');
       builder.optionalTimestamp(data, 'updatedAt');
     }
+
+    builder.optionalNonEmptyString(data, 'bookingId');
     builder.optionalNonEmptyString(data, 'errorCode');
 
     final status = data['status'];
     if (status is String &&
         !kTripPackageBookingOperationStatuses.contains(status)) {
-      if (requireFields) {
-        builder.critical('status inválido: $status.');
-      } else {
-        builder.warn('status inválido: $status.');
-      }
+      _reportIssue(builder, 'status inválido: $status.', requireFields);
+    }
+
+    if (status == 'succeeded' && data['bookingId'] == null) {
+      _reportIssue(
+        builder,
+        'bookingId é obrigatório quando status=succeeded.',
+        requireFields,
+      );
     }
 
     if (status == 'failed' && data['errorCode'] == null) {
-      if (requireFields) {
-        builder.critical('errorCode é obrigatório quando status=failed.');
-      } else {
-        builder.warn('errorCode é obrigatório quando status=failed.');
-      }
+      _reportIssue(
+        builder,
+        'errorCode é obrigatório quando status=failed.',
+        requireFields,
+      );
     }
+  }
+
+  void _reportIssue(
+    FirestoreValidationBuilder builder,
+    String message,
+    bool requireFields,
+  ) {
+    if (requireFields) {
+      builder.critical(message);
+      return;
+    }
+    builder.warn(message);
   }
 }

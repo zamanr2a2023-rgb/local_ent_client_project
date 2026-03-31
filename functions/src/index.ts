@@ -50,6 +50,7 @@ const notificationsFunctions = buildNotificationsFunctions({
 const tripPackageFunctions = buildTripPackageFunctions({
   firestore,
   messaging,
+  tripsFunctions,
 });
 
 const operationalMonitoringFunctions = buildOperationalMonitoringFunctions({
@@ -68,13 +69,8 @@ const schedules = buildSchedules({
     notificationsFunctions.sendScheduledEventNotificationsJob,
   monitorDriverHeartbeatJob: driversFunctions.monitorDriverHeartbeatJob,
   pruneStaleFcmTokensJob: notificationsFunctions.pruneStaleFcmTokensJob,
-  materializeTripPackageDeparturesJob:
-    tripPackageFunctions.materializeTripPackageDeparturesJob,
-  sendTripPackageRemindersJob: tripPackageFunctions.sendTripPackageRemindersJob,
-  evaluateTripPackageMinimumsJob:
-    tripPackageFunctions.evaluateTripPackageMinimumsJob,
-  completeTripPackageDeparturesJob:
-    tripPackageFunctions.completeTripPackageDeparturesJob,
+  activateDueTripPackageBookingsJob:
+    tripPackageFunctions.activateDueTripPackageBookingsJob,
   sweepDriverAcceptanceTimeoutsJob:
     tripsFunctions.sweepDriverAcceptanceTimeoutsJob,
   sweepPostChargeTripExtensionsJob:
@@ -92,14 +88,16 @@ export const archiveTripPackageTemplate =
   tripPackageFunctions.archiveTripPackageTemplate;
 export const deleteTripPackageTemplate =
   tripPackageFunctions.deleteTripPackageTemplate;
-export const publishTripPackageDepartureMeetingPoint =
-  tripPackageFunctions.publishTripPackageDepartureMeetingPoint;
-export const cancelTripPackageDeparture =
-  tripPackageFunctions.cancelTripPackageDeparture;
 export const confirmTripPackageBooking =
   tripPackageFunctions.confirmTripPackageBooking;
 export const cancelTripPackageBooking =
   tripPackageFunctions.cancelTripPackageBooking;
+export const adminCancelTripPackageBooking =
+  tripPackageFunctions.adminCancelTripPackageBooking;
+export const syncTripPackageReservationLifecycle =
+  tripPackageFunctions.syncTripPackageReservationLifecycle;
+export const syncTripPackageTripLifecycle =
+  tripPackageFunctions.syncTripPackageTripLifecycle;
 export const adminDeleteUser = adminFunctions.adminDeleteUser;
 export const setManagerPermissions = adminFunctions.setManagerPermissions;
 export const createTransportType = adminFunctions.createTransportType;
@@ -134,13 +132,8 @@ export const notifyDriverOnAdminEventCreation =
   notificationsFunctions.notifyDriverOnAdminEventCreation;
 export const sendScheduledEventNotifications =
   schedules.sendScheduledEventNotifications;
-export const materializeTripPackageDepartures =
-  schedules.materializeTripPackageDepartures;
-export const sendTripPackageReminders = schedules.sendTripPackageReminders;
-export const evaluateTripPackageMinimums =
-  schedules.evaluateTripPackageMinimums;
-export const completeTripPackageDepartures =
-  schedules.completeTripPackageDepartures;
+export const activateDueTripPackageBookings =
+  schedules.activateDueTripPackageBookings;
 export const monitorDriverHeartbeat = schedules.monitorDriverHeartbeat;
 export const pruneStaleFcmTokens = schedules.pruneStaleFcmTokens;
 export const syncDriversPublicProfile =

@@ -64,4 +64,4 @@
 - A integração operacional futura continua possível por seam explícito (`serviceRunId`) sem contaminar já o contrato de packages.
 
 ## Estado
-- Este ADR substitui o ADR 0036 para o produto ativo.
+- Substituído pelo ADR 0042 para o produto ativo.
