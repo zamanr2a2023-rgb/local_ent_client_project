@@ -1414,10 +1414,17 @@ async function createOperationalIncident(params: {
     originCoordinates: latestLocation,
     latestCoordinates: latestLocation,
     expectedPolyline: state.cachedExpectedRoute?.encodedPolyline ?? null,
-    actualPathSamples:
-      operationalWindowType === OPERATIONAL_WINDOW_TYPES.activeTrip && trip?.id
-        ? await readTripPathSamples({ firestore, tripId: trip.id })
-        : (state.replaySamples ?? []).slice(-MAX_INCIDENT_REPLAY_SAMPLES),
+    actualPathSamples: resolveIncidentReplaySamples({
+      operationalWindowType,
+      driverId: state.driverId,
+      tripId: trip?.id ?? null,
+      tripPathSamples:
+          operationalWindowType === OPERATIONAL_WINDOW_TYPES.activeTrip &&
+              trip?.id != null
+          ? await readTripPathSamples({ firestore, tripId: trip.id })
+          : [],
+      replaySamples: state.replaySamples ?? [],
+    }),
     expectedTripDistanceKm: metrics.expectedTripDistanceKm ?? null,
     actualTripDistanceKm: metrics.actualTripDistanceKm ?? null,
     tripDistanceVarianceKm: metrics.tripDistanceVarianceKm ?? null,
@@ -1903,6 +1910,37 @@ async function readTripPathSamples(params: {
     })
     .filter((sample): sample is ReplaySample => sample != null)
     .reverse();
+}
+
+export function resolveIncidentReplaySamples(params: {
+  operationalWindowType: OperationalWindowType;
+  driverId: string;
+  tripId: string | null;
+  tripPathSamples: ReplaySample[];
+  replaySamples: ReplaySample[];
+}): ReplaySample[] {
+  const {
+    operationalWindowType,
+    driverId,
+    tripId,
+    tripPathSamples,
+    replaySamples,
+  } = params;
+  if (operationalWindowType !== OPERATIONAL_WINDOW_TYPES.activeTrip) {
+    return replaySamples.slice(-MAX_INCIDENT_REPLAY_SAMPLES);
+  }
+  if (tripPathSamples.length > 0) {
+    return tripPathSamples.slice(-MAX_INCIDENT_REPLAY_SAMPLES);
+  }
+  logger.warn(
+    "Active trip incident has no trip path points; using replay samples fallback.",
+    {
+      driverId,
+      tripId,
+      replaySampleCount: replaySamples.length,
+    },
+  );
+  return replaySamples.slice(-MAX_INCIDENT_REPLAY_SAMPLES);
 }
 
 function buildOffDutyStatePayload(params: {

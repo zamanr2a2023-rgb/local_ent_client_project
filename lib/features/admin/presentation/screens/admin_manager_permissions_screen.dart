@@ -12,6 +12,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../auth/domain/entities/manager_permission.dart';
 import '../../application/providers/admin_manager_permissions_domain_providers.dart';
 import '../../domain/entities/admin_manager_permissions_entry.dart';
+import '../providers/admin_manager_updated_by_label_provider.dart';
 
 class AdminManagerPermissionsScreen extends ConsumerStatefulWidget {
   const AdminManagerPermissionsScreen({super.key});
@@ -116,8 +117,13 @@ class _AdminManagerPermissionsScreenState
     final updatedAtLabel = entry.updatedAt == null
         ? l10n.adminManagerPermissionsNeverUpdated
         : formatter.format(entry.updatedAt!.toLocal());
-    final updatedByLabel = entry.updatedBy?.trim().isNotEmpty ?? false
-        ? entry.updatedBy!
+    final updatedBy = entry.updatedBy?.trim();
+    final updatedByLabelAsync = updatedBy == null || updatedBy.isEmpty
+        ? const AsyncValue<String?>.data(null)
+        : ref.watch(adminManagerUpdatedByLabelProvider(updatedBy));
+    final updatedByLabel =
+        updatedByLabelAsync.valueOrNull?.trim().isNotEmpty ?? false
+        ? updatedByLabelAsync.valueOrNull!.trim()
         : l10n.adminManagerPermissionsUnknownActor;
 
     return Container(

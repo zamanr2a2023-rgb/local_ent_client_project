@@ -35,10 +35,8 @@ class AdminTransportTypeActionController
   final CreateAdminTransportType _createTransportType;
   final UpdateAdminTransportType _updateTransportType;
   AdminTransportTypeUpdate? _lastUpdateRequest;
-  static final RegExp _transportTypeIdPattern = RegExp(r'^[a-z0-9_]+$');
 
   Future<bool> createType({
-    required String id,
     required String name,
     required String description,
     required String initialBaseFareText,
@@ -47,17 +45,13 @@ class AdminTransportTypeActionController
       'Pedido para criar tipo de transporte.',
       name: 'AdminTransportTypeActionController',
     );
-    final normalizedId = id.trim();
     final normalizedName = name.trim();
     final normalizedDescription = description.trim();
     final initialBaseFareMinor = AppValidators.parseMoneyToMinor(
       raw: initialBaseFareText.trim(),
       currency: CurrencyCode.eur,
     );
-    if (normalizedId.isEmpty ||
-        !_transportTypeIdPattern.hasMatch(normalizedId) ||
-        normalizedId.length > 40 ||
-        normalizedName.isEmpty ||
+    if (normalizedName.isEmpty ||
         normalizedName.length < 2 ||
         normalizedName.length > 120 ||
         normalizedDescription.length > 500 ||
@@ -79,7 +73,6 @@ class AdminTransportTypeActionController
     try {
       await _createTransportType(
         AdminTransportTypeDraft(
-          id: normalizedId,
           name: normalizedName,
           description: normalizedDescription,
           initialBaseFare: Money(
@@ -117,6 +110,7 @@ class AdminTransportTypeActionController
     required String id,
     required String name,
     required String description,
+    required String baseFareText,
   }) async {
     developer.log(
       'Pedido para atualizar tipo de transporte.',
@@ -125,12 +119,17 @@ class AdminTransportTypeActionController
     final normalizedId = id.trim();
     final normalizedName = name.trim();
     final normalizedDescription = description.trim();
+    final baseFareMinor = AppValidators.parseMoneyToMinor(
+      raw: baseFareText.trim(),
+      currency: CurrencyCode.eur,
+    );
     if (normalizedId.isEmpty ||
         normalizedId.length > 40 ||
         normalizedName.isEmpty ||
         normalizedName.length < 2 ||
         normalizedName.length > 120 ||
-        normalizedDescription.length > 500) {
+        normalizedDescription.length > 500 ||
+        baseFareMinor == null) {
       developer.log(
         'Campos obrigatórios em falta ao atualizar tipo de transporte.',
         name: 'AdminTransportTypeActionController',
@@ -148,6 +147,10 @@ class AdminTransportTypeActionController
       id: normalizedId,
       name: normalizedName,
       description: normalizedDescription,
+      baseFare: Money(
+        amountMinor: baseFareMinor,
+        currency: CurrencyCode.eur,
+      ),
     );
     _lastUpdateRequest = update;
     state = state.copyWith(
@@ -224,6 +227,9 @@ class AdminTransportTypeActionController
       id: update.id,
       name: update.name,
       description: update.description,
+      baseFareText: update.baseFare.amount.toStringAsFixed(
+        update.baseFare.currency.minorUnitExponent,
+      ),
     );
   }
 

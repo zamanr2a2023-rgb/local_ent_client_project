@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/domain/value_objects/money.dart';
-import '../../domain/entities/trip_package_cancellation.dart';
 import '../../domain/entities/trip_package_booking.dart';
 import '../mappers/trip_package_firestore_mapper.dart';
 
@@ -18,17 +17,36 @@ class TripPackageBookingFirestoreMapper {
   }) {
     return TripPackageBooking(
       id: id,
-      clientId: (json['clientId'] as String? ?? '').trim(),
-      packageId: (json['packageId'] as String? ?? '').trim(),
-      departureId: (json['departureId'] as String? ?? '').trim(),
-      packageSnapshot: packageMapper.snapshotFromJson(json['packageSnapshot']),
-      departureSnapshot: packageMapper.departureSnapshotFromJson(
-        json['departureSnapshot'],
+      clientId: _readString(json, 'clientId'),
+      packageId: _readString(json, 'packageId'),
+      reservationId: _readString(json, 'reservationId'),
+      tripId: _readNullableString(json, 'tripId'),
+      assignedDriverId: _readNullableString(json, 'assignedDriverId'),
+      assignedVehicleId: _readNullableString(json, 'assignedVehicleId'),
+      assignmentStatus: _mapAssignmentStatus(
+        json['assignmentStatus'] as String?,
       ),
-      seatCount: (json['seatCount'] as num?)?.toInt() ?? 0,
-      pricePerSeat: Money.fromJson(
-        json['pricePerSeat'],
-        fieldName: 'tripPackageBookings.pricePerSeat',
+      packageSnapshot: packageMapper.snapshotFromJson(json['packageSnapshot']),
+      pickup: packageMapper.readLocation(
+        json['pickup'],
+        fieldName: 'tripPackageBookings.pickup',
+      ),
+      destinationSnapshot: packageMapper.readLocation(
+        json['destinationSnapshot'],
+        fieldName: 'tripPackageBookings.destinationSnapshot',
+      ),
+      scheduledAt: _requireDate(json['scheduledAt'], 'scheduledAt'),
+      transportType: packageMapper.transportSnapshotFromJson(
+        json['transportType'],
+        fieldName: 'tripPackageBookings.transportType',
+      ),
+      price: Money.fromJson(
+        json['price'],
+        fieldName: 'tripPackageBookings.price',
+      ),
+      clientCancellationClosesAt: _requireDate(
+        json['clientCancellationClosesAt'],
+        'clientCancellationClosesAt',
       ),
       status: _mapStatus(json['status'] as String?),
       refundStatus: _mapRefundStatus(json['refundStatus'] as String?),
@@ -40,7 +58,14 @@ class TripPackageBookingFirestoreMapper {
         json['refundedAmount'],
         fieldName: 'tripPackageBookings.refundedAmount',
       ),
-      cancellation: _readCancellation(json['cancellation']),
+      assignmentWindowStartsAt: _readDate(json['assignmentWindowStartsAt']),
+      nextAssignmentAttemptAt: _readDate(json['nextAssignmentAttemptAt']),
+      lastAssignmentAttemptAt: _readDate(json['lastAssignmentAttemptAt']),
+      assignmentAttemptsCount: _readInt(
+        json['assignmentAttemptsCount'],
+        fallback: 0,
+      ),
+      cancellation: packageMapper.readCancellation(json['cancellation']),
       createdAt: _readDate(json['createdAt']),
       updatedAt: _readDate(json['updatedAt']),
     );
@@ -66,26 +91,59 @@ class TripPackageBookingFirestoreMapper {
     }
   }
 
+  TripPackageBookingAssignmentStatus _mapAssignmentStatus(String? value) {
+    switch (value) {
+      case 'assigned':
+        return TripPackageBookingAssignmentStatus.assigned;
+      case 'failed':
+        return TripPackageBookingAssignmentStatus.failed;
+      default:
+        return TripPackageBookingAssignmentStatus.pending;
+    }
+  }
+
+  String _readString(Map<String, dynamic> json, String key) {
+    final value = json[key];
+    if (value is String && value.trim().isNotEmpty) {
+      return value.trim();
+    }
+    throw StateError('$key inválido.');
+  }
+
+  String? _readNullableString(Map<String, dynamic> json, String key) {
+    final value = json[key];
+    if (value is! String) {
+      return null;
+    }
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  DateTime _requireDate(Object? value, String fieldName) {
+    final date = _readDate(value);
+    if (date != null) {
+      return date;
+    }
+    throw StateError('$fieldName inválido.');
+  }
+
   DateTime? _readDate(Object? value) {
     if (value is Timestamp) {
       return value.toDate();
     }
+    if (value is DateTime) {
+      return value;
+    }
     return null;
   }
 
-  TripPackageCancellation? _readCancellation(Object? value) {
-    if (value is! Map) {
-      return null;
+  int _readInt(Object? value, {required int fallback}) {
+    if (value is int) {
+      return value;
     }
-    final json = Map<String, dynamic>.from(value);
-    final reasonCode = (json['reasonCode'] as String? ?? '').trim();
-    if (reasonCode.isEmpty) {
-      return null;
+    if (value is num) {
+      return value.round();
     }
-    return TripPackageCancellation(
-      reasonCode: reasonCode,
-      cancelledAt: _readDate(json['cancelledAt']),
-      cancelledBy: (json['cancelledBy'] as String?)?.trim(),
-    );
+    return fallback;
   }
 }

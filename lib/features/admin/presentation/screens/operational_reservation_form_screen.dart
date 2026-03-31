@@ -162,6 +162,7 @@ class _OperationalReservationFormScreenState
           initialValue: users.any((user) => user.id == selectedUserId)
               ? selectedUserId
               : null,
+          isExpanded: true,
           decoration: InputDecoration(
             labelText: title,
             border: const OutlineInputBorder(),
@@ -170,7 +171,11 @@ class _OperationalReservationFormScreenState
               .map(
                 (user) => DropdownMenuItem<String>(
                   value: user.id,
-                  child: Text('${user.name} (${user.id})'),
+                  child: Text(
+                    '${user.name} (${user.email?.trim().isNotEmpty ?? false ? user.email!.trim() : user.id})',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               )
               .toList(growable: false),
@@ -220,6 +225,7 @@ class _OperationalReservationFormScreenState
               transportTypes.any((type) => type.id == _transportType?.id)
               ? _transportType?.id
               : null,
+          isExpanded: true,
           decoration: InputDecoration(
             labelText: l10n.operationalReservationsTransportTypeLabel,
             border: const OutlineInputBorder(),
@@ -228,7 +234,11 @@ class _OperationalReservationFormScreenState
               .map(
                 (type) => DropdownMenuItem<String>(
                   value: type.id,
-                  child: Text(type.name),
+                  child: Text(
+                    type.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               )
               .toList(growable: false),

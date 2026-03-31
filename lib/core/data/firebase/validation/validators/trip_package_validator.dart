@@ -49,20 +49,7 @@ class TripPackageValidator implements FirestoreCollectionValidator {
     if (requireFields) {
       builder.requireNonEmptyString(data, 'name');
       builder.requireNonEmptyString(data, 'photoUrl');
-      builder.requireNonEmptyString(data, 'destinationLabel');
       builder.requireNonEmptyString(data, 'description');
-      builder.requireNonEmptyString(data, 'experience');
-      builder.requireNonEmptyString(data, 'activities');
-      builder.requireNonEmptyString(data, 'includesText');
-      builder.requireNonEmptyString(data, 'excludesText');
-      builder.requireNonEmptyString(data, 'recommendationsText');
-      builder.requireNonEmptyString(data, 'bookingAdvice');
-      builder.requireNonEmptyString(data, 'timeZone');
-      builder.requireInt(data, 'defaultSeatsTotal');
-      builder.requireInt(data, 'defaultMinimumConfirmedSeats');
-      builder.requireInt(data, 'minimumConfirmedSeatsDeadlineOffsetMinutes');
-      builder.requireInt(data, 'defaultReminderOffsetMinutes');
-      builder.requireNonEmptyString(data, 'meetingPointMode');
       builder.requireBool(data, 'isActive');
       builder.requireInt(data, 'snapshotVersion');
       builder.requireTimestamp(data, 'createdAt');
@@ -70,20 +57,7 @@ class TripPackageValidator implements FirestoreCollectionValidator {
     } else {
       builder.optionalNonEmptyString(data, 'name');
       builder.optionalNonEmptyString(data, 'photoUrl');
-      builder.optionalNonEmptyString(data, 'destinationLabel');
       builder.optionalNonEmptyString(data, 'description');
-      builder.optionalNonEmptyString(data, 'experience');
-      builder.optionalNonEmptyString(data, 'activities');
-      builder.optionalNonEmptyString(data, 'includesText');
-      builder.optionalNonEmptyString(data, 'excludesText');
-      builder.optionalNonEmptyString(data, 'recommendationsText');
-      builder.optionalNonEmptyString(data, 'bookingAdvice');
-      builder.optionalNonEmptyString(data, 'timeZone');
-      builder.optionalInt(data, 'defaultSeatsTotal');
-      builder.optionalInt(data, 'defaultMinimumConfirmedSeats');
-      builder.optionalInt(data, 'minimumConfirmedSeatsDeadlineOffsetMinutes');
-      builder.optionalInt(data, 'defaultReminderOffsetMinutes');
-      builder.optionalNonEmptyString(data, 'meetingPointMode');
       builder.optionalBool(data, 'isActive');
       builder.optionalInt(data, 'snapshotVersion');
       builder.optionalTimestamp(data, 'createdAt');
@@ -91,81 +65,24 @@ class TripPackageValidator implements FirestoreCollectionValidator {
     }
 
     builder.optionalTimestamp(data, 'archivedAt');
+    validateTripPackageLocation(
+      builder,
+      data,
+      'destination',
+      requireFields: requireFields,
+    );
     validateTripPackageMoney(
       builder,
       data,
-      'pricePerSeat',
+      'price',
       requireFields: requireFields,
     );
-    validateTripPackageWeekdays(
+    validateTripPackageTransportSnapshots(
       builder,
       data,
-      'operatingWeekdays',
+      'allowedTransportTypes',
       requireFields: requireFields,
+      requireNonEmptyList: requireFields,
     );
-    validateTripPackageSlotDefinitions(
-      builder,
-      data,
-      'slotDefinitions',
-      requireFields: requireFields,
-    );
-    validateTripPackageMeetingPoint(
-      builder,
-      data,
-      'fixedMeetingPoint',
-      requireFields: false,
-    );
-
-    final meetingPointMode = data['meetingPointMode'];
-    if (meetingPointMode is String &&
-        !kTripPackageMeetingPointModes.contains(meetingPointMode)) {
-      _reportIssue(
-        builder,
-        'meetingPointMode inválido: $meetingPointMode.',
-        isCritical: requireFields,
-      );
-    }
-
-    final seatsTotal = data['defaultSeatsTotal'];
-    final minimumSeats = data['defaultMinimumConfirmedSeats'];
-    if (seatsTotal is int && minimumSeats is int && minimumSeats > seatsTotal) {
-      _reportIssue(
-        builder,
-        'defaultMinimumConfirmedSeats não pode exceder defaultSeatsTotal.',
-        isCritical: requireFields,
-      );
-    }
-
-    final minimumCutoff = data['minimumConfirmedSeatsDeadlineOffsetMinutes'];
-    final reminderOffset = data['defaultReminderOffsetMinutes'];
-    if (minimumCutoff is int &&
-        reminderOffset is int &&
-        reminderOffset >= minimumCutoff) {
-      _reportIssue(
-        builder,
-        'defaultReminderOffsetMinutes deve ser inferior ao cutoff mínimo.',
-        isCritical: requireFields,
-      );
-    }
-
-    if (meetingPointMode == 'fixed' && data['fixedMeetingPoint'] == null) {
-      _reportIssue(
-        builder,
-        'fixedMeetingPoint é obrigatório quando meetingPointMode=fixed.',
-        isCritical: requireFields,
-      );
-    }
-  }
-
-  void _reportIssue(
-    FirestoreValidationBuilder builder,
-    String message, {
-    required bool isCritical,
-  }) {
-    if (isCritical) {
-      builder.critical(message);
-      return;
-    }
-    builder.warn(message);
   }
 }

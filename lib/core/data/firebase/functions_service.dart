@@ -3,12 +3,50 @@ import 'package:flutter/foundation.dart';
 
 import '../../../app/config/app_config.dart';
 
-class FunctionsService {
-  FunctionsService(this._functions, {required AppConfig appConfig})
-    : _appConfig = appConfig;
+typedef AuthSessionSynchronizer =
+    Future<FunctionsAuthSession> Function({required bool forceRefresh});
 
-  final FirebaseFunctions _functions;
-  final AppConfig _appConfig;
+typedef FunctionsCallableInvoker =
+    Future<T?> Function<T>({
+      required String name,
+      String? region,
+      Map<String, dynamic>? parameters,
+    });
+
+class FunctionsAuthSession {
+  const FunctionsAuthSession({
+    required this.uid,
+    required this.hasToken,
+  });
+
+  const FunctionsAuthSession.unauthenticated() : uid = null, hasToken = false;
+
+  final String? uid;
+  final bool hasToken;
+
+  bool get isAuthenticated => (uid?.isNotEmpty ?? false) && hasToken;
+}
+
+class FunctionsService {
+  FunctionsService(
+    FirebaseFunctions? functions, {
+    required AppConfig appConfig,
+    required AuthSessionSynchronizer authSessionSynchronizer,
+    FunctionsCallableInvoker? callableInvoker,
+  }) : _authSessionSynchronizer = authSessionSynchronizer,
+       _callableInvoker =
+           callableInvoker ??
+           _buildCallableInvoker(
+             functions: functions,
+             appConfig: appConfig,
+           ),
+       assert(
+         functions != null || callableInvoker != null,
+         'FunctionsService requer FirebaseFunctions real ou callableInvoker.',
+       );
+
+  final AuthSessionSynchronizer _authSessionSynchronizer;
+  final FunctionsCallableInvoker _callableInvoker;
   static const Map<String, String> _callableRegions = {
     'requestTrip': 'europe-southwest1',
     'adminDeleteUser': 'europe-southwest1',
@@ -44,30 +82,105 @@ class FunctionsService {
     Map<String, dynamic>? parameters,
   }) async {
     final region = _callableRegions[name];
+    final authSession = await _prepareAuthSession(forceRefresh: false);
     debugPrint(
       'FunctionsService: a chamar $name'
-      '${region == null ? '' : ' na região $region'}.',
+      '${region == null ? '' : ' na região $region'} '
+      '(uid=${authSession.uid ?? 'none'}, hasToken=${authSession.hasToken}).',
     );
-    final functions = _resolveFunctionsInstance(region);
-    final callable = functions.httpsCallable(name);
-    final result = await callable.call<T>(parameters);
-    return result.data;
+    try {
+      return await _callableInvoker<T>(
+        name: name,
+        region: region,
+        parameters: parameters,
+      );
+    } on FirebaseFunctionsException catch (error, stackTrace) {
+      if (error.code != 'unauthenticated') {
+        rethrow;
+      }
+      debugPrint(
+        'FunctionsService: callable $name devolveu unauthenticated '
+        '(uid=${authSession.uid ?? 'none'}, hasToken=${authSession.hasToken}). '
+        'A refrescar sessão Firebase e a repetir uma vez.',
+      );
+      debugPrintStack(stackTrace: stackTrace);
+      final refreshedSession = await _prepareAuthSession(forceRefresh: true);
+      if (!refreshedSession.isAuthenticated) {
+        debugPrint(
+          'FunctionsService: sessão continua sem autenticação válida para $name '
+          'após refresh (uid=${refreshedSession.uid ?? 'none'}, '
+          'hasToken=${refreshedSession.hasToken}).',
+        );
+        rethrow;
+      }
+      return _callableInvoker<T>(
+        name: name,
+        region: region,
+        parameters: parameters,
+      );
+    }
   }
 
-  FirebaseFunctions _resolveFunctionsInstance(String? region) {
-    final functions = region == null
-        ? _functions
+  Future<FunctionsAuthSession> _prepareAuthSession({
+    required bool forceRefresh,
+  }) async {
+    try {
+      return await _authSessionSynchronizer(forceRefresh: forceRefresh);
+    } catch (error, stackTrace) {
+      debugPrint(
+        'FunctionsService: falha ao sincronizar sessão Firebase '
+        '(forceRefresh=$forceRefresh): $error',
+      );
+      debugPrintStack(stackTrace: stackTrace);
+      return const FunctionsAuthSession.unauthenticated();
+    }
+  }
+
+  static FunctionsCallableInvoker _buildCallableInvoker({
+    required FirebaseFunctions? functions,
+    required AppConfig appConfig,
+  }) {
+    Future<T?> callableInvoker<T>({
+      required String name,
+      String? region,
+      Map<String, dynamic>? parameters,
+    }) {
+      final resolvedFunctions = _resolveFunctionsInstance(
+        functions: functions,
+        appConfig: appConfig,
+        region: region,
+      );
+      final callable = resolvedFunctions.httpsCallable(name);
+      return callable.call<T>(parameters).then((result) => result.data);
+    }
+
+    return callableInvoker;
+  }
+
+  static FirebaseFunctions _resolveFunctionsInstance({
+    required FirebaseFunctions? functions,
+    required AppConfig appConfig,
+    required String? region,
+  }) {
+    final baseFunctions = functions;
+    if (baseFunctions == null) {
+      throw StateError(
+        'FirebaseFunctions real é obrigatório quando não existe callableInvoker.',
+      );
+    }
+    final resolvedFunctions = region == null
+        ? baseFunctions
         : FirebaseFunctions.instanceFor(
-            app: _functions.app,
+            app: baseFunctions.app,
             region: region,
           );
-    final emulatorConfig = _appConfig.firebaseEmulatorConfig;
-    if (_appConfig.useFirebaseEmulators && emulatorConfig != null) {
-      functions.useFunctionsEmulator(
+    final emulatorConfig = appConfig.firebaseEmulatorConfig;
+    if (appConfig.useFirebaseEmulators && emulatorConfig != null) {
+      resolvedFunctions.useFunctionsEmulator(
         emulatorConfig.host,
         emulatorConfig.functionsPort,
       );
     }
-    return functions;
+    return resolvedFunctions;
   }
 }

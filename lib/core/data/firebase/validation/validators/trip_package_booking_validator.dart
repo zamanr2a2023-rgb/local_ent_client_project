@@ -49,8 +49,9 @@ class TripPackageBookingValidator implements FirestoreCollectionValidator {
     if (requireFields) {
       builder.requireNonEmptyString(data, 'clientId');
       builder.requireNonEmptyString(data, 'packageId');
-      builder.requireNonEmptyString(data, 'departureId');
-      builder.requireInt(data, 'seatCount');
+      builder.requireNonEmptyString(data, 'reservationId');
+      builder.requireTimestamp(data, 'scheduledAt');
+      builder.requireTimestamp(data, 'clientCancellationClosesAt');
       builder.requireNonEmptyString(data, 'status');
       builder.requireNonEmptyString(data, 'refundStatus');
       builder.requireTimestamp(data, 'createdAt');
@@ -58,18 +59,44 @@ class TripPackageBookingValidator implements FirestoreCollectionValidator {
     } else {
       builder.optionalNonEmptyString(data, 'clientId');
       builder.optionalNonEmptyString(data, 'packageId');
-      builder.optionalNonEmptyString(data, 'departureId');
-      builder.optionalInt(data, 'seatCount');
+      builder.optionalNonEmptyString(data, 'reservationId');
+      builder.optionalTimestamp(data, 'scheduledAt');
+      builder.optionalTimestamp(data, 'clientCancellationClosesAt');
       builder.optionalNonEmptyString(data, 'status');
       builder.optionalNonEmptyString(data, 'refundStatus');
       builder.optionalTimestamp(data, 'createdAt');
       builder.optionalTimestamp(data, 'updatedAt');
     }
 
+    builder.optionalNonEmptyString(data, 'tripId');
+    validateTripPackageTemplateSnapshot(
+      builder,
+      data,
+      'packageSnapshot',
+      requireFields: requireFields,
+    );
+    validateTripPackageLocation(
+      builder,
+      data,
+      'pickup',
+      requireFields: requireFields,
+    );
+    validateTripPackageLocation(
+      builder,
+      data,
+      'destinationSnapshot',
+      requireFields: requireFields,
+    );
+    validateTripPackageTransportSnapshot(
+      builder,
+      data,
+      'transportType',
+      requireFields: requireFields,
+    );
     validateTripPackageMoney(
       builder,
       data,
-      'pricePerSeat',
+      'price',
       requireFields: requireFields,
     );
     validateTripPackageMoney(
@@ -84,18 +111,6 @@ class TripPackageBookingValidator implements FirestoreCollectionValidator {
       'refundedAmount',
       requireFields: requireFields,
     );
-    validateTripPackageTemplateSnapshot(
-      builder,
-      data,
-      'packageSnapshot',
-      requireFields: requireFields,
-    );
-    validateTripPackageDepartureSnapshot(
-      builder,
-      data,
-      'departureSnapshot',
-      requireFields: requireFields,
-    );
     validateTripPackageCancellation(
       builder,
       data,
@@ -105,11 +120,7 @@ class TripPackageBookingValidator implements FirestoreCollectionValidator {
 
     final status = data['status'];
     if (status is String && !kTripPackageBookingStatuses.contains(status)) {
-      _reportIssue(
-        builder,
-        'status inválido: $status.',
-        isCritical: requireFields,
-      );
+      _reportIssue(builder, 'status inválido: $status.', requireFields);
     }
 
     final refundStatus = data['refundStatus'];
@@ -118,7 +129,7 @@ class TripPackageBookingValidator implements FirestoreCollectionValidator {
       _reportIssue(
         builder,
         'refundStatus inválido: $refundStatus.',
-        isCritical: requireFields,
+        requireFields,
       );
     }
 
@@ -126,17 +137,17 @@ class TripPackageBookingValidator implements FirestoreCollectionValidator {
       _reportIssue(
         builder,
         'cancellation é obrigatório quando status=cancelled.',
-        isCritical: requireFields,
+        requireFields,
       );
     }
   }
 
   void _reportIssue(
     FirestoreValidationBuilder builder,
-    String message, {
-    required bool isCritical,
-  }) {
-    if (isCritical) {
+    String message,
+    bool requireFields,
+  ) {
+    if (requireFields) {
       builder.critical(message);
       return;
     }

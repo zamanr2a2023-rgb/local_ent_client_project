@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/domain/services/europe_lisbon_time.dart';
 import '../../domain/entities/reservation.dart';
 import '../../domain/entities/reservation_source.dart';
 import '../../domain/entities/reservation_status.dart';
@@ -16,7 +17,7 @@ class ReservationFirestoreMapper {
         _requireNonEmptyString(json, 'source'),
       ),
       clientId: _requireNonEmptyString(json, 'clientId'),
-      assignedDriverId: _requireNonEmptyString(json, 'assignedDriverId'),
+      assignedDriverId: _trimOptionalString(json['assignedDriverId']),
       scheduledAt: _requireDate(json['scheduledAt'], 'scheduledAt'),
       status: _mapStatus(json['status']),
       pickup: _mapLocation(json['pickup']),
@@ -24,10 +25,10 @@ class ReservationFirestoreMapper {
       transportType: _mapTransportType(json['transportType']),
       createdByUserId: _trimOptionalString(json['createdByUserId']),
       createdByRole: _trimOptionalString(json['createdByRole']),
+      tripId: _trimOptionalString(json['tripId']),
       vehicleId: _trimOptionalString(json['vehicleId']),
       packageId: _trimOptionalString(json['packageId']),
       packageBookingId: _trimOptionalString(json['packageBookingId']),
-      packageLegType: _trimOptionalString(json['packageLegType']),
       createdAt: _mapDate(json['createdAt']),
       updatedAt: _mapDate(json['updatedAt']),
     );
@@ -37,10 +38,11 @@ class ReservationFirestoreMapper {
     return {
       'source': reservation.source.value,
       'clientId': reservation.clientId,
-      'assignedDriverId': reservation.assignedDriverId,
+      if (reservation.assignedDriverId != null)
+        'assignedDriverId': reservation.assignedDriverId,
       'scheduledAt': Timestamp.fromDate(reservation.scheduledAt),
-      'scheduledDayKey': _formatScheduledDayKey(reservation.scheduledAt),
-      'scheduledMinutesLocal': _calculateScheduledMinutesLocal(
+      'scheduledDayKey': buildEuropeLisbonDayKey(reservation.scheduledAt),
+      'scheduledMinutesLocal': buildEuropeLisbonMinutesLocal(
         reservation.scheduledAt,
       ),
       'status': _statusToValue(reservation.status),
@@ -51,12 +53,11 @@ class ReservationFirestoreMapper {
         'createdByUserId': reservation.createdByUserId,
       if (reservation.createdByRole != null)
         'createdByRole': reservation.createdByRole,
+      if (reservation.tripId != null) 'tripId': reservation.tripId,
       if (reservation.vehicleId != null) 'vehicleId': reservation.vehicleId,
       if (reservation.packageId != null) 'packageId': reservation.packageId,
       if (reservation.packageBookingId != null)
         'packageBookingId': reservation.packageBookingId,
-      if (reservation.packageLegType != null)
-        'packageLegType': reservation.packageLegType,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -66,10 +67,11 @@ class ReservationFirestoreMapper {
     return {
       'source': reservation.source.value,
       'clientId': reservation.clientId,
-      'assignedDriverId': reservation.assignedDriverId,
+      if (reservation.assignedDriverId != null)
+        'assignedDriverId': reservation.assignedDriverId,
       'scheduledAt': Timestamp.fromDate(reservation.scheduledAt),
-      'scheduledDayKey': _formatScheduledDayKey(reservation.scheduledAt),
-      'scheduledMinutesLocal': _calculateScheduledMinutesLocal(
+      'scheduledDayKey': buildEuropeLisbonDayKey(reservation.scheduledAt),
+      'scheduledMinutesLocal': buildEuropeLisbonMinutesLocal(
         reservation.scheduledAt,
       ),
       'status': _statusToValue(reservation.status),
@@ -80,12 +82,11 @@ class ReservationFirestoreMapper {
         'createdByUserId': reservation.createdByUserId,
       if (reservation.createdByRole != null)
         'createdByRole': reservation.createdByRole,
+      if (reservation.tripId != null) 'tripId': reservation.tripId,
       if (reservation.vehicleId != null) 'vehicleId': reservation.vehicleId,
       if (reservation.packageId != null) 'packageId': reservation.packageId,
       if (reservation.packageBookingId != null)
         'packageBookingId': reservation.packageBookingId,
-      if (reservation.packageLegType != null)
-        'packageLegType': reservation.packageLegType,
       'updatedAt': FieldValue.serverTimestamp(),
     };
   }
@@ -211,18 +212,5 @@ class ReservationFirestoreMapper {
       return value.toDouble();
     }
     throw StateError('$key inválido.');
-  }
-
-  String _formatScheduledDayKey(DateTime scheduledAt) {
-    final local = scheduledAt.toLocal();
-    final year = local.year.toString().padLeft(4, '0');
-    final month = local.month.toString().padLeft(2, '0');
-    final day = local.day.toString().padLeft(2, '0');
-    return '$year-$month-$day';
-  }
-
-  int _calculateScheduledMinutesLocal(DateTime scheduledAt) {
-    final local = scheduledAt.toLocal();
-    return local.hour * 60 + local.minute;
   }
 }

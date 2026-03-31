@@ -20,6 +20,7 @@
   O dashboard do cliente expõe dois atalhos primários em largura total:
   `Minhas viagens` e `Pedir viagem`.
   O dashboard também expõe a entrada secundária `Pacotes`, onde o cliente pode navegar o catálogo, confirmar pacotes e consultar os próprios bookings.
+  No detalhe do booking de package, a UI separa explicitamente `estado comercial` de `estado operacional`.
   No detalhe da viagem, quando existe recibo pago, a UI expõe `Recibo` com ação `Exportar PDF`; não expõe `Cobrança` nem `Detalhes técnicos`.
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
   Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
@@ -30,6 +31,7 @@
   Também pode consultar e resolver pedidos de recuperação de password via `supportRequests` sem leitura global da coleção `users`.
   Pode gerir tarifário apenas quando a claim de permissões incluir `mt`.
   Pode gerir `tripPackages` apenas quando a claim de permissões incluir `tp`.
+  A gestão de `tripPackages` é comercial: template, preço fixo, destino fixo, `allowedTransportTypes`, ativação/desativação, arquivo e delete que bloqueia apenas novas vendas.
   Pode gerir reservas `internal_staff` apenas quando a claim incluir em simultâneo `vt`, `vd` e `vc`.
   Pode consultar incidentes operacionais quando a claim incluir `vt` e `vd`.
   Pode rever incidentes operacionais e aprovar reposicionamentos temporários quando a claim incluir `ts`.

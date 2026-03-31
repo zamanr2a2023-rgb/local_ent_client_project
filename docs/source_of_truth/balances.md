@@ -26,12 +26,10 @@
 - `balance_adjustments` é o ledger base canónico do extrato do cliente.
 - Packages pré-pagos usam o mesmo ledger:
   - débito imediato na confirmação do booking;
-  - reembolso total antes da ativação da ida;
-  - reembolso parcial da volta quando elegível.
+  - reembolso total antes da execução quando houver cancelamento elegível ou falha operacional pré-execução.
 - IDs determinísticos de ledger para packages:
   - `trip_package_booking_${bookingId}_charge`
   - `trip_package_booking_${bookingId}_refund_full`
-  - `trip_package_booking_${bookingId}_refund_return`
 - Quando o movimento estiver ligado a uma viagem:
   - `tripId` liga o movimento ao contexto operacional e financeiro da viagem;
   - `cycleIndex` identifica a cobrança de um ciclo específico de extensão pós-cobrança quando existir.
@@ -70,6 +68,10 @@
 - A decisão final vem sempre dos callables/backend.
 - `confirmTripPackageBooking` usa exatamente a mesma regra canónica de limite e não introduz bypass específico para packages.
 - Se `balances/{clientId}` não existir ou estiver inválido, a compra do package falha.
+- O refund canónico pré-execução de package é atómico:
+  - booking `cancelled`
+  - `refundStatus = full`
+  - `refundedAmount = chargedAmount`
 - Backend e app assumem dados válidos após reset/seed; documentos inválidos são rejeitados.
 
 ## Referências de implementação

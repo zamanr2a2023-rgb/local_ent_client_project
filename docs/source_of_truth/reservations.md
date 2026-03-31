@@ -1,13 +1,13 @@
 # Source of Truth: Reservations
 
 ## Objetivo do domínio
-- Permitir planeamento antecipado de viagens one-off com ativação operacional posterior.
-- Manter `reservations` como contrato exclusivamente operacional e separado de `tripPackages`.
+- Manter `reservations` como contrato operacional agendado, separado do estado comercial do booking.
+- Suportar duas origens ativas:
+  - `internal_staff`
+  - `package`
 
 ## Modelo canónico
 - Coleção ativa: `reservations/{reservationId}`.
-- Não existe `reservationSeries` no produto ativo.
-- Não existe recorrência no contrato ativo.
 - Estados ativos:
   - `scheduled`
   - `pending`
@@ -17,12 +17,9 @@
   - `completed`
 
 ## Contrato ativo
-- A origem ativa do produto é apenas:
-  - `internal_staff`
-- Campos obrigatórios:
+- Campos obrigatórios para todas as reservas:
   - `source`
   - `clientId`
-  - `assignedDriverId`
   - `scheduledAt`
   - `scheduledDayKey`
   - `scheduledMinutesLocal`
@@ -32,65 +29,86 @@
   - `status`
   - `createdAt`
   - `updatedAt`
-- `pickup` e `destination` usam o contrato `TripLocation`.
+- Campos opcionais por reserva:
+  - `assignedDriverId`
+  - `vehicleId`
+  - `tripId`
+- `pickup` e `destination` usam `TripLocation`.
 - `transportType` usa snapshot leve `{ id, name }`.
-- `internal_staff` exige adicionalmente:
-  - `createdByUserId`
-  - `createdByRole`
 
-## Ownership e UX
-- `client` não cria, não lê, não edita e não cancela reservas.
-- `admin` e `manager` com `vt + vd + vc` gerem reservas `internal_staff` no backoffice.
-- O workspace operacional mostra apenas reservas futuras `internal_staff`.
-- Pacotes partilhados já não criam nem reutilizam `reservations` no produto ativo.
+## Regras por origem
+- `internal_staff`
+  - exige `createdByUserId`
+  - exige `createdByRole`
+  - normalmente nasce já com `assignedDriverId`
+- `package`
+  - exige `packageId`
+  - exige `packageBookingId`
+  - pode nascer sem `assignedDriverId`
+  - pode nascer sem `vehicleId`
+  - não usa `packageLegType`
 
 ## Workflow canónico
-1. Um utilizador `admin` ou `manager` elegível cria uma reserva `internal_staff`.
-2. O sistema valida disponibilidade do motorista selecionado reutilizando as regras existentes de conflitos de motorista/viatura/janela temporal.
-3. A reserva fica persistida com `source = internal_staff` e com os metadados do criador.
-4. O motorista atribuído vê a reserva como compromisso futuro no fluxo existente.
-5. O job diário `activateReservationsForDay` tenta ativar reservas `internal_staff` one-off.
+1. `internal_staff` continua a ser criado por operações internas.
+2. `package` é criado imediatamente após checkout bem sucedido do package.
+3. Antes da compra, o backend do package valida viabilidade operacional mínima conservadora.
+4. Após compra confirmada, a `reservation` package fica persistida com:
+   - `source = package`
+   - `status = scheduled`
+   - `assignedDriverId = null`
+   - `vehicleId = null`
+   - `tripId = null`
+5. A ativação operacional dedicada do package corre em `scheduledAt - 15min` ou imediatamente quando esse threshold já foi atingido.
 6. Na ativação:
-   - tenta primeiro o `assignedDriverId` planeado;
-   - se esse motorista/viatura já não estiver utilizável, faz fallback para o algoritmo atual de auto-seleção.
+   - seleciona `driver` e `vehicle`;
+   - atualiza a `reservation`;
+   - cria `Trip` package-covered.
+7. Se a ativação falhar antes da execução:
+   - `reservation.status = cancelled`
+   - o booking comercial é cancelado e reembolsado integralmente.
 
-## Invariantes de negócio
-- Cada reserva ativa tem sempre `clientId`, `assignedDriverId`, `scheduledAt`, localizações válidas e `transportType`.
-- `internal_staff` tem sempre identidade explícita de quem criou a reserva.
-- A reserva não pode ser criada com conflito de disponibilidade conhecido para o motorista/viatura escolhidos.
-- A ativação não deve criar viagens duplicadas para o mesmo `reservationId`.
-- O fallback na ativação não transforma `assignedDriverId` em hard assignment; é apenas preferência operacional.
+## Tempo canónico
+- `scheduledAt`, `scheduledDayKey` e `scheduledMinutesLocal` são derivados com timezone operacional canónico `Europe/Lisbon`.
+- O produto não deve depender de `toLocal()` implícito para reservas de package.
+
+## Ownership e UX
+- `client` não cria, lê nem manipula `reservations` diretamente.
+- `client` interage apenas com o booking comercial do package.
+- O workspace operacional mostra reservas `internal_staff` e `package`.
+- Reservas `package` aparecem primeiro como compromissos operacionais sem atribuição final.
+
+## Invariantes
+- Cada reserva ativa tem sempre `clientId`, `scheduledAt`, localizações válidas e `transportType`.
+- `internal_staff` tem sempre identidade explícita do criador.
+- `package` tem sempre `packageId` e `packageBookingId`.
+- A ativação não cria `Trip` duplicado para o mesmo `reservationId`.
+- `packageLegType` não faz parte do contrato ativo.
 
 ## Regras de autorização
-- `client`: sem acesso a `reservations`.
+- `client`: sem acesso direto a `reservations`.
 - `driver`: pode ler apenas reservas onde `assignedDriverId == request.auth.uid`.
-- `admin`: pode ler reservas e gerir reservas `internal_staff`.
-- `manager`: pode ler/criar/editar reservas `internal_staff` apenas com `vt + vd + vc`.
+- `admin`: pode ler e gerir reservas `internal_staff` e ver reservas `package`.
+- `manager`: pode ler e gerir reservas `internal_staff` com claims adequadas e consultar reservas `package` no workspace operacional.
 
 ## Integrações e dependências
 - Firestore:
   - `reservations`
+  - `tripPackageBookings`
   - `trips`
-  - `tripEvents`
   - `audit`
 - Functions:
-  - `activateReservationsForDay`
-- Notificações:
-  - falha de ativação de reserva one-off
+  - `activateReservationsForDay` para `internal_staff`
+  - ativação dedicada de package para `source = package`
 
 ## Fora de escopo
-- Reservas recorrentes.
-- Reatribuição manual avançada.
-- Substituição automática complexa fora do fallback já existente de ativação.
+- Recorrência.
 - Gestão self-service de reservas pelo cliente.
-- Integração de pacotes partilhados com `reservations`.
+- Legs `outbound/return`.
 
 ## Referências de implementação
 - `lib/features/trips/domain/entities/reservation.dart`
 - `lib/features/trips/domain/entities/reservation_source.dart`
 - `lib/features/trips/data/mappers/reservation_firestore_mapper.dart`
-- `lib/features/trips/data/repositories/reservation_repository_impl.dart`
-- `lib/features/admin/presentation/screens/operational_reservations_screen.dart`
-- `lib/features/admin/presentation/screens/operational_reservation_form_screen.dart`
 - `functions/src/trips/buildTripsFunctions.ts`
+- `functions/src/trip_packages/buildTripPackageFunctions.ts`
 - `firestore.rules`

@@ -163,7 +163,6 @@ void main() {
         'extensionRequestStatus': 'NONE',
         'packageBookingId': 'booking_1',
         'packageId': 'package_1',
-        'packageLegType': 'return',
         'packageSnapshotVersion': 4,
         'fareCoverage': 'included',
       }, id: 'pkg_booking_1_return');
@@ -171,7 +170,6 @@ void main() {
       expect(mapped.packageCoverage, isNotNull);
       expect(mapped.packageCoverage!.bookingId, 'booking_1');
       expect(mapped.packageCoverage!.packageId, 'package_1');
-      expect(mapped.packageCoverage!.packageLegType, 'return');
       expect(mapped.packageCoverage!.snapshotVersion, 4);
       expect(mapped.packageCoverage!.isIncludedFare, isTrue);
     });

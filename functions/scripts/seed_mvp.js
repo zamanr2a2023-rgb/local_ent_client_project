@@ -2,6 +2,10 @@ const admin = require('firebase-admin');
 const fs = require('fs');
 const path = require('path');
 
+const {
+  seedOperationalMonitoringScenarios,
+} = require('./seed_operational_monitoring_scenarios');
+
 const DEFAULT_PROJECT_ID = 'local-transport-482015';
 const GEOHASH_BASE32 = '0123456789bcdefghjkmnpqrstuvwxyz';
 const GEOHASH_PRECISION = 9;
@@ -242,7 +246,13 @@ async function upsertUserProfile(uid, profile) {
 }
 
 async function upsertBalance(clientId, balance) {
-  await admin.firestore().doc(`balances/${clientId}`).set(
+  const balanceRef = admin.firestore().doc(`balances/${clientId}`);
+  const snapshot = await balanceRef.get();
+  const existing = snapshot.data();
+  const createdAt =
+    existing?.createdAt || admin.firestore.FieldValue.serverTimestamp();
+
+  await balanceRef.set(
     {
       balance: {
         amountMinor: balance.balanceMinor,
@@ -252,6 +262,7 @@ async function upsertBalance(clientId, balance) {
         amountMinor: balance.debtLimitMinor,
         currency: 'EUR',
       },
+      createdAt,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     },
     { merge: true },
@@ -272,6 +283,9 @@ async function upsertVehicle(driverId) {
       make: vehicle.make,
       model: vehicle.model,
       color: vehicle.color,
+      capacity: existing?.capacity ?? 4,
+      notes:
+        typeof existing?.notes === 'string' ? existing.notes : '',
       isActive: vehicle.isActive,
       createdAt,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -564,6 +578,20 @@ async function run() {
     assignedDriverId: driverOneId,
     createdByUserId: adminId,
     createdByRole: 'admin',
+  });
+  await seedOperationalMonitoringScenarios({
+    firestore: admin.firestore(),
+    driverIds: {
+      driverOne: driverOneId,
+      driverTwo: driverTwoId,
+    },
+    driverProfiles: {
+      driverOne: users.driverOne,
+      driverTwo: users.driverTwo,
+    },
+    managerId,
+    adminId,
+    vehicle,
   });
 
   console.log('Seed MVP: concluído com sucesso.');

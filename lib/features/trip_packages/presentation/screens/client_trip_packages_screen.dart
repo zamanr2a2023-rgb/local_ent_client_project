@@ -1,21 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/domain/services/europe_lisbon_time.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/trip_package.dart';
 import '../../domain/entities/trip_package_booking.dart';
-import '../../domain/entities/trip_package_departure.dart';
-import '../../domain/entities/trip_package_departure_availability.dart';
-import '../../domain/entities/trip_package_departure_status.dart';
-import '../../domain/entities/trip_package_slot_definition.dart';
-import '../../domain/entities/trip_package_weekday.dart';
 import '../providers/trip_package_providers.dart';
 import '../widgets/trip_package_cover_image.dart';
 
@@ -51,7 +46,7 @@ class ClientTripPackagesScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.s8),
               Text(
-                l10n.clientTripPackagesDescription,
+                'Escolha um package, defina origem, data, hora e o transporte adequado ao seu grupo.',
                 style: AppTypography.body,
               ),
               const SizedBox(height: AppSpacing.s24),
@@ -128,18 +123,14 @@ class ClientTripPackagesScreen extends ConsumerWidget {
   }
 }
 
-class _TripPackageCatalogCard extends ConsumerWidget {
+class _TripPackageCatalogCard extends StatelessWidget {
   const _TripPackageCatalogCard({required this.package});
 
   final TripPackage package;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final departuresAsync = ref.watch(
-      clientTripPackageDeparturesProvider(package.id),
-    );
+  Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
-
     return Card(
       child: InkWell(
         onTap: () {
@@ -162,10 +153,7 @@ class _TripPackageCatalogCard extends ConsumerWidget {
               const SizedBox(height: AppSpacing.s12),
               Text(package.name, style: AppTypography.title),
               const SizedBox(height: AppSpacing.s4),
-              Text(
-                package.destinationLabel,
-                style: AppTypography.label,
-              ),
+              Text(package.destination.address, style: AppTypography.label),
               const SizedBox(height: AppSpacing.s8),
               Text(
                 package.description,
@@ -178,111 +166,28 @@ class _TripPackageCatalogCard extends ConsumerWidget {
                 spacing: AppSpacing.s8,
                 runSpacing: AppSpacing.s8,
                 children: <Widget>[
-                  _InfoChip(
-                    label: _formatWeekdays(package.operatingWeekdays),
+                  Chip(
+                    label: Text(
+                      euroCurrencyFormatter.formatMoney(
+                        package.price,
+                        locale: locale,
+                      ),
+                    ),
                   ),
-                  _InfoChip(
-                    label: _formatSlotSummary(package.slotDefinitions),
+                  const Chip(
+                    label: Text('Origem, data e hora escolhidas por si'),
                   ),
-                  _InfoChip(
-                    label: euroCurrencyFormatter.formatMoney(
-                      package.pricePerSeat,
-                      locale: locale,
+                  Chip(
+                    label: Text(
+                      '${package.allowedTransportTypes.length} opções de transporte',
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: AppSpacing.s12),
-              departuresAsync.when(
-                data: (departures) {
-                  final reference = _selectReferenceDeparture(departures);
-                  if (reference == null) {
-                    return const Text(
-                      'Sem saídas futuras disponíveis.',
-                      style: AppTypography.caption,
-                    );
-                  }
-                  final availability = reference.availabilityAt(DateTime.now());
-                  return _DepartureAvailabilitySummary(
-                    departure: reference,
-                    availability: availability,
-                  );
-                },
-                loading: () => const LinearProgressIndicator(minHeight: 6),
-                error: (error, stackTrace) => const Text(
-                  'Nao foi possivel carregar a ocupacao.',
-                  style: AppTypography.caption,
-                ),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-class _DepartureAvailabilitySummary extends StatelessWidget {
-  const _DepartureAvailabilitySummary({
-    required this.departure,
-    required this.availability,
-  });
-
-  final TripPackageDeparture departure;
-  final TripPackageDepartureAvailability availability;
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
-    final formattedDate = DateFormat('dd/MM HH:mm', locale).format(
-      departure.startsAt.toLocal(),
-    );
-    final chipLabel = switch (availability) {
-      TripPackageDepartureAvailability.open => 'Disponivel',
-      TripPackageDepartureAvailability.soldOut => 'Esgotado',
-      TripPackageDepartureAvailability.closed => 'Fechado',
-    };
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                'Proxima saida: $formattedDate',
-                style: AppTypography.bodySmall,
-              ),
-            ),
-            Chip(label: Text(chipLabel)),
-          ],
-        ),
-        Text(
-          '${departure.seatsBooked}/${departure.seatsTotal} lugares reservados',
-          style: AppTypography.caption,
-        ),
-        const SizedBox(height: AppSpacing.s8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppSpacing.s8),
-          child: LinearProgressIndicator(
-            value: departure.occupancyRatio.clamp(0, 1),
-            minHeight: 8,
-            backgroundColor: AppColors.brandContainer,
-            valueColor: AlwaysStoppedAnimation<Color>(
-              availability == TripPackageDepartureAvailability.soldOut
-                  ? AppColors.error
-                  : AppColors.brand,
-            ),
-          ),
-        ),
-        if (departure.isSubjectToConfirmation) ...<Widget>[
-          const SizedBox(height: AppSpacing.s8),
-          const Text(
-            'Saida sujeita a confirmacao.',
-            style: AppTypography.caption,
-          ),
-        ],
-      ],
     );
   }
 }
@@ -294,30 +199,31 @@ class _TripPackageBookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
-    final departureDate = DateFormat('dd/MM/yyyy HH:mm', locale).format(
-      booking.departureSnapshot.startsAt.toLocal(),
-    );
-
     return Card(
       child: ListTile(
+        contentPadding: const EdgeInsets.all(AppSpacing.s16),
+        title: Text(booking.packageSnapshot.name),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.s8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(_formatLisbonDateTime(booking.scheduledAt)),
+              const SizedBox(height: AppSpacing.s4),
+              Text(booking.pickup.address),
+              const SizedBox(height: AppSpacing.s4),
+              Text(
+                'Estado comercial: ${_bookingStatusLabel(booking.status)}',
+              ),
+            ],
+          ),
+        ),
+        trailing: const Icon(Icons.chevron_right),
         onTap: () {
           Navigator.of(context).pushNamed(
             AppRoutes.clientTripPackageBookingDetail(booking.id),
           );
         },
-        title: Text(booking.packageSnapshot.name),
-        subtitle: Text(
-          '$departureDate · ${_bookingStatusLabel(booking.status)} · '
-          '${booking.seatCount} lugar${booking.seatCount == 1 ? '' : 'es'}',
-        ),
-        trailing: Text(
-          euroCurrencyFormatter.formatMoney(
-            booking.chargedAmount,
-            locale: locale,
-          ),
-          style: AppTypography.label,
-        ),
       ),
     );
   }
@@ -326,92 +232,17 @@ class _TripPackageBookingCard extends StatelessWidget {
     return switch (status) {
       TripPackageBookingStatus.confirmed => 'Confirmado',
       TripPackageBookingStatus.cancelled => 'Cancelado',
-      TripPackageBookingStatus.completed => 'Concluido',
+      TripPackageBookingStatus.completed => 'Concluído',
     };
   }
 }
 
-class _InfoChip extends StatelessWidget {
-  const _InfoChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s12,
-        vertical: AppSpacing.s8,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.brandContainer,
-        borderRadius: BorderRadius.circular(AppSpacing.s24),
-      ),
-      child: Text(label, style: AppTypography.caption),
-    );
-  }
-}
-
-TripPackageDeparture? _selectReferenceDeparture(
-  List<TripPackageDeparture> departures,
-) {
-  final now = DateTime.now();
-  final scheduled =
-      departures
-          .where(
-            (departure) =>
-                departure.status == TripPackageDepartureStatus.scheduled,
-          )
-          .where((departure) => departure.endsAt.isAfter(now))
-          .toList(growable: false)
-        ..sort((left, right) => left.startsAt.compareTo(right.startsAt));
-  if (scheduled.isEmpty) {
-    return null;
-  }
-  final open = scheduled.where(
-    (departure) =>
-        departure.availabilityAt(now) == TripPackageDepartureAvailability.open,
-  );
-  return open.isNotEmpty ? open.first : scheduled.first;
-}
-
-String _formatWeekdays(List<TripPackageWeekday> weekdays) {
-  if (weekdays.isEmpty) {
-    return 'Sem agenda';
-  }
-  final ordered = weekdays.toList(growable: false)
-    ..sort((left, right) => left.isoWeekday.compareTo(right.isoWeekday));
-  return ordered.map(_weekdayLabel).join(', ');
-}
-
-String _weekdayLabel(TripPackageWeekday weekday) {
-  return switch (weekday) {
-    TripPackageWeekday.monday => 'Seg',
-    TripPackageWeekday.tuesday => 'Ter',
-    TripPackageWeekday.wednesday => 'Qua',
-    TripPackageWeekday.thursday => 'Qui',
-    TripPackageWeekday.friday => 'Sex',
-    TripPackageWeekday.saturday => 'Sab',
-    TripPackageWeekday.sunday => 'Dom',
-  };
-}
-
-String _formatSlotSummary(List<TripPackageSlotDefinition> slotDefinitions) {
-  if (slotDefinitions.isEmpty) {
-    return 'Sem horarios';
-  }
-  final slots = slotDefinitions
-      .map(
-        (slot) => _formatMinutes(slot.startMinutesLocal, slot.endMinutesLocal),
-      )
-      .join(' ou ');
-  return slots;
-}
-
-String _formatMinutes(int startMinutes, int endMinutes) {
-  final startHours = (startMinutes ~/ 60).toString().padLeft(2, '0');
-  final startMins = (startMinutes % 60).toString().padLeft(2, '0');
-  final endHours = (endMinutes ~/ 60).toString().padLeft(2, '0');
-  final endMins = (endMinutes % 60).toString().padLeft(2, '0');
-  return '$startHours:$startMins-$endHours:$endMins';
+String _formatLisbonDateTime(DateTime instant) {
+  final projected = projectInstantToEuropeLisbon(instant);
+  final day = projected.day.toString().padLeft(2, '0');
+  final month = projected.month.toString().padLeft(2, '0');
+  final year = projected.year.toString().padLeft(4, '0');
+  final hour = projected.hour.toString().padLeft(2, '0');
+  final minute = projected.minute.toString().padLeft(2, '0');
+  return '$day/$month/$year $hour:$minute';
 }

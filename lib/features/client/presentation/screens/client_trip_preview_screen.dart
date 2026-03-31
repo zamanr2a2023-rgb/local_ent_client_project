@@ -209,7 +209,11 @@ class _ClientTripPreviewScreenState
     required String locale,
   }) {
     final selection = state.multiplierSelection;
-    if (selection == null || !selection.hasDynamicComponents) {
+    final breakdown = state.priceBreakdown;
+    if (selection == null ||
+        breakdown == null ||
+        breakdown.multiplierChargeMinor == 0 ||
+        !selection.hasDynamicComponents) {
       return null;
     }
     final label = _multiplierCompositionLabel(state: state, l10n: l10n);
@@ -217,7 +221,7 @@ class _ClientTripPreviewScreenState
       '0.00',
       locale,
     ).format(selection.multiplier);
-    return '$label ×$multiplier';
+    return l10n.clientTripPreviewMultiplierBadge(label, multiplier);
   }
 
   String _multiplierCompositionLabel({
@@ -238,7 +242,7 @@ class _ClientTripPreviewScreenState
     if (labels.isEmpty) {
       return l10n.clientTripPreviewMultiplierFallback;
     }
-    return labels.join(' × ');
+    return labels.join(' e ');
   }
 
   bool _isSameLocalDay(DateTime left, DateTime right) {

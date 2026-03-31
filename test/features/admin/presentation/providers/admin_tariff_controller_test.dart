@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:local_transport/core/data/firebase/validation/firestore_schema_validation_exception.dart';
 import 'package:local_transport/core/domain/value_objects/money.dart';
 import 'package:local_transport/features/admin/domain/repositories/admin_tariff_repository.dart';
 import 'package:local_transport/features/admin/domain/usecases/save_tariff_with_audit.dart';
@@ -55,6 +56,34 @@ void main() {
       expect(controller.state.errorMessage, 'load_failed');
       expect(controller.state.tariff, isNull);
     });
+
+    test(
+      'surfaces invalid schema when admin tariff payload is legacy',
+      () async {
+        final tariffRepository = _ThrowingTariffRepository(
+          error: FirestoreSchemaValidationException(
+            path: 'tariffs/admin_default',
+            collectionKey: 'tariffs',
+            issues: const ['baseByTransportType deve ser mapa.'],
+          ),
+        );
+        final controller = AdminTariffController(
+          tariffRepository: tariffRepository,
+          saveTariff: SaveTariffWithAudit(
+            adminTariffRepository: _FakeAdminTariffRepository(),
+            tariffRepository: tariffRepository,
+          ),
+          getCurrentUserId: () => 'admin_1',
+          getCurrentUserEmail: () => 'admin@example.com',
+        );
+
+        await _pumpAsync();
+
+        expect(controller.state.status, AdminTariffStatus.error);
+        expect(controller.state.errorMessage, 'load_invalid_schema');
+        expect(controller.state.tariff, isNull);
+      },
+    );
 
     test('does not save when current admin is missing', () async {
       final tariffRepository = _FakeTariffRepository(
@@ -128,5 +157,16 @@ class _FakeAdminTariffRepository implements AdminTariffRepository {
   }) async {
     savedTariff = tariff;
     savedReason = reason;
+  }
+}
+
+class _ThrowingTariffRepository implements TariffRepository {
+  _ThrowingTariffRepository({required this.error});
+
+  final Object error;
+
+  @override
+  Future<Tariff?> fetchTariff(String tariffId) {
+    return Future<Tariff?>.error(error);
   }
 }

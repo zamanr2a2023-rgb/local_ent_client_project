@@ -107,6 +107,19 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
     if (!mounted) {
       return;
     }
+    if (_isNonRecoverableDiscoveryError(error)) {
+      developer.log(
+        'CRITICAL: falha não recuperável no stream de discovery da viagem '
+        'ativa: $error. A parar re-subscrições automáticas até correção da '
+        'query.',
+        name: 'ClientActiveTripController',
+        stackTrace: stackTrace,
+        level: 1000,
+      );
+      state = AsyncValue.error(error, stackTrace);
+      _stopActiveTripDiscovery();
+      return;
+    }
     developer.log(
       'CRITICAL: falha no stream de discovery da viagem ativa: $error. '
       'A reestabelecer listener.',
@@ -475,6 +488,12 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
       level: 1000,
     );
     _startActiveTripDiscovery(clientId);
+  }
+
+  bool _isNonRecoverableDiscoveryError(Object error) {
+    final normalized = error.toString().toLowerCase();
+    return normalized.contains('failed-precondition') &&
+        normalized.contains('requires an index');
   }
 
   @override

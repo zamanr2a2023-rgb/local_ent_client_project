@@ -10,7 +10,7 @@ class CreateAdminTransportType {
 
   Future<void> call(AdminTransportTypeDraft draft) {
     developer.log(
-      'A criar tipo de transporte ${draft.id}.',
+      'A criar tipo de transporte ${draft.name}.',
       name: 'CreateAdminTransportType',
     );
     return _repository.createTransportType(draft);

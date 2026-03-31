@@ -14,7 +14,9 @@ import '../../domain/entities/operational_distance_evidence.dart';
 import '../../domain/entities/operational_incident.dart';
 import '../../domain/entities/operational_monitoring_enums.dart';
 import '../../domain/entities/operational_reposition_candidate.dart';
+import '../formatters/operational_incident_trip_reference_presenter.dart';
 import '../providers/operational_incident_providers.dart';
+import '../providers/operational_monitoring_config_providers.dart';
 import '../widgets/operational_incident_status_badge.dart';
 import '../widgets/operational_reposition_approval_sheet.dart';
 
@@ -41,12 +43,21 @@ class _OperationalIncidentsScreenState
     final incidentsAsync = ref.watch(operationalIncidentsProvider);
     final candidatesAsync = ref.watch(operationalRepositionCandidatesProvider);
     final canReview = ref.watch(operationalIncidentCanReviewProvider);
+    final canManageConfig = ref.watch(
+      operationalMonitoringConfigCanManageProvider,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.operationalIncidentsTitle),
         actions: <Widget>[
+          if (canManageConfig)
+            IconButton(
+              tooltip: l10n.operationalMonitoringSettingsTitle,
+              onPressed: _openOperationalMonitoringSettings,
+              icon: const Icon(Icons.tune_outlined),
+            ),
           if (canReview)
             IconButton(
               tooltip: l10n.operationalIncidentApproveRepositionTitle,
@@ -110,6 +121,14 @@ class _OperationalIncidentsScreenState
     );
   }
 
+  void _openOperationalMonitoringSettings() {
+    Navigator.of(context).pushNamed(
+      widget.isManagerView
+          ? AppRoutes.managerOperationalMonitoringSettings
+          : AppRoutes.adminOperationalMonitoringSettings,
+    );
+  }
+
   Future<void> _handleApproveReposition(
     List<OperationalRepositionCandidate>? candidates,
   ) async {
@@ -168,6 +187,9 @@ class _OperationalIncidentCard extends StatelessWidget {
     required this.incident,
     required this.onTap,
   });
+
+  static const OperationalIncidentTripReferencePresenter
+  _tripReferencePresenter = OperationalIncidentTripReferencePresenter();
 
   final OperationalIncident incident;
   final VoidCallback onTap;
@@ -231,8 +253,10 @@ class _OperationalIncidentCard extends StatelessWidget {
                   ),
                   _MetaText(
                     label: l10n.operationalIncidentTripContextLabel,
-                    value:
-                        incident.tripId ?? l10n.operationalIncidentNoTripLabel,
+                    value: _tripReferencePresenter.present(
+                      tripId: incident.tripId,
+                      noTripLabel: l10n.operationalIncidentNoTripLabel,
+                    ),
                   ),
                   _MetaText(
                     label: l10n.operationalIncidentStartedAtLabel,

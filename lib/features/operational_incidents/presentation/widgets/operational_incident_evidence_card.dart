@@ -37,36 +37,60 @@ class OperationalIncidentEvidenceCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.s12),
           _EvidenceRow(
             label: l10n.operationalIncidentExpectedKmLabel,
-            value: _formatKm(formatter, evidence.expectedKm),
+            value: _formatKm(
+              formatter,
+              evidence.expectedKm,
+              fallbackLabel: l10n.operationalIncidentNoDataLabel,
+            ),
           ),
           _EvidenceRow(
             label: l10n.operationalIncidentActualKmLabel,
-            value: _formatKm(formatter, evidence.actualKm),
+            value: _formatKm(
+              formatter,
+              evidence.actualKm,
+              fallbackLabel: l10n.operationalIncidentNoDataLabel,
+            ),
           ),
           _EvidenceRow(
             label: l10n.operationalIncidentExtraKmLabel,
-            value: _formatKm(formatter, evidence.varianceKm),
+            value: _formatKm(
+              formatter,
+              evidence.varianceKm,
+              fallbackLabel: l10n.operationalIncidentNoDataLabel,
+            ),
             emphasis: evidence.varianceKm != null && evidence.varianceKm! > 0,
           ),
           _EvidenceRow(
             label: l10n.operationalIncidentVariancePctLabel,
-            value: _formatPercent(formatter, evidence.variancePct),
+            value: _formatPercent(
+              formatter,
+              evidence.variancePct,
+              fallbackLabel: l10n.operationalIncidentNoDataLabel,
+            ),
           ),
         ],
       ),
     );
   }
 
-  String _formatKm(NumberFormat formatter, double? value) {
+  String _formatKm(
+    NumberFormat formatter,
+    double? value, {
+    required String fallbackLabel,
+  }) {
     if (value == null) {
-      return '—';
+      return fallbackLabel;
     }
     return '${formatter.format(value)} km';
   }
 
-  String _formatPercent(NumberFormat formatter, double? value) {
+  String _formatPercent(
+    NumberFormat formatter,
+    double? value, {
+    required String fallbackLabel,
+  }) {
     if (value == null) {
-      return '—';
+      return fallbackLabel;
     }
     return '${formatter.format(value)}%';
   }

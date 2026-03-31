@@ -1,0 +1,284 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:local_transport/features/auth/domain/entities/auth_status.dart';
+import 'package:local_transport/features/auth/domain/entities/manager_permissions_snapshot.dart';
+import 'package:local_transport/features/auth/domain/entities/password_help_request_result.dart';
+import 'package:local_transport/features/auth/domain/entities/profile_role.dart';
+import 'package:local_transport/features/auth/domain/repositories/auth_repository.dart';
+import 'package:local_transport/features/auth/domain/usecases/get_current_user_id.dart';
+import 'package:local_transport/features/driver/domain/entities/driver_location.dart';
+import 'package:local_transport/features/driver/domain/entities/driver_status.dart';
+import 'package:local_transport/features/driver/domain/repositories/driver_device_location_repository.dart';
+import 'package:local_transport/features/driver/domain/repositories/driver_heartbeat_store.dart';
+import 'package:local_transport/features/driver/domain/repositories/driver_location_repository.dart';
+import 'package:local_transport/features/driver/domain/repositories/driver_presence_store.dart';
+import 'package:local_transport/features/driver/domain/repositories/driver_status_store.dart';
+import 'package:local_transport/features/driver/domain/services/driver_location_sharing_coordinator.dart';
+import 'package:local_transport/features/driver/domain/usecases/driver_location_streamer.dart';
+import 'package:local_transport/features/driver/domain/usecases/get_driver_status_for_driver.dart';
+import 'package:local_transport/features/driver/domain/usecases/is_background_tracking_trip_state.dart';
+import 'package:local_transport/features/driver/domain/usecases/save_driver_status_for_driver.dart';
+import 'package:local_transport/features/driver/domain/usecases/should_share_driver_location.dart';
+import 'package:local_transport/features/driver/presentation/providers/driver_home_controller.dart';
+
+void main() {
+  test(
+    'backfills missing driver status fields only once per session',
+    () async {
+      final statusStore = _FakeDriverStatusStore(
+        fetchedStatus: const DriverStatus(isAvailable: false),
+      );
+      final controller = DriverHomeController(
+        getCurrentUserId: GetCurrentUserId(_FakeAuthRepository(userId: 'd1')),
+        getDriverStatusForDriver: GetDriverStatusForDriver(statusStore),
+        saveDriverStatusForDriver: SaveDriverStatusForDriver(
+          statusStore,
+          _FakeDriverPresenceStore(),
+        ),
+        locationSharingCoordinator: _FakeDriverLocationSharingCoordinator(),
+      );
+
+      await _waitForDriverHomeIdle(controller);
+      expect(statusStore.saveCalls, 1);
+
+      await controller.refresh();
+      await _waitForDriverHomeIdle(controller);
+
+      expect(statusStore.saveCalls, 1);
+
+      controller.dispose();
+    },
+  );
+
+  test(
+    'toggle availability releases UI after status save even if presence sync is pending',
+    () async {
+      final statusStore = _FakeDriverStatusStore(
+        fetchedStatus: const DriverStatus(
+          isAvailable: false,
+          isActive: true,
+          availabilityEnabled: true,
+        ),
+      );
+      final presenceStore = _CompleterDriverPresenceStore();
+      final controller = DriverHomeController(
+        getCurrentUserId: GetCurrentUserId(_FakeAuthRepository(userId: 'd1')),
+        getDriverStatusForDriver: GetDriverStatusForDriver(statusStore),
+        saveDriverStatusForDriver: SaveDriverStatusForDriver(
+          statusStore,
+          presenceStore,
+        ),
+        locationSharingCoordinator: _FakeDriverLocationSharingCoordinator(),
+      );
+
+      await _waitForDriverHomeIdle(controller);
+
+      unawaited(controller.toggleAvailability(true));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      expect(statusStore.saveCalls, 1);
+      expect(presenceStore.syncCalls, 1);
+      expect(controller.state.isAvailable, true);
+      expect(controller.state.isLoading, false);
+
+      presenceStore.completeSync();
+      controller.dispose();
+    },
+  );
+}
+
+Future<void> _waitForDriverHomeIdle(DriverHomeController controller) async {
+  for (var attempt = 0; attempt < 30; attempt += 1) {
+    if (!controller.state.isLoading) {
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+}
+
+class _FakeDriverStatusStore implements DriverStatusStore {
+  _FakeDriverStatusStore({required this.fetchedStatus});
+
+  final DriverStatus fetchedStatus;
+  int saveCalls = 0;
+
+  @override
+  Future<DriverStatus?> fetchStatus(String driverId) async => fetchedStatus;
+
+  @override
+  Future<void> saveStatus(String driverId, DriverStatus status) async {
+    saveCalls += 1;
+  }
+}
+
+class _FakeDriverPresenceStore implements DriverPresenceStore {
+  @override
+  Future<void> startSession({
+    required String driverId,
+    required bool isAvailable,
+  }) async {}
+
+  @override
+  Future<void> stopSession(String driverId) async {}
+
+  @override
+  Future<void> syncAvailability({
+    required String driverId,
+    required bool isAvailable,
+  }) async {}
+
+  @override
+  Future<void> updateHeartbeat(String driverId) async {}
+}
+
+class _CompleterDriverPresenceStore implements DriverPresenceStore {
+  int syncCalls = 0;
+  final Completer<void> _syncCompleter = Completer<void>();
+
+  @override
+  Future<void> startSession({
+    required String driverId,
+    required bool isAvailable,
+  }) async {}
+
+  @override
+  Future<void> stopSession(String driverId) async {}
+
+  @override
+  Future<void> syncAvailability({
+    required String driverId,
+    required bool isAvailable,
+  }) {
+    syncCalls += 1;
+    return _syncCompleter.future;
+  }
+
+  @override
+  Future<void> updateHeartbeat(String driverId) async {}
+
+  void completeSync() {
+    if (!_syncCompleter.isCompleted) {
+      _syncCompleter.complete();
+    }
+  }
+}
+
+class _FakeDriverLocationSharingCoordinator
+    extends DriverLocationSharingCoordinator {
+  _FakeDriverLocationSharingCoordinator()
+    : super(
+        streamer: DriverLocationStreamer(
+          _FakeDriverDeviceLocationRepository(),
+          _FakeDriverLocationRepository(),
+          _FakeDriverHeartbeatStore(),
+          _FakeDriverPresenceStore(),
+        ),
+        shouldShareDriverLocation: const ShouldShareDriverLocation(
+          IsBackgroundTrackingTripState(),
+        ),
+        presenceStore: _FakeDriverPresenceStore(),
+        isBackgroundTrackingTripState: const IsBackgroundTrackingTripState(),
+      );
+
+  @override
+  bool get isStreaming => false;
+
+  @override
+  Future<void> updateAvailability(bool isAvailable) async {}
+}
+
+class _FakeDriverDeviceLocationRepository
+    implements DriverDeviceLocationRepository {
+  @override
+  Future<DriverLocation> fetchCurrentLocation() async {
+    return const DriverLocation(latitude: 0, longitude: 0);
+  }
+
+  @override
+  Stream<DriverLocation> watchLocationUpdates({
+    required int distanceThresholdMeters,
+  }) {
+    return const Stream<DriverLocation>.empty();
+  }
+}
+
+class _FakeDriverLocationRepository implements DriverLocationRepository {
+  @override
+  Future<void> clearLocation(String driverId) async {}
+
+  @override
+  Future<void> updateLocation(String driverId, DriverLocation location) async {}
+
+  @override
+  Stream<DriverLocation?> watchLocation(String driverId) {
+    return const Stream<DriverLocation?>.empty();
+  }
+}
+
+class _FakeDriverHeartbeatStore implements DriverHeartbeatStore {
+  @override
+  Future<void> updateLastSeenAt(String driverId) async {}
+}
+
+class _FakeAuthRepository implements AuthRepository {
+  _FakeAuthRepository({required this.userId});
+
+  final String? userId;
+
+  @override
+  String? currentUserId() => userId;
+
+  @override
+  String? currentUserEmail() => null;
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<ManagerPermissionsSnapshot> fetchManagerPermissions({
+    bool forceRefresh = false,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<ProfileRole> fetchProfileRole() {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<AuthStatus> fetchStatus() {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<PasswordHelpRequestResult> requestPasswordHelp({
+    required String emailOrLogin,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> signInWithEmailPassword({
+    required String email,
+    required String password,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> signOut() {
+    throw UnimplementedError();
+  }
+
+  @override
+  Stream<AuthStatus> watchStatus() {
+    throw UnimplementedError();
+  }
+}

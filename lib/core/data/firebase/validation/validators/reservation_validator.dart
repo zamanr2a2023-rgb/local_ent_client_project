@@ -64,7 +64,6 @@ class ReservationValidator implements FirestoreCollectionValidator {
     if (requireFields) {
       builder.requireString(data, 'source');
       builder.requireNonEmptyString(data, 'clientId');
-      builder.requireNonEmptyString(data, 'assignedDriverId');
       builder.requireNonEmptyString(data, 'scheduledDayKey');
       builder.requireInt(data, 'scheduledMinutesLocal');
       builder.requireTimestamp(data, 'scheduledAt');
@@ -72,7 +71,6 @@ class ReservationValidator implements FirestoreCollectionValidator {
     } else {
       builder.optionalString(data, 'source');
       builder.optionalString(data, 'clientId');
-      builder.optionalString(data, 'assignedDriverId');
       builder.optionalString(data, 'scheduledDayKey');
       builder.optionalInt(data, 'scheduledMinutesLocal');
       builder.optionalTimestamp(data, 'scheduledAt');
@@ -102,12 +100,12 @@ class ReservationValidator implements FirestoreCollectionValidator {
     }
 
     builder.optionalString(data, 'tripId');
+    builder.optionalString(data, 'assignedDriverId');
     builder.optionalString(data, 'createdByUserId');
     builder.optionalString(data, 'createdByRole');
     builder.optionalString(data, 'vehicleId');
     builder.optionalString(data, 'packageId');
     builder.optionalString(data, 'packageBookingId');
-    builder.optionalString(data, 'packageLegType');
     builder.optionalTimestamp(data, 'activatedAt');
     builder.optionalTimestamp(data, 'failedAt');
     builder.optionalString(data, 'failureReason');
@@ -213,13 +211,6 @@ class ReservationValidator implements FirestoreCollectionValidator {
         _requireStringField(
           builder,
           data,
-          'vehicleId',
-          isWrite: isWrite,
-          source: source,
-        );
-        _requireStringField(
-          builder,
-          data,
           'packageId',
           isWrite: isWrite,
           source: source,
@@ -228,13 +219,6 @@ class ReservationValidator implements FirestoreCollectionValidator {
           builder,
           data,
           'packageBookingId',
-          isWrite: isWrite,
-          source: source,
-        );
-        _requireStringField(
-          builder,
-          data,
-          'packageLegType',
           isWrite: isWrite,
           source: source,
         );

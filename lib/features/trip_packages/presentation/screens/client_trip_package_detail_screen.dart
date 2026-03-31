@@ -2,23 +2,23 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
-import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/domain/services/europe_lisbon_time.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../trips/domain/entities/trip_location.dart';
 import '../../application/providers/trip_package_domain_providers.dart';
+import '../../domain/entities/trip_package.dart';
 import '../../domain/entities/trip_package_booking_request.dart';
-import '../../domain/entities/trip_package_departure.dart';
-import '../../domain/entities/trip_package_departure_availability.dart';
-import '../../domain/entities/trip_package_meeting_point_mode.dart';
-import '../../domain/entities/trip_package_meeting_point_status.dart';
+import '../../domain/entities/trip_package_transport_snapshot.dart';
+import '../../domain/exceptions/trip_package_booking_exceptions.dart';
 import '../providers/trip_package_providers.dart';
 import '../widgets/trip_package_cover_image.dart';
+import '../widgets/trip_package_location_picker_sheet.dart';
 
 class ClientTripPackageDetailScreen extends ConsumerStatefulWidget {
   const ClientTripPackageDetailScreen({super.key, required this.packageId});
@@ -32,238 +32,293 @@ class ClientTripPackageDetailScreen extends ConsumerStatefulWidget {
 
 class _ClientTripPackageDetailScreenState
     extends ConsumerState<ClientTripPackageDetailScreen> {
-  String? _selectedDepartureId;
-  int _seatCount = 1;
+  DateTime? _selectedDate;
+  TimeOfDay? _selectedTime;
+  String? _selectedTransportTypeId;
   bool _isSubmitting = false;
+  DateTime? _scheduledAt;
+  Object? _scheduledAtError;
 
   @override
   Widget build(BuildContext context) {
     final packageAsync = ref.watch(tripPackageProvider(widget.packageId));
-    final departuresAsync = ref.watch(
-      clientTripPackageDeparturesProvider(widget.packageId),
-    );
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(l10n.clientTripPackagesTitle)),
-      body: SafeArea(
-        child: packageAsync.when(
-          data: (package) {
-            if (package == null) {
-              return Center(
-                child: Text(
-                  l10n.clientTripPackagesLoadError,
-                  style: AppTypography.body,
+    return packageAsync.when(
+      data: (package) {
+        if (package == null) {
+          return _buildScaffold(
+            l10n: l10n,
+            body: Center(
+              child: Text(
+                l10n.clientTripPackagesLoadError,
+                style: AppTypography.body,
+              ),
+            ),
+          );
+        }
+        _selectedTransportTypeId ??= package.allowedTransportTypes.first.id;
+        _rebuildScheduledAt();
+        return _buildScaffold(
+          l10n: l10n,
+          body: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.s24),
+              children: <Widget>[
+                TripPackageCoverImage(
+                  imageUrl: package.photoUrl,
+                  height: 220,
+                  width: double.infinity,
                 ),
-              );
-            }
-
-            return departuresAsync.when(
-              data: (departures) {
-                final selectedDeparture = _resolveSelectedDeparture(departures);
-                final selectedAvailability = selectedDeparture?.availabilityAt(
-                  DateTime.now(),
-                );
-                final selectedTotalMinor =
-                    package.pricePerSeat.amountMinor * _seatCount;
-
-                return ListView(
-                  padding: const EdgeInsets.all(AppSpacing.s24),
+                const SizedBox(height: AppSpacing.s16),
+                Text(package.name, style: AppTypography.headline),
+                const SizedBox(height: AppSpacing.s8),
+                Text(package.destination.address, style: AppTypography.label),
+                const SizedBox(height: AppSpacing.s8),
+                Text(package.description, style: AppTypography.body),
+                const SizedBox(height: AppSpacing.s16),
+                Wrap(
+                  spacing: AppSpacing.s8,
+                  runSpacing: AppSpacing.s8,
                   children: <Widget>[
-                    TripPackageCoverImage(
-                      imageUrl: package.photoUrl,
-                      height: 220,
-                      width: double.infinity,
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    Text(package.name, style: AppTypography.headline),
-                    const SizedBox(height: AppSpacing.s8),
-                    Text(package.destinationLabel, style: AppTypography.label),
-                    const SizedBox(height: AppSpacing.s8),
-                    Text(package.description, style: AppTypography.body),
-                    const SizedBox(height: AppSpacing.s16),
-                    _PackageInfoSection(
-                      title: 'Experiencia',
-                      body: package.experience,
-                    ),
-                    _PackageInfoSection(
-                      title: 'Atividades',
-                      body: package.activities,
-                    ),
-                    _PackageInfoSection(
-                      title: 'Inclui',
-                      body: package.includesText,
-                    ),
-                    _PackageInfoSection(
-                      title: 'Nao inclui',
-                      body: package.excludesText,
-                    ),
-                    _PackageInfoSection(
-                      title: 'Recomendacoes',
-                      body: package.recommendationsText,
-                    ),
-                    _PackageInfoSection(
-                      title: 'Reservas',
-                      body: package.bookingAdvice,
-                    ),
-                    _PackageInfoSection(
-                      title: 'Ponto de encontro',
-                      body:
-                          package.meetingPointMode ==
-                              TripPackageMeetingPointMode.fixed
-                          ? package.fixedMeetingPoint?.label ??
-                                'Definido pelo gestor.'
-                          : 'Definido apos a reserva.',
-                    ),
-                    const SizedBox(height: AppSpacing.s8),
-                    Text(
-                      'Saidas disponiveis',
-                      style: AppTypography.title,
-                    ),
-                    const SizedBox(height: AppSpacing.s12),
-                    if (departures.isEmpty)
-                      const Text(
-                        'Nao existem saidas disponiveis para este pacote.',
-                        style: AppTypography.bodySmall,
-                      )
-                    else
-                      ...departures.map(
-                        (departure) => Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: AppSpacing.s12,
-                          ),
-                          child: _DepartureSelectionCard(
-                            departure: departure,
-                            isSelected: selectedDeparture?.id == departure.id,
-                            onTap: _isSubmitting
-                                ? null
-                                : () {
-                                    setState(() {
-                                      _selectedDepartureId = departure.id;
-                                      _seatCount = 1;
-                                    });
-                                  },
-                          ),
+                    Chip(
+                      label: Text(
+                        euroCurrencyFormatter.formatMoney(
+                          package.price,
+                          locale: Localizations.localeOf(context).toString(),
                         ),
                       ),
-                    const SizedBox(height: AppSpacing.s12),
-                    if (selectedDeparture != null &&
-                        selectedAvailability ==
-                            TripPackageDepartureAvailability.open) ...<Widget>[
-                      _SeatSelector(
-                        seatCount: _seatCount,
-                        maxSeatCount: selectedDeparture.seatsRemaining,
-                        onChanged: (value) {
-                          setState(() {
-                            _seatCount = value;
-                          });
-                        },
-                      ),
-                      const SizedBox(height: AppSpacing.s12),
-                      Text(
-                        'Total: ${euroCurrencyFormatter.formatMinor(selectedTotalMinor, locale: locale)}',
-                        style: AppTypography.title,
-                      ),
-                      const SizedBox(height: AppSpacing.s8),
-                      Text(
-                        '${selectedDeparture.seatsRemaining} lugar${selectedDeparture.seatsRemaining == 1 ? '' : 'es'} ainda disponive${selectedDeparture.seatsRemaining == 1 ? 'l' : 'is'}.',
-                        style: AppTypography.caption,
-                      ),
-                    ] else if (selectedDeparture != null) ...<Widget>[
-                      Text(
-                        _unavailableCopy(selectedAvailability),
-                        style: AppTypography.bodySmall,
-                      ),
-                    ],
-                    const SizedBox(height: AppSpacing.s16),
-                    AppPrimaryButton(
-                      label: 'Reservar pacote',
-                      onPressed:
-                          _isSubmitting ||
-                              selectedDeparture == null ||
-                              selectedAvailability !=
-                                  TripPackageDepartureAvailability.open
-                          ? null
-                          : () => _confirm(
-                              packageId: package.id,
-                              departureId: selectedDeparture.id,
-                            ),
+                    ),
+                    const Chip(label: Text('Destino fixo')),
+                    const Chip(label: Text('Sem lugares mínimos')),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                Text('Comprar package', style: AppTypography.title),
+                const SizedBox(height: AppSpacing.s8),
+                const Text(
+                  'Escolha a origem, o dia, a hora e o transporte. A escolha do transporte é sua e deve ser adequada ao grupo que pretende levar.',
+                  style: AppTypography.bodySmall,
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                _PurchaseFieldTile(
+                  label: 'Origem',
+                  value: _pickup?.address,
+                  hint: 'Selecionar origem',
+                  onTap: _isSubmitting ? null : _pickPickup,
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                _PurchaseFieldTile(
+                  label: 'Data',
+                  value: _selectedDate == null
+                      ? null
+                      : _formatDateOnly(_selectedDate!),
+                  hint: 'Selecionar data',
+                  onTap: _isSubmitting ? null : _pickDate,
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                _PurchaseFieldTile(
+                  label: 'Hora',
+                  value: _selectedTime?.format(context),
+                  hint: 'Selecionar hora',
+                  onTap: _isSubmitting ? null : _pickTime,
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                Text('Transporte', style: AppTypography.label),
+                const SizedBox(height: AppSpacing.s8),
+                Wrap(
+                  spacing: AppSpacing.s8,
+                  runSpacing: AppSpacing.s8,
+                  children: package.allowedTransportTypes
+                      .map(
+                        (transportType) => ChoiceChip(
+                          label: Text(transportType.name),
+                          selected:
+                              _selectedTransportTypeId == transportType.id,
+                          onSelected: _isSubmitting
+                              ? null
+                              : (selected) {
+                                  if (!selected) {
+                                    return;
+                                  }
+                                  setState(() {
+                                    _selectedTransportTypeId = transportType.id;
+                                  });
+                                },
+                        ),
+                      )
+                      .toList(growable: false),
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                if (_scheduledAtError != null)
+                  const Text(
+                    'Não foi possível interpretar a data e hora escolhidas no timezone operacional.',
+                    style: AppTypography.bodySmall,
+                  )
+                else if (_scheduledAt != null) ...<Widget>[
+                  _PurchaseSummaryRow(
+                    label: 'Horário em Portugal',
+                    value: _formatLisbonDateTime(_scheduledAt!),
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                  _PurchaseSummaryRow(
+                    label: 'Preço',
+                    value: euroCurrencyFormatter.formatMoney(
+                      package.price,
+                      locale: Localizations.localeOf(context).toString(),
+                    ),
+                  ),
+                  if (_showLateCancellationWarning(_scheduledAt!)) ...<Widget>[
+                    const SizedBox(height: AppSpacing.s8),
+                    const Text(
+                      'Compra permitida, mas já não poderá cancelar este package pela app.',
+                      style: AppTypography.bodySmall,
                     ),
                   ],
-                );
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) => Center(
-                child: Text(
-                  l10n.clientTripPackagesLoadError,
-                  style: AppTypography.body,
+                ],
+                const SizedBox(height: AppSpacing.s16),
+                const _CopyBox(
+                  title: 'Sobre o transporte',
+                  body:
+                      'Não recolhemos número de pessoas. Escolha um transporte adequado ao grupo que pretende levar.',
                 ),
-              ),
-            );
-          },
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stackTrace) => Center(
-            child: Text(
-              l10n.clientTripPackagesLoadError,
-              style: AppTypography.body,
+                const SizedBox(height: AppSpacing.s12),
+                const _CopyBox(
+                  title: 'Cancelamento',
+                  body:
+                      'Pode cancelar até 1 hora antes do horário marcado. Dentro da última hora o cancelamento pelo cliente fica indisponível.',
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                FilledButton(
+                  onPressed: _isSubmitting ? null : () => _confirm(package),
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Confirmar compra'),
+                ),
+              ],
             ),
+          ),
+        );
+      },
+      loading: () => _buildScaffold(
+        l10n: l10n,
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, stackTrace) => _buildScaffold(
+        l10n: l10n,
+        body: Center(
+          child: Text(
+            l10n.clientTripPackagesLoadError,
+            style: AppTypography.body,
           ),
         ),
       ),
     );
   }
 
-  TripPackageDeparture? _resolveSelectedDeparture(
-    List<TripPackageDeparture> departures,
-  ) {
-    if (departures.isEmpty) {
-      return null;
-    }
-    final selected = departures.where(
-      (departure) => departure.id == _selectedDepartureId,
+  TripLocation? get _pickup => _selectedPickup;
+  TripLocation? _selectedPickup;
+
+  Scaffold _buildScaffold({
+    required AppLocalizations l10n,
+    required Widget body,
+  }) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: Text(l10n.clientTripPackagesTitle)),
+      body: body,
     );
-    if (selected.isNotEmpty) {
-      return selected.first;
-    }
-    final open = departures.where(
-      (departure) =>
-          departure.availabilityAt(DateTime.now()) ==
-          TripPackageDepartureAvailability.open,
-    );
-    return open.isNotEmpty ? open.first : departures.first;
   }
 
-  String _unavailableCopy(TripPackageDepartureAvailability? availability) {
-    return switch (availability) {
-      TripPackageDepartureAvailability.soldOut =>
-        'Esta saida ja esgotou os lugares disponiveis.',
-      TripPackageDepartureAvailability.closed =>
-        'As reservas para esta saida ja fecharam.',
-      _ => 'Selecione uma saida para continuar.',
-    };
+  Future<void> _pickPickup() async {
+    final pickup = await showModalBottomSheet<TripLocation>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      builder: (_) => const TripPackageLocationPickerSheet(
+        title: 'Selecionar origem',
+        searchLabel: 'Origem',
+        searchHint: 'Procurar origem',
+      ),
+    );
+    if (pickup == null || !mounted) {
+      return;
+    }
+    setState(() {
+      _selectedPickup = pickup;
+    });
   }
 
-  Future<void> _confirm({
-    required String packageId,
-    required String departureId,
-  }) async {
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final initialDate = _selectedDate ?? now;
+    final date = await showDatePicker(
+      context: context,
+      firstDate: now,
+      initialDate: initialDate,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (date == null || !mounted) {
+      return;
+    }
+    setState(() {
+      _selectedDate = date;
+    });
+  }
+
+  Future<void> _pickTime() async {
+    final time = await showTimePicker(
+      context: context,
+      initialTime: _selectedTime ?? TimeOfDay.now(),
+    );
+    if (time == null || !mounted) {
+      return;
+    }
+    setState(() {
+      _selectedTime = time;
+    });
+  }
+
+  Future<void> _confirm(TripPackage package) async {
     final l10n = AppLocalizations.of(context);
+    final pickup = _pickup;
+    final scheduledAt = _scheduledAt;
+    if (pickup == null) {
+      _showMessage('Selecione a origem.');
+      return;
+    }
+    if (scheduledAt == null || _scheduledAtError != null) {
+      _showMessage('Selecione uma data e hora válidas.');
+      return;
+    }
+    final transportType = package.allowedTransportTypes.firstWhere(
+      (item) => item.id == _selectedTransportTypeId,
+      orElse: () => package.allowedTransportTypes.first,
+    );
     setState(() {
       _isSubmitting = true;
     });
     try {
+      developer.log(
+        'A confirmar compra do package ${package.id} para ${scheduledAt.toUtc().toIso8601String()}.',
+        name: 'ClientTripPackageDetailScreen',
+      );
       final bookingId = await ref
           .read(tripPackageRepositoryProvider)
           .confirmBooking(
             TripPackageBookingRequest(
-              packageId: packageId,
-              departureId: departureId,
-              seatCount: _seatCount,
+              packageId: package.id,
+              pickup: pickup,
+              scheduledAt: scheduledAt,
+              transportType: transportType,
               idempotencyKey: _buildIdempotencyKey(
-                packageId: packageId,
-                departureId: departureId,
+                packageId: package.id,
+                scheduledAt: scheduledAt,
+                transportType: transportType,
               ),
             ),
           );
@@ -275,7 +330,7 @@ class _ClientTripPackageDetailScreenState
       );
     } catch (error, stackTrace) {
       developer.log(
-        'Falha ao confirmar a reserva do pacote.',
+        'Falha ao confirmar compra do package.',
         name: 'ClientTripPackageDetailScreen',
         error: error,
         stackTrace: stackTrace,
@@ -283,8 +338,13 @@ class _ClientTripPackageDetailScreenState
       if (!mounted) {
         return;
       }
+      final message = switch (error) {
+        TripPackageBookingLateAvailabilityException(:final message) => message,
+        TripPackageBookingSubmissionException(:final message) => message,
+        _ => l10n.clientTripPackageConfirmError,
+      };
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.clientTripPackageConfirmError)),
+        SnackBar(content: Text(message)),
       );
     } finally {
       if (mounted) {
@@ -295,17 +355,101 @@ class _ClientTripPackageDetailScreenState
     }
   }
 
+  void _rebuildScheduledAt() {
+    _scheduledAtError = null;
+    _scheduledAt = null;
+    final selectedDate = _selectedDate;
+    final selectedTime = _selectedTime;
+    if (selectedDate == null || selectedTime == null) {
+      return;
+    }
+    try {
+      _scheduledAt = europeLisbonLocalDateTimeToInstant(
+        year: selectedDate.year,
+        month: selectedDate.month,
+        day: selectedDate.day,
+        hour: selectedTime.hour,
+        minute: selectedTime.minute,
+      );
+    } catch (error) {
+      _scheduledAtError = error;
+    }
+  }
+
+  bool _showLateCancellationWarning(DateTime scheduledAt) {
+    final minutesUntilTrip = scheduledAt
+        .difference(DateTime.now().toUtc())
+        .inMinutes;
+    return minutesUntilTrip >= 15 && minutesUntilTrip < 60;
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   String _buildIdempotencyKey({
     required String packageId,
-    required String departureId,
+    required DateTime scheduledAt,
+    required TripPackageTransportSnapshot transportType,
   }) {
     final now = DateTime.now().microsecondsSinceEpoch;
-    return '$packageId-$departureId-$_seatCount-$now';
+    return '$packageId-${transportType.id}-${scheduledAt.toUtc().toIso8601String()}-$now';
   }
 }
 
-class _PackageInfoSection extends StatelessWidget {
-  const _PackageInfoSection({
+class _PurchaseFieldTile extends StatelessWidget {
+  const _PurchaseFieldTile({
+    required this.label,
+    required this.value,
+    required this.hint,
+    required this.onTap,
+  });
+
+  final String label;
+  final String? value;
+  final String hint;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppSpacing.s12),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          suffixIcon: const Icon(Icons.chevron_right),
+        ),
+        child: Text(value?.trim().isNotEmpty ?? false ? value! : hint),
+      ),
+    );
+  }
+}
+
+class _PurchaseSummaryRow extends StatelessWidget {
+  const _PurchaseSummaryRow({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(child: Text(label, style: AppTypography.label)),
+        Text(value, style: AppTypography.body),
+      ],
+    );
+  }
+}
+
+class _CopyBox extends StatelessWidget {
+  const _CopyBox({
     required this.title,
     required this.body,
   });
@@ -315,16 +459,17 @@ class _PackageInfoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (body.trim().isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(title, style: AppTypography.label),
-          const SizedBox(height: AppSpacing.s4),
+          const SizedBox(height: AppSpacing.s8),
           Text(body, style: AppTypography.bodySmall),
         ],
       ),
@@ -332,128 +477,19 @@ class _PackageInfoSection extends StatelessWidget {
   }
 }
 
-class _DepartureSelectionCard extends StatelessWidget {
-  const _DepartureSelectionCard({
-    required this.departure,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final TripPackageDeparture departure;
-  final bool isSelected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
-    final availability = departure.availabilityAt(DateTime.now());
-    final formattedDate = DateFormat(
-      'EEEE, dd/MM · HH:mm',
-      locale,
-    ).format(departure.startsAt.toLocal());
-    final formattedMeetingPoint = switch (departure.meetingPointStatus) {
-      TripPackageMeetingPointStatus.pending => 'Ponto de encontro por publicar',
-      TripPackageMeetingPointStatus.published =>
-        departure.meetingPoint?.label ?? 'Ponto de encontro publicado',
-    };
-
-    return Material(
-      color: isSelected ? AppColors.brandContainer : AppColors.surface,
-      borderRadius: BorderRadius.circular(AppSpacing.s16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.s16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      departure.slotLabel,
-                      style: AppTypography.title,
-                    ),
-                  ),
-                  Chip(label: Text(_availabilityLabel(availability))),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.s4),
-              Text(formattedDate, style: AppTypography.bodySmall),
-              const SizedBox(height: AppSpacing.s4),
-              Text(formattedMeetingPoint, style: AppTypography.caption),
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                '${departure.seatsBooked}/${departure.seatsTotal} lugares reservados',
-                style: AppTypography.caption,
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppSpacing.s8),
-                child: LinearProgressIndicator(
-                  value: departure.occupancyRatio.clamp(0, 1),
-                  minHeight: 8,
-                  backgroundColor: AppColors.brandContainer,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    availability == TripPackageDepartureAvailability.soldOut
-                        ? AppColors.error
-                        : AppColors.brand,
-                  ),
-                ),
-              ),
-              if (departure.isSubjectToConfirmation) ...<Widget>[
-                const SizedBox(height: AppSpacing.s8),
-                const Text(
-                  'Saida sujeita a confirmacao.',
-                  style: AppTypography.caption,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _availabilityLabel(TripPackageDepartureAvailability availability) {
-    return switch (availability) {
-      TripPackageDepartureAvailability.open => 'Disponivel',
-      TripPackageDepartureAvailability.soldOut => 'Esgotado',
-      TripPackageDepartureAvailability.closed => 'Fechado',
-    };
-  }
+String _formatDateOnly(DateTime date) {
+  final day = date.day.toString().padLeft(2, '0');
+  final month = date.month.toString().padLeft(2, '0');
+  final year = date.year.toString().padLeft(4, '0');
+  return '$day/$month/$year';
 }
 
-class _SeatSelector extends StatelessWidget {
-  const _SeatSelector({
-    required this.seatCount,
-    required this.maxSeatCount,
-    required this.onChanged,
-  });
-
-  final int seatCount;
-  final int maxSeatCount;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Text('Lugares', style: AppTypography.title),
-        const Spacer(),
-        IconButton(
-          onPressed: seatCount <= 1 ? null : () => onChanged(seatCount - 1),
-          icon: const Icon(Icons.remove_circle_outline),
-        ),
-        Text('$seatCount', style: AppTypography.title),
-        IconButton(
-          onPressed: seatCount >= maxSeatCount
-              ? null
-              : () => onChanged(seatCount + 1),
-          icon: const Icon(Icons.add_circle_outline),
-        ),
-      ],
-    );
-  }
+String _formatLisbonDateTime(DateTime instant) {
+  final projected = projectInstantToEuropeLisbon(instant);
+  final day = projected.day.toString().padLeft(2, '0');
+  final month = projected.month.toString().padLeft(2, '0');
+  final year = projected.year.toString().padLeft(4, '0');
+  final hour = projected.hour.toString().padLeft(2, '0');
+  final minute = projected.minute.toString().padLeft(2, '0');
+  return '$day/$month/$year $hour:$minute';
 }

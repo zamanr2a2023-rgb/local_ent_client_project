@@ -33,6 +33,12 @@ void main() {
       );
     });
 
+    test('parseDouble aceita vírgula e ponto', () {
+      expect(AppValidators.parseDouble('10.5', requirePositive: true), 10.5);
+      expect(AppValidators.parseDouble('10,5', requirePositive: true), 10.5);
+      expect(AppValidators.parseDouble('0', requirePositive: true), isNull);
+    });
+
     test('parseMoneyToMinor usa arredondamento half-up sem double', () {
       expect(
         AppValidators.parseMoneyToMinor(
@@ -47,6 +53,30 @@ void main() {
           currency: CurrencyCode.eur,
         ),
         1051,
+      );
+    });
+
+    test('parseMoneyToMinor aceita texto formatado com simbolo euro', () {
+      expect(
+        AppValidators.parseMoneyToMinor(
+          raw: '€1.00',
+          currency: CurrencyCode.eur,
+        ),
+        100,
+      );
+      expect(
+        AppValidators.parseMoneyToMinor(
+          raw: '1,00 €',
+          currency: CurrencyCode.eur,
+        ),
+        100,
+      );
+      expect(
+        AppValidators.parseMoneyToMinor(
+          raw: 'EUR 12,50',
+          currency: CurrencyCode.eur,
+        ),
+        1250,
       );
     });
 

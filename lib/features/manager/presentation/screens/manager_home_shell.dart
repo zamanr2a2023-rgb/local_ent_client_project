@@ -133,6 +133,16 @@ class ManagerHomeShell extends ConsumerWidget {
             snapshot.has(ManagerPermission.viewDrivers),
       ),
       _ManagerModuleItem(
+        title: l10n.operationalMonitoringSettingsTitle,
+        description: l10n.operationalMonitoringSettingsDescription,
+        routeName: AppRoutes.managerOperationalMonitoringSettings,
+        icon: Icons.tune_outlined,
+        requiredPermission: ManagerPermission.updateTripSupport,
+        isEnabled:
+            snapshot.isConfigured &&
+            snapshot.has(ManagerPermission.updateTripSupport),
+      ),
+      _ManagerModuleItem(
         title: l10n.operationalReservationsTitle,
         description: l10n.operationalReservationsDescription,
         routeName: AppRoutes.opsReservations,

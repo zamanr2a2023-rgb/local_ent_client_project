@@ -29,6 +29,7 @@
 ## Entidades e snapshots
 - `Tariff` usa `Money` em `baseByTransportType`, `perKm` e `perWaitMinute`.
 - `Tariff.baseByTransportType` é um mapa `{transportTypeId -> Money}` persistido em `tariffs/admin_default` e espelhado para `tariffs/public_default`.
+- O `transportTypeId` é técnico e gerado automaticamente pelo backend na criação do tipo de transporte.
 - Esta modelação é uma decisão explícita de produto: o tipo de transporte deixou de multiplicar a tarifa inteira e passou a selecionar apenas a tarifa base.
 - `Tariff.distanceTiers` define faixas de distância (`startMetersInclusive`, `endMetersExclusive?`, `perKm`).
 - Semântica canónica das faixas:

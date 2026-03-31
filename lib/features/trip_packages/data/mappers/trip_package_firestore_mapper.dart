@@ -4,15 +4,8 @@ import '../../../../core/domain/value_objects/money.dart';
 import '../../../trips/domain/entities/trip_location.dart';
 import '../../domain/entities/trip_package.dart';
 import '../../domain/entities/trip_package_cancellation.dart';
-import '../../domain/entities/trip_package_departure.dart';
-import '../../domain/entities/trip_package_departure_snapshot.dart';
-import '../../domain/entities/trip_package_departure_status.dart';
-import '../../domain/entities/trip_package_meeting_point.dart';
-import '../../domain/entities/trip_package_meeting_point_mode.dart';
-import '../../domain/entities/trip_package_meeting_point_status.dart';
-import '../../domain/entities/trip_package_slot_definition.dart';
 import '../../domain/entities/trip_package_snapshot.dart';
-import '../../domain/entities/trip_package_weekday.dart';
+import '../../domain/entities/trip_package_transport_snapshot.dart';
 
 class TripPackageFirestoreMapper {
   const TripPackageFirestoreMapper();
@@ -22,38 +15,13 @@ class TripPackageFirestoreMapper {
       id: id,
       name: _readString(json, 'name'),
       photoUrl: _readString(json, 'photoUrl'),
-      destinationLabel: _readString(json, 'destinationLabel'),
       description: _readString(json, 'description'),
-      experience: _readString(json, 'experience'),
-      activities: _readString(json, 'activities'),
-      includesText: _readString(json, 'includesText'),
-      excludesText: _readString(json, 'excludesText'),
-      recommendationsText: _readString(json, 'recommendationsText'),
-      bookingAdvice: _readString(json, 'bookingAdvice'),
-      timeZone: _readString(json, 'timeZone'),
-      operatingWeekdays: _readWeekdays(json['operatingWeekdays']),
-      slotDefinitions: _readSlotDefinitions(json['slotDefinitions']),
-      pricePerSeat: Money.fromJson(
-        json['pricePerSeat'],
-        fieldName: 'tripPackages.pricePerSeat',
+      destination: _readLocation(json['destination'], fieldName: 'destination'),
+      price: Money.fromJson(json['price'], fieldName: 'tripPackages.price'),
+      allowedTransportTypes: _readTransportSnapshots(
+        json['allowedTransportTypes'],
+        fieldName: 'allowedTransportTypes',
       ),
-      defaultSeatsTotal: _readInt(json, 'defaultSeatsTotal'),
-      defaultMinimumConfirmedSeats: _readInt(
-        json,
-        'defaultMinimumConfirmedSeats',
-      ),
-      minimumConfirmedSeatsDeadlineOffsetMinutes: _readInt(
-        json,
-        'minimumConfirmedSeatsDeadlineOffsetMinutes',
-      ),
-      defaultReminderOffsetMinutes: _readInt(
-        json,
-        'defaultReminderOffsetMinutes',
-      ),
-      meetingPointMode: TripPackageMeetingPointMode.fromCode(
-        _readString(json, 'meetingPointMode'),
-      ),
-      fixedMeetingPoint: _readMeetingPoint(json['fixedMeetingPoint']),
       isActive: json['isActive'] == true,
       snapshotVersion: _readInt(json, 'snapshotVersion', fallback: 1),
       archivedAt: _readDate(json['archivedAt']),
@@ -69,112 +37,48 @@ class TripPackageFirestoreMapper {
       snapshotVersion: _readInt(json, 'snapshotVersion'),
       name: _readString(json, 'name'),
       photoUrl: _readString(json, 'photoUrl'),
-      destinationLabel: _readString(json, 'destinationLabel'),
       description: _readString(json, 'description'),
-      experience: _readString(json, 'experience'),
-      activities: _readString(json, 'activities'),
-      includesText: _readString(json, 'includesText'),
-      excludesText: _readString(json, 'excludesText'),
-      recommendationsText: _readString(json, 'recommendationsText'),
-      bookingAdvice: _readString(json, 'bookingAdvice'),
-      timeZone: _readString(json, 'timeZone'),
-      operatingWeekdays: _readWeekdays(json['operatingWeekdays']),
-      slotDefinitions: _readSlotDefinitions(json['slotDefinitions']),
-      pricePerSeat: Money.fromJson(
-        json['pricePerSeat'],
-        fieldName: 'tripPackageSnapshot.pricePerSeat',
+      destination: _readLocation(
+        json['destination'],
+        fieldName: 'packageSnapshot.destination',
       ),
-      defaultSeatsTotal: _readInt(json, 'defaultSeatsTotal'),
-      defaultMinimumConfirmedSeats: _readInt(
-        json,
-        'defaultMinimumConfirmedSeats',
+      price: Money.fromJson(
+        json['price'],
+        fieldName: 'tripPackageSnapshot.price',
       ),
-      minimumConfirmedSeatsDeadlineOffsetMinutes: _readInt(
-        json,
-        'minimumConfirmedSeatsDeadlineOffsetMinutes',
+      allowedTransportTypes: _readTransportSnapshots(
+        json['allowedTransportTypes'],
+        fieldName: 'packageSnapshot.allowedTransportTypes',
       ),
-      defaultReminderOffsetMinutes: _readInt(
-        json,
-        'defaultReminderOffsetMinutes',
-      ),
-      meetingPointMode: TripPackageMeetingPointMode.fromCode(
-        _readString(json, 'meetingPointMode'),
-      ),
-      fixedMeetingPoint: _readMeetingPoint(json['fixedMeetingPoint']),
     );
   }
 
-  TripPackageDeparture fromDepartureJson(
-    Map<String, dynamic> json, {
-    required String id,
-  }) {
-    return TripPackageDeparture(
-      id: id,
-      packageId: _readString(json, 'packageId'),
-      templateSnapshotVersion: _readInt(json, 'templateSnapshotVersion'),
-      templateSnapshot: snapshotFromJson(json['templateSnapshot']),
-      timeZone: _readString(json, 'timeZone'),
-      localDayKey: _readString(json, 'localDayKey'),
-      slotId: _readString(json, 'slotId'),
-      slotLabel: _readString(json, 'slotLabel'),
-      startsAt:
-          _readDate(json['startsAt']) ?? DateTime.fromMillisecondsSinceEpoch(0),
-      endsAt:
-          _readDate(json['endsAt']) ?? DateTime.fromMillisecondsSinceEpoch(0),
-      bookingClosesAt:
-          _readDate(json['bookingClosesAt']) ??
-          DateTime.fromMillisecondsSinceEpoch(0),
-      minimumConfirmedSeatsDeadlineAt:
-          _readDate(json['minimumConfirmedSeatsDeadlineAt']) ??
-          DateTime.fromMillisecondsSinceEpoch(0),
-      reminderAt:
-          _readDate(json['reminderAt']) ??
-          DateTime.fromMillisecondsSinceEpoch(0),
-      status: TripPackageDepartureStatus.fromCode(_readString(json, 'status')),
-      seatsTotal: _readInt(json, 'seatsTotal'),
-      seatsBooked: _readInt(json, 'seatsBooked'),
-      seatsRemaining: _readInt(json, 'seatsRemaining'),
-      minimumConfirmedSeats: _readInt(json, 'minimumConfirmedSeats'),
-      meetingPointStatus: TripPackageMeetingPointStatus.fromCode(
-        _readString(json, 'meetingPointStatus'),
-      ),
-      meetingPoint: _readMeetingPoint(json['meetingPoint']),
-      cancellation: _readCancellation(json['cancellation']),
-      serviceRunId: _readNullableString(json, 'serviceRunId'),
-      createdAt: _readDate(json['createdAt']),
-      updatedAt: _readDate(json['updatedAt']),
+  TripPackageSnapshot snapshotFromPackage(TripPackage value) {
+    return TripPackageSnapshot(
+      packageId: value.id,
+      snapshotVersion: value.snapshotVersion,
+      name: value.name,
+      photoUrl: value.photoUrl,
+      description: value.description,
+      destination: value.destination,
+      price: value.price,
+      allowedTransportTypes: value.allowedTransportTypes,
     );
   }
 
-  TripPackageDepartureSnapshot departureSnapshotFromJson(Object? value) {
-    final json = _asMap(value);
-    return TripPackageDepartureSnapshot(
-      departureId: _readString(json, 'departureId'),
-      timeZone: _readString(json, 'timeZone'),
-      localDayKey: _readString(json, 'localDayKey'),
-      slotId: _readString(json, 'slotId'),
-      slotLabel: _readString(json, 'slotLabel'),
-      startsAt:
-          _readDate(json['startsAt']) ?? DateTime.fromMillisecondsSinceEpoch(0),
-      endsAt:
-          _readDate(json['endsAt']) ?? DateTime.fromMillisecondsSinceEpoch(0),
-      bookingClosesAt:
-          _readDate(json['bookingClosesAt']) ??
-          DateTime.fromMillisecondsSinceEpoch(0),
-      minimumConfirmedSeatsDeadlineAt:
-          _readDate(json['minimumConfirmedSeatsDeadlineAt']) ??
-          DateTime.fromMillisecondsSinceEpoch(0),
-      reminderAt:
-          _readDate(json['reminderAt']) ??
-          DateTime.fromMillisecondsSinceEpoch(0),
-      seatsTotal: _readInt(json, 'seatsTotal'),
-      minimumConfirmedSeats: _readInt(json, 'minimumConfirmedSeats'),
-      meetingPointStatus: TripPackageMeetingPointStatus.fromCode(
-        _readString(json, 'meetingPointStatus'),
-      ),
-      meetingPoint: _readMeetingPoint(json['meetingPoint']),
-      cancellation: _readCancellation(json['cancellation']),
-    );
+  Map<String, dynamic> snapshotToJson(TripPackageSnapshot value) {
+    return <String, dynamic>{
+      'packageId': value.packageId,
+      'snapshotVersion': value.snapshotVersion,
+      'name': value.name.trim(),
+      'photoUrl': value.photoUrl.trim(),
+      'description': value.description.trim(),
+      'destination': locationToJson(value.destination),
+      'price': value.price.toJson(),
+      'allowedTransportTypes': value.allowedTransportTypes
+          .map(transportSnapshotToJson)
+          .toList(growable: false),
+    };
   }
 
   Map<String, dynamic> toCallablePayload({
@@ -184,37 +88,12 @@ class TripPackageFirestoreMapper {
       'id': value.id,
       'name': value.name.trim(),
       'photoUrl': value.photoUrl.trim(),
-      'destinationLabel': value.destinationLabel.trim(),
       'description': value.description.trim(),
-      'experience': value.experience.trim(),
-      'activities': value.activities.trim(),
-      'includesText': value.includesText.trim(),
-      'excludesText': value.excludesText.trim(),
-      'recommendationsText': value.recommendationsText.trim(),
-      'bookingAdvice': value.bookingAdvice.trim(),
-      'timeZone': value.timeZone.trim(),
-      'operatingWeekdays': value.operatingWeekdays
-          .map((weekday) => weekday.code)
+      'destination': locationToJson(value.destination),
+      'price': value.price.toJson(),
+      'allowedTransportTypes': value.allowedTransportTypes
+          .map(transportSnapshotToJson)
           .toList(growable: false),
-      'slotDefinitions': value.slotDefinitions
-          .map(
-            (slot) => <String, dynamic>{
-              'slotId': slot.slotId.trim(),
-              'label': slot.label.trim(),
-              'startMinutesLocal': slot.startMinutesLocal,
-              'endMinutesLocal': slot.endMinutesLocal,
-            },
-          )
-          .toList(growable: false),
-      'pricePerSeat': value.pricePerSeat.toJson(),
-      'defaultSeatsTotal': value.defaultSeatsTotal,
-      'defaultMinimumConfirmedSeats': value.defaultMinimumConfirmedSeats,
-      'minimumConfirmedSeatsDeadlineOffsetMinutes':
-          value.minimumConfirmedSeatsDeadlineOffsetMinutes,
-      'defaultReminderOffsetMinutes': value.defaultReminderOffsetMinutes,
-      'meetingPointMode': value.meetingPointMode.code,
-      if (value.fixedMeetingPoint != null)
-        'fixedMeetingPoint': _meetingPointToJson(value.fixedMeetingPoint!),
       'isActive': value.isActive,
       'snapshotVersion': value.snapshotVersion,
       if (value.archivedAt != null)
@@ -222,109 +101,158 @@ class TripPackageFirestoreMapper {
     };
   }
 
-  Map<String, dynamic> _meetingPointToJson(TripPackageMeetingPoint value) {
+  TripPackageTransportSnapshot transportSnapshotFromJson(
+    Object? value, {
+    String fieldName = 'transportType',
+  }) {
+    final json = _asMap(value);
+    final id = _readString(json, 'id', fieldName: '$fieldName.id');
+    final name = _readString(json, 'name', fieldName: '$fieldName.name');
+    return TripPackageTransportSnapshot(id: id, name: name);
+  }
+
+  Map<String, dynamic> transportSnapshotToJson(
+    TripPackageTransportSnapshot value,
+  ) {
     return <String, dynamic>{
-      'label': value.label.trim(),
-      if (value.location != null)
-        'location': <String, dynamic>{
-          'latitude': value.location!.latitude,
-          'longitude': value.location!.longitude,
-          'address': value.location!.address.trim(),
-        },
+      'id': value.id.trim(),
+      'name': value.name.trim(),
     };
   }
 
-  TripPackageMeetingPoint? _readMeetingPoint(Object? value) {
-    final json = _asMap(value);
-    final label = _readNullableString(json, 'label');
-    if (label == null || label.isEmpty) {
-      return null;
+  List<TripPackageTransportSnapshot> _readTransportSnapshots(
+    Object? rawValue, {
+    required String fieldName,
+  }) {
+    if (rawValue is! List) {
+      throw StateError('$fieldName inválido.');
     }
-    final locationMap = _asMap(json['location']);
-    final latitude = (locationMap['latitude'] as num?)?.toDouble();
-    final longitude = (locationMap['longitude'] as num?)?.toDouble();
-    final address = _readNullableString(locationMap, 'address');
-    final location =
-        latitude != null &&
-            longitude != null &&
-            address != null &&
-            address.isNotEmpty
-        ? TripLocation(
-            latitude: latitude,
-            longitude: longitude,
-            address: address,
-          )
-        : null;
-    return TripPackageMeetingPoint(label: label, location: location);
+    final snapshots = rawValue
+        .map(
+          (value) => transportSnapshotFromJson(value, fieldName: fieldName),
+        )
+        .toList(growable: false);
+    if (snapshots.isEmpty) {
+      throw StateError('$fieldName não pode estar vazio.');
+    }
+    return snapshots;
   }
 
-  TripPackageCancellation? _readCancellation(Object? value) {
-    final json = _asMap(value);
-    final reasonCode = _readNullableString(json, 'reasonCode');
-    if (reasonCode == null || reasonCode.isEmpty) {
+  TripPackageCancellation? readCancellation(Object? value) {
+    if (value is! Map) {
+      return null;
+    }
+    final json = Map<String, dynamic>.from(value);
+    final rawReasonCode = _readNullableString(json, 'reasonCode');
+    if (rawReasonCode == null) {
       return null;
     }
     return TripPackageCancellation(
-      reasonCode: reasonCode,
+      reasonCode: TripPackageCancellationReasonCode.fromCode(rawReasonCode),
+      reasonLabel: _readNullableString(json, 'reasonLabel'),
       cancelledAt: _readDate(json['cancelledAt']),
       cancelledBy: _readNullableString(json, 'cancelledBy'),
     );
   }
 
-  List<TripPackageSlotDefinition> _readSlotDefinitions(Object? rawValue) {
-    if (rawValue is! List) {
-      return const <TripPackageSlotDefinition>[];
-    }
-    return rawValue
-        .whereType<Map>()
-        .map((value) => Map<String, dynamic>.from(value))
-        .map(
-          (value) => TripPackageSlotDefinition(
-            slotId: _readString(value, 'slotId'),
-            label: _readString(value, 'label'),
-            startMinutesLocal: _readInt(value, 'startMinutesLocal'),
-            endMinutesLocal: _readInt(value, 'endMinutesLocal'),
-          ),
-        )
-        .toList(growable: false);
+  Map<String, dynamic> cancellationToJson(TripPackageCancellation value) {
+    return <String, dynamic>{
+      'reasonCode': value.reasonCode.code,
+      if (value.reasonLabel != null && value.reasonLabel!.trim().isNotEmpty)
+        'reasonLabel': value.reasonLabel!.trim(),
+      if (value.cancelledAt != null)
+        'cancelledAt': Timestamp.fromDate(value.cancelledAt!),
+      if (value.cancelledBy != null && value.cancelledBy!.trim().isNotEmpty)
+        'cancelledBy': value.cancelledBy!.trim(),
+    };
   }
 
-  List<TripPackageWeekday> _readWeekdays(Object? rawValue) {
-    if (rawValue is! List) {
-      return const <TripPackageWeekday>[];
-    }
-    return rawValue
-        .map((value) => TripPackageWeekday.fromCode(value.toString()))
-        .toList(growable: false);
+  TripLocation readLocation(
+    Object? value, {
+    String fieldName = 'location',
+  }) {
+    return _readLocation(value, fieldName: fieldName);
   }
 
-  String _readString(Map<String, dynamic> json, String key) {
-    return (json[key] as String? ?? '').trim();
+  Map<String, dynamic> locationToJson(TripLocation value) {
+    return <String, dynamic>{
+      'latitude': value.latitude,
+      'longitude': value.longitude,
+      'address': value.address.trim(),
+    };
+  }
+
+  TripLocation _readLocation(Object? value, {required String fieldName}) {
+    final json = _asMap(value, fieldName: fieldName);
+    final latitude = (json['latitude'] as num?)?.toDouble();
+    final longitude = (json['longitude'] as num?)?.toDouble();
+    final address = _readString(
+      json,
+      'address',
+      fieldName: '$fieldName.address',
+    );
+    if (latitude == null || longitude == null) {
+      throw StateError('$fieldName inválido.');
+    }
+    return TripLocation(
+      latitude: latitude,
+      longitude: longitude,
+      address: address,
+    );
+  }
+
+  Map<String, dynamic> _asMap(
+    Object? value, {
+    String fieldName = 'map',
+  }) {
+    if (value is Map) {
+      return Map<String, dynamic>.from(value);
+    }
+    throw StateError('$fieldName inválido.');
+  }
+
+  String _readString(
+    Map<String, dynamic> json,
+    String key, {
+    String? fieldName,
+  }) {
+    final value = json[key];
+    if (value is String && value.trim().isNotEmpty) {
+      return value.trim();
+    }
+    throw StateError(fieldName ?? '$key inválido.');
   }
 
   String? _readNullableString(Map<String, dynamic> json, String key) {
-    final value = (json[key] as String?)?.trim();
-    if (value == null || value.isEmpty) {
+    final value = json[key];
+    if (value is! String) {
       return null;
     }
-    return value;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 
-  int _readInt(Map<String, dynamic> json, String key, {int fallback = 0}) {
-    return (json[key] as num?)?.toInt() ?? fallback;
+  int _readInt(Map<String, dynamic> json, String key, {int? fallback}) {
+    final value = json[key];
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.toInt();
+    }
+    if (fallback != null) {
+      return fallback;
+    }
+    throw StateError('$key inválido.');
   }
 
   DateTime? _readDate(Object? value) {
     if (value is Timestamp) {
       return value.toDate();
     }
-    return null;
-  }
-
-  Map<String, dynamic> _asMap(Object? value) {
-    if (value is Map) {
-      return Map<String, dynamic>.from(value);
+    if (value is DateTime) {
+      return value;
     }
-    return const <String, dynamic>{};
+    return null;
   }
 }

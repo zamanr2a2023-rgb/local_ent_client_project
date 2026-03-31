@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/application/providers/auth_domain_providers.dart';
@@ -119,12 +120,11 @@ class DriverDailyEventsBadgeController
       name: 'DriverDailyEventsBadgeController',
     );
     try {
-      final results = await Future.wait([
-        _getDriverDailyEvents(driverId: driverId, date: now),
-        _getDriverDailyReservations(driverId: driverId, date: now),
-      ]);
-      final events = results[0] as List<ScheduledEvent>;
-      final reservations = results[1] as List<Reservation>;
+      final events = await _loadEventsForBadge(driverId: driverId, date: now);
+      final reservations = await _loadReservationsForBadge(
+        driverId: driverId,
+        date: now,
+      );
       final pendingEventsCount = events
           .where((event) => !event.scheduledAt.isBefore(now))
           .length;
@@ -168,6 +168,53 @@ class DriverDailyEventsBadgeController
     } finally {
       _refreshInProgress = false;
     }
+  }
+
+  Future<List<ScheduledEvent>> _loadEventsForBadge({
+    required String driverId,
+    required DateTime date,
+  }) async {
+    try {
+      return await _getDriverDailyEvents(driverId: driverId, date: date);
+    } on FirebaseException catch (error, stackTrace) {
+      if (!_isPermissionDenied(error)) {
+        rethrow;
+      }
+      developer.log(
+        'Leitura de eventos negada para badge do motorista; a continuar sem eventos '
+        '(driver=$driverId, code=${error.code}).',
+        name: 'DriverDailyEventsBadgeController',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const <ScheduledEvent>[];
+    }
+  }
+
+  Future<List<Reservation>> _loadReservationsForBadge({
+    required String driverId,
+    required DateTime date,
+  }) async {
+    try {
+      return await _getDriverDailyReservations(driverId: driverId, date: date);
+    } on FirebaseException catch (error, stackTrace) {
+      if (!_isPermissionDenied(error)) {
+        rethrow;
+      }
+      developer.log(
+        'Leitura de reservas negada para badge do motorista; a continuar sem reservas '
+        '(driver=$driverId, code=${error.code}).',
+        name: 'DriverDailyEventsBadgeController',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const <Reservation>[];
+    }
+  }
+
+  bool _isPermissionDenied(FirebaseException error) {
+    return error.plugin == 'cloud_firestore' &&
+        error.code == 'permission-denied';
   }
 
   @override

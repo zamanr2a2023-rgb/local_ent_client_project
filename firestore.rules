@@ -142,6 +142,15 @@ service cloud.firestore {
         && (offsets.size() < 5 || isReminderOffsetInWriteRange(offsets[4]));
     }
 
+    function canReadScheduledEvent(data) {
+      return isAdmin()
+        || (isManager() && managerCanMe())
+        || (isSignedIn()
+          && !isManager()
+          && (data.targetType == 'broadcast'
+            || data.targetIds.hasAny([request.auth.uid])));
+    }
+
     function tripClientId(data) {
       return data.clientId;
     }
@@ -407,11 +416,13 @@ service cloud.firestore {
     }
 
     function canReadOperationalMonitoringConfig(docId) {
-      return isAdmin() && docId == 'operations_monitoring';
+      return docId == 'operations_monitoring'
+        && (isAdmin() || managerCanTs());
     }
 
     function canWriteOperationalMonitoringConfig(docId) {
-      return isAdmin() && docId == 'operations_monitoring';
+      return docId == 'operations_monitoring'
+        && (isAdmin() || managerCanTs());
     }
 
     function canManageOperationalReservations() {
@@ -423,6 +434,10 @@ service cloud.firestore {
 
     function isInternalStaffReservation(data) {
       return data.source == 'internal_staff';
+    }
+
+    function isPackageReservation(data) {
+      return data.source == 'package';
     }
 
     function isInternalStaffReservationCreateAllowed() {
@@ -634,13 +649,6 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    match /tripPackageDepartures/{departureId} {
-      allow read: if isAdmin()
-        || managerCanTp()
-        || isSignedIn();
-      allow create, update, delete: if false;
-    }
-
     match /tripPackageBookings/{bookingId} {
       allow read: if isAdmin()
         || managerCanTp()
@@ -698,7 +706,8 @@ service cloud.firestore {
     match /reservations/{reservationId} {
       allow read: if isAdmin()
         || (canManageOperationalReservations()
-          && isInternalStaffReservation(resource.data))
+          && (isInternalStaffReservation(resource.data)
+            || isPackageReservation(resource.data)))
         || (isSignedIn()
           && resource.data.assignedDriverId == request.auth.uid);
       allow create: if canManageOperationalReservations()
@@ -719,13 +728,7 @@ service cloud.firestore {
     }
 
     match /events/{eventId} {
-      allow read: if isAdmin()
-        || (isManager() && managerCanMe())
-        || (isSignedIn()
-          && !isManager()
-          && (resource.data.targetType == 'broadcast'
-            || (resource.data.targetIds is list
-              && resource.data.targetIds.hasAny([request.auth.uid]))));
+      allow read: if canReadScheduledEvent(resource.data);
       allow create: if (isAdmin() || managerCanMe())
         && hasValidReminderOffsetsForWrite(
           request.resource.data.reminderOffsetsMinutes

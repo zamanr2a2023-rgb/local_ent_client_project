@@ -44,6 +44,12 @@ class AdminHomeShell extends ConsumerWidget {
         icon: Icons.warning_amber_outlined,
       ),
       _AdminModuleItem(
+        title: l10n.operationalMonitoringSettingsTitle,
+        description: l10n.operationalMonitoringSettingsDescription,
+        routeName: AppRoutes.adminOperationalMonitoringSettings,
+        icon: Icons.tune_outlined,
+      ),
+      _AdminModuleItem(
         title: l10n.operationalReservationsTitle,
         description: l10n.operationalReservationsDescription,
         routeName: AppRoutes.opsReservations,
@@ -334,12 +340,17 @@ class _AdminMissingConfigBanner extends StatelessWidget {
         return l10n.adminStatusMissingConfigCurrency;
       case 'config/support':
         return l10n.adminStatusMissingConfigSupportPhone;
+      case 'config/operations_monitoring':
+        return l10n.adminStatusMissingConfigOperationalMonitoring;
       default:
         return l10n.adminStatusMissingConfigUnknown;
     }
   }
 
   String? _missingConfigRoute(List<String> configs) {
+    if (configs.contains('config/operations_monitoring')) {
+      return AppRoutes.adminOperationalMonitoringSettings;
+    }
     if (configs.contains('config/support')) {
       return AppRoutes.adminSupportSettings;
     }
@@ -363,6 +374,9 @@ class _AdminMissingConfigBanner extends StatelessWidget {
     }
     if (route == AppRoutes.adminSupportSettings) {
       return l10n.adminStatusMissingConfigCtaSupportPhone;
+    }
+    if (route == AppRoutes.adminOperationalMonitoringSettings) {
+      return l10n.adminStatusMissingConfigCtaOperationalMonitoring;
     }
     return null;
   }

@@ -2,19 +2,17 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/domain/services/europe_lisbon_time.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../application/providers/trip_package_domain_providers.dart';
 import '../../domain/entities/trip_package_booking.dart';
-import '../../domain/entities/trip_package_departure.dart';
-import '../../domain/entities/trip_package_departure_status.dart';
-import '../../domain/entities/trip_package_meeting_point_status.dart';
+import '../../domain/entities/trip_package_cancellation.dart';
 import '../providers/trip_package_providers.dart';
 import '../widgets/trip_package_cover_image.dart';
 
@@ -56,27 +54,12 @@ class _ClientTripPackageBookingDetailScreenState
                 ),
               );
             }
-            final departureAsync = ref.watch(
-              tripPackageDepartureProvider(booking.departureId),
-            );
-            return departureAsync.when(
-              data: (departure) => _BookingDetailContent(
-                booking: booking,
-                departure: departure,
-                isSubmitting: _isSubmitting,
-                onCancel: booking.canSelfCancelAt(DateTime.now())
-                    ? () => _cancelBooking(booking.id)
-                    : null,
-              ),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) => _BookingDetailContent(
-                booking: booking,
-                departure: null,
-                isSubmitting: _isSubmitting,
-                onCancel: booking.canSelfCancelAt(DateTime.now())
-                    ? () => _cancelBooking(booking.id)
-                    : null,
-              ),
+            return _BookingDetailContent(
+              booking: booking,
+              isSubmitting: _isSubmitting,
+              onCancel: booking.canSelfCancelAt(DateTime.now().toUtc())
+                  ? () => _cancelBooking(booking.id)
+                  : null,
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -101,11 +84,11 @@ class _ClientTripPackageBookingDetailScreenState
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Reserva cancelada com sucesso.')),
+        const SnackBar(content: Text('Compra cancelada com sucesso.')),
       );
     } catch (error, stackTrace) {
       developer.log(
-        'Falha ao cancelar reserva do pacote.',
+        'Falha ao cancelar booking do package.',
         name: 'ClientTripPackageBookingDetailScreen',
         error: error,
         stackTrace: stackTrace,
@@ -114,7 +97,7 @@ class _ClientTripPackageBookingDetailScreenState
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Nao foi possivel cancelar a reserva.')),
+        const SnackBar(content: Text('Não foi possível cancelar a compra.')),
       );
     } finally {
       if (mounted) {
@@ -129,24 +112,17 @@ class _ClientTripPackageBookingDetailScreenState
 class _BookingDetailContent extends StatelessWidget {
   const _BookingDetailContent({
     required this.booking,
-    required this.departure,
     required this.isSubmitting,
     required this.onCancel,
   });
 
   final TripPackageBooking booking;
-  final TripPackageDeparture? departure;
   final bool isSubmitting;
   final VoidCallback? onCancel;
 
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
-    final activeMeetingPoint =
-        departure?.meetingPointStatus == TripPackageMeetingPointStatus.published
-        ? departure?.meetingPoint?.label
-        : booking.departureSnapshot.meetingPoint?.label;
-
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.s24),
       children: <Widget>[
@@ -159,22 +135,33 @@ class _BookingDetailContent extends StatelessWidget {
         Text(booking.packageSnapshot.name, style: AppTypography.headline),
         const SizedBox(height: AppSpacing.s8),
         Text(_bookingStatusLabel(booking.status), style: AppTypography.label),
-        const SizedBox(height: AppSpacing.s16),
+        const SizedBox(height: AppSpacing.s24),
+        Text('Estado comercial', style: AppTypography.title),
+        const SizedBox(height: AppSpacing.s12),
         _BookingInfoRow(
-          label: 'Saida',
-          value: DateFormat(
-            'dd/MM/yyyy HH:mm',
-            locale,
-          ).format(booking.departureSnapshot.startsAt.toLocal()),
+          label: 'Estado do booking',
+          value: _bookingStatusLabel(booking.status),
         ),
         _BookingInfoRow(
-          label: 'Lugares',
-          value: booking.seatCount.toString(),
+          label: 'Horário',
+          value: _formatLisbonDateTime(booking.scheduledAt),
         ),
         _BookingInfoRow(
-          label: 'Preco por pessoa',
+          label: 'Origem',
+          value: booking.pickup.address,
+        ),
+        _BookingInfoRow(
+          label: 'Destino',
+          value: booking.destinationSnapshot.address,
+        ),
+        _BookingInfoRow(
+          label: 'Transporte',
+          value: booking.transportType.name,
+        ),
+        _BookingInfoRow(
+          label: 'Preço',
           value: euroCurrencyFormatter.formatMoney(
-            booking.pricePerSeat,
+            booking.price,
             locale: locale,
           ),
         ),
@@ -185,48 +172,46 @@ class _BookingDetailContent extends StatelessWidget {
             locale: locale,
           ),
         ),
-        if (booking.refundedAmount.amountMinor > 0)
-          _BookingInfoRow(
-            label: 'Total reembolsado',
-            value: euroCurrencyFormatter.formatMoney(
-              booking.refundedAmount,
-              locale: locale,
-            ),
-          ),
         _BookingInfoRow(
-          label: 'Ponto de encontro',
-          value: activeMeetingPoint ?? 'Ainda por publicar',
+          label: 'Total reembolsado',
+          value: euroCurrencyFormatter.formatMoney(
+            booking.refundedAmount,
+            locale: locale,
+          ),
         ),
         _BookingInfoRow(
-          label: 'Limite para cancelamento',
-          value:
-              DateFormat(
-                'dd/MM/yyyy HH:mm',
-                locale,
-              ).format(
-                booking.departureSnapshot.minimumConfirmedSeatsDeadlineAt
-                    .toLocal(),
-              ),
+          label: 'Cancelamento até',
+          value: _formatLisbonDateTime(booking.clientCancellationClosesAt),
         ),
-        if (departure != null)
-          _BookingInfoRow(
-            label: 'Estado da saida',
-            value: _departureStatusLabel(departure!.status),
-          ),
         if (booking.cancellation != null)
           _BookingInfoRow(
             label: 'Motivo do cancelamento',
-            value: booking.cancellation!.reasonCode,
+            value: _cancellationLabel(booking.cancellation!),
           ),
+        const SizedBox(height: AppSpacing.s24),
+        Text('Estado operacional', style: AppTypography.title),
+        const SizedBox(height: AppSpacing.s12),
+        _BookingInfoRow(
+          label: 'Reservation',
+          value: booking.reservationId,
+        ),
+        _BookingInfoRow(
+          label: 'Trip',
+          value: booking.tripId ?? 'Ainda não criado',
+        ),
+        _BookingInfoRow(
+          label: 'Estado operacional',
+          value: _operationalStatusLabel(booking: booking),
+        ),
         const SizedBox(height: AppSpacing.s16),
         if (onCancel != null)
           AppPrimaryButton(
-            label: 'Cancelar reserva',
+            label: 'Cancelar compra',
             onPressed: isSubmitting ? null : onCancel,
           )
         else
           const Text(
-            'Esta reserva ja nao pode ser cancelada pelo cliente.',
+            'Este booking já não pode ser cancelado pelo cliente.',
             style: AppTypography.bodySmall,
           ),
       ],
@@ -237,16 +222,26 @@ class _BookingDetailContent extends StatelessWidget {
     return switch (status) {
       TripPackageBookingStatus.confirmed => 'Confirmado',
       TripPackageBookingStatus.cancelled => 'Cancelado',
-      TripPackageBookingStatus.completed => 'Concluido',
+      TripPackageBookingStatus.completed => 'Concluído',
     };
   }
 
-  String _departureStatusLabel(TripPackageDepartureStatus status) {
-    return switch (status) {
-      TripPackageDepartureStatus.scheduled => 'Agendada',
-      TripPackageDepartureStatus.cancelled => 'Cancelada',
-      TripPackageDepartureStatus.completed => 'Concluida',
-    };
+  String _cancellationLabel(TripPackageCancellation cancellation) {
+    return cancellation.reasonLabel?.trim().isNotEmpty ?? false
+        ? cancellation.reasonLabel!
+        : cancellation.reasonCode.code;
+  }
+
+  String _operationalStatusLabel({
+    required TripPackageBooking booking,
+  }) {
+    if (booking.status == TripPackageBookingStatus.cancelled) {
+      return 'Operação cancelada';
+    }
+    if (booking.tripId != null) {
+      return 'Viagem criada';
+    }
+    return 'Reserva criada, atribuição final pendente';
   }
 }
 
@@ -273,4 +268,14 @@ class _BookingInfoRow extends StatelessWidget {
       ),
     );
   }
+}
+
+String _formatLisbonDateTime(DateTime instant) {
+  final projected = projectInstantToEuropeLisbon(instant);
+  final day = projected.day.toString().padLeft(2, '0');
+  final month = projected.month.toString().padLeft(2, '0');
+  final year = projected.year.toString().padLeft(4, '0');
+  final hour = projected.hour.toString().padLeft(2, '0');
+  final minute = projected.minute.toString().padLeft(2, '0');
+  return '$day/$month/$year $hour:$minute';
 }

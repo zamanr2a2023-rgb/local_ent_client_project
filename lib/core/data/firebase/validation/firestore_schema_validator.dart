@@ -26,7 +26,6 @@ import 'validators/tariff_validator.dart';
 import 'validators/transport_type_validator.dart';
 import 'validators/trip_package_booking_operation_validator.dart';
 import 'validators/trip_package_booking_validator.dart';
-import 'validators/trip_package_departure_validator.dart';
 import 'validators/trip_package_validator.dart';
 import 'validators/trip_driver_contact_snapshot_validator.dart';
 import 'validators/trip_event_validator.dart';
@@ -100,7 +99,6 @@ class FirestoreSchemaValidator {
         BalanceValidator(),
         BalanceAdjustmentValidator(),
         TripPackageValidator(),
-        TripPackageDepartureValidator(),
         TripPackageBookingValidator(),
         TripPackageBookingOperationValidator(),
         AuditEntryValidator(),

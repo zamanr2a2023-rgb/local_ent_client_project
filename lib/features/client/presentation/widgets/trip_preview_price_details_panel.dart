@@ -30,6 +30,7 @@ class TripPreviewPriceDetailsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final distanceLabel = _buildDistanceLabel();
+    final hasMultiplierAdjustment = breakdown.multiplierChargeMinor != 0;
     return ExpansionTile(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.s12),
@@ -65,11 +66,16 @@ class TripPreviewPriceDetailsPanel extends StatelessWidget {
           label: l10n.clientTripPreviewPriceSubtotal,
           value: _formatMinor(breakdown.subtotalMinor),
         ),
-        const SizedBox(height: AppSpacing.s8),
-        _DetailLine(
-          label: '$multiplierLabel (×${_multiplierText()})',
-          value: _formatMinor(breakdown.multiplierChargeMinor),
-        ),
+        if (hasMultiplierAdjustment) ...<Widget>[
+          const SizedBox(height: AppSpacing.s8),
+          _DetailLine(
+            label: l10n.clientTripPreviewPriceMultiplierAdjustment(
+              multiplierLabel,
+              _multiplierText(),
+            ),
+            value: _formatMinor(breakdown.multiplierChargeMinor),
+          ),
+        ],
         const Divider(height: AppSpacing.s24),
         _DetailLine(
           label: l10n.clientTripPreviewPriceTotal,

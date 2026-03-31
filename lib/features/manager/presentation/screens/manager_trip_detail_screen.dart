@@ -25,6 +25,7 @@ import '../mappers/manager_trip_status_presenter.dart';
 import '../mappers/manager_unfulfilled_reason_presenter.dart';
 import '../providers/manager_trip_driver_declines_provider.dart';
 import '../providers/manager_operational_trips_provider.dart';
+import '../providers/manager_support_updated_by_label_provider.dart';
 
 class ManagerTripDetailScreen extends ConsumerStatefulWidget {
   const ManagerTripDetailScreen({required this.tripId, super.key});
@@ -112,6 +113,18 @@ class _ManagerTripDetailScreenState
                 ref.watch(canCancelTripProvider)(
                   trip.state,
                 );
+            final rawSupportUpdatedBy = trip.supportUpdatedBy?.trim();
+            final supportUpdatedByLabelAsync =
+                rawSupportUpdatedBy == null || rawSupportUpdatedBy.isEmpty
+                ? const AsyncValue<String?>.data(null)
+                : ref.watch(
+                    managerSupportUpdatedByLabelProvider(rawSupportUpdatedBy),
+                  );
+            final supportUpdatedByLabel =
+                supportUpdatedByLabelAsync.valueOrNull?.trim().isNotEmpty ??
+                    false
+                ? supportUpdatedByLabelAsync.valueOrNull!.trim()
+                : rawSupportUpdatedBy;
             final supportStatusOptions = _supportStatusPresenter.options(l10n);
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.s24),
@@ -137,6 +150,7 @@ class _ManagerTripDetailScreenState
                 _ManagerTechnicalDetailsSection(
                   trip: trip,
                   tripId: widget.tripId,
+                  supportUpdatedByLabel: supportUpdatedByLabel,
                 ),
                 const SizedBox(height: AppSpacing.s24),
                 const Text('Suporte', style: AppTypography.title),
@@ -213,9 +227,9 @@ class _ManagerTripDetailScreenState
                     'Última atualização: ${trip.supportUpdatedAt}',
                     style: AppTypography.bodySmall,
                   ),
-                if ((trip.supportUpdatedBy ?? '').isNotEmpty)
+                if ((supportUpdatedByLabel ?? '').isNotEmpty)
                   Text(
-                    'Atualizado por: ${trip.supportUpdatedBy}',
+                    'Atualizado por: $supportUpdatedByLabel',
                     style: AppTypography.bodySmall,
                   ),
                 const SizedBox(height: AppSpacing.s16),
@@ -312,18 +326,23 @@ class _ManagerTripDetailScreenState
     }
 
     final getCurrentUserId = ref.read(getCurrentUserIdProvider);
+    final getCurrentUserEmail = ref.read(getCurrentUserEmailProvider);
     final managerId = getCurrentUserId();
     if (managerId == null || managerId.trim().isEmpty) {
       _showSnackBar('Sessão inválida. Reautentique-se.', isError: true);
       return;
     }
+    final managerEmail = getCurrentUserEmail()?.trim();
+    final supportUpdatedBy = managerEmail != null && managerEmail.isNotEmpty
+        ? managerEmail
+        : managerId;
     setState(() => _isSavingSupport = true);
     try {
       await ref.read(updateTripSupportProvider)(
         tripId: widget.tripId,
         supportNote: _supportNoteController.text,
         supportStatus: _selectedSupportStatusCode,
-        supportUpdatedBy: managerId,
+        supportUpdatedBy: supportUpdatedBy,
       );
       if (!mounted) {
         return;
@@ -726,10 +745,12 @@ class _ManagerTechnicalDetailsSection extends StatelessWidget {
   const _ManagerTechnicalDetailsSection({
     required this.trip,
     required this.tripId,
+    required this.supportUpdatedByLabel,
   });
 
   final Trip trip;
   final String tripId;
+  final String? supportUpdatedByLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -757,7 +778,7 @@ class _ManagerTechnicalDetailsSection extends StatelessWidget {
         ),
         TechnicalDetailItem(
           label: l10n.technicalDetailsUpdatedByLabel,
-          value: trip.supportUpdatedBy ?? '',
+          value: supportUpdatedByLabel ?? '',
         ),
       ],
     );

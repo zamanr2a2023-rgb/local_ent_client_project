@@ -229,7 +229,8 @@ class AppValidators {
     required CurrencyCode currency,
     bool requirePositive = true,
   }) {
-    final ratio = parseDecimal(raw, requirePositive: requirePositive);
+    final sanitized = _stripCurrencyMarkers(raw: raw, currency: currency);
+    final ratio = parseDecimal(sanitized, requirePositive: requirePositive);
     if (ratio == null) {
       return null;
     }
@@ -243,6 +244,23 @@ class AppValidators {
       return null;
     }
     return rounded.toInt();
+  }
+
+  static String _stripCurrencyMarkers({
+    required String raw,
+    required CurrencyCode currency,
+  }) {
+    return raw
+        .replaceAll(currency.symbol, '')
+        .replaceAll(RegExp(currency.code, caseSensitive: false), '');
+  }
+
+  static double? parseDouble(
+    String raw, {
+    bool requirePositive = false,
+  }) {
+    final ratio = parseDecimal(raw, requirePositive: requirePositive);
+    return ratio?.toDouble();
   }
 
   static String? normalizeDecimalInput(String raw) {

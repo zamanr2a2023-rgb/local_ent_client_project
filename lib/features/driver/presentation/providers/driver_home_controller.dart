@@ -74,8 +74,19 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   static const _availabilitySyncWarningThreshold = Duration(seconds: 5);
   int _retryAttempts = 0;
   static const int _maxRetryAttempts = 5;
+  bool _isLoadingInitialState = false;
+  bool _isAvailabilityToggleInFlight = false;
+  bool _hasAttemptedStatusBackfill = false;
 
   Future<void> _loadInitialState() async {
+    if (_isLoadingInitialState) {
+      developer.log(
+        'Carga inicial já em curso. A ignorar pedido adicional.',
+        name: 'DriverHomeController',
+      );
+      return;
+    }
+    _isLoadingInitialState = true;
     developer.log(
       'A carregar estado inicial da home do motorista.',
       name: 'DriverHomeController',
@@ -92,6 +103,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         errorType: DriverHomeErrorType.missingDriverId,
       );
       _scheduleRetryIfNeeded();
+      _isLoadingInitialState = false;
       return;
     }
     _driverId = driverId;
@@ -103,7 +115,8 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
           status == null ||
           status.isActive == null ||
           status.availabilityEnabled == null;
-      if (needsStatusBackfill) {
+      if (needsStatusBackfill && !_hasAttemptedStatusBackfill) {
+        _hasAttemptedStatusBackfill = true;
         await saveDriverStatusForDriver(
           driverId,
           DriverStatus(
@@ -111,6 +124,11 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
             isActive: status?.isActive,
             availabilityEnabled: status?.availabilityEnabled,
           ),
+        );
+      } else if (needsStatusBackfill) {
+        developer.log(
+          'Backfill de driverStatus já tentado nesta sessão. Sem nova escrita.',
+          name: 'DriverHomeController',
         );
       }
       state = state.copyWith(
@@ -129,6 +147,8 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         isLoading: false,
         errorType: DriverHomeErrorType.loadFailed,
       );
+    } finally {
+      _isLoadingInitialState = false;
     }
   }
 
@@ -150,6 +170,20 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   }
 
   Future<void> toggleAvailability(bool isAvailable) async {
+    if (_isAvailabilityToggleInFlight) {
+      developer.log(
+        'Toggle de disponibilidade ignorado porque já existe uma atualização em curso.',
+        name: 'DriverHomeController',
+      );
+      return;
+    }
+    if (!state.isLoading && state.isAvailable == isAvailable) {
+      developer.log(
+        'Toggle de disponibilidade ignorado sem alteração efetiva ($isAvailable).',
+        name: 'DriverHomeController',
+      );
+      return;
+    }
     final driverId = _driverId;
     if (driverId == null) {
       state = state.copyWith(
@@ -162,6 +196,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       'A atualizar disponibilidade para $isAvailable.',
       name: 'DriverHomeController',
     );
+    _isAvailabilityToggleInFlight = true;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       await saveDriverStatusForDriver(
@@ -183,6 +218,8 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         isLoading: false,
         errorType: DriverHomeErrorType.updateFailed,
       );
+    } finally {
+      _isAvailabilityToggleInFlight = false;
     }
   }
 

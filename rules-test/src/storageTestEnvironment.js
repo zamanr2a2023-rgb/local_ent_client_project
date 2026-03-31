@@ -67,9 +67,12 @@ export function defaultStorageBucketUrl(projectId = resolveProjectId()) {
   return `gs://${projectId}.firebasestorage.app`;
 }
 
-export function getAuthedStorage(testEnv, { uid }) {
+export function getAuthedStorage(testEnv, authContext) {
+  const { uid, token, ...claims } = authContext;
+  const resolvedToken =
+    token && typeof token === 'object' ? token : claims;
   return testEnv
-    .authenticatedContext(uid)
+    .authenticatedContext(uid, resolvedToken)
     .storage(defaultStorageBucketUrl(testEnv.projectId));
 }
 

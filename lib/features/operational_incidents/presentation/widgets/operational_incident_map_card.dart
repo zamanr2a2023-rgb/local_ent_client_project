@@ -2,12 +2,14 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:intl/intl.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../domain/entities/operational_location_sample.dart';
+import '../formatters/operational_incident_map_route_resolver.dart';
 
 class OperationalIncidentMapCard extends StatefulWidget {
   const OperationalIncidentMapCard({
@@ -30,6 +32,9 @@ class OperationalIncidentMapCard extends StatefulWidget {
 
 class _OperationalIncidentMapCardState
     extends State<OperationalIncidentMapCard> {
+  static const OperationalIncidentMapRouteResolver _routeResolver =
+      OperationalIncidentMapRouteResolver();
+
   GoogleMapController? _controller;
 
   @override
@@ -43,16 +48,24 @@ class _OperationalIncidentMapCardState
 
   @override
   Widget build(BuildContext context) {
-    final expectedPoints = _decodePolyline(widget.expectedPolyline);
+    final l10n = AppLocalizations.of(context);
+    final expectedPoints = _routeResolver.resolveExpectedRoute(
+      encodedPolyline: widget.expectedPolyline,
+      origin: widget.origin,
+      latest: widget.latest,
+    );
     final actualPoints = widget.actualPathSamples
         .map((sample) => LatLng(sample.latitude, sample.longitude))
         .toList(growable: false);
+    final hasExpectedRoute = expectedPoints.isNotEmpty;
+    final hasActualPath = actualPoints.isNotEmpty;
+    final hasOnlyLatestLocation = !hasExpectedRoute && !hasActualPath;
     final markers = <Marker>{
       Marker(
         markerId: const MarkerId('origin'),
         position: LatLng(widget.origin.latitude, widget.origin.longitude),
         infoWindow: InfoWindow(
-          title: AppLocalizations.of(context).operationalIncidentMapStartMarker,
+          title: l10n.operationalIncidentMapStartMarker,
         ),
       ),
       Marker(
@@ -60,9 +73,7 @@ class _OperationalIncidentMapCardState
         position: LatLng(widget.latest.latitude, widget.latest.longitude),
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure),
         infoWindow: InfoWindow(
-          title: AppLocalizations.of(
-            context,
-          ).operationalIncidentMapLatestMarker,
+          title: l10n.operationalIncidentMapLatestMarker,
         ),
       ),
     };
@@ -98,14 +109,51 @@ class _OperationalIncidentMapCardState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  AppLocalizations.of(context).operationalIncidentMapTitle,
+                  l10n.operationalIncidentMapTitle,
                   style: AppTypography.title,
                 ),
                 const SizedBox(height: AppSpacing.s4),
                 Text(
-                  AppLocalizations.of(context).operationalIncidentMapSubtitle,
+                  _subtitle(
+                    l10n: l10n,
+                    hasExpectedRoute: hasExpectedRoute,
+                    hasActualPath: hasActualPath,
+                  ),
                   style: AppTypography.bodySmall,
                 ),
+                const SizedBox(height: AppSpacing.s12),
+                Wrap(
+                  spacing: AppSpacing.s8,
+                  runSpacing: AppSpacing.s8,
+                  children: <Widget>[
+                    _MapInfoPill(
+                      label: hasExpectedRoute
+                          ? l10n.operationalIncidentMapExpectedRoutePoints(
+                              expectedPoints.length,
+                            )
+                          : l10n.operationalIncidentMapExpectedRouteMissing,
+                    ),
+                    _MapInfoPill(
+                      label: hasActualPath
+                          ? l10n.operationalIncidentMapActualPathPoints(
+                              actualPoints.length,
+                            )
+                          : l10n.operationalIncidentMapActualPathMissing,
+                    ),
+                    _MapInfoPill(
+                      label: hasOnlyLatestLocation
+                          ? l10n.operationalIncidentMapOnlyLatestLocation
+                          : _latestPositionLabel(l10n),
+                    ),
+                  ],
+                ),
+                if (hasOnlyLatestLocation) ...<Widget>[
+                  const SizedBox(height: AppSpacing.s12),
+                  Text(
+                    l10n.operationalIncidentMapLimitedDataHint,
+                    style: AppTypography.caption,
+                  ),
+                ],
               ],
             ),
           ),
@@ -129,6 +177,11 @@ class _OperationalIncidentMapCardState
                 myLocationButtonEnabled: false,
                 zoomControlsEnabled: false,
                 mapToolbarEnabled: false,
+                compassEnabled: false,
+                rotateGesturesEnabled: false,
+                scrollGesturesEnabled: false,
+                tiltGesturesEnabled: false,
+                zoomGesturesEnabled: false,
                 onMapCreated: (controller) {
                   _controller = controller;
                   WidgetsBinding.instance.addPostFrameCallback(
@@ -151,7 +204,11 @@ class _OperationalIncidentMapCardState
     final points = <LatLng>[
       LatLng(widget.origin.latitude, widget.origin.longitude),
       LatLng(widget.latest.latitude, widget.latest.longitude),
-      ..._decodePolyline(widget.expectedPolyline),
+      ..._routeResolver.resolveExpectedRoute(
+        encodedPolyline: widget.expectedPolyline,
+        origin: widget.origin,
+        latest: widget.latest,
+      ),
       ...widget.actualPathSamples.map(
         (sample) => LatLng(sample.latitude, sample.longitude),
       ),
@@ -159,13 +216,14 @@ class _OperationalIncidentMapCardState
     if (points.isEmpty) {
       return;
     }
-    if (points.length == 1) {
+    final distinctPoints = _distinctPoints(points);
+    if (distinctPoints.length == 1) {
       await controller.animateCamera(
-        CameraUpdate.newLatLngZoom(points.first, 14),
+        CameraUpdate.newLatLngZoom(distinctPoints.first, 14),
       );
       return;
     }
-    final bounds = _buildBounds(points);
+    final bounds = _buildBounds(distinctPoints);
     try {
       await controller.animateCamera(
         CameraUpdate.newLatLngBounds(bounds, AppSpacing.s32),
@@ -178,6 +236,45 @@ class _OperationalIncidentMapCardState
         stackTrace: stackTrace,
       );
     }
+  }
+
+  String _latestPositionLabel(AppLocalizations l10n) {
+    final formatter = DateFormat.yMMMd(l10n.localeName).add_Hm();
+    return '${l10n.operationalIncidentMapLatestMarker}: '
+        '${formatter.format(widget.latest.recordedAt.toLocal())}';
+  }
+
+  String _subtitle({
+    required AppLocalizations l10n,
+    required bool hasExpectedRoute,
+    required bool hasActualPath,
+  }) {
+    if (hasExpectedRoute && hasActualPath) {
+      return l10n.operationalIncidentMapSubtitle;
+    }
+    if (hasExpectedRoute) {
+      return l10n.operationalIncidentMapSubtitleExpectedOnly;
+    }
+    if (hasActualPath) {
+      return l10n.operationalIncidentMapSubtitleActualOnly;
+    }
+    return l10n.operationalIncidentMapSubtitleLatestOnly;
+  }
+
+  List<LatLng> _distinctPoints(List<LatLng> points) {
+    const epsilon = 0.00001;
+    final distinct = <LatLng>[];
+    for (final point in points) {
+      final alreadyExists = distinct.any(
+        (existing) =>
+            (existing.latitude - point.latitude).abs() < epsilon &&
+            (existing.longitude - point.longitude).abs() < epsilon,
+      );
+      if (!alreadyExists) {
+        distinct.add(point);
+      }
+    }
+    return distinct;
   }
 
   LatLngBounds _buildBounds(List<LatLng> points) {
@@ -204,49 +301,25 @@ class _OperationalIncidentMapCardState
       northeast: LatLng(maxLat, maxLng),
     );
   }
-
-  List<LatLng> _decodePolyline(String? encoded) {
-    if (encoded == null || encoded.isEmpty) {
-      return const <LatLng>[];
-    }
-    final points = <LatLng>[];
-    var index = 0;
-    var latitude = 0;
-    var longitude = 0;
-
-    while (index < encoded.length) {
-      final latitudeResult = _decodePolylineValue(encoded, index);
-      latitude += latitudeResult.value;
-      index = latitudeResult.nextIndex;
-
-      final longitudeResult = _decodePolylineValue(encoded, index);
-      longitude += longitudeResult.value;
-      index = longitudeResult.nextIndex;
-
-      points.add(LatLng(latitude / 1e5, longitude / 1e5));
-    }
-    return points;
-  }
-
-  _DecodedValue _decodePolylineValue(String encoded, int startIndex) {
-    var result = 0;
-    var shift = 0;
-    var index = startIndex;
-    var value = 0;
-    do {
-      value = encoded.codeUnitAt(index) - 63;
-      result |= (value & 0x1f) << shift;
-      shift += 5;
-      index += 1;
-    } while (value >= 0x20 && index < encoded.length);
-    final decoded = (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
-    return _DecodedValue(value: decoded, nextIndex: index);
-  }
 }
 
-class _DecodedValue {
-  const _DecodedValue({required this.value, required this.nextIndex});
+class _MapInfoPill extends StatelessWidget {
+  const _MapInfoPill({required this.label});
 
-  final int value;
-  final int nextIndex;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s12,
+        vertical: AppSpacing.s8,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppSpacing.s24),
+      ),
+      child: Text(label, style: AppTypography.caption),
+    );
+  }
 }

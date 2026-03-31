@@ -105,4 +105,16 @@ class AuthService {
     );
     return user.getIdTokenResult(forceRefresh);
   }
+
+  Future<String?> getIdToken(
+    User user, {
+    bool forceRefresh = false,
+  }) async {
+    developer.log(
+      'A carregar token de autenticação para Cloud Functions '
+      '(forceRefresh=$forceRefresh).',
+      name: 'AuthService',
+    );
+    return user.getIdToken(forceRefresh);
+  }
 }
