@@ -10,6 +10,7 @@ import '../../../../core/data/media/media_file_extension.dart';
 import '../../domain/entities/trip_package.dart';
 import '../../domain/entities/trip_package_booking.dart';
 import '../../domain/entities/trip_package_booking_request.dart';
+import '../../domain/entities/trip_package_delete_result.dart';
 import '../../domain/entities/trip_package_departure.dart';
 import '../../domain/entities/trip_package_draft.dart';
 import '../../domain/repositories/trip_package_repository.dart';
@@ -194,11 +195,26 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
   }
 
   @override
-  Future<void> deletePackage(String packageId) {
-    return _functionsService.call<void>(
+  Future<TripPackageDeleteResult> deletePackage(String packageId) async {
+    final payload = await _functionsService.call<Map<String, dynamic>>(
       name: 'deleteTripPackageTemplate',
       parameters: <String, dynamic>{'packageId': packageId},
     );
+    final result = TripPackageDeleteResult(
+      cancelledDeparturesCount: _toNonNegativeInt(
+        payload?['cancelledDeparturesCount'],
+      ),
+      refundedBookingsCount: _toNonNegativeInt(
+        payload?['refundedBookingsCount'],
+      ),
+    );
+    developer.log(
+      'Template de pacote $packageId eliminado. '
+      'saidasCanceladas=${result.cancelledDeparturesCount}, '
+      'reservasReembolsadas=${result.refundedBookingsCount}.',
+      name: 'TripPackageRepositoryImpl',
+    );
+    return result;
   }
 
   @override
@@ -251,5 +267,19 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
       name: 'cancelTripPackageBooking',
       parameters: <String, dynamic>{'bookingId': bookingId},
     );
+  }
+
+  int _toNonNegativeInt(Object? value) {
+    if (value is num) {
+      return value < 0 ? 0 : value.toInt();
+    }
+    if (value is String) {
+      final parsed = int.tryParse(value);
+      if (parsed == null || parsed < 0) {
+        return 0;
+      }
+      return parsed;
+    }
+    return 0;
   }
 }

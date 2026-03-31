@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_booking.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_booking_request.dart';
+import 'package:local_transport/features/trip_packages/domain/entities/trip_package_delete_result.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_departure.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_draft.dart';
 import 'package:local_transport/features/trip_packages/domain/repositories/trip_package_repository.dart';
@@ -19,6 +20,7 @@ class FakeTripPackageRepository implements TripPackageRepository {
     Map<String, TripPackageBooking?> bookingsById =
         const <String, TripPackageBooking?>{},
     this.confirmBookingResult = 'booking-1',
+    this.deletePackageResult = const TripPackageDeleteResult.empty(),
   }) : _managementPackages = managementPackages,
        _activePackages = activePackages ?? managementPackages,
        _packagesById = packagesById,
@@ -33,9 +35,11 @@ class FakeTripPackageRepository implements TripPackageRepository {
   final Map<String, List<TripPackageDeparture>> _managementDeparturesByPackage;
   final Map<String, TripPackageBooking?> _bookingsById;
   final String confirmBookingResult;
+  final TripPackageDeleteResult deletePackageResult;
 
   final List<TripPackageBookingRequest> confirmRequests =
       <TripPackageBookingRequest>[];
+  final List<String> deletedPackageIds = <String>[];
 
   @override
   Stream<List<TripPackage>> watchManagementPackages() =>
@@ -105,7 +109,10 @@ class FakeTripPackageRepository implements TripPackageRepository {
   Future<void> archivePackage(String packageId) async {}
 
   @override
-  Future<void> deletePackage(String packageId) async {}
+  Future<TripPackageDeleteResult> deletePackage(String packageId) async {
+    deletedPackageIds.add(packageId);
+    return deletePackageResult;
+  }
 
   @override
   Future<void> cancelDeparture(String departureId) async {}

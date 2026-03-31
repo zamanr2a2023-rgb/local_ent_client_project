@@ -12,6 +12,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../application/providers/trip_package_domain_providers.dart';
 import '../../domain/entities/trip_package.dart';
+import '../../domain/entities/trip_package_delete_result.dart';
 import '../../domain/entities/trip_package_draft.dart';
 import '../providers/trip_package_providers.dart';
 import '../widgets/trip_package_form_sheet.dart';
@@ -183,23 +184,55 @@ class _TripPackageManagementScreenState
   Future<bool> _deletePackage(String packageId) async {
     final confirmed = await _confirmAction(
       title: 'Eliminar pacote',
-      body:
-          'Esta operacao so sera aceite se o pacote nao tiver reservas nem saidas futuras.',
+      body: _buildDeleteConfirmationBody(),
     );
     if (!confirmed) {
       return false;
     }
-    return _runRepositoryAction(
-      action: () => ref
+    setState(() {
+      _isSubmitting = true;
+    });
+    try {
+      developer.log(
+        'A eliminar o pacote $packageId com reconciliacao de historico.',
+        name: 'TripPackageManagementScreen.deletePackage',
+      );
+      final result = await ref
           .read(tripPackageRepositoryProvider)
-          .deletePackage(
-            packageId,
-          ),
-      actionLogMessage: 'A eliminar o pacote $packageId.',
-      successMessage: 'Pacote eliminado com sucesso.',
-      failureLogName: 'TripPackageManagementScreen.deletePackage',
-      failureMessage: 'Nao foi possivel eliminar o pacote.',
-    );
+          .deletePackage(packageId);
+      if (!mounted) {
+        return true;
+      }
+      final successMessage = _buildDeleteSuccessMessage(result);
+      developer.log(
+        successMessage,
+        name: 'TripPackageManagementScreen.deletePackage',
+      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(successMessage)));
+      return true;
+    } catch (error, stackTrace) {
+      developer.log(
+        'Nao foi possivel eliminar o pacote.',
+        name: 'TripPackageManagementScreen.deletePackage',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (!mounted) {
+        return false;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nao foi possivel eliminar o pacote.')),
+      );
+      return false;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
   }
 
   Future<void> _cancelDeparture(String departureId) async {
@@ -327,6 +360,43 @@ class _TripPackageManagementScreenState
       ),
     );
     return result ?? false;
+  }
+
+  String _buildDeleteConfirmationBody() {
+    return 'O template sera eliminado do catalogo. '
+        'As saidas futuras serao canceladas e as reservas futuras afetadas '
+        'serao reembolsadas automaticamente. '
+        'O historico associado, incluindo viagens ligadas, sera preservado.';
+  }
+
+  String _buildDeleteSuccessMessage(TripPackageDeleteResult result) {
+    final details = <String>[
+      if (result.cancelledDeparturesCount > 0)
+        _describeCount(
+          count: result.cancelledDeparturesCount,
+          singular: 'saida futura cancelada',
+          plural: 'saidas futuras canceladas',
+        ),
+      if (result.refundedBookingsCount > 0)
+        _describeCount(
+          count: result.refundedBookingsCount,
+          singular: 'reserva reembolsada',
+          plural: 'reservas reembolsadas',
+        ),
+    ];
+    if (details.isEmpty) {
+      return 'Pacote eliminado com sucesso.';
+    }
+    return 'Pacote eliminado. ${details.join(' e ')}.';
+  }
+
+  String _describeCount({
+    required int count,
+    required String singular,
+    required String plural,
+  }) {
+    final noun = count == 1 ? singular : plural;
+    return '$count $noun';
   }
 
   Future<bool> _runRepositoryAction({

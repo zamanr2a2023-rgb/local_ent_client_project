@@ -1,6 +1,7 @@
 import '../entities/trip_package.dart';
 import '../entities/trip_package_booking.dart';
 import '../entities/trip_package_booking_request.dart';
+import '../entities/trip_package_delete_result.dart';
 import '../entities/trip_package_departure.dart';
 import '../entities/trip_package_draft.dart';
 
@@ -19,7 +20,7 @@ abstract class TripPackageRepository {
   Stream<TripPackageBooking?> watchBooking(String bookingId);
   Future<String> savePackage(TripPackageDraft draft);
   Future<void> archivePackage(String packageId);
-  Future<void> deletePackage(String packageId);
+  Future<TripPackageDeleteResult> deletePackage(String packageId);
   Future<void> cancelDeparture(String departureId);
   Future<void> publishDepartureMeetingPoint({
     required String departureId,

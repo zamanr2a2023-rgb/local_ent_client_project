@@ -66,7 +66,7 @@
    No backoffice v1, a configuração operacional usa um único campo `description` para todo o conteúdo editorial visível ao operador; os restantes campos textuais do modelo canónico continuam a ser preenchidos por compatibilidade técnica com o mesmo conteúdo.
    O timezone do template fica fixo em `Atlantic/Cape_Verde` e é apenas informativo na UI de gestão.
    A UI de gestão mostra explicações contextuais destes campos através de ícones `info` com bottom sheet, evitando helper text persistente debaixo dos inputs.
-   Quando o template já existe, a folha de edição expõe também a ação destrutiva de eliminar, mantendo a mesma confirmação e elegibilidade do fluxo de delete administrativo.
+   Quando o template já existe, a folha de edição expõe também a ação destrutiva de eliminar. O delete remove o template vivo do catálogo, cancela saídas futuras ainda agendadas, reembolsa reservas futuras afetadas e preserva o histórico associado, incluindo viagens ligadas.
 2. O backend materializa saídas futuras para um horizonte fixo de `90` dias.
 3. O cliente vê apenas templates ativos no catálogo, com:
    - fotografia obrigatória;
@@ -154,9 +154,12 @@
 - `archivedAt`
   - serve apenas para limpeza administrativa;
   - o template deixa de pertencer ao catálogo ativo.
-- Hard delete só é permitido quando:
-  - não existem bookings históricos;
-  - não existem saídas futuras.
+- Hard delete remove apenas o template vivo em `tripPackages`.
+- Durante hard delete, o backend:
+  - cancela saídas futuras ainda agendadas;
+  - reembolsa e cancela reservas confirmadas dessas saídas;
+  - preserva bookings históricos, saídas canceladas/concluídas e qualquer histórico operacional/financeiro associado, incluindo viagens ligadas.
+- O asset de fotografia do template não é apagado automaticamente em v1 para não quebrar snapshots históricos que continuam a referenciar `photoUrl`.
 
 ## Permissões e superfícies
 - `admin`

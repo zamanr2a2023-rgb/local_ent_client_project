@@ -301,41 +301,55 @@ export function buildTripPackageFunctions(params: {
 
       const payload = asRecord(request.data);
       const templateId = requireNonEmptyString(payload.packageId, "packageId");
-      const [bookingSnapshot, futureDepartureSnapshot] = await Promise.all([
-        firestore
-          .collection("tripPackageBookings")
-          .where("packageId", "==", templateId)
-          .limit(1)
-          .get(),
-        firestore
-          .collection("tripPackageDepartures")
-          .where("packageId", "==", templateId)
-          .where(
-            "startsAt",
-            ">=",
-            admin.firestore.Timestamp.fromDate(new Date()),
-          )
-          .limit(1)
-          .get(),
-      ]);
-      if (!bookingSnapshot.empty || !futureDepartureSnapshot.empty) {
-        throw new HttpsError(
-          "failed-precondition",
-          "O pacote tem reservas ou saídas futuras.",
-        );
+      const requesterId = requireAuthenticatedUid(request.auth);
+      const templateRef = firestore.doc(`tripPackages/${templateId}`);
+      const templateSnapshot = await templateRef.get();
+      if (!templateSnapshot.exists) {
+        throw new HttpsError("not-found", "Pacote não encontrado.");
       }
 
-      const departures = await firestore
+      const nowTimestamp = admin.firestore.Timestamp.fromDate(new Date());
+      const futureDeparturesSnapshot = await firestore
         .collection("tripPackageDepartures")
         .where("packageId", "==", templateId)
+        .where("startsAt", ">=", nowTimestamp)
         .get();
-      const batch = firestore.batch();
-      for (const departureDoc of departures.docs) {
-        batch.delete(departureDoc.ref);
+
+      let cancelledDeparturesCount = 0;
+      let refundedBookingsCount = 0;
+
+      for (const departureDoc of futureDeparturesSnapshot.docs) {
+        const departure = parseDepartureDocument(
+          departureDoc.id,
+          departureDoc.data(),
+        );
+        if (departure.status !== STATUS_SCHEDULED) {
+          continue;
+        }
+        const result = await cancelDepartureAndRefundBookings({
+          firestore,
+          messaging,
+          departureId: departure.id,
+          reasonCode: "package_deleted",
+          cancelledBy: requesterId,
+        });
+        if (result.departureCancelled) {
+          cancelledDeparturesCount += 1;
+        }
+        refundedBookingsCount += result.refundedBookingsCount;
       }
-      batch.delete(firestore.doc(`tripPackages/${templateId}`));
-      await batch.commit();
-      return { deleted: true };
+
+      await templateRef.delete();
+      logger.info("Trip package template deleted with preserved history.", {
+        packageId: templateId,
+        cancelledDeparturesCount,
+        refundedBookingsCount,
+      });
+      return {
+        deleted: true,
+        cancelledDeparturesCount,
+        refundedBookingsCount,
+      };
     },
   );
 
@@ -832,11 +846,15 @@ export function buildTripPackageFunctions(params: {
     departureId: string;
     reasonCode: string;
     cancelledBy: string;
-  }): Promise<void> {
+  }): Promise<{
+    departureCancelled: boolean;
+    refundedBookingsCount: number;
+  }> {
     const { departureId, reasonCode, cancelledBy } = params;
     const departureRef = firestore.doc(`tripPackageDepartures/${departureId}`);
     const now = new Date();
     const nowTimestamp = admin.firestore.Timestamp.fromDate(now);
+    let departureCancelled = false;
     const notificationTargets: Array<{
       clientId: string;
       bookingId: string;
@@ -941,6 +959,7 @@ export function buildTripPackageFunctions(params: {
         },
         { merge: true },
       );
+      departureCancelled = true;
     });
 
     await Promise.all(
@@ -962,6 +981,10 @@ export function buildTripPackageFunctions(params: {
         }),
       ),
     );
+    return {
+      departureCancelled,
+      refundedBookingsCount: notificationTargets.length,
+    };
   }
 
   async function cancelBookingAndRefund(params: {

@@ -8,6 +8,7 @@ import 'package:local_transport/features/trip_packages/domain/entities/trip_pack
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_booking.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_booking_request.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_cancellation.dart';
+import 'package:local_transport/features/trip_packages/domain/entities/trip_package_delete_result.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_departure.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_departure_snapshot.dart';
 import 'package:local_transport/features/trip_packages/domain/entities/trip_package_departure_status.dart';
@@ -162,7 +163,8 @@ class _FakeTripPackageRepository implements TripPackageRepository {
   Future<void> archivePackage(String packageId) async {}
 
   @override
-  Future<void> deletePackage(String packageId) async {}
+  Future<TripPackageDeleteResult> deletePackage(String packageId) async =>
+      const TripPackageDeleteResult.empty();
 
   @override
   Future<void> cancelDeparture(String departureId) async {}

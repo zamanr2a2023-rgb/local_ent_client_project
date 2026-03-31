@@ -85,7 +85,12 @@ class TripPackageManagementCard extends ConsumerWidget {
                   top: AppSpacing.s8,
                   right: AppSpacing.s8,
                   child: PopupMenuButton<_TripPackageAction>(
+                    key: ValueKey<String>(
+                      'trip_package_package_actions_${package.id}',
+                    ),
+                    padding: EdgeInsets.zero,
                     onSelected: (value) => _handlePackageAction(value),
+                    icon: const _PackageCoverActionsIcon(),
                     itemBuilder: (context) =>
                         <PopupMenuEntry<_TripPackageAction>>[
                           PopupMenuItem<_TripPackageAction>(
@@ -624,6 +629,37 @@ class _StatusBadge extends StatelessWidget {
         border: Border.all(color: AppColors.border),
       ),
       child: Text(label, style: AppTypography.caption),
+    );
+  }
+}
+
+class _PackageCoverActionsIcon extends StatelessWidget {
+  const _PackageCoverActionsIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.border),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: const SizedBox(
+        width: 40,
+        height: 40,
+        child: Icon(
+          Icons.more_horiz_rounded,
+          color: AppColors.textPrimary,
+          size: 20,
+        ),
+      ),
     );
   }
 }
