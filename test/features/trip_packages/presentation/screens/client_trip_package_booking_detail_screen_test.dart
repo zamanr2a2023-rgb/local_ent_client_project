@@ -72,7 +72,10 @@ void main() {
             scrollable: find.byType(Scrollable).first,
           );
           expect(find.text('Cancelar compra'), findsOneWidget);
-          expect(find.text('Ainda não criado', skipOffstage: false), findsOneWidget);
+          expect(
+            find.text('Ainda não criado', skipOffstage: false),
+            findsOneWidget,
+          );
           expect(
             find.text(
               'Reserva criada, atribuição final pendente',
@@ -136,7 +139,10 @@ void main() {
           scrollable: find.byType(Scrollable).first,
         );
         expect(find.text('Cancelar compra', skipOffstage: false), findsNothing);
-        expect(find.textContaining('já não pode ser cancelado'), findsOneWidget);
+        expect(
+          find.textContaining('já não pode ser cancelado'),
+          findsOneWidget,
+        );
         expect(
           find.text('Motivo do cancelamento', skipOffstage: false),
           findsOneWidget,

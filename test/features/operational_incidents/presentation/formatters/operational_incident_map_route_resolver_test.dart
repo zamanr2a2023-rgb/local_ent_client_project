@@ -19,7 +19,7 @@ void main() {
   group('OperationalIncidentMapRouteResolver', () {
     test('keeps encoded routes that stay near the incident area', () {
       final points = resolver.resolveExpectedRoute(
-        encodedPolyline: '_}|lFnhjb@_|B~qy@',
+        encodedPolyline: 'k}ikFr_xv@kcDb|A',
         origin: origin,
         latest: latest,
       );

@@ -62,7 +62,10 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Sem lugares mínimos', skipOffstage: false), findsOneWidget);
+      expect(
+        find.text('Sem lugares mínimos', skipOffstage: false),
+        findsOneWidget,
+      );
       expect(find.text('Standard', skipOffstage: false), findsWidgets);
       expect(find.text('Van', skipOffstage: false), findsWidgets);
       expect(find.text('Reservar 1 lugar'), findsNothing);

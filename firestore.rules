@@ -706,8 +706,7 @@ service cloud.firestore {
     match /reservations/{reservationId} {
       allow read: if isAdmin()
         || (canManageOperationalReservations()
-          && (isInternalStaffReservation(resource.data)
-            || isPackageReservation(resource.data)))
+          && isInternalStaffReservation(resource.data))
         || (isSignedIn()
           && resource.data.assignedDriverId == request.auth.uid);
       allow create: if canManageOperationalReservations()
