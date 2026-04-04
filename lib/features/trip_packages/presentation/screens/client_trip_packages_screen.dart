@@ -46,7 +46,7 @@ class ClientTripPackagesScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.s8),
               Text(
-                'Escolha um package, defina origem, data, hora e o transporte adequado ao seu grupo.',
+                'Escolha um package, defina recolha, data, hora e o transporte adequado ao seu grupo.',
                 style: AppTypography.body,
               ),
               const SizedBox(height: AppSpacing.s24),
@@ -175,7 +175,7 @@ class _TripPackageCatalogCard extends StatelessWidget {
                     ),
                   ),
                   const Chip(
-                    label: Text('Origem, data e hora escolhidas por si'),
+                    label: Text('Recolha, data e hora escolhidas por si'),
                   ),
                   Chip(
                     label: Text(

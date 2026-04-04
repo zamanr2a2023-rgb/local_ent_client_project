@@ -53,7 +53,7 @@
 1. `admin` ou `manager` com claim `tp` cria/edita um template comercial simples em `tripPackages`.
 2. O cliente vê apenas templates ativos e não arquivados no catálogo.
 3. No detalhe do package, o cliente escolhe:
-   - `pickup`
+   - `pickup` (`Recolha` na UI)
    - `scheduledAt`
    - `transportType` dentro de `allowedTransportTypes`
 4. `confirmTripPackageBooking` valida:

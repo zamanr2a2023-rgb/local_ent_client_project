@@ -97,14 +97,14 @@ class _ClientTripPackageDetailScreenState
                 Text('Comprar package', style: AppTypography.title),
                 const SizedBox(height: AppSpacing.s8),
                 const Text(
-                  'Escolha a origem, o dia, a hora e o transporte. A escolha do transporte é sua e deve ser adequada ao grupo que pretende levar.',
+                  'Escolha a recolha, o dia, a hora e o transporte. A escolha do transporte é sua e deve ser adequada ao grupo que pretende levar.',
                   style: AppTypography.bodySmall,
                 ),
                 const SizedBox(height: AppSpacing.s16),
                 _PurchaseFieldTile(
-                  label: 'Origem',
+                  label: 'Recolha',
                   value: _pickup?.address,
-                  hint: 'Selecionar origem',
+                  hint: 'Selecionar recolha',
                   onTap: _isSubmitting ? null : _pickPickup,
                 ),
                 const SizedBox(height: AppSpacing.s12),
@@ -240,9 +240,9 @@ class _ClientTripPackageDetailScreenState
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       builder: (_) => const TripPackageLocationPickerSheet(
-        title: 'Selecionar origem',
-        searchLabel: 'Origem',
-        searchHint: 'Procurar origem',
+        title: 'Selecionar recolha',
+        searchLabel: 'Recolha',
+        searchHint: 'Procurar recolha',
       ),
     );
     if (pickup == null || !mounted) {
@@ -288,7 +288,7 @@ class _ClientTripPackageDetailScreenState
     final pickup = _pickup;
     final scheduledAt = _scheduledAt;
     if (pickup == null) {
-      _showMessage('Selecione a origem.');
+      _showMessage('Selecione a recolha.');
       return;
     }
     if (scheduledAt == null || _scheduledAtError != null) {

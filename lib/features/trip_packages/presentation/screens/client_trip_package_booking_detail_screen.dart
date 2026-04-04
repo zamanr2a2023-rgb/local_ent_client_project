@@ -147,7 +147,7 @@ class _BookingDetailContent extends StatelessWidget {
           value: _formatLisbonDateTime(booking.scheduledAt),
         ),
         _BookingInfoRow(
-          label: 'Origem',
+          label: 'Recolha',
           value: booking.pickup.address,
         ),
         _BookingInfoRow(
