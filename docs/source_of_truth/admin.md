@@ -111,6 +111,11 @@
   - exportação é sempre derivada de `filtros estruturados + workspace/mode ativos`, nunca da página atualmente visível nem de colunas escondidas;
   - a exportação tenta carregar o dataset filtrado completo até ao teto de `5000` linhas;
   - acima desse teto, a app bloqueia a exportação e pede para refinar os filtros; nunca emite ficheiro parcial como se fosse completo;
+  - o reporting distingue:
+    - `source filters`: filtros suportados pela query base desta fase e que definem o universo exportável com confiança;
+    - `materialized filters`: filtros aplicados sobre o dataset já materializado localmente por snapshots/pós-filtragem;
+  - quando existirem `materialized filters`, o contexto do relatório indica explicitamente que a leitura é exploratória sobre dataset materializado;
+  - se o dataset não estiver completo, a exportação principal fica bloqueada com instrução explícita para refinar `período` e/ou outros filtros fonte; a app não exporta ficheiros semanticamente ambíguos;
   - exports incluem proveniência explícita:
     - `reportId`
     - `schemaVersion`
@@ -124,11 +129,13 @@
     - `filtersApplied`
     - `rowCount`
     - `sourceState`
+    - `exportScope`
     - `disclaimer`
   - `Panorama Operacional` suporta drill-through de modos agrupados para `Detalhe`, pré-preenchendo o filtro exato da entidade e mantendo o período;
   - roadmap Fase 2 mantém-se: read models dedicados com Algolia para pesquisa textual/facetada e BigQuery para analytics e reconciliação histórica de maior escala.
   - Período de viagens concluídas é avaliado por `completedAt` (janela temporal `[from, to)`).
   - Identidade de cliente/motorista/viatura é resolvida em modo `snapshot-only` a partir de `clientSummary`/`driverSummary`/`vehicleSummary`.
+  - A identidade primária em tabelas, detalhe e export segue `human-readable first`; IDs completos ficam fora do fluxo principal e aparecem apenas em detalhes técnicos/colunas técnicas.
   - Quando faltar summary legível, o fallback é `Referência ABCD...WXYZ` (sem ID cru por defeito).
 - Auditoria administrativa apresenta `Alvo` em formato legível; IDs completos ficam apenas em `Detalhes técnicos`.
   - Quando o alvo representa um utilizador, a identidade principal é `nome - email`.

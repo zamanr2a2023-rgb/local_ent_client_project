@@ -26,6 +26,9 @@ Aceite
   - `Por Viatura`
   - `Por Período`
 - O source of truth da exportação passa a ser `workspace/mode + filtros estruturados`, nunca a página carregada ou as colunas visíveis.
+- O contrato de filtros distingue:
+  - `source filters`, suportados pela query base desta fase e capazes de definir um universo exportável com confiança;
+  - `materialized filters`, aplicados sobre o dataset já materializado localmente por snapshots/pós-filtragem.
 - O workspace usa contratos ricos e estáveis:
   - `TripExplorerRecord` como dataset de evidência;
   - `OperationalReportSummary` e `OperationalReportGroupRow` para a camada agrupada;
@@ -35,8 +38,10 @@ Aceite
   - builders de dataset por workspace/mode;
   - serializers `CSV` e `XLSX`;
   - serviço de ficheiro injetado para share/download.
-- Cada export carrega metadados de proveniência (`reportId`, `schemaVersion`, `workspace`, `mode`, `selectedEntity`, `period`, `timezone`, `generatedAt`, `generatedBy`, `filtersApplied`, `rowCount`, `sourceState`, `disclaimer`).
+- Cada export carrega metadados de proveniência (`reportId`, `schemaVersion`, `workspace`, `mode`, `selectedEntity`, `period`, `timezone`, `generatedAt`, `generatedBy`, `filtersApplied`, `rowCount`, `sourceState`, `exportScope`, `disclaimer`).
 - O dataset exportável fica limitado a `5000` linhas/grupos por operação; acima disso, o UI bloqueia a exportação e pede refinamento de filtros.
+- Quando existirem `materialized filters`, a UI assume explicitamente leitura exploratória sobre dataset materializado.
+- A exportação principal só é permitida quando o dataset relevante estiver materializado por completo dentro do teto; a app não emite ficheiros parciais/ambíguos como se fossem universo completo.
 - Drill-through:
   - qualquer linha agrupada em `Panorama Operacional` reabre `Detalhe` com o filtro exato da entidade e o mesmo período.
 - Roadmap Fase 2 mantém:
