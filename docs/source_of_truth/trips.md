@@ -30,6 +30,10 @@
 ## Regra de viagem ativa por papel
 - Cliente: viagem ativa enquanto fase != `finalized`.
 - Motorista (ecrã de viagem ativa): apenas fases `inProgress` e `postTripPendingPayment`.
+- Chat de viagem:
+  - disponível para cliente e motorista em `driverAccepted`, `driverEnRoute`, `driverArrived`, `inTrip`, `arrivedDestination` e `extensionWindow`;
+  - fechado quando a viagem entra em qualquer estado terminal;
+  - histórico continua legível depois do fecho.
 - No ecrã dedicado do motorista (`/driver/trip/current`), o dispositivo mantém-se acordado enquanto a fase for `inProgress` ou `postTripPendingPayment`; ao sair do ecrã ou ao entrar em estado finalizado, o wakelock é removido.
 - No mapa da viagem ativa do motorista, a câmara arranca em modo automático por contexto:
   - antes do início da viagem, enquadra a rota para a recolha;

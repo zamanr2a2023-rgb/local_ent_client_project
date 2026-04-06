@@ -58,6 +58,8 @@ class FunctionsService {
     'resolveAuditSubjectIdentities': 'europe-southwest1',
     'requestPasswordHelp': 'europe-southwest1',
     'resolvePasswordHelpRequest': 'europe-southwest1',
+    'sendSupportChatMessage': 'europe-southwest1',
+    'sendTripChatMessage': 'europe-southwest1',
     'retryTripPayment': 'europe-southwest1',
     'saveTripPackageTemplate': 'europe-southwest1',
     'archiveTripPackageTemplate': 'europe-southwest1',

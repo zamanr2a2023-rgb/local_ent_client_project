@@ -9,6 +9,7 @@ Este índice define a documentação **oficial** e canónica do MVP.
 
 ## Fonte canónica por domínio
 - `docs/source_of_truth/trips.md`
+- `docs/source_of_truth/chat.md`
 - `docs/source_of_truth/pricing.md`
 - `docs/source_of_truth/reservations.md`
 - `docs/source_of_truth/trip_packages.md`
@@ -27,7 +28,7 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/adr/README.md`
 
 ### Última decisão arquitetural
-- `docs/adr/0041-hybrid-test-matrix-with-emulator-e2e.md`
+- `docs/adr/0043-operational-chat-on-firestore-with-callable-writes.md`
 
 ## Operação (Runbooks)
 - `docs/ops/firestore_query_explain_playbook.md`

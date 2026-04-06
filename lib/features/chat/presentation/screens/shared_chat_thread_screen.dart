@@ -1,0 +1,268 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../domain/entities/chat_message.dart';
+import '../../domain/entities/chat_sender_role.dart';
+import '../../domain/entities/chat_thread.dart';
+import '../../domain/entities/chat_thread_status.dart';
+import '../providers/chat_thread_provider.dart';
+
+class SharedChatThreadScreen extends ConsumerStatefulWidget {
+  const SharedChatThreadScreen({
+    required this.threadId,
+    required this.emptyTitle,
+    required this.emptyDescription,
+    required this.readOnly,
+    this.onSend,
+    super.key,
+  });
+
+  final String threadId;
+  final String emptyTitle;
+  final String emptyDescription;
+  final bool readOnly;
+  final Future<void> Function(String body)? onSend;
+
+  @override
+  ConsumerState<SharedChatThreadScreen> createState() =>
+      _SharedChatThreadScreenState();
+}
+
+class _SharedChatThreadScreenState
+    extends ConsumerState<SharedChatThreadScreen> {
+  final TextEditingController _messageController = TextEditingController();
+  bool _isSending = false;
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final threadAsync = ref.watch(chatThreadProvider(widget.threadId));
+    final messagesAsync = ref.watch(chatMessagesProvider(widget.threadId));
+    return Column(
+      children: [
+        Expanded(
+          child: messagesAsync.when(
+            data: (messages) => _MessagesBody(
+              thread: threadAsync.valueOrNull,
+              messages: messages,
+              emptyTitle: widget.emptyTitle,
+              emptyDescription: widget.emptyDescription,
+            ),
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, stackTrace) => const Center(
+              child: Padding(
+                padding: EdgeInsets.all(AppSpacing.s24),
+                child: Text('Não foi possível carregar as mensagens.'),
+              ),
+            ),
+          ),
+        ),
+        _Composer(
+          controller: _messageController,
+          readOnly:
+              widget.readOnly ||
+              threadAsync.valueOrNull?.status == ChatThreadStatus.closed,
+          isSending: _isSending,
+          onSend: widget.onSend == null ? null : _handleSend,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _handleSend() async {
+    final body = _messageController.text.trim();
+    if (body.isEmpty || widget.onSend == null) {
+      return;
+    }
+    setState(() => _isSending = true);
+    try {
+      await widget.onSend!(body);
+      _messageController.clear();
+    } finally {
+      if (mounted) {
+        setState(() => _isSending = false);
+      }
+    }
+  }
+}
+
+class _MessagesBody extends StatelessWidget {
+  const _MessagesBody({
+    required this.thread,
+    required this.messages,
+    required this.emptyTitle,
+    required this.emptyDescription,
+  });
+
+  final ChatThread? thread;
+  final List<ChatMessage> messages;
+  final String emptyTitle;
+  final String emptyDescription;
+
+  @override
+  Widget build(BuildContext context) {
+    if (messages.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(emptyTitle, style: AppTypography.title),
+              const SizedBox(height: AppSpacing.s8),
+              Text(
+                emptyDescription,
+                style: AppTypography.body,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return ListView.separated(
+      reverse: false,
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      itemBuilder: (context, index) {
+        final message = messages[index];
+        return _MessageCard(message: message);
+      },
+      separatorBuilder: (_, index) => const SizedBox(height: AppSpacing.s12),
+      itemCount: messages.length,
+    );
+  }
+}
+
+class _MessageCard extends StatelessWidget {
+  const _MessageCard({required this.message});
+
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final timestamp = message.createdAt == null
+        ? 'Agora'
+        : DateFormat('dd/MM HH:mm').format(message.createdAt!.toLocal());
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${_roleLabel(message.senderRole)} · ${message.senderDisplayName}',
+            style: AppTypography.caption,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(message.body, style: AppTypography.body),
+          const SizedBox(height: AppSpacing.s8),
+          Text(timestamp, style: AppTypography.caption),
+        ],
+      ),
+    );
+  }
+
+  String _roleLabel(ChatSenderRole role) {
+    switch (role) {
+      case ChatSenderRole.client:
+        return 'Cliente';
+      case ChatSenderRole.driver:
+        return 'Condutor';
+      case ChatSenderRole.admin:
+        return 'Admin';
+      case ChatSenderRole.manager:
+        return 'Gestor';
+      case ChatSenderRole.ops:
+        return 'Operação';
+      case ChatSenderRole.system:
+        return 'Sistema';
+      case ChatSenderRole.unknown:
+        return 'Desconhecido';
+    }
+  }
+}
+
+class _Composer extends StatelessWidget {
+  const _Composer({
+    required this.controller,
+    required this.readOnly,
+    required this.isSending,
+    required this.onSend,
+  });
+
+  final TextEditingController controller;
+  final bool readOnly;
+  final bool isSending;
+  final VoidCallback? onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.s16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border(top: BorderSide(color: AppColors.border)),
+        ),
+        child: Column(
+          children: [
+            if (readOnly)
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: AppSpacing.s8),
+                  child: Text(
+                    'Esta conversa está fechada para novas mensagens.',
+                    style: AppTypography.caption,
+                  ),
+                ),
+              ),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    enabled: !readOnly && !isSending,
+                    maxLength: 1000,
+                    decoration: const InputDecoration(
+                      hintText: 'Escrever mensagem',
+                      border: OutlineInputBorder(),
+                      counterText: '',
+                    ),
+                    minLines: 1,
+                    maxLines: 4,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s12),
+                FilledButton(
+                  onPressed: readOnly || isSending ? null : onSend,
+                  child: isSending
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Enviar'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

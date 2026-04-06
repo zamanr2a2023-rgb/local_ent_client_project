@@ -18,6 +18,8 @@ import '../providers/language_controller.dart';
 import '../../../core/domain/value_objects/money.dart';
 import '../providers/display_currency_controller.dart';
 import '../../../features/auth/application/providers/auth_domain_providers.dart';
+import '../../../features/auth/domain/entities/profile_role.dart';
+import '../../../features/auth/presentation/providers/current_user_profile_provider.dart';
 import '../../../features/auth/presentation/providers/auth_destination_provider.dart';
 import '../../../features/auth/presentation/providers/auth_status_provider.dart';
 import '../../../features/onboarding/application/providers/onboarding_domain_providers.dart';
@@ -340,6 +342,8 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final profile = ref.watch(currentUserProfileProvider).valueOrNull;
+    final showClientSupportChat = profile?.role == ProfileRole.client;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -359,6 +363,15 @@ class SettingsScreen extends ConsumerWidget {
               label: l10n.settingsChangePasswordAction,
               onPressed: () => _openChangePassword(context),
             ),
+            if (showClientSupportChat) ...[
+              const SizedBox(height: AppSpacing.s12),
+              AppPrimaryButton(
+                label: 'Falar com o suporte',
+                onPressed: () => Navigator.of(
+                  context,
+                ).pushNamed(AppRoutes.clientSupportChat),
+              ),
+            ],
             const SizedBox(height: AppSpacing.s12),
             AppPrimaryButton(
               label: l10n.settingsSignOutAction,

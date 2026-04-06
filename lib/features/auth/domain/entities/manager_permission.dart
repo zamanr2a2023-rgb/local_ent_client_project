@@ -5,6 +5,7 @@ enum ManagerPermission {
   viewDrivers('vd'),
   viewClients('vc'),
   viewSupportRequests('vs'),
+  manageClientChats('ch'),
   cancelTripBySupport('cs'),
   updateTripSupport('ts'),
   resolvePasswordHelpRequest('rp'),

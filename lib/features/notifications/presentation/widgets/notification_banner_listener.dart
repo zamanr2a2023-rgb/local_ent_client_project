@@ -140,6 +140,30 @@ class _NotificationBannerListenerState
           title: l10n.notificationClientTripCompletedTitle,
           message: l10n.notificationClientTripCompletedBody,
         );
+      case NotificationEventType.clientSupportChatMessage:
+        return NotificationBannerContent(
+          title: _fallbackTitle(
+            event,
+            defaultTitle: 'Nova mensagem de suporte',
+          ),
+          message: _fallbackMessage(
+            event,
+            defaultMessage: 'Recebeu uma nova mensagem no chat de suporte.',
+          ),
+        );
+      case NotificationEventType.clientTripChatMessage:
+      case NotificationEventType.driverTripChatMessage:
+      case NotificationEventType.opsChatMessage:
+        return NotificationBannerContent(
+          title: _fallbackTitle(
+            event,
+            defaultTitle: 'Nova mensagem no chat',
+          ),
+          message: _fallbackMessage(
+            event,
+            defaultMessage: 'Recebeu uma nova mensagem numa conversa ativa.',
+          ),
+        );
       case NotificationEventType.clientPackageDepartureReminder:
         return NotificationBannerContent(
           title: _fallbackTitle(

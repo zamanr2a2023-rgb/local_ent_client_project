@@ -43,6 +43,18 @@ class NotificationEventMapper {
       case 'client.trip_completed_charged':
       case 'client_trip_completed_charged':
         return NotificationEventType.clientTripCompletedCharged;
+      case 'client.support_chat_message':
+      case 'client_support_chat_message':
+        return NotificationEventType.clientSupportChatMessage;
+      case 'client.trip_chat_message':
+      case 'client_trip_chat_message':
+        return NotificationEventType.clientTripChatMessage;
+      case 'driver.trip_chat_message':
+      case 'driver_trip_chat_message':
+        return NotificationEventType.driverTripChatMessage;
+      case 'ops.chat_message':
+      case 'ops_chat_message':
+        return NotificationEventType.opsChatMessage;
       case 'client.package_departure_reminder':
       case 'client_package_departure_reminder':
         return NotificationEventType.clientPackageDepartureReminder;

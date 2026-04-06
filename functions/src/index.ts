@@ -7,6 +7,7 @@ import {
   getRealtimeDb,
 } from "./bootstrap/firebase";
 import { buildAdminFunctions } from "./admin/buildAdminFunctions";
+import { buildChatFunctions } from "./chat/buildChatFunctions";
 import { buildDriversFunctions } from "./drivers/buildDriversFunctions";
 import { buildNotificationsFunctions } from "./notifications/buildNotificationsFunctions";
 import {
@@ -41,6 +42,11 @@ const adminFunctions = buildAdminFunctions({
 
 const driversFunctions = buildDriversFunctions({
   tripsFunctions,
+});
+
+const chatFunctions = buildChatFunctions({
+  firestore,
+  messaging,
 });
 
 const notificationsFunctions = buildNotificationsFunctions({
@@ -108,6 +114,8 @@ export const resolveAuditSubjectIdentities =
 export const requestPasswordHelp = adminFunctions.requestPasswordHelp;
 export const resolvePasswordHelpRequest =
   adminFunctions.resolvePasswordHelpRequest;
+export const sendSupportChatMessage = chatFunctions.sendSupportChatMessage;
+export const sendTripChatMessage = chatFunctions.sendTripChatMessage;
 export const syncPublicTariffFromAdmin =
   adminFunctions.syncPublicTariffFromAdmin;
 export const assignDriverOnTripCreation =
@@ -156,3 +164,4 @@ export const evaluateOperationalMonitoring =
   schedules.evaluateOperationalMonitoring;
 export const cleanupOperationalMonitoringRetention =
   schedules.cleanupOperationalMonitoringRetention;
+export const closeTripChatOnTripUpdate = chatFunctions.closeTripChatOnTripUpdate;

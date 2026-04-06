@@ -17,6 +17,7 @@ class AppRoutes {
   static const String adminTripPackages = '/admin/trip-packages';
   static const String adminTransportTypes = '/admin/transport-types';
   static const String adminUsers = '/admin/users';
+  static const String opsChats = '/ops/chats';
 
   static const String clientDashboard = '/client/dashboard';
   static const String clientTripPackages = '/client/trip-packages';
@@ -29,11 +30,14 @@ class AppRoutes {
   static const String clientTripPreview = '/client/trip/preview';
   static const String clientTripConfirm = '/client/trip/confirm';
   static const String clientTripWaiting = '/client/trip/waiting';
+  static const String clientSupportChat = '/client/support/chat';
+  static const String clientTripChat = '/client/trip/chat';
 
   static const String driverDailyEvents = '/driver/daily-events';
   static const String driverHome = '/driver/home';
   static const String driverTripCurrent = '/driver/trip/current';
   static const String driverTrips = '/driver/trips';
+  static const String driverTripChat = '/driver/trip/chat';
 
   static const String managerHome = '/manager/home';
   static const String managerAudit = '/manager/audit';
@@ -72,6 +76,7 @@ class AppRoutes {
   static const String _managerTripDetailPrefix = '/manager/trips/';
   static const String _managerOperationalIncidentDetailPrefix =
       '/manager/operational-incidents/';
+  static const String _opsChatDetailPrefix = '/ops/chats/';
 
   static String clientTripDetail(String tripId) =>
       '$_clientTripDetailPrefix$tripId';
@@ -94,6 +99,9 @@ class AppRoutes {
   static String managerOperationalIncidentDetail(String incidentId) =>
       '$_managerOperationalIncidentDetailPrefix$incidentId';
 
+  static String opsChatDetail(String threadId) =>
+      '$_opsChatDetailPrefix$threadId';
+
   static String? parseClientTripDetail(String? routeName) =>
       _parseTripId(routeName, _clientTripDetailPrefix);
 
@@ -114,6 +122,9 @@ class AppRoutes {
 
   static String? parseManagerOperationalIncidentDetail(String? routeName) =>
       _parseTripId(routeName, _managerOperationalIncidentDetailPrefix);
+
+  static String? parseOpsChatDetail(String? routeName) =>
+      _parseTripId(routeName, _opsChatDetailPrefix);
 
   static String? _parseTripId(String? routeName, String routePrefix) {
     if (routeName == null || !routeName.startsWith(routePrefix)) {

@@ -48,6 +48,11 @@ import '../features/admin/presentation/screens/admin_tariffs_screen.dart';
 import '../features/admin/presentation/screens/admin_transport_types_screen.dart';
 import '../features/admin/presentation/screens/admin_users_screen.dart';
 import '../features/admin/presentation/screens/support_requests_screen.dart';
+import '../features/chat/presentation/screens/client_support_chat_screen.dart';
+import '../features/chat/presentation/screens/client_trip_chat_screen.dart';
+import '../features/chat/presentation/screens/driver_trip_chat_screen.dart';
+import '../features/chat/presentation/screens/ops_chat_thread_screen.dart';
+import '../features/chat/presentation/screens/ops_chats_screen.dart';
 import '../features/manager/presentation/screens/manager_home_shell.dart';
 import '../features/manager/presentation/screens/manager_trip_detail_screen.dart';
 import '../features/manager/presentation/screens/manager_trips_screen.dart';
@@ -185,6 +190,20 @@ class LocalTransportApp extends ConsumerWidget {
           );
         }
 
+        final opsChatThreadId = AppRoutes.parseOpsChatDetail(settings.name);
+        if (opsChatThreadId != null) {
+          return MaterialPageRoute(
+            builder: (_) => RoleRouteGuard(
+              allowedRoles: const {ProfileRole.admin, ProfileRole.manager},
+              child: ManagerPermissionRouteGuard(
+                permission: ManagerPermission.manageClientChats,
+                child: OpsChatThreadScreen(threadId: opsChatThreadId),
+              ),
+            ),
+            settings: settings,
+          );
+        }
+
         final adminOperationalIncidentId =
             AppRoutes.parseAdminOperationalIncidentDetail(settings.name);
         if (adminOperationalIncidentId != null) {
@@ -295,6 +314,14 @@ class LocalTransportApp extends ConsumerWidget {
           child: AdminUsersScreen(),
         ),
         AppRoutes.clientDashboard: (_) => const ClientDashboardScreen(),
+        AppRoutes.clientSupportChat: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.client},
+          child: ClientSupportChatScreen(),
+        ),
+        AppRoutes.clientTripChat: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.client},
+          child: ClientTripChatScreen(),
+        ),
         AppRoutes.clientTripPackages: (_) => const ClientTripPackagesScreen(),
         AppRoutes.clientTrips: (_) => const ClientTripsScreen(),
         AppRoutes.clientTripCurrent: (_) => const ClientTripCurrentScreen(),
@@ -307,6 +334,10 @@ class LocalTransportApp extends ConsumerWidget {
         AppRoutes.clientTripWaiting: (_) => const ClientTripWaitingScreen(),
         AppRoutes.driverDailyEvents: (_) => const DriverDailyEventsScreen(),
         AppRoutes.driverHome: (_) => const DriverHomeScreen(),
+        AppRoutes.driverTripChat: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.driver},
+          child: DriverTripChatScreen(),
+        ),
         AppRoutes.driverTripCurrent: (_) => const DriverActiveTripScreen(),
         AppRoutes.driverTrips: (_) => const DriverTripsScreen(),
         AppRoutes.managerHome: (_) => const RoleRouteGuard(
@@ -405,6 +436,13 @@ class LocalTransportApp extends ConsumerWidget {
             const _OperationalReservationsGuard(
               child: OperationalReservationFormScreen(),
             ),
+        AppRoutes.opsChats: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.manageClientChats,
+            child: OpsChatsScreen(),
+          ),
+        ),
         AppRoutes.settings: (_) => const SettingsScreen(),
         AppRoutes.roleRouter: (_) => const RoleBasedHomeShell(),
       },

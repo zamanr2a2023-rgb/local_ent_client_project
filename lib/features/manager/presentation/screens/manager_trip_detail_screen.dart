@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../../app/ui/components/technical_details/technical_details_section.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -16,6 +17,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/entities/manager_permission.dart';
 import '../../../auth/presentation/providers/manager_permissions_provider.dart';
+import '../../../chat/domain/services/chat_thread_id_codec.dart';
+import '../../../chat/domain/services/trip_chat_availability.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_state.dart';
@@ -39,6 +42,9 @@ class ManagerTripDetailScreen extends ConsumerStatefulWidget {
 
 class _ManagerTripDetailScreenState
     extends ConsumerState<ManagerTripDetailScreen> {
+  static const TripChatAvailability _tripChatAvailability =
+      TripChatAvailability();
+  static const ChatThreadIdCodec _chatThreadIdCodec = ChatThreadIdCodec();
   final _supportFormKey = GlobalKey<FormState>();
   final _supportStatusFieldKey = GlobalKey<FormFieldState<String>>();
   final _supportNoteFieldKey = GlobalKey<FormFieldState<String>>();
@@ -105,6 +111,12 @@ class _ManagerTripDetailScreenState
             final canUpdateSupport = ref.watch(
               managerCanAccessProvider(ManagerPermission.updateTripSupport),
             );
+            final canOpenChats = ref.watch(
+              managerCanAccessProvider(ManagerPermission.manageClientChats),
+            );
+            final canOpenTripChat =
+                canOpenChats &&
+                _tripChatAvailability.canOpenForState(trip.state);
             final canCancelByPermission = ref.watch(
               managerCanAccessProvider(ManagerPermission.cancelTripBySupport),
             );
@@ -154,6 +166,21 @@ class _ManagerTripDetailScreenState
                 ),
                 const SizedBox(height: AppSpacing.s24),
                 const Text('Suporte', style: AppTypography.title),
+                if (canOpenTripChat) ...[
+                  const SizedBox(height: AppSpacing.s12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).pushNamed(
+                        AppRoutes.opsChatDetail(
+                          _chatThreadIdCodec.tripThreadId(trip.id),
+                        ),
+                      ),
+                      icon: const Icon(Icons.chat_bubble_outline),
+                      label: const Text('Abrir chat da viagem'),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.s12),
                 Form(
                   key: _supportFormKey,

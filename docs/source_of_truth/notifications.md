@@ -13,6 +13,10 @@
   - `client.driver_arrived`
   - `client.trip_unfulfilled`
   - `client.trip_completed_charged`
+  - `client.support_chat_message`
+  - `client.trip_chat_message`
+- Viagem para motorista:
+  - `driver.trip_chat_message`
 - Packages para cliente:
   - `client.package_booking_confirmed`
   - `client.package_booking_cancelled`
@@ -25,6 +29,7 @@
 - Operações:
   - `ops.trip_unfulfilled`
   - `ops.password_help_request`
+  - `ops.chat_message`
 - Eventos administrativos agendados para motoristas continuam ativos.
 
 ## Workflow canónico
