@@ -3094,6 +3094,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminTransportTypesEditTitle => 'Editar tipo de transporte';
 
   @override
+  String get adminTransportTypesIdLabel => 'Identificador';
+
+  @override
   String get adminTransportTypesNameLabel => 'Nome';
 
   @override
@@ -4342,6 +4345,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get managerHomeModulesTitle => 'Módulos';
+
+  @override
+  String get managerHomeModuleChatsTitle => 'Conversas';
+
+  @override
+  String get managerHomeModuleChatsDescription =>
+      'Inbox operacional para chats de suporte e de viagens.';
 
   @override
   String get managerHomeModuleTripsTitle => 'Viagens Operacionais';
@@ -8605,6 +8615,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminTransportTypesEditTitle => 'Editar tipo de transporte';
 
   @override
+  String get adminTransportTypesIdLabel => 'Identificador';
+
+  @override
   String get adminTransportTypesNameLabel => 'Nome';
 
   @override
@@ -9853,6 +9866,13 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get managerHomeModulesTitle => 'Módulos';
+
+  @override
+  String get managerHomeModuleChatsTitle => 'Conversas';
+
+  @override
+  String get managerHomeModuleChatsDescription =>
+      'Inbox operacional para chats de suporte e de viagens.';
 
   @override
   String get managerHomeModuleTripsTitle => 'Viagens Operacionais';

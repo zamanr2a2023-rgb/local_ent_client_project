@@ -93,8 +93,8 @@ class ManagerHomeShell extends ConsumerWidget {
   ) {
     return [
       _ManagerModuleItem(
-        title: 'Conversas',
-        description: 'Inbox operacional para chats de suporte e de viagens.',
+        title: l10n.managerHomeModuleChatsTitle,
+        description: l10n.managerHomeModuleChatsDescription,
         routeName: AppRoutes.opsChats,
         icon: Icons.chat_bubble_outline,
         requiredPermission: ManagerPermission.manageClientChats,

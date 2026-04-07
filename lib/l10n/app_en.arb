@@ -1631,6 +1631,8 @@
   "managerHomeHeadline": "Operations hub",
   "managerHomeDescription": "Quick access to trip support and operational driver management.",
   "managerHomeModulesTitle": "Modules",
+  "managerHomeModuleChatsTitle": "Conversations",
+  "managerHomeModuleChatsDescription": "Operational inbox for support and trip chats.",
   "managerHomeModuleTripsTitle": "Operational trips",
   "managerHomeModuleTripsDescription": "Track trips and perform support actions.",
   "managerHomeModuleSupportRequestsTitle": "Password requests",

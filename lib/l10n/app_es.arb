@@ -1631,6 +1631,8 @@
   "managerHomeHeadline": "Centro operativo",
   "managerHomeDescription": "Acceso rápido al soporte de viajes y a la gestión operativa de conductores.",
   "managerHomeModulesTitle": "Módulos",
+  "managerHomeModuleChatsTitle": "Conversaciones",
+  "managerHomeModuleChatsDescription": "Bandeja operativa para chats de soporte y de viajes.",
   "managerHomeModuleTripsTitle": "Viajes operativos",
   "managerHomeModuleTripsDescription": "Sigue los viajes y ejecuta acciones de soporte.",
   "managerHomeModuleSupportRequestsTitle": "Solicitudes de contraseña",

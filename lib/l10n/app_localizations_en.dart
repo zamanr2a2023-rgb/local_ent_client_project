@@ -3089,6 +3089,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTransportTypesEditTitle => 'Editar tipo de transporte';
 
   @override
+  String get adminTransportTypesIdLabel => 'Identificador';
+
+  @override
   String get adminTransportTypesNameLabel => 'Nome';
 
   @override
@@ -4323,6 +4326,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get managerHomeModulesTitle => 'Modules';
+
+  @override
+  String get managerHomeModuleChatsTitle => 'Conversations';
+
+  @override
+  String get managerHomeModuleChatsDescription =>
+      'Operational inbox for support and trip chats.';
 
   @override
   String get managerHomeModuleTripsTitle => 'Operational trips';
