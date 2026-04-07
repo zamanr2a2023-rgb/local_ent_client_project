@@ -1184,6 +1184,7 @@
   "adminTransportTypesLoadErrorAction": "Tentar novamente",
   "adminTransportTypesCreateTitle": "Novo tipo de transporte",
   "adminTransportTypesEditTitle": "Editar tipo de transporte",
+  "adminTransportTypesIdLabel": "Identificador",
   "adminTransportTypesNameLabel": "Nome",
   "adminTransportTypesDescriptionLabel": "Descrição",
   "adminTransportTypesMultiplierLabel": "Tarifa base inicial",
