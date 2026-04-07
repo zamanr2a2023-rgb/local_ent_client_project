@@ -11,6 +11,8 @@ class TransportTypeFirestoreMapper {
       id: id,
       name: json['name'] as String? ?? 'Standard',
       description: json['description'] as String? ?? '',
+      packagePriceMultiplierBasisPoints:
+          (json['packagePriceMultiplierBasisPoints'] as num?)?.toInt() ?? 10000,
     );
   }
 }

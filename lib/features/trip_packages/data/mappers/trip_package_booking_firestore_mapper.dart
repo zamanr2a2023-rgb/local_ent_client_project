@@ -44,6 +44,10 @@ class TripPackageBookingFirestoreMapper {
         json['price'],
         fieldName: 'tripPackageBookings.price',
       ),
+      priceAdjustmentMinor: _readInt(
+        json['priceAdjustmentMinor'],
+        fallback: 0,
+      ),
       clientCancellationClosesAt: _requireDate(
         json['clientCancellationClosesAt'],
         'clientCancellationClosesAt',

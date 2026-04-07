@@ -108,7 +108,16 @@ class TripPackageFirestoreMapper {
     final json = _asMap(value);
     final id = _readString(json, 'id', fieldName: '$fieldName.id');
     final name = _readString(json, 'name', fieldName: '$fieldName.name');
-    return TripPackageTransportSnapshot(id: id, name: name);
+    final packagePriceMultiplierBasisPoints = _readMultiplierBasisPoints(
+      json,
+      'packagePriceMultiplierBasisPoints',
+      fieldName: '$fieldName.packagePriceMultiplierBasisPoints',
+    );
+    return TripPackageTransportSnapshot(
+      id: id,
+      name: name,
+      packagePriceMultiplierBasisPoints: packagePriceMultiplierBasisPoints,
+    );
   }
 
   Map<String, dynamic> transportSnapshotToJson(
@@ -117,6 +126,8 @@ class TripPackageFirestoreMapper {
     return <String, dynamic>{
       'id': value.id.trim(),
       'name': value.name.trim(),
+      'packagePriceMultiplierBasisPoints':
+          value.packagePriceMultiplierBasisPoints,
     };
   }
 
@@ -244,6 +255,21 @@ class TripPackageFirestoreMapper {
       return fallback;
     }
     throw StateError('$key inválido.');
+  }
+
+  int _readMultiplierBasisPoints(
+    Map<String, dynamic> json,
+    String key, {
+    required String fieldName,
+  }) {
+    final value = json[key];
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.toInt();
+    }
+    throw StateError('$fieldName inválido.');
   }
 
   DateTime? _readDate(Object? value) {

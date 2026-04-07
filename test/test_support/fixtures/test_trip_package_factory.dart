@@ -64,6 +64,7 @@ TripPackageBooking buildTestTripPackageBooking({
     scheduledAt: bookingScheduledAt,
     transportType: _allowedTransportTypes().first,
     price: const Money(amountMinor: 2500, currency: CurrencyCode.eur),
+    priceAdjustmentMinor: 0,
     clientCancellationClosesAt:
         clientCancellationClosesAt ??
         bookingScheduledAt.subtract(const Duration(hours: 1)),
@@ -100,8 +101,16 @@ TripPackageSnapshot buildTestTripPackageSnapshot({
 
 List<TripPackageTransportSnapshot> _allowedTransportTypes() {
   return const <TripPackageTransportSnapshot>[
-    TripPackageTransportSnapshot(id: 'standard', name: 'Standard'),
-    TripPackageTransportSnapshot(id: 'van', name: 'Van'),
+    TripPackageTransportSnapshot(
+      id: 'standard',
+      name: 'Standard',
+      packagePriceMultiplierBasisPoints: 10000,
+    ),
+    TripPackageTransportSnapshot(
+      id: 'van',
+      name: 'Van',
+      packagePriceMultiplierBasisPoints: 12500,
+    ),
   ];
 }
 

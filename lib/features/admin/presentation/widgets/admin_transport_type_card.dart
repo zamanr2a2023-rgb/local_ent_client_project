@@ -24,6 +24,8 @@ class AdminTransportTypeCard extends StatelessWidget {
     final formattedBaseFare = type.baseFare == null
         ? null
         : euroCurrencyFormatter.formatMoney(type.baseFare!, locale: locale);
+    final formattedPackageMultiplier =
+        (type.packagePriceMultiplierBasisPoints / 10000).toStringAsFixed(2);
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -51,6 +53,11 @@ class AdminTransportTypeCard extends StatelessWidget {
                       style: AppTypography.bodySmall,
                     ),
                   ],
+                  const SizedBox(height: AppSpacing.s8),
+                  Text(
+                    'Ajuste package: ${formattedPackageMultiplier}x',
+                    style: AppTypography.bodySmall,
+                  ),
                   if (type.description.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.s8),
                     Text(

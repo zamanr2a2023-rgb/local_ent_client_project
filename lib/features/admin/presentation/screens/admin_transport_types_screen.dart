@@ -250,6 +250,7 @@ class _AdminTransportTypesScreenState
                     name: payload.name,
                     description: payload.description,
                     initialBaseFareText: payload.baseFare,
+                    packagePriceMultiplierText: payload.packagePriceMultiplier,
                   );
                 }
                 return controller.updateType(
@@ -257,6 +258,7 @@ class _AdminTransportTypesScreenState
                   name: payload.name,
                   description: payload.description,
                   baseFareText: payload.baseFare,
+                  packagePriceMultiplierText: payload.packagePriceMultiplier,
                 );
               },
             );

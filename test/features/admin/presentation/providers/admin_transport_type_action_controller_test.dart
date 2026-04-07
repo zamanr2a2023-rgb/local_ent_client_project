@@ -23,6 +23,7 @@ void main() {
         name: 'Standard Plus',
         description: 'Mais espaço',
         initialBaseFareText: 'abc',
+        packagePriceMultiplierText: '1.25',
       );
 
       expect(success, isFalse);
@@ -48,6 +49,7 @@ void main() {
         name: 'Standard Plus',
         description: 'Mais espaço',
         initialBaseFareText: '12,50',
+        packagePriceMultiplierText: '1.25',
       );
 
       expect(success, isTrue);
@@ -64,6 +66,7 @@ void main() {
         repository.createdDraft!.initialBaseFare.currency,
         CurrencyCode.eur,
       );
+      expect(repository.createdDraft!.packagePriceMultiplierBasisPoints, 12500);
     });
 
     test('creates transport type with formatter-produced euro text', () async {
@@ -77,6 +80,7 @@ void main() {
         name: 'Standard Plus',
         description: 'Mais espaço',
         initialBaseFareText: '€1.00',
+        packagePriceMultiplierText: '1.00',
       );
 
       expect(success, isTrue);
@@ -96,6 +100,7 @@ void main() {
         name: 'Standard Plus',
         description: 'Mais espaço',
         baseFareText: '15,00',
+        packagePriceMultiplierText: '1.50',
       );
 
       expect(success, isTrue);
@@ -103,6 +108,29 @@ void main() {
       expect(repository.updatedDraft!.id, 'standard_plus');
       expect(repository.updatedDraft!.baseFare.amountMinor, 1500);
       expect(repository.updatedDraft!.baseFare.currency, CurrencyCode.eur);
+      expect(repository.updatedDraft!.packagePriceMultiplierBasisPoints, 15000);
+    });
+
+    test('rejects package multiplier outside the allowed range', () async {
+      final repository = _FakeAdminTransportTypeRepository();
+      final controller = AdminTransportTypeActionController(
+        CreateAdminTransportType(repository),
+        UpdateAdminTransportType(repository),
+      );
+
+      final success = await controller.createType(
+        name: 'Standard Plus',
+        description: 'Mais espaço',
+        initialBaseFareText: '12,50',
+        packagePriceMultiplierText: '3.50',
+      );
+
+      expect(success, isFalse);
+      expect(repository.createdDraft, isNull);
+      expect(
+        controller.state.error,
+        AdminTransportTypeActionError.missingFields,
+      );
     });
   });
 }

@@ -99,6 +99,11 @@ class TripPackageBookingValidator implements FirestoreCollectionValidator {
       'price',
       requireFields: requireFields,
     );
+    if (requireFields) {
+      builder.requireInt(data, 'priceAdjustmentMinor');
+    } else {
+      builder.optionalInt(data, 'priceAdjustmentMinor');
+    }
     validateTripPackageMoney(
       builder,
       data,

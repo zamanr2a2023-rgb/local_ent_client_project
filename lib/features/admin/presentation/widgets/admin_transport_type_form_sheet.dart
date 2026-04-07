@@ -21,11 +21,13 @@ class AdminTransportTypeFormPayload {
   final String name;
   final String description;
   final String baseFare;
+  final String packagePriceMultiplier;
 
   const AdminTransportTypeFormPayload({
     required this.name,
     required this.description,
     required this.baseFare,
+    required this.packagePriceMultiplier,
   });
 }
 
@@ -55,13 +57,16 @@ class _AdminTransportTypeFormSheetState
   final _formKey = GlobalKey<FormState>();
   final _nameFieldKey = GlobalKey<FormFieldState<String>>();
   final _baseFareFieldKey = GlobalKey<FormFieldState<String>>();
+  final _packagePriceMultiplierFieldKey = GlobalKey<FormFieldState<String>>();
   final _descriptionFieldKey = GlobalKey<FormFieldState<String>>();
   final AdminTariffMoneyCodec _moneyCodec = const AdminTariffMoneyCodec();
   late final TextEditingController _nameController;
   late final TextEditingController _descriptionController;
   late final TextEditingController _baseFareController;
+  late final TextEditingController _packagePriceMultiplierController;
   late final FocusNode _nameFocusNode;
   late final FocusNode _baseFareFocusNode;
+  late final FocusNode _packagePriceMultiplierFocusNode;
   late final FocusNode _descriptionFocusNode;
 
   @override
@@ -75,8 +80,14 @@ class _AdminTransportTypeFormSheetState
     _baseFareController = TextEditingController(
       text: _formatBaseFare(transportType?.baseFare),
     );
+    _packagePriceMultiplierController = TextEditingController(
+      text: _formatPackageMultiplier(
+        transportType?.packagePriceMultiplierBasisPoints,
+      ),
+    );
     _nameFocusNode = FocusNode();
     _baseFareFocusNode = FocusNode();
+    _packagePriceMultiplierFocusNode = FocusNode();
     _descriptionFocusNode = FocusNode();
   }
 
@@ -98,6 +109,18 @@ class _AdminTransportTypeFormSheetState
       selection: TextSelection.collapsed(offset: formattedBaseFare.length),
       composing: TextRange.empty,
     );
+    if (_packagePriceMultiplierController.text.trim().isEmpty) {
+      final formattedPackageMultiplier = _formatPackageMultiplier(
+        widget.transportType?.packagePriceMultiplierBasisPoints,
+      );
+      _packagePriceMultiplierController.value = TextEditingValue(
+        text: formattedPackageMultiplier,
+        selection: TextSelection.collapsed(
+          offset: formattedPackageMultiplier.length,
+        ),
+        composing: TextRange.empty,
+      );
+    }
   }
 
   @override
@@ -105,8 +128,10 @@ class _AdminTransportTypeFormSheetState
     _nameController.dispose();
     _descriptionController.dispose();
     _baseFareController.dispose();
+    _packagePriceMultiplierController.dispose();
     _nameFocusNode.dispose();
     _baseFareFocusNode.dispose();
+    _packagePriceMultiplierFocusNode.dispose();
     _descriptionFocusNode.dispose();
     super.dispose();
   }
@@ -230,6 +255,27 @@ class _AdminTransportTypeFormSheetState
                 ),
                 const SizedBox(height: AppSpacing.s12),
                 TextFormField(
+                  key: _packagePriceMultiplierFieldKey,
+                  focusNode: _packagePriceMultiplierFocusNode,
+                  controller: _packagePriceMultiplierController,
+                  decoration: _inputDecoration('Ajuste de preço do package'),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.next,
+                  validator: AppValidators.decimalRange(
+                    minValue: '0.50',
+                    maxValue: '3.00',
+                    requiredMessage: l10n.adminTransportTypesMissingFieldsError,
+                    invalidMessage:
+                        'Introduza um fator válido entre 0,50 e 3,00.',
+                    outOfRangeMessage:
+                        'Introduza um fator válido entre 0,50 e 3,00.',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                TextFormField(
                   key: _descriptionFieldKey,
                   focusNode: _descriptionFocusNode,
                   controller: _descriptionController,
@@ -288,6 +334,10 @@ class _AdminTransportTypeFormSheetState
           focusNode: _baseFareFocusNode,
         ),
         FormFieldFocusTarget(
+          fieldKey: _packagePriceMultiplierFieldKey,
+          focusNode: _packagePriceMultiplierFocusNode,
+        ),
+        FormFieldFocusTarget(
           fieldKey: _descriptionFieldKey,
           focusNode: _descriptionFocusNode,
         ),
@@ -301,6 +351,7 @@ class _AdminTransportTypeFormSheetState
       name: _nameController.text,
       description: _descriptionController.text,
       baseFare: _baseFareController.text,
+      packagePriceMultiplier: _packagePriceMultiplierController.text,
     );
     final success = await widget.onSubmit(payload);
     if (!mounted || !success) {
@@ -316,10 +367,11 @@ class _AdminTransportTypeFormSheetState
       return false;
     }
     return AppValidators.parseMoneyToMinor(
-          raw: _baseFareController.text.trim(),
-          currency: CurrencyCode.eur,
-        ) !=
-        null;
+              raw: _baseFareController.text.trim(),
+              currency: CurrencyCode.eur,
+            ) !=
+            null &&
+        _isPackageMultiplierWithinRange();
   }
 
   String _formatBaseFare(Money? value) {
@@ -331,5 +383,41 @@ class _AdminTransportTypeFormSheetState
       currency: value.currency,
       locale: Intl.getCurrentLocale(),
     );
+  }
+
+  String _formatPackageMultiplier(int? basisPoints) {
+    if (basisPoints == null) {
+      return '1.00';
+    }
+    return (basisPoints / 10000).toStringAsFixed(2);
+  }
+
+  bool _isPackageMultiplierWithinRange() {
+    final parsed = AppValidators.parseDecimal(
+      _packagePriceMultiplierController.text.trim(),
+      requirePositive: true,
+    );
+    if (parsed == null) {
+      return false;
+    }
+    final basisPoints = _roundHalfUp(
+      numerator: parsed.numerator * BigInt.from(10000),
+      denominator: parsed.denominator,
+    ).toInt();
+    return basisPoints >= 5000 && basisPoints <= 30000;
+  }
+
+  BigInt _roundHalfUp({
+    required BigInt numerator,
+    required BigInt denominator,
+  }) {
+    final quotient = numerator ~/ denominator;
+    final remainder = numerator % denominator;
+    if (remainder == BigInt.zero) {
+      return quotient;
+    }
+    return remainder * BigInt.from(2) >= denominator
+        ? quotient + BigInt.one
+        : quotient;
   }
 }

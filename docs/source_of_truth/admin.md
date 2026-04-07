@@ -51,20 +51,22 @@
   - criação e edição de `transport_types/{id}` no backoffice admin;
   - o identificador técnico é gerado automaticamente a partir do nome e não é apresentado na UI administrativa;
   - `id` imutável em edição;
-  - criação usa callable autenticado `createTransportType` com `initialBaseFare`, criando o catálogo e semeando `tariffs/admin_default.baseByTransportType[id]` de forma atómica;
-  - atualização de `name`, `description` e `baseFare` via callable autenticado `updateTransportType`;
-  - o catálogo já não transporta multiplicador;
+  - criação usa callable autenticado `createTransportType` com `initialBaseFare` e `packagePriceMultiplierBasisPoints`, criando o catálogo e semeando `tariffs/admin_default.baseByTransportType[id]` de forma atómica;
+  - atualização de `name`, `description`, `baseFare` e `packagePriceMultiplierBasisPoints` via callable autenticado `updateTransportType`;
+  - `packagePriceMultiplierBasisPoints` existe apenas para pricing comercial de `tripPackages` e é ignorado no pricing normal das trips;
+  - a UI administrativa edita o fator em formato amigável (`1.25x`), mas persiste sempre basis points;
   - o scope ativo é apenas `criar/editar`; não existe delete/retire neste change;
   - backfill automático de `vehicles.defaultTransportType.name` para viaturas que referenciam esse tipo;
   - viagens e reservas históricas não são regravadas.
 - Gestão de packages pré-pagos:
-  - modelo ativo: `tripPackages` -> `tripPackageDepartures` -> `tripPackageBookings`;
+  - modelo ativo: `tripPackages` -> `tripPackageBookings`;
   - fotografia do template é obrigatória;
   - admin pode criar, editar, desativar, arquivar e apagar templates elegíveis;
   - manager só acede ao mesmo módulo quando tem a permissão `tp`;
-  - o módulo administrativo mostra ocupação por saída (`x/y lugares`), estado da saída e badge de sujeição a confirmação;
-  - admin e manager com `tp` podem cancelar saídas e publicar ponto de encontro;
-  - lugares, preço e horário deixam de ser editáveis em saídas já reservadas.
+  - cada package define `allowedTransportTypes[]` com snapshot `{ id, name, packagePriceMultiplierBasisPoints }`;
+  - o checkout comercial mostra `preço base + ajuste + total`;
+  - o booking persiste `price`, `priceAdjustmentMinor`, `chargedAmount` e o snapshot do transporte aplicado;
+  - refunds e leitura histórica usam apenas o snapshot persistido no booking.
 - Consulta de auditoria e exportação de relatórios.
   - `Relatórios` exporta `CSV` e `XLSX`.
   - Em Android/iOS, a exportação grava ficheiro temporário e abre a share sheet nativa do sistema.
@@ -156,6 +158,7 @@
   - `Tariff.baseByTransportType` define uma tarifa base obrigatória por tipo de transporte existente;
   - o save falha se faltar algum tipo de transporte ativo ou se existirem chaves desconhecidas;
   - a diferenciação por tipo de transporte aplica-se apenas à tarifa base; deixou de existir multiplicador de transporte sobre a tarifa inteira;
+  - `transport_types.packagePriceMultiplierBasisPoints` não participa no cálculo do tarifário/trip fare; o seu scope é exclusivamente comercial para `tripPackages`;
   - o contrato ativo do tarifário não inclui preço por minuto de viagem nem tarifa própria de extensão;
   - a única componente temporal monetária configurável é `perWaitMinute`;
   - a edição das faixas de distância é sequencial: a faixa seguinte só desbloqueia quando a anterior estiver completa;

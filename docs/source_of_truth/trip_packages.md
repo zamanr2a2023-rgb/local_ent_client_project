@@ -12,7 +12,7 @@
   - `description`
   - `destination: TripLocation`
   - `price: Money`
-  - `allowedTransportTypes[{ id, name }]`
+  - `allowedTransportTypes[{ id, name, packagePriceMultiplierBasisPoints }]`
   - `isActive`, `archivedAt`, `snapshotVersion`, `createdAt`, `updatedAt`
 - Booking comercial: `tripPackageBookings/{bookingId}`
   - `clientId`, `packageId`, `reservationId`, `tripId?`
@@ -23,6 +23,7 @@
   - `scheduledAt`
   - `transportType`
   - `price`
+  - `priceAdjustmentMinor`
   - `chargedAmount`
   - `refundedAmount`
   - `clientCancellationClosesAt`
@@ -48,6 +49,8 @@
 - Não existe número mínimo de participantes.
 - Não existem `operatingWeekdays`, `slotDefinitions`, horários fixos, reminders próprios, meeting point tardio nem legs `outbound/return`.
 - `allowedTransportTypes` é obrigatório e não pode estar vazio.
+- `packagePriceMultiplierBasisPoints` é obrigatório em cada transporte permitido.
+- `packagePriceMultiplierBasisPoints` usa semântica `10000 = 1.0000x`, com intervalo canónico `5000..30000`.
 
 ## Workflow canónico
 1. `admin` ou `manager` com claim `tp` cria/edita um template comercial simples em `tripPackages`.
@@ -61,9 +64,11 @@
    - `allowedTransportTypes` não vazio;
    - `scheduledAt >= now + 15min`;
    - `transportType` permitido;
+   - `transportType.packagePriceMultiplierBasisPoints` presente e no intervalo canónico;
    - se `scheduledAt - now <= 60min`, disponibilidade imediata de motorista/viatura para confirmar a compra tardia.
 5. Se a compra acontecer com mais de `60` minutos de antecedência, o backend executa numa operação idempotente:
-   - débito imediato do package;
+   - recálculo server-side de `chargedAmount = roundHalfUp(price.amountMinor * packagePriceMultiplierBasisPoints / 10000)`;
+   - débito imediato do package pelo `chargedAmount`;
    - criação do `tripPackageBooking`;
    - criação da `reservation` com `source = package` e sem `assignedDriverId`;
    - registo do início da janela operacional em `scheduledAt - 60min`.
@@ -113,6 +118,9 @@
   - `destinationSnapshot`
   - `transportType`
   - `price`
+  - `priceAdjustmentMinor`
+  - `chargedAmount`
+- Depois da compra, refunds, reporting, suporte e leitura operacional dependem apenas destes snapshots persistidos; alterações posteriores em `transport_types` não reavaliam bookings já confirmados.
 - `reservations` guardam snapshots operacionais suficientes na criação.
 - `trips` guardam snapshots suficientes na ativação.
 - Alterações posteriores ao template do package ou aos metadados do transporte não reescrevem histórico, suporte nem reporting desses registos já comprados/ativados.
@@ -124,6 +132,10 @@
 
 ## Regras financeiras
 - O package é cobrado uma única vez no checkout.
+- `price` é o preço base comercial do template.
+- `priceAdjustmentMinor = chargedAmount.amountMinor - price.amountMinor`.
+- `chargedAmount` é o valor final canónico cobrado no checkout.
+- O cliente pode ver uma estimativa na app, mas o valor final é sempre recalculado no backend a partir do package e do transporte válidos.
 - O `Trip` criado na ativação não gera novo débito.
 - IDs de ledger são determinísticos:
   - débito: `trip_package_booking_${bookingId}_charge`

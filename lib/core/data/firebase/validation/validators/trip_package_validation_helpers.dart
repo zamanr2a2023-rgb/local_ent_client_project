@@ -24,6 +24,9 @@ const Set<String> kTripPackageCancellationReasonCodes = <String>{
   'package_deleted',
 };
 
+const int kTripPackageMinMultiplierBasisPoints = 5000;
+const int kTripPackageMaxMultiplierBasisPoints = 30000;
+
 void validateTripPackageMoney(
   FirestoreValidationBuilder builder,
   Map<String, dynamic> data,
@@ -93,9 +96,19 @@ void validateTripPackageTransportSnapshots(
     if (requireFields) {
       builder.requireNonEmptyString(map, 'id');
       builder.requireNonEmptyString(map, 'name');
+      builder.requireInt(map, 'packagePriceMultiplierBasisPoints');
     } else {
       builder.optionalNonEmptyString(map, 'id');
       builder.optionalNonEmptyString(map, 'name');
+      builder.optionalInt(map, 'packagePriceMultiplierBasisPoints');
+    }
+    final multiplier = map['packagePriceMultiplierBasisPoints'];
+    if (multiplier is int &&
+        (multiplier < kTripPackageMinMultiplierBasisPoints ||
+            multiplier > kTripPackageMaxMultiplierBasisPoints)) {
+      builder.critical(
+        'packagePriceMultiplierBasisPoints fora do intervalo válido.',
+      );
     }
   }
 }
@@ -115,9 +128,17 @@ void validateTripPackageTransportSnapshot(
   if (requireFields) {
     builder.requireNonEmptyString(snapshot, 'id');
     builder.requireNonEmptyString(snapshot, 'name');
+    builder.requireInt(snapshot, 'packagePriceMultiplierBasisPoints');
   } else {
     builder.optionalNonEmptyString(snapshot, 'id');
     builder.optionalNonEmptyString(snapshot, 'name');
+    builder.optionalInt(snapshot, 'packagePriceMultiplierBasisPoints');
+  }
+  final multiplier = snapshot['packagePriceMultiplierBasisPoints'];
+  if (multiplier is int &&
+      (multiplier < kTripPackageMinMultiplierBasisPoints ||
+          multiplier > kTripPackageMaxMultiplierBasisPoints)) {
+    builder.critical('packagePriceMultiplierBasisPoints inválido.');
   }
 }
 

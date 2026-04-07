@@ -46,6 +46,8 @@ const ACTIVE_RESERVATION_STATUSES = [
   RESERVATION_STATUS_CONFIRMED,
 ] as const;
 const JOB_BATCH_LIMIT = 50;
+const TRIP_PACKAGE_MIN_MULTIPLIER_BASIS_POINTS = 5000;
+const TRIP_PACKAGE_MAX_MULTIPLIER_BASIS_POINTS = 30000;
 const DRIVER_STATUS_COLLECTION = "driverStatus";
 const PACKAGE_SOURCE = "package";
 const AVERAGE_SPEED_KMH = 35;
@@ -88,6 +90,7 @@ type TripLocationPayload = {
 type TransportSnapshotPayload = {
   id: string;
   name: string;
+  packagePriceMultiplierBasisPoints: number;
 };
 
 type TripPackageTemplateDocument = {
@@ -128,6 +131,7 @@ type TripPackageBookingDocument = {
   scheduledAt: admin.firestore.Timestamp;
   transportType: TransportSnapshotPayload;
   price: MoneyPayload;
+  priceAdjustmentMinor: number;
   clientCancellationClosesAt: admin.firestore.Timestamp;
   status: string;
   refundStatus: string;
@@ -178,6 +182,7 @@ type ParsedTripPackageBooking = {
   scheduledAt: Date;
   transportType: TransportSnapshotPayload;
   price: MoneyPayload;
+  priceAdjustmentMinor: number;
   clientCancellationClosesAt: Date;
   status: string;
   refundStatus: string;
@@ -771,15 +776,21 @@ async function confirmTripPackageBookingCore(params: {
       selectedTransportType: payload.transportType,
       allowedTransportTypes: freshPackage.allowedTransportTypes,
     });
+    const chargedAmount = computeChargedAmount({
+      basePrice: freshPackage.price,
+      transportType: freshSelectedTransportType,
+    });
+    const priceAdjustmentMinor =
+      chargedAmount.amountMinor - freshPackage.price.amountMinor;
     const balance = parseBalanceDocument(balanceSnapshot.data());
     assertMoneyCurrencyOrThrow({
-      value: freshPackage.price,
+      value: chargedAmount,
       expectedCurrency: balance.balance.currency,
-      fieldName: "price",
+      fieldName: "chargedAmount",
     });
     assertBalanceLimit({
       balance,
-      debitAmountMinor: freshPackage.price.amountMinor,
+      debitAmountMinor: chargedAmount.amountMinor,
       operation: "confirm_trip_package_booking",
     });
 
@@ -798,10 +809,11 @@ async function confirmTripPackageBookingCore(params: {
       scheduledAt: payload.scheduledAt,
       transportType: freshSelectedTransportType,
       price: freshPackage.price,
+      priceAdjustmentMinor,
       clientCancellationClosesAt,
       status: TRIP_PACKAGE_BOOKING_STATUSES.confirmed,
       refundStatus: TRIP_PACKAGE_REFUND_STATUSES.none,
-      chargedAmount: freshPackage.price,
+      chargedAmount,
       refundedAmount: zeroAmount,
       assignmentStatus:
         immediateAssignment == null ?
@@ -843,7 +855,7 @@ async function confirmTripPackageBookingCore(params: {
       balanceRef,
       {
         balance: buildMoneyPayload(
-          balance.balance.amountMinor - freshPackage.price.amountMinor,
+          balance.balance.amountMinor - chargedAmount.amountMinor,
         ),
         debtLimit: balance.debtLimit,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -853,7 +865,7 @@ async function confirmTripPackageBookingCore(params: {
     transaction.set(chargeLedgerRef, {
       clientId,
       adminId: "system",
-      delta: buildMoneyPayload(-freshPackage.price.amountMinor),
+      delta: buildMoneyPayload(-chargedAmount.amountMinor),
       reason: "Cobrança do package",
       tripPackageBookingId: bookingId,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -2073,6 +2085,10 @@ function parseBookingDocument(
     scheduledAt: parseDateLike(data.scheduledAt, "scheduledAt"),
     transportType: parseTransportSnapshot(data.transportType, "transportType"),
     price: parseMoneyPayload(data.price, "price"),
+    priceAdjustmentMinor: parseIntegerLike(
+      data.priceAdjustmentMinor,
+      "priceAdjustmentMinor",
+    ),
     clientCancellationClosesAt: parseDateLike(
       data.clientCancellationClosesAt,
       "clientCancellationClosesAt",
@@ -2227,6 +2243,10 @@ function parseTransportSnapshot(
   return {
     id: requireNonEmptyString(record.id, `${fieldName}.id`),
     name: requireNonEmptyString(record.name, `${fieldName}.name`),
+    packagePriceMultiplierBasisPoints: parseMultiplierBasisPoints(
+      record.packagePriceMultiplierBasisPoints,
+      `${fieldName}.packagePriceMultiplierBasisPoints`,
+    ),
   };
 }
 
@@ -2239,10 +2259,13 @@ function parseOptionalTransportSnapshot(
   const record = value as Record<string, unknown>;
   const id = optionalNonEmptyString(record.id);
   const name = optionalNonEmptyString(record.name);
-  if (!id || !name) {
+  const packagePriceMultiplierBasisPoints = parseOptionalMultiplierBasisPoints(
+    record.packagePriceMultiplierBasisPoints,
+  );
+  if (!id || !name || packagePriceMultiplierBasisPoints == null) {
     return null;
   }
-  return { id, name };
+  return { id, name, packagePriceMultiplierBasisPoints };
 }
 
 function parseTransportSnapshotList(
@@ -2304,6 +2327,28 @@ function parseOptionalIntegerLike(value: unknown): number | null {
   }
 }
 
+function parseMultiplierBasisPoints(value: unknown, fieldName: string): number {
+  const parsed = parseIntegerLike(value, fieldName);
+  if (
+    parsed < TRIP_PACKAGE_MIN_MULTIPLIER_BASIS_POINTS ||
+    parsed > TRIP_PACKAGE_MAX_MULTIPLIER_BASIS_POINTS
+  ) {
+    throw new HttpsError("invalid-argument", `${fieldName} inválido.`);
+  }
+  return parsed;
+}
+
+function parseOptionalMultiplierBasisPoints(value: unknown): number | null {
+  if (value == null) {
+    return null;
+  }
+  try {
+    return parseMultiplierBasisPoints(value, "optionalMultiplierBasisPoints");
+  } catch (_) {
+    return null;
+  }
+}
+
 function parseCancellationPayload(
   value: unknown,
 ): ParsedTripPackageBooking["cancellation"] {
@@ -2328,6 +2373,33 @@ function buildMoneyPayload(amountMinor: number): MoneyPayload {
     amountMinor,
     currency: OPERATION_CURRENCY_CODE,
   };
+}
+
+function computeChargedAmount(params: {
+  basePrice: MoneyPayload;
+  transportType: TransportSnapshotPayload;
+}): MoneyPayload {
+  const amountMinor = roundHalfUpIntegerDivision(
+    BigInt(params.basePrice.amountMinor) *
+      BigInt(params.transportType.packagePriceMultiplierBasisPoints),
+    BigInt(10000),
+  );
+  return {
+    amountMinor: Number(amountMinor),
+    currency: params.basePrice.currency,
+  };
+}
+
+function roundHalfUpIntegerDivision(
+  numerator: bigint,
+  denominator: bigint,
+): bigint {
+  const quotient = numerator / denominator;
+  const remainder = numerator % denominator;
+  if (remainder === BigInt(0)) {
+    return quotient;
+  }
+  return remainder * BigInt(2) >= denominator ? quotient + BigInt(1) : quotient;
 }
 
 function assertMoneyCurrencyOrThrow(params: {

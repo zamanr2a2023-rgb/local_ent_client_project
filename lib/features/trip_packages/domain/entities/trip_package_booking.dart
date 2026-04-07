@@ -34,6 +34,7 @@ class TripPackageBooking {
     required this.scheduledAt,
     required this.transportType,
     required this.price,
+    required this.priceAdjustmentMinor,
     required this.clientCancellationClosesAt,
     required this.status,
     required this.refundStatus,
@@ -65,6 +66,7 @@ class TripPackageBooking {
   final DateTime scheduledAt;
   final TripPackageTransportSnapshot transportType;
   final Money price;
+  final int priceAdjustmentMinor;
   final DateTime clientCancellationClosesAt;
   final TripPackageBookingStatus status;
   final TripPackageRefundStatus refundStatus;

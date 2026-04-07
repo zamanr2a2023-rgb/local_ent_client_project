@@ -38,8 +38,16 @@ void main() {
             'currency': 'EUR',
           },
           'allowedTransportTypes': <Map<String, dynamic>>[
-            <String, dynamic>{'id': 'standard', 'name': 'Standard'},
-            <String, dynamic>{'id': 'van', 'name': 'Van'},
+            <String, dynamic>{
+              'id': 'standard',
+              'name': 'Standard',
+              'packagePriceMultiplierBasisPoints': 10000,
+            },
+            <String, dynamic>{
+              'id': 'van',
+              'name': 'Van',
+              'packagePriceMultiplierBasisPoints': 12500,
+            },
           ],
         },
         'pickup': <String, dynamic>{
@@ -56,11 +64,13 @@ void main() {
         'transportType': <String, dynamic>{
           'id': 'van',
           'name': 'Van',
+          'packagePriceMultiplierBasisPoints': 12500,
         },
         'price': <String, dynamic>{
           'amountMinor': 2500,
           'currency': 'EUR',
         },
+        'priceAdjustmentMinor': 625,
         'clientCancellationClosesAt': cancellationClosesAt,
         'status': 'cancelled',
         'refundStatus': 'full',
@@ -98,6 +108,8 @@ void main() {
       expect(booking.pickup.address, 'Praia');
       expect(booking.destinationSnapshot.address, 'Tarrafal');
       expect(booking.transportType.id, 'van');
+      expect(booking.transportType.packagePriceMultiplierBasisPoints, 12500);
+      expect(booking.priceAdjustmentMinor, 625);
       expect(booking.assignedDriverId, 'driver-1');
       expect(booking.assignedVehicleId, 'vehicle-1');
       expect(
