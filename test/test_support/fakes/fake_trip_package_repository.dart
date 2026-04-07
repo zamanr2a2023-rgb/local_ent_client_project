@@ -11,6 +11,7 @@ class FakeTripPackageRepository implements TripPackageRepository {
   FakeTripPackageRepository({
     List<TripPackage> managementPackages = const <TripPackage>[],
     List<TripPackage>? activePackages,
+    List<TripPackageBooking> opsQueueBookings = const <TripPackageBooking>[],
     Map<String, TripPackage?> packagesById = const <String, TripPackage?>{},
     Map<String, TripPackageBooking?> bookingsById =
         const <String, TripPackageBooking?>{},
@@ -20,12 +21,14 @@ class FakeTripPackageRepository implements TripPackageRepository {
     this.deletePackageResult = const TripPackageDeleteResult.empty(),
   }) : _managementPackages = managementPackages,
        _activePackages = activePackages ?? managementPackages,
+       _opsQueueBookings = opsQueueBookings,
        _packagesById = packagesById,
        _bookingsById = bookingsById,
        _clientBookings = clientBookings;
 
   final List<TripPackage> _managementPackages;
   final List<TripPackage> _activePackages;
+  final List<TripPackageBooking> _opsQueueBookings;
   final Map<String, TripPackage?> _packagesById;
   final Map<String, TripPackageBooking?> _bookingsById;
   final List<TripPackageBooking> _clientBookings;
@@ -37,6 +40,8 @@ class FakeTripPackageRepository implements TripPackageRepository {
       <TripPackageBookingRequest>[];
   final List<String> deletedPackageIds = <String>[];
   final List<String> cancelledBookingIds = <String>[];
+  final List<String> approvedBookingIds = <String>[];
+  final Map<String, String> rejectedBookingReasons = <String, String>{};
 
   @override
   Stream<List<TripPackage>> watchManagementPackages() =>
@@ -49,6 +54,10 @@ class FakeTripPackageRepository implements TripPackageRepository {
   @override
   Stream<TripPackage?> watchPackage(String packageId) =>
       Stream<TripPackage?>.value(_packagesById[packageId]);
+
+  @override
+  Stream<List<TripPackageBooking>> watchOpsQueueBookings() =>
+      Stream<List<TripPackageBooking>>.value(_opsQueueBookings);
 
   @override
   Stream<List<TripPackageBooking>> watchClientBookings(String clientId) =>
@@ -87,5 +96,18 @@ class FakeTripPackageRepository implements TripPackageRepository {
   @override
   Future<void> cancelBooking(String bookingId) async {
     cancelledBookingIds.add(bookingId);
+  }
+
+  @override
+  Future<void> approveBooking(String bookingId) async {
+    approvedBookingIds.add(bookingId);
+  }
+
+  @override
+  Future<void> rejectBooking({
+    required String bookingId,
+    required String reason,
+  }) async {
+    rejectedBookingReasons[bookingId] = reason;
   }
 }

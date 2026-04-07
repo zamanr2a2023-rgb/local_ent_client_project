@@ -4689,7 +4689,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clientTripPackagesBookingsEmpty =>
-      'Todavía no has confirmado ningún paquete.';
+      'Todavía no tienes ninguna reserva de paquete.';
 
   @override
   String get clientTripPackagesLoadError =>

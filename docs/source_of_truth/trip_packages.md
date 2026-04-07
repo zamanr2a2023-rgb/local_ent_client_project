@@ -2,8 +2,11 @@
 
 ## Objetivo do domínio
 - Vender um produto comercial fixo para um destino fixo.
-- Permitir compra com `pickup`, `scheduledAt` e `transportType`, com cobrança única no checkout.
-- Separar estado comercial (`tripPackageBookings`) de execução operacional (`reservations` e `trips`).
+- Cobrar o package no checkout, mas bloquear qualquer ação operacional até existir decisão explícita de `admin` ou `manager(tp)`.
+- Manter separação estrita entre:
+  - governação comercial do booking em `tripPackageBookings`
+  - execução operacional em `reservations` e `trips`
+  - observabilidade operacional numa fila dedicada de package ops
 
 ## Modelo canónico
 - Template comercial: `tripPackages/{packageId}`
@@ -14,7 +17,7 @@
   - `price: Money`
   - `allowedTransportTypes[{ id, name, packagePriceMultiplierBasisPoints }]`
   - `isActive`, `archivedAt`, `snapshotVersion`, `createdAt`, `updatedAt`
-- Booking comercial: `tripPackageBookings/{bookingId}`
+- Booking comercial governado: `tripPackageBookings/{bookingId}`
   - `clientId`, `packageId`, `reservationId`, `tripId?`
   - `assignedDriverId?`, `assignedVehicleId?`
   - `packageSnapshot`
@@ -27,13 +30,18 @@
   - `chargedAmount`
   - `refundedAmount`
   - `clientCancellationClosesAt`
-  - `status = confirmed | cancelled | completed`
+  - `status = pendingApproval | approved | awaitingDriverAcceptance | driverAssigned | activationInProgress | cancelled | rejected | completed`
   - `refundStatus = none | full`
   - `assignmentStatus = pending | assigned | failed`
   - `assignmentWindowStartsAt`
   - `nextAssignmentAttemptAt?`
   - `lastAssignmentAttemptAt?`
   - `assignmentAttemptsCount`
+  - `approval = { requestedAt?, decidedAt?, decidedByUserId?, decidedByRole?, decision, reason? }`
+  - `opsQueueBucket = pendingApproval | approvedWaitingOpsWindow | awaitingDriverAcceptance | activationIssues | finalized`
+  - `opsNextActionAt?`
+  - `opsIsActionable`
+  - `opsLastIssueCode = none | noEligibleDriversFound | driverAcceptanceTimedOut | driverAcceptanceDeclinedAll | activationWindowMissed | activationCreationFailed | operationalPreExecutionFailed`
   - `cancellation = { reasonCode, reasonLabel?, cancelledAt, cancelledBy }`
   - `createdAt`, `updatedAt`
 - Operação idempotente de checkout: `tripPackageBookingOperations/{operationId}`
@@ -53,10 +61,10 @@
 - `packagePriceMultiplierBasisPoints` usa semântica `10000 = 1.0000x`, com intervalo canónico `5000..30000`.
 
 ## Workflow canónico
-1. `admin` ou `manager` com claim `tp` cria/edita um template comercial simples em `tripPackages`.
+1. `admin` ou `manager(tp)` cria/edita um template comercial simples em `tripPackages`.
 2. O cliente vê apenas templates ativos e não arquivados no catálogo.
 3. No detalhe do package, o cliente escolhe:
-   - `pickup` (`Recolha` na UI)
+   - `pickup`
    - `scheduledAt`
    - `transportType` dentro de `allowedTransportTypes`
 4. `confirmTripPackageBooking` valida:
@@ -65,52 +73,56 @@
    - `scheduledAt >= now + 15min`;
    - `transportType` permitido;
    - `transportType.packagePriceMultiplierBasisPoints` presente e no intervalo canónico;
-   - se `scheduledAt - now <= 60min`, disponibilidade imediata de motorista/viatura para confirmar a compra tardia.
-5. Se a compra acontecer com mais de `60` minutos de antecedência, o backend executa numa operação idempotente:
+   - se `scheduledAt - now <= 60min`, executa apenas um probe de viabilidade imediata para rejeitar compras claramente inviáveis.
+5. O checkout canónico executa numa operação idempotente:
    - recálculo server-side de `chargedAmount = roundHalfUp(price.amountMinor * packagePriceMultiplierBasisPoints / 10000)`;
    - débito imediato do package pelo `chargedAmount`;
    - criação do `tripPackageBooking`;
    - criação da `reservation` com `source = package` e sem `assignedDriverId`;
-   - registo do início da janela operacional em `scheduledAt - 60min`.
-6. Se a compra acontecer entre `15` e `60` minutos antes da viagem:
-   - o backend tenta atribuição imediata de `driver` e `vehicle`;
-   - se não encontrar candidato, a compra falha sem booking, reserva nem cobrança;
-   - se encontrar candidato, confirma a compra e deixa a reserva já atribuída ao motorista.
-7. A partir de `scheduledAt - 60min`, o job operacional tenta atribuição de `15 em 15` minutos enquanto:
-   - o booking estiver `confirmed`;
-   - a reserva continuar `scheduled`;
-   - ainda não existir `assignedDriverId`;
-   - `now < scheduledAt`.
-8. Quando a atribuição acontece:
+   - persistência do booking em `pendingApproval`;
+   - persistência de `approval.decision = pending`;
+   - persistência dos campos da fila ops.
+6. Enquanto o booking estiver `pendingApproval` ou `rejected`:
+   - jobs operacionais não fazem atribuição;
+   - não há notificação para motorista;
+   - não há criação de `Trip`;
+   - a `reservation` existe apenas como contexto operacional não acionável.
+7. `approveTripPackageBooking` e `rejectTripPackageBooking` só podem ser executados por `admin` ou `manager(tp)`:
+   - `approve` grava auditoria em `approval.*` e move o booking para `approved`;
+   - se a janela operacional já abriu, `approve` avança logo para `awaitingDriverAcceptance`;
+   - `reject` move o booking para `rejected` e reutiliza o mesmo path transacional de cancelamento + refund pré-execução.
+8. Depois da aprovação:
+   - `approved` é estado durável quando a janela operacional ainda não abriu;
+   - `awaitingDriverAcceptance` é o primeiro estado operacional acionável;
+   - retries de atribuição continuam de `15 em 15` minutos enquanto `now < scheduledAt`.
+9. Quando a atribuição acontece:
    - a `reservation` passa a ter `assignedDriverId` e `vehicleId`;
-   - o booking reflete a atribuição em campos próprios;
+   - o booking espelha `driverAssigned`;
    - o motorista recebe notificação best-effort;
    - a `Trip` ainda não é criada nesse momento.
-9. A ativação operacional final continua separada da atribuição:
+10. A ativação operacional final continua separada da atribuição:
    - usa a reserva já atribuída;
+   - marca o booking como `activationInProgress`;
    - cria `Trip` package-covered sem nova cobrança;
    - persiste o linkage `booking -> reservation -> trip`.
-10. Se chegar ao `scheduledAt` sem atribuição, ou se a ativação falhar antes da execução, o outcome canónico é sempre:
-   - booking `cancelled`
-   - reservation `cancelled`
-   - refund `full`
-   - `reasonCode = operational_pre_execution_failed`
-11. Quando a execução termina com sucesso, o booking transita para `completed`.
+11. Se a operação falhar antes da execução, o outcome canónico é:
+   - booking `cancelled` ou `rejected`, conforme a origem da decisão;
+   - reservation `cancelled`;
+   - refund `full`;
+   - `reasonCode = operational_pre_execution_failed` para o outcome externo;
+   - `opsLastIssueCode` preserva o motivo interno mais preciso.
+12. Quando a execução termina com sucesso, o booking transita para `completed`.
 
 ## Política de cancelamento
 - Compra permitida apenas para `scheduledAt >= now + 15min`.
 - `clientCancellationClosesAt = scheduledAt - 1h`.
-- O cliente pode cancelar apenas enquanto `now < clientCancellationClosesAt`.
+- O cliente pode cancelar enquanto `now < clientCancellationClosesAt` e o booking não estiver num estado terminal.
 - Entre `15` e `60` minutos antes da viagem:
   - a compra continua permitida;
-  - exige motorista disponível no momento do checkout;
-  - a UI mostra explicitamente que já não haverá cancelamento pelo cliente.
+  - exige probe imediato de viabilidade;
+  - a UI mostra explicitamente que a compra pode ficar sem cancelamento pelo cliente.
 - Dentro da última hora o cliente não pode cancelar.
-- Cancelamento administrativo explícito de booking futuro segue o mesmo outcome canónico pré-execução:
-  - booking `cancelled`
-  - reservation `cancelled`
-  - refund `full`
-  - `reasonCode` canónico
+- Cancelamento administrativo explícito de booking futuro segue o mesmo path canónico de pré-execução com refund full.
 
 ## Política de snapshots
 - `tripPackageBookings` guarda snapshots autoritativos após a compra:
@@ -120,53 +132,52 @@
   - `price`
   - `priceAdjustmentMinor`
   - `chargedAmount`
-- Depois da compra, refunds, reporting, suporte e leitura operacional dependem apenas destes snapshots persistidos; alterações posteriores em `transport_types` não reavaliam bookings já confirmados.
+- Depois da compra, refunds, reporting, suporte e leitura operacional dependem apenas destes snapshots persistidos; alterações posteriores em `transport_types` não reavaliam bookings já comprados.
 - `reservations` guardam snapshots operacionais suficientes na criação.
 - `trips` guardam snapshots suficientes na ativação.
-- Alterações posteriores ao template do package ou aos metadados do transporte não reescrevem histórico, suporte nem reporting desses registos já comprados/ativados.
+- Alterações posteriores ao template do package ou aos metadados do transporte não reescrevem histórico.
 
 ## Tempo canónico
 - O timezone operacional canónico é `Europe/Lisbon`.
-- `scheduledAt`, `clientCancellationClosesAt`, `scheduledDayKey`, `scheduledMinutesLocal`, o início da janela de atribuição `scheduledAt - 60min` e a ativação final `scheduledAt - 15min` são calculados e apresentados com a mesma base temporal canónica.
-- A UI do cliente e do backoffice não deve depender de `toLocal()` implícito para lógica de negócio de packages.
+- `scheduledAt`, `clientCancellationClosesAt`, `assignmentWindowStartsAt`, retries de atribuição e threshold de ativação final usam a mesma base temporal canónica.
+- A UI do cliente e do backoffice não deve depender de `toLocal()` implícito para lógica de negócio.
 
 ## Regras financeiras
 - O package é cobrado uma única vez no checkout.
 - `price` é o preço base comercial do template.
 - `priceAdjustmentMinor = chargedAmount.amountMinor - price.amountMinor`.
 - `chargedAmount` é o valor final canónico cobrado no checkout.
-- O cliente pode ver uma estimativa na app, mas o valor final é sempre recalculado no backend a partir do package e do transporte válidos.
 - O `Trip` criado na ativação não gera novo débito.
 - IDs de ledger são determinísticos:
   - débito: `trip_package_booking_${bookingId}_charge`
   - refund full: `trip_package_booking_${bookingId}_refund_full`
-- `TripPackageCoverage` ou mecanismo equivalente existe apenas para impedir nova cobrança operacional.
 
-## Notificações
-- Eventos mínimos em scope:
-  - `client.package_booking_confirmed`
-  - `client.package_booking_cancelled`
-  - `client.package_booking_refunded_pre_execution_failure`
-  - `client.package_operational_update`
-  - `driver.package_booking_assigned`
-- Notificações são best-effort:
-  - falha de envio não reverte compra, cancelamento, refund nem ativação.
-
-## Lifecycle do template
-- `isActive = false` bloqueia novas vendas.
-- `archivedAt` remove o package do catálogo ativo e bloqueia novas vendas.
-- `archive` e `delete` não invalidam bookings já confirmados por defeito.
-- Hard delete remove apenas o template vivo em `tripPackages`; histórico comercial e operacional mantém-se.
+## Fila operacional dedicada
+- A gestão operacional de packages vive numa fila dedicada e não em `/ops/reservations`.
+- Buckets primários:
+  - `pendingApproval`
+  - `approvedWaitingOpsWindow`
+  - `awaitingDriverAcceptance`
+  - `activationIssues`
+  - `finalized`
+- O objetivo da fila é mostrar, sem inferência ad-hoc de UI:
+  - decisão pendente;
+  - próxima ação operacional;
+  - linkage com reservation/trip;
+  - auditoria de aprovação;
+  - incidentes operacionais precisos.
 
 ## Permissões e superfícies
 - `admin` e `manager(tp)`
   - criam, editam, ativam/desativam, arquivam e eliminam templates;
+  - aprovam e rejeitam bookings;
+  - consultam a fila operacional dedicada de packages;
   - podem cancelar bookings futuros explicitamente.
 - `client`
   - lê catálogo ativo;
   - confirma bookings próprios;
-  - cancela os próprios bookings dentro da janela permitida;
-  - consulta histórico e estado comercial/operacional do próprio booking.
+  - acompanha estados comerciais e operacionais do próprio booking;
+  - cancela os próprios bookings dentro da janela permitida.
 - Firebase Storage
   - fotografias de templates usam `tripPackages/{packageId}/{fileName}`;
   - escrita é exclusiva de `admin` ou `manager(tp)`.
@@ -176,7 +187,7 @@
 - Ocupação, lugares, acompanhantes nominalizados ou capacidade persistida.
 - Meeting point tardio.
 - Legs `outbound/return`.
-- Compatibilidade runtime com o modelo antigo.
+- Compatibilidade runtime com o modelo antigo, exceto normalização de leitura de `confirmed -> approved`.
 
 ## Referências de implementação
 - `lib/features/trip_packages/`

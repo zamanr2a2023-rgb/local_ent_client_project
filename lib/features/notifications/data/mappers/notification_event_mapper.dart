@@ -55,12 +55,65 @@ class NotificationEventMapper {
       case 'ops.chat_message':
       case 'ops_chat_message':
         return NotificationEventType.opsChatMessage;
-      case 'client.package_departure_reminder':
-      case 'client_package_departure_reminder':
-        return NotificationEventType.clientPackageDepartureReminder;
-      case 'client.package_departure_cancelled':
-      case 'client_package_departure_cancelled':
-        return NotificationEventType.clientPackageDepartureCancelled;
+      case 'client.package_booking_pending_approval':
+      case 'client_package_booking_pending_approval':
+        return NotificationEventType.clientPackageBookingPendingApproval;
+      case 'client.package_booking_approved':
+      case 'client_package_booking_approved':
+        return NotificationEventType.clientPackageBookingApproved;
+      case 'client.package_booking_cancelled':
+      case 'client_package_booking_cancelled':
+        return NotificationEventType.clientPackageBookingCancelled;
+      case 'client.package_booking_refunded_pre_execution_failure':
+      case 'client_package_booking_refunded_pre_execution_failure':
+        return NotificationEventType
+            .clientPackageBookingRefundedPreExecutionFailure;
+      case 'client.package_operational_update':
+      case 'client_package_operational_update':
+        return NotificationEventType.clientPackageOperationalUpdate;
+      case 'driver.package_booking_acceptance_requested':
+      case 'driver_package_booking_acceptance_requested':
+        return NotificationEventType.driverPackageBookingAcceptanceRequested;
+      case 'driver.package_booking_assigned':
+      case 'driver_package_booking_assigned':
+        return NotificationEventType.driverPackageBookingAssigned;
+      case 'ops.package_booking_pending_approval':
+      case 'ops_package_booking_pending_approval':
+        return NotificationEventType.opsPackageBookingPendingApproval;
+      case 'ops.package_booking_approved':
+      case 'ops_package_booking_approved':
+        return NotificationEventType.opsPackageBookingApproved;
+      case 'ops.package_booking_rejected':
+      case 'ops_package_booking_rejected':
+        return NotificationEventType.opsPackageBookingRejected;
+      case 'ops.package_booking_awaiting_driver_acceptance':
+      case 'ops_package_booking_awaiting_driver_acceptance':
+        return NotificationEventType.opsPackageBookingAwaitingDriverAcceptance;
+      case 'ops.package_booking_driver_assigned':
+      case 'ops_package_booking_driver_assigned':
+        return NotificationEventType.opsPackageBookingDriverAssigned;
+      case 'ops.package_booking_driver_accepted':
+      case 'ops_package_booking_driver_accepted':
+        return NotificationEventType.opsPackageBookingDriverAccepted;
+      case 'ops.package_booking_driver_acceptance_failed':
+      case 'ops_package_booking_driver_acceptance_failed':
+        return NotificationEventType.opsPackageBookingDriverAcceptanceFailed;
+      case 'ops.package_booking_activation_started':
+      case 'ops_package_booking_activation_started':
+        return NotificationEventType.opsPackageBookingActivationStarted;
+      case 'ops.package_booking_activation_failed':
+      case 'ops_package_booking_activation_failed':
+        return NotificationEventType.opsPackageBookingActivationFailed;
+      case 'ops.package_booking_cancelled':
+      case 'ops_package_booking_cancelled':
+        return NotificationEventType.opsPackageBookingCancelled;
+      case 'ops.package_booking_refunded_pre_execution_failure':
+      case 'ops_package_booking_refunded_pre_execution_failure':
+        return NotificationEventType
+            .opsPackageBookingRefundedPreExecutionFailure;
+      case 'ops.package_booking_completed':
+      case 'ops_package_booking_completed':
+        return NotificationEventType.opsPackageBookingCompleted;
     }
 
     return NotificationEventType.unknown;

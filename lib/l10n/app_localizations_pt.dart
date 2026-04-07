@@ -4686,7 +4686,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clientTripPackagesBookingsEmpty =>
-      'Ainda não confirmou nenhum pacote.';
+      'Ainda não tem compras de pacote.';
 
   @override
   String get clientTripPackagesLoadError =>
@@ -10197,7 +10197,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripPackagesBookingsEmpty =>
-      'Ainda não confirmou nenhum pacote.';
+      'Ainda não tem compras de pacote.';
 
   @override
   String get clientTripPackagesLoadError =>

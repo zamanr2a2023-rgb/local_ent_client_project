@@ -26,7 +26,7 @@ import '../features/client/presentation/screens/client_trips_screen.dart';
 import '../features/trip_packages/presentation/screens/client_trip_package_booking_detail_screen.dart';
 import '../features/trip_packages/presentation/screens/client_trip_package_detail_screen.dart';
 import '../features/trip_packages/presentation/screens/client_trip_packages_screen.dart';
-import '../features/trip_packages/presentation/screens/trip_package_management_screen.dart';
+import '../features/trip_packages/presentation/screens/trip_package_workspace_screen.dart';
 import '../features/driver/presentation/screens/driver_home_screen.dart';
 import '../features/driver/presentation/screens/driver_active_trip_screen.dart';
 import '../features/driver/presentation/screens/driver_daily_events_screen.dart';
@@ -303,7 +303,7 @@ class LocalTransportApp extends ConsumerWidget {
         ),
         AppRoutes.adminTripPackages: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
-          child: TripPackageManagementScreen(),
+          child: TripPackageWorkspaceScreen(),
         ),
         AppRoutes.adminTransportTypes: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
@@ -410,7 +410,7 @@ class LocalTransportApp extends ConsumerWidget {
           allowedRoles: {ProfileRole.admin, ProfileRole.manager},
           child: ManagerPermissionRouteGuard(
             permission: ManagerPermission.manageTripPackages,
-            child: TripPackageManagementScreen(),
+            child: TripPackageWorkspaceScreen(),
           ),
         ),
         AppRoutes.onboarding: (_) => const OnboardingScreen(),

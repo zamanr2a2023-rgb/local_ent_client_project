@@ -8295,7 +8295,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientTripPackagesBookingsEmpty.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Ainda não confirmou nenhum pacote.'**
+  /// **'Ainda não tem compras de pacote.'**
   String get clientTripPackagesBookingsEmpty;
 
   /// No description provided for @clientTripPackagesLoadError.

@@ -104,7 +104,7 @@ void main() {
         );
         expect(
           find.textContaining(
-            'Bookings futuros já confirmados continuam válidos',
+            'Bookings futuros já aprovados continuam válidos',
           ),
           findsOneWidget,
         );

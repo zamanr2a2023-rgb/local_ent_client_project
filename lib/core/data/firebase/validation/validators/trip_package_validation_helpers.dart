@@ -1,9 +1,38 @@
 import '../firestore_validation_builder.dart';
 
 const Set<String> kTripPackageBookingStatuses = <String>{
-  'confirmed',
+  'pending_approval',
+  'approved',
+  'awaiting_driver_acceptance',
+  'driver_assigned',
+  'activation_in_progress',
   'cancelled',
+  'rejected',
   'completed',
+};
+
+const Set<String> kTripPackageApprovalDecisions = <String>{
+  'pending',
+  'approved',
+  'rejected',
+};
+
+const Set<String> kTripPackageOpsQueueBuckets = <String>{
+  'pending_approval',
+  'approved_waiting_ops_window',
+  'awaiting_driver_acceptance',
+  'activation_issues',
+  'finalized',
+};
+
+const Set<String> kTripPackageOpsIssueCodes = <String>{
+  'none',
+  'no_eligible_drivers_found',
+  'driver_acceptance_timed_out',
+  'driver_acceptance_declined_all',
+  'activation_window_missed',
+  'activation_creation_failed',
+  'operational_pre_execution_failed',
 };
 
 const Set<String> kTripPackageRefundStatuses = <String>{
@@ -167,6 +196,28 @@ void validateTripPackageCancellation(
   if (reasonCode is String &&
       !kTripPackageCancellationReasonCodes.contains(reasonCode)) {
     builder.critical('reasonCode inválido: $reasonCode.');
+  }
+}
+
+void validateTripPackageApproval(
+  FirestoreValidationBuilder builder,
+  Map<String, dynamic> data,
+  String key,
+) {
+  final approval = builder.optionalMap(data, key);
+  if (approval == null) {
+    return;
+  }
+  builder.optionalTimestamp(approval, 'requestedAt');
+  builder.optionalTimestamp(approval, 'decidedAt');
+  builder.optionalNonEmptyString(approval, 'decidedByUserId');
+  builder.optionalNonEmptyString(approval, 'decidedByRole');
+  builder.optionalNonEmptyString(approval, 'decision');
+  builder.optionalNonEmptyString(approval, 'reason');
+
+  final decision = approval['decision'];
+  if (decision is String && !kTripPackageApprovalDecisions.contains(decision)) {
+    builder.critical('approval.decision inválido: $decision.');
   }
 }
 

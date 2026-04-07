@@ -96,6 +96,10 @@ export const deleteTripPackageTemplate =
   tripPackageFunctions.deleteTripPackageTemplate;
 export const confirmTripPackageBooking =
   tripPackageFunctions.confirmTripPackageBooking;
+export const approveTripPackageBooking =
+  tripPackageFunctions.approveTripPackageBooking;
+export const rejectTripPackageBooking =
+  tripPackageFunctions.rejectTripPackageBooking;
 export const cancelTripPackageBooking =
   tripPackageFunctions.cancelTripPackageBooking;
 export const adminCancelTripPackageBooking =

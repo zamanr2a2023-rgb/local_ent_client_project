@@ -1,12 +1,20 @@
 import '../../../../core/domain/value_objects/money.dart';
 import 'trip_package_cancellation.dart';
+import 'trip_package_booking_approval.dart';
+import 'trip_package_ops_issue_code.dart';
+import 'trip_package_ops_queue_bucket.dart';
 import 'trip_package_snapshot.dart';
 import 'trip_package_transport_snapshot.dart';
 import '../../../trips/domain/entities/trip_location.dart';
 
 enum TripPackageBookingStatus {
-  confirmed,
+  pendingApproval,
+  approved,
+  awaitingDriverAcceptance,
+  driverAssigned,
+  activationInProgress,
   cancelled,
+  rejected,
   completed,
 }
 
@@ -40,12 +48,17 @@ class TripPackageBooking {
     required this.refundStatus,
     required this.chargedAmount,
     required this.refundedAmount,
+    required this.approval,
+    required this.opsQueueBucket,
+    required this.opsIsActionable,
     this.tripId,
     this.assignedDriverId,
     this.assignedVehicleId,
     this.assignmentWindowStartsAt,
     this.nextAssignmentAttemptAt,
     this.lastAssignmentAttemptAt,
+    this.opsNextActionAt,
+    this.opsLastIssueCode = TripPackageOpsIssueCode.none,
     this.assignmentAttemptsCount = 0,
     this.cancellation,
     this.createdAt,
@@ -72,16 +85,31 @@ class TripPackageBooking {
   final TripPackageRefundStatus refundStatus;
   final Money chargedAmount;
   final Money refundedAmount;
+  final TripPackageBookingApproval approval;
+  final TripPackageOpsQueueBucket opsQueueBucket;
+  final bool opsIsActionable;
   final DateTime? assignmentWindowStartsAt;
   final DateTime? nextAssignmentAttemptAt;
   final DateTime? lastAssignmentAttemptAt;
+  final DateTime? opsNextActionAt;
+  final TripPackageOpsIssueCode opsLastIssueCode;
   final int assignmentAttemptsCount;
   final TripPackageCancellation? cancellation;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
   bool canSelfCancelAt(DateTime now) {
-    return status == TripPackageBookingStatus.confirmed &&
-        now.isBefore(clientCancellationClosesAt);
+    switch (status) {
+      case TripPackageBookingStatus.pendingApproval:
+      case TripPackageBookingStatus.approved:
+      case TripPackageBookingStatus.awaitingDriverAcceptance:
+      case TripPackageBookingStatus.driverAssigned:
+      case TripPackageBookingStatus.activationInProgress:
+        return now.isBefore(clientCancellationClosesAt);
+      case TripPackageBookingStatus.cancelled:
+      case TripPackageBookingStatus.rejected:
+      case TripPackageBookingStatus.completed:
+        return false;
+    }
   }
 }

@@ -71,6 +71,23 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
   }
 
   @override
+  Stream<List<TripPackageBooking>> watchOpsQueueBookings() {
+    developer.log(
+      'A subscrever fila operacional de packages.',
+      name: 'TripPackageRepositoryImpl',
+    );
+    return _firestoreService
+        .streamCollection(
+          path: 'tripPackageBookings',
+          queryBuilder: (collection) =>
+              collection.orderBy('updatedAt', descending: true),
+          fromFirestore: (json, id) =>
+              _bookingMapper.fromBookingJson(json, id: id),
+        )
+        .map(_sortOpsQueueBookings);
+  }
+
+  @override
   Stream<List<TripPackageBooking>> watchClientBookings(String clientId) {
     return _firestoreService.streamCollection(
       path: 'tripPackageBookings',
@@ -183,6 +200,36 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
     return bookingId;
   }
 
+  @override
+  Future<void> approveBooking(String bookingId) async {
+    developer.log(
+      'A aprovar booking de package $bookingId.',
+      name: 'TripPackageRepositoryImpl',
+    );
+    await _functionsService.call<void>(
+      name: 'approveTripPackageBooking',
+      parameters: <String, dynamic>{'bookingId': bookingId},
+    );
+  }
+
+  @override
+  Future<void> rejectBooking({
+    required String bookingId,
+    required String reason,
+  }) async {
+    developer.log(
+      'A rejeitar booking de package $bookingId.',
+      name: 'TripPackageRepositoryImpl',
+    );
+    await _functionsService.call<void>(
+      name: 'rejectTripPackageBooking',
+      parameters: <String, dynamic>{
+        'bookingId': bookingId,
+        'reason': reason,
+      },
+    );
+  }
+
   Future<Map<String, dynamic>?> _callConfirmBooking(
     TripPackageBookingRequest request,
     String scheduledAtIso,
@@ -245,5 +292,36 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
       code: error.code,
       message: message ?? 'Não foi possível confirmar o pacote.',
     );
+  }
+
+  List<TripPackageBooking> _sortOpsQueueBookings(
+    List<TripPackageBooking> bookings,
+  ) {
+    final sorted = List<TripPackageBooking>.from(bookings);
+    sorted.sort((left, right) {
+      if (left.opsIsActionable != right.opsIsActionable) {
+        return left.opsIsActionable ? -1 : 1;
+      }
+      final bucketComparison = left.opsQueueBucket.index.compareTo(
+        right.opsQueueBucket.index,
+      );
+      if (bucketComparison != 0) {
+        return bucketComparison;
+      }
+      final leftNextAction = left.opsNextActionAt;
+      final rightNextAction = right.opsNextActionAt;
+      if (leftNextAction != null && rightNextAction != null) {
+        final comparison = leftNextAction.compareTo(rightNextAction);
+        if (comparison != 0) {
+          return comparison;
+        }
+      } else if (leftNextAction != null) {
+        return -1;
+      } else if (rightNextAction != null) {
+        return 1;
+      }
+      return left.scheduledAt.compareTo(right.scheduledAt);
+    });
+    return sorted;
   }
 }

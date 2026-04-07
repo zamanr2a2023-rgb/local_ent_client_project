@@ -164,28 +164,101 @@ class _NotificationBannerListenerState
             defaultMessage: 'Recebeu uma nova mensagem numa conversa ativa.',
           ),
         );
-      case NotificationEventType.clientPackageDepartureReminder:
+      case NotificationEventType.clientPackageBookingPendingApproval:
         return NotificationBannerContent(
           title: _fallbackTitle(
             event,
-            defaultTitle: 'Lembrete do pacote',
+            defaultTitle: 'Booking em aprovação',
           ),
           message: _fallbackMessage(
             event,
             defaultMessage:
-                'A sua saída do pacote está próxima. Consulte os detalhes da reserva.',
+                'A sua compra foi registada e aguarda validação da equipa.',
           ),
         );
-      case NotificationEventType.clientPackageDepartureCancelled:
+      case NotificationEventType.clientPackageBookingApproved:
         return NotificationBannerContent(
           title: _fallbackTitle(
             event,
-            defaultTitle: 'Saída cancelada',
+            defaultTitle: 'Booking aprovado',
           ),
           message: _fallbackMessage(
             event,
             defaultMessage:
-                'A saída do seu pacote foi cancelada. O reembolso será refletido no saldo.',
+                'O seu package foi aprovado e seguirá para preparação operacional.',
+          ),
+        );
+      case NotificationEventType.clientPackageBookingCancelled:
+        return NotificationBannerContent(
+          title: _fallbackTitle(
+            event,
+            defaultTitle: 'Booking cancelado',
+          ),
+          message: _fallbackMessage(
+            event,
+            defaultMessage:
+                'O booking do package foi cancelado. Consulte os detalhes para ver o motivo.',
+          ),
+        );
+      case NotificationEventType
+          .clientPackageBookingRefundedPreExecutionFailure:
+        return NotificationBannerContent(
+          title: _fallbackTitle(
+            event,
+            defaultTitle: 'Reembolso processado',
+          ),
+          message: _fallbackMessage(
+            event,
+            defaultMessage:
+                'O package não pôde avançar operacionalmente e foi reembolsado.',
+          ),
+        );
+      case NotificationEventType.clientPackageOperationalUpdate:
+        return NotificationBannerContent(
+          title: _fallbackTitle(
+            event,
+            defaultTitle: 'Atualização do package',
+          ),
+          message: _fallbackMessage(
+            event,
+            defaultMessage:
+                'Existe uma nova atualização operacional no seu package.',
+          ),
+        );
+      case NotificationEventType.driverPackageBookingAcceptanceRequested:
+      case NotificationEventType.driverPackageBookingAssigned:
+        return NotificationBannerContent(
+          title: _fallbackTitle(
+            event,
+            defaultTitle: 'Novo pedido de package',
+          ),
+          message: _fallbackMessage(
+            event,
+            defaultMessage:
+                'Existe uma nova ação operacional de package para rever.',
+          ),
+        );
+      case NotificationEventType.opsPackageBookingPendingApproval:
+      case NotificationEventType.opsPackageBookingApproved:
+      case NotificationEventType.opsPackageBookingRejected:
+      case NotificationEventType.opsPackageBookingAwaitingDriverAcceptance:
+      case NotificationEventType.opsPackageBookingDriverAssigned:
+      case NotificationEventType.opsPackageBookingDriverAccepted:
+      case NotificationEventType.opsPackageBookingDriverAcceptanceFailed:
+      case NotificationEventType.opsPackageBookingActivationStarted:
+      case NotificationEventType.opsPackageBookingActivationFailed:
+      case NotificationEventType.opsPackageBookingCancelled:
+      case NotificationEventType.opsPackageBookingRefundedPreExecutionFailure:
+      case NotificationEventType.opsPackageBookingCompleted:
+        return NotificationBannerContent(
+          title: _fallbackTitle(
+            event,
+            defaultTitle: 'Atualização operacional de package',
+          ),
+          message: _fallbackMessage(
+            event,
+            defaultMessage:
+                'Existe uma nova atualização operacional numa compra de package.',
           ),
         );
       case NotificationEventType.unknown:

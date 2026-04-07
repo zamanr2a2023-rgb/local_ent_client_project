@@ -11,6 +11,7 @@ import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/trip_package.dart';
 import '../../domain/entities/trip_package_booking.dart';
+import '../formatters/trip_package_booking_labels.dart';
 import '../providers/trip_package_providers.dart';
 import '../widgets/trip_package_cover_image.dart';
 
@@ -229,11 +230,7 @@ class _TripPackageBookingCard extends StatelessWidget {
   }
 
   String _bookingStatusLabel(TripPackageBookingStatus status) {
-    return switch (status) {
-      TripPackageBookingStatus.confirmed => 'Confirmado',
-      TripPackageBookingStatus.cancelled => 'Cancelado',
-      TripPackageBookingStatus.completed => 'Concluído',
-    };
+    return tripPackageBookingStatusLabel(status);
   }
 }
 

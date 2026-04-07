@@ -67,6 +67,8 @@ class FunctionsService {
     'publishTripPackageDepartureMeetingPoint': 'europe-southwest1',
     'cancelTripPackageDeparture': 'europe-southwest1',
     'confirmTripPackageBooking': 'europe-southwest1',
+    'approveTripPackageBooking': 'europe-southwest1',
+    'rejectTripPackageBooking': 'europe-southwest1',
     'cancelTripPackageBooking': 'europe-southwest1',
     'transitionTripState': 'europe-southwest1',
     'cancelTrip': 'europe-southwest1',

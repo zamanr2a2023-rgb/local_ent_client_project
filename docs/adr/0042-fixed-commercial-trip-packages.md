@@ -1,62 +1,48 @@
-# ADR 0042: Trip Packages Comerciais Fixos com Booking, Reservation e Ativação Separadas
+# ADR 0042: Trip Packages Governados com Aprovação, Fila Ops Dedicada e Ativação Separada
 
 ## Contexto
-- O modelo ativo por saídas partilhadas (`tripPackageDepartures`) já não corresponde à decisão final de produto.
-- O requisito aprovado é vender um package como produto comercial fixo para um destino fixo.
-- O cliente escolhe apenas:
-  - `pickup`
-  - `scheduledAt`
-  - `transportType`
-- O produto não recolhe `seatCount`, não tem ocupação partilhada, não tem mínimo de participantes e não usa legs `outbound/return`.
-- A equipa quer manter coerência com o core operacional:
-  - a venda confirma o compromisso comercial sem criar logo a `Trip`;
-  - a atribuição final de `driver` e `vehicle` pode acontecer mais perto da operação.
+- O produto ativo de packages já não usa `tripPackageDepartures`, lotação nem legs.
+- A decisão anterior de separar booking comercial de reservation/trip operacional mantém-se correta.
+- O novo requisito acrescenta governação explícita:
+  - compra cobra imediatamente;
+  - operação não pode arrancar sem aprovação explícita de `admin` ou `manager(tp)`;
+  - admin/manager precisam de visibilidade sobre todas as fases críticas do workflow.
 
 ## Decisão
-1. Substituir integralmente o modelo ativo de package partilhado por:
-   - `tripPackages/{packageId}` como template comercial;
-   - `tripPackageBookings/{bookingId}` como estado comercial;
-   - `reservations/{reservationId}` como compromisso operacional;
-   - `trips/{tripId}` como execução operacional posterior.
-2. Remover do produto ativo:
-   - `tripPackageDepartures`
-   - lugares, ocupação e mínimos
-   - slots, dias fixos, reminders próprios e meeting point tardio
-   - legs `outbound/return`
-3. Tornar `allowedTransportTypes` obrigatório e não vazio em cada template.
-4. Confirmar compra apenas depois de:
-   - validação de `scheduledAt >= now + 15min`
-   - validação de `transportType` permitido
-   - tentativa imediata de atribuição apenas quando faltam `<= 60min`
-5. Cobrar o package uma única vez no checkout, com idempotência forte.
-6. Criar `reservation` logo na compra com:
-   - `source = package`
-   - `assignedDriverId = null`
-   - `vehicleId = null`
-7. Abrir a janela de atribuição em `scheduledAt - 60min` e repetir tentativas de `15 em 15` minutos até existir `driver/vehicle` ou até chegar ao horário.
-8. Quando a compra ocorre entre `15` e `60` minutos antes da viagem:
-   - tentar atribuição no próprio checkout;
-   - rejeitar a compra se não houver candidato imediato;
-   - manter a `Trip` para a fase de ativação final.
-9. Ativar a operação final em `scheduledAt - 15min`, ou imediatamente quando esse threshold já tiver sido atingido, usando a reserva já atribuída.
-10. Se o booking chegar ao `scheduledAt` sem atribuição, ou se a ativação falhar antes da execução, aplicar outcome canónico único:
-   - booking `cancelled`
-   - reservation `cancelled`
-   - refund `full`
-   - `reasonCode = operational_pre_execution_failed`
-11. Manter separação estrita:
-   - booking = estado comercial
-   - reservation/trip = estado operacional
-12. Tratar snapshots persistidos em booking/reservation/trip como autoritativos para histórico, suporte e reporting, mesmo que o template mude depois.
-13. Fixar o timezone operacional canónico de ponta a ponta em `Europe/Lisbon`.
+1. Manter a governação do package fora do `TripState` partilhado.
+2. Formalizar `tripPackageBookings` como lifecycle próprio:
+   - `pendingApproval`
+   - `approved`
+   - `awaitingDriverAcceptance`
+   - `driverAssigned`
+   - `activationInProgress`
+   - `cancelled`
+   - `rejected`
+   - `completed`
+3. Tratar `approved` como estado durável:
+   - existe quando a equipa já aprovou, mas a janela operacional ainda não abriu.
+4. Cobrar o cliente no checkout e criar logo o booking + reservation, mas com booking em `pendingApproval`.
+5. Reutilizar o path transacional existente de cancelamento/refund para rejeição e falhas pré-execução.
+6. Persistir auditoria explícita de decisão em `approval.*`.
+7. Persistir campos orientados à fila operacional em `tripPackageBookings`:
+   - `opsQueueBucket`
+   - `opsNextActionAt`
+   - `opsIsActionable`
+   - `opsLastIssueCode`
+8. Introduzir uma fila operacional dedicada de packages no backoffice em vez de tratar `/ops/reservations` como surface final.
+9. Emitir notificações de package apenas depois da transição commitada.
+10. Alinhar backend, Flutter e documentação para o novo contrato de eventos de package.
 
 ## Consequências
-- O package volta a ser um produto comercial simples e explícito para o cliente.
-- O checkout deixa de depender de departures, seat inventory e reconciliação de lotação.
-- O checkout deixa de bloquear vendas com uma heurística conservadora quando a viagem ainda está longe, mas continua prudente na janela tardia.
-- `reservations` continua a ser a seam operacional única, agora com duas fases explícitas: atribuição e ativação.
-- Cancelamentos e refunds pré-execução passam a ter um resultado terminal único, mais legível para suporte e auditoria.
-- Archive/delete do template deixam de mexer implicitamente em bookings já confirmados; bloqueiam apenas novas vendas.
+- A governação comercial fica isolada no domínio certo, sem contaminar a state machine core de viagens.
+- O checkout fica simples para o cliente, mas seguro para a operação.
+- A observabilidade operacional melhora:
+  - aprovação pendente
+  - próxima ação
+  - incidentes precisos
+  - audit trail da decisão
+- Refunds continuam com semântica financeira separada do lifecycle principal.
+- A fila dedicada de package ops evita sobrecarregar `reservations` com semântica comercial específica.
 
 ## Estado
-- Este ADR substitui o ADR 0040 para o produto ativo.
+- Este ADR substitui a semântica anterior de `booking confirmed -> assignment window` como modelo canónico de packages.

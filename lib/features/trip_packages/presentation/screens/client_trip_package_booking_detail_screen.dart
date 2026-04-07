@@ -13,6 +13,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../application/providers/trip_package_domain_providers.dart';
 import '../../domain/entities/trip_package_booking.dart';
 import '../../domain/entities/trip_package_cancellation.dart';
+import '../formatters/trip_package_booking_labels.dart';
 import '../providers/trip_package_providers.dart';
 import '../widgets/trip_package_cover_image.dart';
 
@@ -134,13 +135,16 @@ class _BookingDetailContent extends StatelessWidget {
         const SizedBox(height: AppSpacing.s16),
         Text(booking.packageSnapshot.name, style: AppTypography.headline),
         const SizedBox(height: AppSpacing.s8),
-        Text(_bookingStatusLabel(booking.status), style: AppTypography.label),
+        Text(
+          tripPackageBookingStatusLabel(booking.status),
+          style: AppTypography.label,
+        ),
         const SizedBox(height: AppSpacing.s24),
         Text('Estado comercial', style: AppTypography.title),
         const SizedBox(height: AppSpacing.s12),
         _BookingInfoRow(
           label: 'Estado do booking',
-          value: _bookingStatusLabel(booking.status),
+          value: tripPackageBookingStatusLabel(booking.status),
         ),
         _BookingInfoRow(
           label: 'Horário',
@@ -183,6 +187,25 @@ class _BookingDetailContent extends StatelessWidget {
           label: 'Cancelamento até',
           value: _formatLisbonDateTime(booking.clientCancellationClosesAt),
         ),
+        _BookingInfoRow(
+          label: 'Decisão da equipa',
+          value: tripPackageApprovalDecisionLabel(booking.approval.decision),
+        ),
+        if (booking.approval.requestedAt != null)
+          _BookingInfoRow(
+            label: 'Pedido de aprovação',
+            value: _formatLisbonDateTime(booking.approval.requestedAt!),
+          ),
+        if (booking.approval.decidedAt != null)
+          _BookingInfoRow(
+            label: 'Decisão tomada em',
+            value: _formatLisbonDateTime(booking.approval.decidedAt!),
+          ),
+        if (booking.approval.reason?.trim().isNotEmpty ?? false)
+          _BookingInfoRow(
+            label: 'Motivo da decisão',
+            value: booking.approval.reason!.trim(),
+          ),
         if (booking.cancellation != null)
           _BookingInfoRow(
             label: 'Motivo do cancelamento',
@@ -201,7 +224,15 @@ class _BookingDetailContent extends StatelessWidget {
         ),
         _BookingInfoRow(
           label: 'Estado operacional',
-          value: _operationalStatusLabel(booking: booking),
+          value: tripPackageOperationalStatusLabel(booking),
+        ),
+        _BookingInfoRow(
+          label: 'Fila operacional',
+          value: tripPackageOpsQueueBucketLabel(booking.opsQueueBucket),
+        ),
+        _BookingInfoRow(
+          label: 'Incidente operacional',
+          value: tripPackageOpsIssueCodeLabel(booking.opsLastIssueCode),
         ),
         const SizedBox(height: AppSpacing.s16),
         if (onCancel != null)
@@ -218,30 +249,10 @@ class _BookingDetailContent extends StatelessWidget {
     );
   }
 
-  String _bookingStatusLabel(TripPackageBookingStatus status) {
-    return switch (status) {
-      TripPackageBookingStatus.confirmed => 'Confirmado',
-      TripPackageBookingStatus.cancelled => 'Cancelado',
-      TripPackageBookingStatus.completed => 'Concluído',
-    };
-  }
-
   String _cancellationLabel(TripPackageCancellation cancellation) {
     return cancellation.reasonLabel?.trim().isNotEmpty ?? false
         ? cancellation.reasonLabel!
         : cancellation.reasonCode.code;
-  }
-
-  String _operationalStatusLabel({
-    required TripPackageBooking booking,
-  }) {
-    if (booking.status == TripPackageBookingStatus.cancelled) {
-      return 'Operação cancelada';
-    }
-    if (booking.tripId != null) {
-      return 'Viagem criada';
-    }
-    return 'Reserva criada, atribuição final pendente';
   }
 }
 

@@ -1,13 +1,15 @@
 # Source of Truth: Notifications
 
 ## Objetivo do domínio
-- Entregar notificações relevantes de viagem, reserva comercial e operações sem depender de polling manual.
+- Entregar notificações relevantes de viagem, package e operações sem depender de polling manual.
 - Garantir que push é um efeito secundário observável, nunca a fonte de verdade do workflow.
+- Garantir que notificações de package são emitidas apenas depois de o estado canónico ter sido persistido.
 
 ## Eventos ativos
 - Viagem para motorista:
   - `driver.new_trip_assigned`
   - `driver.client_extension_requested`
+  - `driver.trip_chat_message`
 - Viagem para cliente:
   - `client.driver_assigned`
   - `client.driver_arrived`
@@ -15,66 +17,78 @@
   - `client.trip_completed_charged`
   - `client.support_chat_message`
   - `client.trip_chat_message`
-- Viagem para motorista:
-  - `driver.trip_chat_message`
 - Packages para cliente:
-  - `client.package_booking_confirmed`
+  - `client.package_booking_pending_approval`
+  - `client.package_booking_approved`
   - `client.package_booking_cancelled`
   - `client.package_booking_refunded_pre_execution_failure`
   - `client.package_operational_update`
 - Packages para motorista:
+  - `driver.package_booking_acceptance_requested`
   - `driver.package_booking_assigned`
+- Packages para operações:
+  - `ops.package_booking_pending_approval`
+  - `ops.package_booking_approved`
+  - `ops.package_booking_rejected`
+  - `ops.package_booking_awaiting_driver_acceptance`
+  - `ops.package_booking_driver_assigned`
+  - `ops.package_booking_driver_accepted`
+  - `ops.package_booking_driver_acceptance_failed`
+  - `ops.package_booking_activation_started`
+  - `ops.package_booking_activation_failed`
+  - `ops.package_booking_cancelled`
+  - `ops.package_booking_refunded_pre_execution_failure`
+  - `ops.package_booking_completed`
 - Reserva one-off:
   - `client.reservation_failed`
-- Operações:
+- Operações genéricas:
   - `ops.trip_unfulfilled`
   - `ops.password_help_request`
   - `ops.chat_message`
-- Eventos administrativos agendados para motoristas continuam ativos.
 
 ## Workflow canónico
 1. A app inicializa FCM e regista/atualiza tokens em `users/{uid}/fcmTokens/{token}`.
-2. O backend dispara notificações em eventos de negócio relevantes.
-3. Handlers de package usam os timestamps canónicos persistidos (`scheduledAt`, `clientCancellationClosesAt`, início da janela de atribuição, retry de atribuição e threshold de ativação final) e guardas idempotentes para evitar duplicados.
-4. Tokens inválidos/stale são limpos por rotina agendada.
-5. Falhas de envio são registadas, mas não bloqueiam cobrança, refund, cancelamento ou conclusão.
+2. O backend dispara notificações apenas depois de a transição de negócio ter sido confirmada em Firestore.
+3. Falha de envio nunca reverte compra, cancelamento, refund, aprovação nem conclusão.
+4. Jobs e handlers mantêm idempotência para evitar duplicados em retries.
+5. Tokens inválidos/stale são limpos por rotina agendada.
 
-## Packages comerciais
-- Compra confirmada:
-  - enviada após checkout e persistência de booking + reservation.
-- Atribuição de motorista:
-  - enviada ao motorista quando a reserva do package passa a ter `assignedDriverId` e `vehicleId`;
-  - não deve duplicar em retries posteriores nem em reprocessamento idempotente.
-- Cancelamento pelo cliente:
-  - enviada quando o cancelamento é aceite dentro da janela permitida.
-- Falha operacional pré-execução com refund:
-  - enviada quando o package chega à hora sem motorista atribuído, ou quando a ativação falha antes da execução, e o refund full é aplicado.
-- Atualização operacional relevante:
-  - enviada quando a ativação conclui a criação do `Trip` e a atribuição final fica disponível para o cliente.
-- Notificações de package são best-effort e nunca bloqueiam a transição canónica de negócio.
+## Packages governados
+- Checkout:
+  - cliente recebe `client.package_booking_pending_approval`;
+  - operações recebem `ops.package_booking_pending_approval`.
+- Aprovação:
+  - cliente recebe `client.package_booking_approved`;
+  - operações recebem `ops.package_booking_approved`;
+  - se a janela operacional já estiver aberta, operações recebem também `ops.package_booking_awaiting_driver_acceptance`.
+- Rejeição:
+  - operações recebem `ops.package_booking_rejected`;
+  - cliente vê o outcome através do booking persistido e das notificações de cancelamento/refund quando aplicáveis.
+- Atribuição:
+  - motorista recebe `driver.package_booking_assigned`;
+  - operações recebem `ops.package_booking_driver_assigned`.
+- Aceitação/avanço operacional:
+  - motorista recebe `driver.package_booking_acceptance_requested` quando a ativação exige ação;
+  - operações recebem `ops.package_booking_driver_accepted` quando a viagem transita para aceitação do motorista.
+- Falhas operacionais:
+  - operações recebem `ops.package_booking_driver_acceptance_failed` para ausência/timeout/recusa no path de driver;
+  - operações recebem `ops.package_booking_activation_failed` para falhas de ativação;
+  - cliente e operações recebem os eventos de refund/cancelamento aplicáveis.
+- Conclusão:
+  - operações recebem `ops.package_booking_completed`.
 
 ## Regras de entrega
 - Tokens ativos usam o contrato canónico `enabled == true`.
-- Cada utilizador só manipula os próprios tokens.
 - Dispatch multicast e fanout são backend-only.
-- Jobs e handlers de notificações têm de ser idempotentes.
-- Falha individual de entrega não cancela a operação principal.
-
-## Higiene de tokens
-- Cada token deve manter timestamp de frescura/última atualização.
-- Tokens inválidos, expirados ou claramente stale são removidos do store canónico.
-- A higiene de tokens aplica-se igualmente aos eventos de package comercial.
-
-## Regras de autorização
-- App:
-  - cada utilizador lê/manipula apenas os próprios tokens.
-- Backend:
-  - dispatch operacional e notificações de package são server-side.
+- Para packages, o público de operações é:
+  - todos os `admin`
+  - todos os `manager` com permissão `tp`
+- Cada utilizador só manipula os próprios tokens.
 
 ## Fora de escopo
 - Marketing/campanhas.
 - Preferências avançadas de canal por tipo de notificação.
-- Qualquer reminder próprio de package.
+- Reminders próprios do modelo antigo de departures.
 - Push dedicado para meeting point, porque esse conceito não existe no produto ativo.
 
 ## Referências de implementação

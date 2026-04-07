@@ -122,6 +122,11 @@ class TripPackageBookingValidator implements FirestoreCollectionValidator {
       'cancellation',
       requireFields: false,
     );
+    validateTripPackageApproval(builder, data, 'approval');
+    builder.optionalNonEmptyString(data, 'opsQueueBucket');
+    builder.optionalTimestamp(data, 'opsNextActionAt');
+    builder.optionalBool(data, 'opsIsActionable');
+    builder.optionalNonEmptyString(data, 'opsLastIssueCode');
 
     final status = data['status'];
     if (status is String && !kTripPackageBookingStatuses.contains(status)) {
@@ -142,6 +147,26 @@ class TripPackageBookingValidator implements FirestoreCollectionValidator {
       _reportIssue(
         builder,
         'cancellation é obrigatório quando status=cancelled.',
+        requireFields,
+      );
+    }
+
+    final opsQueueBucket = data['opsQueueBucket'];
+    if (opsQueueBucket is String &&
+        !kTripPackageOpsQueueBuckets.contains(opsQueueBucket)) {
+      _reportIssue(
+        builder,
+        'opsQueueBucket inválido: $opsQueueBucket.',
+        requireFields,
+      );
+    }
+
+    final opsLastIssueCode = data['opsLastIssueCode'];
+    if (opsLastIssueCode is String &&
+        !kTripPackageOpsIssueCodes.contains(opsLastIssueCode)) {
+      _reportIssue(
+        builder,
+        'opsLastIssueCode inválido: $opsLastIssueCode.',
         requireFields,
       );
     }

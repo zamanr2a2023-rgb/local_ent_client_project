@@ -1768,7 +1768,7 @@
   "clientTripPackagesCatalogTitle": "Catálogo disponible",
   "clientTripPackagesEmpty": "No hay paquetes activos en este momento.",
   "clientTripPackagesBookingsTitle": "Mis reservas de paquete",
-  "clientTripPackagesBookingsEmpty": "Todavía no has confirmado ningún paquete.",
+  "clientTripPackagesBookingsEmpty": "Todavía no tienes ninguna reserva de paquete.",
   "clientTripPackagesLoadError": "No se han podido cargar los paquetes.",
   "tripPackageBookingStatusConfirmed": "Confirmado",
   "tripPackageBookingStatusPartiallyUsed": "Parcialmente usado",

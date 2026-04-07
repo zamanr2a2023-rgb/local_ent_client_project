@@ -1768,7 +1768,7 @@
   "clientTripPackagesCatalogTitle": "Available catalog",
   "clientTripPackagesEmpty": "There are no active packages right now.",
   "clientTripPackagesBookingsTitle": "My package bookings",
-  "clientTripPackagesBookingsEmpty": "You have not confirmed any package yet.",
+  "clientTripPackagesBookingsEmpty": "You do not have any package bookings yet.",
   "clientTripPackagesLoadError": "Could not load the packages.",
   "tripPackageBookingStatusConfirmed": "Confirmed",
   "tripPackageBookingStatusPartiallyUsed": "Partially used",
