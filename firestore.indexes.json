@@ -403,6 +403,47 @@
         { "fieldPath": "isActive", "order": "ASCENDING" },
         { "fieldPath": "availability", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "chatThreads",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "type", "order": "ASCENDING" },
+        { "fieldPath": "lastMessageAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "chatThreads",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "needsOpsAttention", "order": "ASCENDING" },
+        { "fieldPath": "lastMessageAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "chatThreads",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "type", "order": "ASCENDING" },
+        { "fieldPath": "needsOpsAttention", "order": "ASCENDING" },
+        { "fieldPath": "lastMessageAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "chatThreads",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "clientId", "order": "ASCENDING" },
+        { "fieldPath": "lastMessageAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "chatThreads",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "driverId", "order": "ASCENDING" },
+        { "fieldPath": "lastMessageAt", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": [
@@ -474,6 +515,21 @@
     {
       "collectionGroup": "tripPackageBookings",
       "fieldPath": "cancellation",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "chatThreads",
+      "fieldPath": "lastMessageText",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "chatMessages",
+      "fieldPath": "body",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "chatMessages",
+      "fieldPath": "senderDisplayName",
       "indexes": []
     },
     {

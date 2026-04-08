@@ -75,6 +75,12 @@ service cloud.firestore {
         && request.auth.token.mp.vs == true;
     }
 
+    function managerCanCh() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['ch'])
+        && request.auth.token.mp.ch == true;
+    }
+
     function managerCanTs() {
       return hasManagerClaimsMap()
         && request.auth.token.mp.keys().hasAny(['ts'])
@@ -420,6 +426,22 @@ service cloud.firestore {
         && (isAdmin() || managerCanTs());
     }
 
+    function canReadChatThread(data) {
+      return isSignedIn()
+        && (
+          (isClient() && data.clientId == request.auth.uid)
+          || (isDriver() && data.driverId == request.auth.uid)
+          || isAdmin()
+          || (isManager() && managerCanCh())
+        );
+    }
+
+    function canReadChatThreadById(threadId) {
+      return canReadChatThread(
+        get(/databases/$(database)/documents/chatThreads/$(threadId)).data
+      );
+    }
+
     function canWriteOperationalMonitoringConfig(docId) {
       return docId == 'operations_monitoring'
         && (isAdmin() || managerCanTs());
@@ -706,8 +728,7 @@ service cloud.firestore {
     match /reservations/{reservationId} {
       allow read: if isAdmin()
         || (canManageOperationalReservations()
-          && (isInternalStaffReservation(resource.data)
-            || isPackageReservation(resource.data)))
+          && isInternalStaffReservation(resource.data))
         || (isSignedIn()
           && resource.data.assignedDriverId == request.auth.uid);
       allow create: if canManageOperationalReservations()
@@ -758,6 +779,16 @@ service cloud.firestore {
 
     match /supportRequests/{requestId} {
       allow read: if isAdmin() || managerCanVs();
+      allow write: if false;
+    }
+
+    match /chatThreads/{threadId} {
+      allow read: if canReadChatThread(resource.data);
+      allow write: if false;
+    }
+
+    match /chatThreads/{threadId}/chatMessages/{messageId} {
+      allow read: if canReadChatThreadById(threadId);
       allow write: if false;
     }
 

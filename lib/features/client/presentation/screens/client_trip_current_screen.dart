@@ -41,6 +41,7 @@ import '../providers/current_trip_surcharge_response_controller.dart';
 import '../providers/current_trip_route_provider.dart';
 import '../services/repeat_trip_request_coordinator.dart';
 import '../widgets/trip_driver_info_card.dart';
+import '../../../chat/domain/services/trip_chat_availability.dart';
 
 class ClientTripCurrentScreen extends ConsumerStatefulWidget {
   const ClientTripCurrentScreen({super.key});
@@ -53,6 +54,8 @@ class ClientTripCurrentScreen extends ConsumerStatefulWidget {
 
 class _ClientTripCurrentScreenState
     extends ConsumerState<ClientTripCurrentScreen> {
+  static const TripChatAvailability _tripChatAvailability =
+      TripChatAvailability();
   DateTime? _lastSurchargePromptAt;
   bool _isSurchargeSheetOpen = false;
   bool _requestQuickRepeatAfterCancel = false;
@@ -63,6 +66,8 @@ class _ClientTripCurrentScreenState
     final l10n = AppLocalizations.of(context);
     ref.watch(clientActiveTripProvider);
     final trip = ref.watch(currentTripProvider);
+    final canOpenTripChat =
+        trip != null && _tripChatAvailability.canOpenForState(trip.state);
     final routeState = ref.watch(currentTripRouteProvider);
     ref.listen<CurrentTripActionState>(currentTripActionProvider, (
       previous,
@@ -150,6 +155,16 @@ class _ClientTripCurrentScreenState
       appBar: AppBar(
         title: Text(l10n.clientTripCurrentTitle),
         actions: [
+          if (canOpenTripChat)
+            IconButton(
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.clientTripChat),
+              padding: const EdgeInsets.all(AppSpacing.s8),
+              icon: const Icon(
+                Icons.chat_bubble_outline,
+                color: AppColors.textSecondary,
+              ),
+            ),
           IconButton(
             onPressed: () => _handleNavigateToDashboard(context),
             padding: const EdgeInsets.all(AppSpacing.s8),

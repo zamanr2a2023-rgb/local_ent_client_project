@@ -24,6 +24,7 @@ import '../providers/driver_background_tracking_runtime_controller.dart';
 import '../screens/driver_home_screen.dart';
 import '../widgets/driver_background_tracking_permission_banner.dart';
 import '../widgets/driver_active_trip_wake_lock_binder.dart';
+import '../../../chat/domain/services/trip_chat_availability.dart';
 
 class DriverActiveTripScreen extends ConsumerStatefulWidget {
   const DriverActiveTripScreen({super.key});
@@ -36,6 +37,8 @@ class DriverActiveTripScreen extends ConsumerStatefulWidget {
 
 class _DriverActiveTripScreenState
     extends ConsumerState<DriverActiveTripScreen> {
+  static const TripChatAvailability _tripChatAvailability =
+      TripChatAvailability();
   bool _hasRedirected = false;
 
   @override
@@ -48,6 +51,9 @@ class _DriverActiveTripScreenState
     final headingCalculator = ref.watch(driverMarkerHeadingCalculatorProvider);
     final deriveTripPhase = ref.watch(deriveTripPhaseProvider);
     final activeTrip = activeTripState.trip;
+    final canOpenTripChat =
+        activeTrip != null &&
+        _tripChatAvailability.canOpenForState(activeTrip.state);
     final isCriticalActionEnabled = ref.watch(
       criticalTripActionAvailabilityProvider,
     );
@@ -118,6 +124,14 @@ class _DriverActiveTripScreenState
         appBar: AppBar(
           title: Text(l10n.driverHomeTitle),
           actions: [
+            if (canOpenTripChat)
+              IconButton(
+                tooltip: 'Abrir chat da viagem',
+                icon: const Icon(Icons.chat_bubble_outline),
+                onPressed: () {
+                  Navigator.of(context).pushNamed(AppRoutes.driverTripChat);
+                },
+              ),
             IconButton(
               tooltip: l10n.driverHomeGoToDashboard,
               icon: const Icon(Icons.dashboard_outlined),

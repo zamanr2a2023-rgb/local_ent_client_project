@@ -10,6 +10,8 @@ import '../../../../../app/theme/app_typography.dart';
 import '../../../../../core/domain/entities/share_anchor_bounds.dart';
 import '../../../../../core/domain/value_objects/money.dart';
 import '../../../../../core/services/currency_formatter.dart';
+import '../../formatters/report_export_metadata_builder.dart';
+import '../../formatters/report_identity_presenter.dart';
 import '../../../../../features/auth/application/providers/auth_domain_providers.dart';
 import '../../../../../features/reports/domain/entities/client_statement_entry.dart';
 import '../../../../../features/reports/domain/entities/client_statement_query.dart';
@@ -21,6 +23,11 @@ import '../../../../../features/reports/presentation/providers/report_export_con
 import '../../providers/admin_client_balances_provider.dart';
 import '../../../domain/entities/client_balance_summary.dart';
 import 'report_workspace_sections.dart';
+
+const ReportExportMetadataBuilder _clientMetadataBuilder =
+    ReportExportMetadataBuilder();
+const ReportIdentityPresenter _clientIdentityPresenter =
+    ReportIdentityPresenter();
 
 class AdminClientStatementTab extends ConsumerStatefulWidget {
   const AdminClientStatementTab({super.key});
@@ -91,7 +98,7 @@ class _AdminClientStatementTabState
           const SizedBox(height: AppSpacing.s12),
           const _WarningCard(
             message:
-                'O extrato ultrapassa 5000 movimentos. Refine os filtros antes de exportar.',
+                'O universo filtrado ainda não está materializado por completo. Refine período e/ou tipo de movimento para desbloquear a exportação.',
           ),
         ],
         const SizedBox(height: AppSpacing.s16),
@@ -287,7 +294,7 @@ class _AdminClientStatementTabState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'O extrato excede 5000 movimentos. Refine os filtros antes de exportar.',
+            'O universo filtrado ainda não está materializado por completo. Refine período e/ou tipo de movimento para desbloquear a exportação.',
           ),
         ),
       );
@@ -336,68 +343,36 @@ class _AdminClientStatementTabState
         ref.read(getCurrentUserEmailProvider)() ??
         ref.read(getCurrentUserIdProvider)() ??
         'unknown';
-    return [
-      ReportExportMetadataEntry(
-        label: 'reportId',
-        value: 'client-statement-${generatedAt.microsecondsSinceEpoch}',
-      ),
-      const ReportExportMetadataEntry(
-        label: 'schemaVersion',
-        value: 'reports_v2',
-      ),
-      const ReportExportMetadataEntry(
-        label: 'workspace',
-        value: 'Extrato do Cliente',
-      ),
-      const ReportExportMetadataEntry(
-        label: 'mode',
-        value: 'ledger_reconciliation',
-      ),
-      ReportExportMetadataEntry(
-        label: 'selectedEntity',
-        value: state.hasSelectedClient
-            ? '${state.selectedClientName ?? '-'} (${state.selectedClientId ?? '-'})'
-            : 'Todos os clientes',
-      ),
-      ReportExportMetadataEntry(
-        label: 'period',
-        value:
-            '${state.dateRange.start.toIso8601String()} -> ${state.dateRange.end.toIso8601String()}',
-      ),
-      ReportExportMetadataEntry(
-        label: 'timezone',
-        value: _timezoneLabel(DateTime.now()),
-      ),
-      ReportExportMetadataEntry(
-        label: 'generatedAt',
-        value: generatedAt.toIso8601String(),
-      ),
-      ReportExportMetadataEntry(label: 'generatedBy', value: generatedBy),
-      ReportExportMetadataEntry(
-        label: 'filtersApplied',
-        value: [
-          if (state.hasSelectedClient)
-            'clientId=${state.selectedClientId}'
-          else
-            'clientScope=all_clients',
-          if (state.movementFilter != ClientStatementMovementFilter.all)
-            'movement=${state.movementFilter.name}',
-        ].join('; '),
-      ),
-      ReportExportMetadataEntry(
-        label: 'rowCount',
-        value: '${state.visibleEntries.length}',
-      ),
-      ReportExportMetadataEntry(
-        label: 'sourceState',
-        value: state.isDatasetComplete ? 'live <= 5000 linhas' : 'truncado',
-      ),
-      const ReportExportMetadataEntry(
-        label: 'disclaimer',
-        value:
-            'Relatório operacional interno. Não constitui fatura, recibo legal nem extrato de payout.',
-      ),
-    ];
+    return _clientMetadataBuilder.build(
+      reportId: 'client-statement-${generatedAt.microsecondsSinceEpoch}',
+      schemaVersion: 'reports_v2',
+      workspace: 'Extrato do Cliente',
+      mode: 'ledger_reconciliation',
+      selectedEntity: state.hasSelectedClient
+          ? state.selectedClientName ??
+                _clientIdentityPresenter.entityReference(
+                  state.selectedClientId,
+                  entityLabel: 'Cliente',
+                )
+          : 'Todos os clientes',
+      periodStart: state.dateRange.start,
+      periodEnd: state.dateRange.end,
+      timezone: _timezoneLabel(DateTime.now()),
+      generatedAt: generatedAt,
+      generatedBy: generatedBy,
+      filtersApplied: [
+        if (state.hasSelectedClient)
+          'cliente=${state.selectedClientName ?? _clientIdentityPresenter.entityReference(state.selectedClientId, entityLabel: 'Ref.')}'
+        else
+          'âmbito=todos os clientes',
+        if (state.movementFilter != ClientStatementMovementFilter.all)
+          'movimento=${_movementFilterLabel(state.movementFilter)}',
+      ].join(' | '),
+      rowCount: state.visibleEntries.length,
+      isDatasetComplete: state.isDatasetComplete,
+      disclaimer:
+          'Relatório operacional interno. Não constitui fatura, recibo legal nem extrato de payout.',
+    );
   }
 
   Future<void> _showEntrySheet(
@@ -419,8 +394,19 @@ class _AdminClientStatementTabState
           child: ListView(
             shrinkWrap: true,
             children: [
-              Text(entry.operational.entryId, style: AppTypography.title),
+              Text(
+                _clientIdentityPresenter.movementReference(
+                  entry.operational.entryId,
+                ),
+                style: AppTypography.title,
+              ),
               const SizedBox(height: AppSpacing.s16),
+              _DetailLine(
+                label: 'ID técnico',
+                value: _clientIdentityPresenter.technicalId(
+                  entry.operational.entryId,
+                ),
+              ),
               _DetailLine(label: 'Tipo', value: entry.operational.type.name),
               _DetailLine(label: 'Motivo', value: entry.operational.reason),
               _DetailLine(label: 'Cliente', value: entry.relational.clientName),
@@ -439,7 +425,20 @@ class _AdminClientStatementTabState
                   formatter,
                 ),
               ),
-              _DetailLine(label: 'Trip', value: entry.relational.tripId ?? '—'),
+              _DetailLine(
+                label: 'Viagem',
+                value:
+                    entry.audit.referenceLabel ??
+                    _clientIdentityPresenter.tripReference(
+                      entry.relational.tripId,
+                    ),
+              ),
+              _DetailLine(
+                label: 'ID técnico da viagem',
+                value: _clientIdentityPresenter.technicalId(
+                  entry.relational.tripId,
+                ),
+              ),
               _DetailLine(
                 label: 'Motorista',
                 value: entry.relational.driverName ?? '—',
@@ -479,8 +478,8 @@ class _AdminClientStatementTabState
       'Período: ${dateFormat.format(state.dateRange.start)} — ${dateFormat.format(state.dateRange.end)}',
       'Timezone: ${_timezoneLabel(DateTime.now())}',
       'Gerado em: ${state.generatedAt?.toIso8601String() ?? 'por gerar'}',
-      'Filtro de movimento: ${state.movementFilter.name}',
-      'Estado dos dados: ${state.isDatasetComplete ? 'live completo' : 'live acima do teto de exportação'}',
+      'Filtro de movimento: ${_movementFilterLabel(state.movementFilter)}',
+      'Estado dos dados: ${_clientMetadataBuilder.sourceState(state.isDatasetComplete)}',
     ];
   }
 
@@ -721,13 +720,13 @@ class _StatementTable extends StatelessWidget {
         rowsPerPage: 10,
         columns: const [
           DataColumn(label: Text('Data')),
-          DataColumn(label: Text('ID')),
+          DataColumn(label: Text('Movimento')),
           DataColumn(label: Text('Cliente')),
           DataColumn(label: Text('Tipo')),
           DataColumn(label: Text('Motivo')),
           DataColumn(label: Text('Delta')),
           DataColumn(label: Text('Saldo após')),
-          DataColumn(label: Text('Trip')),
+          DataColumn(label: Text('Viagem')),
           DataColumn(label: Text('Motorista')),
           DataColumn(label: Text('Viatura')),
         ],
@@ -765,7 +764,13 @@ class _StatementRowsDataSource extends DataTableSource {
       onSelectChanged: (_) => onRowSelected(entry),
       cells: [
         DataCell(Text(_formatDateTime(entry.operational.createdAt, locale))),
-        DataCell(Text(entry.operational.entryId)),
+        DataCell(
+          Text(
+            _clientIdentityPresenter.movementReference(
+              entry.operational.entryId,
+            ),
+          ),
+        ),
         DataCell(Text(entry.relational.clientName)),
         DataCell(Text(entry.operational.type.name)),
         DataCell(Text(entry.operational.reason)),
@@ -781,7 +786,12 @@ class _StatementRowsDataSource extends DataTableSource {
             ),
           ),
         ),
-        DataCell(Text(entry.relational.tripId ?? '—')),
+        DataCell(
+          Text(
+            entry.audit.referenceLabel ??
+                _clientIdentityPresenter.tripReference(entry.relational.tripId),
+          ),
+        ),
         DataCell(Text(entry.relational.driverName ?? '—')),
         DataCell(Text(entry.relational.vehicleName ?? '—')),
       ],
@@ -997,6 +1007,17 @@ String _timezoneLabel(DateTime value) {
   return '${value.timeZoneName} ($sign$hours:$minutes)';
 }
 
+String _movementFilterLabel(ClientStatementMovementFilter filter) {
+  return switch (filter) {
+    ClientStatementMovementFilter.all => 'Todos',
+    ClientStatementMovementFilter.credit => 'Crédito',
+    ClientStatementMovementFilter.debit => 'Débito',
+    ClientStatementMovementFilter.tripCharge => 'Cobrança de viagem',
+    ClientStatementMovementFilter.extensionCharge => 'Cobrança de extensão',
+    ClientStatementMovementFilter.manualAdjustment => 'Ajuste manual',
+  };
+}
+
 ShareAnchorBounds? _buildShareAnchorBounds(BuildContext context) {
   final renderObject = context.findRenderObject();
   if (renderObject is! RenderBox || !renderObject.hasSize) {
@@ -1017,28 +1038,33 @@ ShareAnchorBounds? _buildShareAnchorBounds(BuildContext context) {
 
 const List<ReportExportColumn> _statementExportColumns = [
   ReportExportColumn(
+    key: 'entryReference',
+    label: 'Movimento',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
     key: 'entryId',
-    label: 'entryId',
+    label: 'ID técnico do movimento',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'createdAt',
-    label: 'createdAt',
+    label: 'Data',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'type',
-    label: 'type',
+    label: 'Tipo',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'reason',
-    label: 'reason',
+    label: 'Motivo',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'deltaMinor',
-    label: 'deltaMinor',
+    label: 'Delta (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
@@ -1053,37 +1079,42 @@ const List<ReportExportColumn> _statementExportColumns = [
   ),
   ReportExportColumn(
     key: 'clientId',
-    label: 'clientId',
+    label: 'ID técnico do cliente',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'clientName',
-    label: 'clientName',
+    label: 'Cliente',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'tripReference',
+    label: 'Viagem',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'tripId',
-    label: 'tripId',
+    label: 'ID técnico da viagem',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'driverId',
-    label: 'driverId',
+    label: 'ID técnico do motorista',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'driverName',
-    label: 'driverName',
+    label: 'Motorista',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'vehicleId',
-    label: 'vehicleId',
+    label: 'ID técnico da viatura',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'vehicleName',
-    label: 'vehicleName',
+    label: 'Viatura',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
@@ -1118,13 +1149,16 @@ const List<ReportExportColumn> _statementExportColumns = [
   ),
   ReportExportColumn(
     key: 'referenceLabel',
-    label: 'referenceLabel',
+    label: 'Referência contextual',
     type: ReportExportCellType.text,
   ),
 ];
 
 Map<String, Object?> _statementExportRow(ClientStatementEntry entry) {
   return {
+    'entryReference': _clientIdentityPresenter.movementReference(
+      entry.operational.entryId,
+    ),
     'entryId': entry.operational.entryId,
     'createdAt': entry.operational.createdAt?.toIso8601String(),
     'type': entry.operational.type.name,
@@ -1135,6 +1169,9 @@ Map<String, Object?> _statementExportRow(ClientStatementEntry entry) {
         entry.financial.runningBalanceAfterEntry?.amountMinor,
     'clientId': entry.relational.clientId,
     'clientName': entry.relational.clientName,
+    'tripReference':
+        entry.audit.referenceLabel ??
+        _clientIdentityPresenter.tripReference(entry.relational.tripId),
     'tripId': entry.relational.tripId,
     'driverId': entry.relational.driverId,
     'driverName': entry.relational.driverName,

@@ -31,6 +31,12 @@ final clientTripPackageBookingsProvider =
           .watchClientBookings(clientId.trim());
     });
 
+final opsTripPackageBookingsProvider = StreamProvider<List<TripPackageBooking>>(
+  (ref) {
+    return ref.watch(tripPackageRepositoryProvider).watchOpsQueueBookings();
+  },
+);
+
 final tripPackageBookingProvider =
     StreamProvider.family<TripPackageBooking?, String>((ref, bookingId) {
       return ref.watch(tripPackageRepositoryProvider).watchBooking(bookingId);

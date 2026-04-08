@@ -128,6 +128,7 @@ TripDraft _buildDraft() {
       id: 'standard',
       name: 'Standard',
       description: 'Padrão',
+      packagePriceMultiplierBasisPoints: 10000,
     ),
   );
 }

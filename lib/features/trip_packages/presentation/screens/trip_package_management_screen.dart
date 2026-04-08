@@ -19,7 +19,14 @@ import '../widgets/trip_package_form_sheet.dart';
 import '../widgets/trip_package_management_card.dart';
 
 class TripPackageManagementScreen extends ConsumerStatefulWidget {
-  const TripPackageManagementScreen({super.key});
+  const TripPackageManagementScreen({
+    super.key,
+    this.showScaffold = true,
+    this.showSettingsAction = true,
+  });
+
+  final bool showScaffold;
+  final bool showSettingsAction;
 
   @override
   ConsumerState<TripPackageManagementScreen> createState() =>
@@ -34,62 +41,67 @@ class _TripPackageManagementScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final packagesAsync = ref.watch(managementTripPackagesProvider);
-
+    final content = SafeArea(
+      child: packagesAsync.when(
+        data: (packages) => ListView(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          children: <Widget>[
+            Text(
+              l10n.tripPackageManagementHeadline,
+              style: AppTypography.headline,
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              'Gerir produtos comerciais com destino fixo, preço fixo e tipos de transporte permitidos.',
+              style: AppTypography.body,
+            ),
+            const SizedBox(height: AppSpacing.s16),
+            AppPrimaryButton(
+              label: 'Criar pacote',
+              onPressed: _isSubmitting ? null : () => _openForm(),
+            ),
+            const SizedBox(height: AppSpacing.s16),
+            if (packages.isEmpty)
+              Text(
+                'Ainda não existem packages configurados.',
+                style: AppTypography.body,
+              ),
+            ...packages.map(
+              (package) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+                child: TripPackageManagementCard(
+                  package: package,
+                  isSubmitting: _isSubmitting,
+                  onEdit: () => _openForm(package: package),
+                  onToggleActive: () => _toggleActive(package),
+                  onArchive: () => _archivePackage(package.id),
+                  onDelete: () => _deletePackage(package.id),
+                ),
+              ),
+            ),
+          ],
+        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) => _TripPackageErrorState(
+          message: l10n.tripPackageManagementLoadError,
+          onRetry: () => ref.invalidate(managementTripPackagesProvider),
+        ),
+      ),
+    );
+    if (!widget.showScaffold) {
+      return content;
+    }
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.tripPackageManagementTitle),
-        actions: <Widget>[
-          SettingsActionButton(tooltip: l10n.settingsAction),
-        ],
+        actions: widget.showSettingsAction
+            ? <Widget>[
+                SettingsActionButton(tooltip: l10n.settingsAction),
+              ]
+            : const <Widget>[],
       ),
-      body: SafeArea(
-        child: packagesAsync.when(
-          data: (packages) => ListView(
-            padding: const EdgeInsets.all(AppSpacing.s24),
-            children: <Widget>[
-              Text(
-                l10n.tripPackageManagementHeadline,
-                style: AppTypography.headline,
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                'Gerir produtos comerciais com destino fixo, preço fixo e tipos de transporte permitidos.',
-                style: AppTypography.body,
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              AppPrimaryButton(
-                label: 'Criar pacote',
-                onPressed: _isSubmitting ? null : () => _openForm(),
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              if (packages.isEmpty)
-                Text(
-                  'Ainda não existem packages configurados.',
-                  style: AppTypography.body,
-                ),
-              ...packages.map(
-                (package) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.s12),
-                  child: TripPackageManagementCard(
-                    package: package,
-                    isSubmitting: _isSubmitting,
-                    onEdit: () => _openForm(package: package),
-                    onToggleActive: () => _toggleActive(package),
-                    onArchive: () => _archivePackage(package.id),
-                    onDelete: () => _deletePackage(package.id),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stackTrace) => _TripPackageErrorState(
-            message: l10n.tripPackageManagementLoadError,
-            onRetry: () => ref.invalidate(managementTripPackagesProvider),
-          ),
-        ),
-      ),
+      body: content,
     );
   }
 
@@ -169,7 +181,7 @@ class _TripPackageManagementScreenState
     final confirmed = await _confirmAction(
       title: 'Arquivar package',
       body:
-          'O package deixa de aparecer no catálogo para novas compras. Bookings já confirmados mantêm-se válidos.',
+          'O package deixa de aparecer no catálogo para novas compras. Bookings já aprovados mantêm-se válidos.',
     );
     if (!confirmed) {
       return;
@@ -188,7 +200,7 @@ class _TripPackageManagementScreenState
     final confirmed = await _confirmAction(
       title: 'Eliminar package',
       body:
-          'Eliminar o template bloqueia novas vendas. Bookings futuros já confirmados continuam válidos até existir cancelamento explícito.',
+          'Eliminar o template bloqueia novas vendas. Bookings futuros já aprovados continuam válidos até existir cancelamento explícito.',
     );
     if (!confirmed) {
       return false;

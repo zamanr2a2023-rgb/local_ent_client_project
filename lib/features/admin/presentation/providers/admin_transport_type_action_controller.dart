@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/domain/value_objects/decimal_ratio.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../domain/entities/admin_transport_type_draft.dart';
@@ -40,6 +41,7 @@ class AdminTransportTypeActionController
     required String name,
     required String description,
     required String initialBaseFareText,
+    required String packagePriceMultiplierText,
   }) async {
     developer.log(
       'Pedido para criar tipo de transporte.',
@@ -51,11 +53,16 @@ class AdminTransportTypeActionController
       raw: initialBaseFareText.trim(),
       currency: CurrencyCode.eur,
     );
+    final packagePriceMultiplierBasisPoints =
+        _parsePackageMultiplierBasisPoints(
+          packagePriceMultiplierText,
+        );
     if (normalizedName.isEmpty ||
         normalizedName.length < 2 ||
         normalizedName.length > 120 ||
         normalizedDescription.length > 500 ||
-        initialBaseFareMinor == null) {
+        initialBaseFareMinor == null ||
+        packagePriceMultiplierBasisPoints == null) {
       state = state.copyWith(
         status: AdminTransportTypeActionStatus.error,
         error: AdminTransportTypeActionError.missingFields,
@@ -79,6 +86,7 @@ class AdminTransportTypeActionController
             amountMinor: initialBaseFareMinor,
             currency: CurrencyCode.eur,
           ),
+          packagePriceMultiplierBasisPoints: packagePriceMultiplierBasisPoints,
         ),
       );
       state = state.copyWith(
@@ -111,6 +119,7 @@ class AdminTransportTypeActionController
     required String name,
     required String description,
     required String baseFareText,
+    required String packagePriceMultiplierText,
   }) async {
     developer.log(
       'Pedido para atualizar tipo de transporte.',
@@ -123,13 +132,18 @@ class AdminTransportTypeActionController
       raw: baseFareText.trim(),
       currency: CurrencyCode.eur,
     );
+    final packagePriceMultiplierBasisPoints =
+        _parsePackageMultiplierBasisPoints(
+          packagePriceMultiplierText,
+        );
     if (normalizedId.isEmpty ||
         normalizedId.length > 40 ||
         normalizedName.isEmpty ||
         normalizedName.length < 2 ||
         normalizedName.length > 120 ||
         normalizedDescription.length > 500 ||
-        baseFareMinor == null) {
+        baseFareMinor == null ||
+        packagePriceMultiplierBasisPoints == null) {
       developer.log(
         'Campos obrigatórios em falta ao atualizar tipo de transporte.',
         name: 'AdminTransportTypeActionController',
@@ -151,6 +165,7 @@ class AdminTransportTypeActionController
         amountMinor: baseFareMinor,
         currency: CurrencyCode.eur,
       ),
+      packagePriceMultiplierBasisPoints: packagePriceMultiplierBasisPoints,
     );
     _lastUpdateRequest = update;
     state = state.copyWith(
@@ -230,7 +245,51 @@ class AdminTransportTypeActionController
       baseFareText: update.baseFare.amount.toStringAsFixed(
         update.baseFare.currency.minorUnitExponent,
       ),
+      packagePriceMultiplierText: _formatPackageMultiplier(
+        update.packagePriceMultiplierBasisPoints,
+      ),
     );
+  }
+
+  int? _parsePackageMultiplierBasisPoints(String raw) {
+    final parsed = AppValidators.parseDecimal(
+      raw.trim(),
+      requirePositive: true,
+    );
+    if (parsed == null) {
+      return null;
+    }
+    final rounded = _roundHalfUp(
+      numerator: parsed.numerator * BigInt.from(10000),
+      denominator: parsed.denominator,
+    );
+    final basisPoints = rounded.toInt();
+    if (basisPoints < 5000 || basisPoints > 30000) {
+      return null;
+    }
+    return basisPoints;
+  }
+
+  String _formatPackageMultiplier(int basisPoints) {
+    final ratio = DecimalRatio(
+      numerator: BigInt.from(basisPoints),
+      denominator: BigInt.from(10000),
+    );
+    return ratio.toDouble().toStringAsFixed(2);
+  }
+
+  BigInt _roundHalfUp({
+    required BigInt numerator,
+    required BigInt denominator,
+  }) {
+    final quotient = numerator ~/ denominator;
+    final remainder = numerator % denominator;
+    if (remainder == BigInt.zero) {
+      return quotient;
+    }
+    return remainder * BigInt.from(2) >= denominator
+        ? quotient + BigInt.one
+        : quotient;
   }
 
   void reset() {

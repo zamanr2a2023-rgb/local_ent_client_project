@@ -10,6 +10,8 @@ import '../../../../../app/theme/app_typography.dart';
 import '../../../../../core/domain/entities/share_anchor_bounds.dart';
 import '../../../../../core/domain/value_objects/money.dart';
 import '../../../../../core/services/currency_formatter.dart';
+import '../../formatters/report_export_metadata_builder.dart';
+import '../../formatters/report_identity_presenter.dart';
 import '../../../../../features/admin/presentation/providers/admin_driver_users_provider.dart';
 import '../../../../../features/auth/application/providers/auth_domain_providers.dart';
 import '../../../../../features/reports/domain/entities/driver_statement_entry.dart';
@@ -21,6 +23,11 @@ import '../../../../../features/reports/presentation/providers/report_export_con
 import '../../../../../features/trips/domain/entities/trip_state.dart';
 import '../../../domain/entities/admin_user.dart';
 import 'report_workspace_sections.dart';
+
+const ReportExportMetadataBuilder _driverMetadataBuilder =
+    ReportExportMetadataBuilder();
+const ReportIdentityPresenter _driverIdentityPresenter =
+    ReportIdentityPresenter();
 
 class AdminDriverStatementTab extends ConsumerWidget {
   const AdminDriverStatementTab({super.key});
@@ -67,7 +74,7 @@ class AdminDriverStatementTab extends ConsumerWidget {
           const SizedBox(height: AppSpacing.s12),
           const _WarningCard(
             message:
-                'O extrato ultrapassa 5000 viagens. Refine os filtros antes de exportar.',
+                'O universo filtrado ainda não está materializado por completo. Refine o período para desbloquear a exportação.',
           ),
         ],
         const SizedBox(height: AppSpacing.s16),
@@ -224,7 +231,7 @@ class AdminDriverStatementTab extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'O extrato excede 5000 viagens. Refine os filtros antes de exportar.',
+            'O universo filtrado ainda não está materializado por completo. Refine período para desbloquear a exportação.',
           ),
         ),
       );
@@ -267,66 +274,34 @@ class AdminDriverStatementTab extends ConsumerWidget {
       baseFileName: state.hasSelectedDriver
           ? 'extrato-motorista'
           : 'extrato-motoristas',
-      metadata: [
-        ReportExportMetadataEntry(
-          label: 'reportId',
-          value: 'driver-statement-${generatedAt.microsecondsSinceEpoch}',
-        ),
-        const ReportExportMetadataEntry(
-          label: 'schemaVersion',
-          value: 'reports_v2',
-        ),
-        const ReportExportMetadataEntry(
-          label: 'workspace',
-          value: 'Extrato do Motorista',
-        ),
-        const ReportExportMetadataEntry(
-          label: 'mode',
-          value: 'gross_trips_based',
-        ),
-        ReportExportMetadataEntry(
-          label: 'selectedEntity',
-          value: state.hasSelectedDriver
-              ? '${state.selectedDriverName ?? '-'} (${state.selectedDriverId ?? '-'})'
-              : 'Todos os motoristas',
-        ),
-        ReportExportMetadataEntry(
-          label: 'period',
-          value:
-              '${state.dateRange.start.toIso8601String()} -> ${state.dateRange.end.toIso8601String()}',
-        ),
-        ReportExportMetadataEntry(
-          label: 'timezone',
-          value: _timezoneLabel(DateTime.now()),
-        ),
-        ReportExportMetadataEntry(
-          label: 'generatedAt',
-          value: generatedAt.toIso8601String(),
-        ),
-        ReportExportMetadataEntry(label: 'generatedBy', value: generatedBy),
-        ReportExportMetadataEntry(
-          label: 'filtersApplied',
-          value: [
-            if (state.hasSelectedDriver)
-              'driverId=${state.selectedDriverId}'
-            else
-              'driverScope=all_drivers',
-          ].join('; '),
-        ),
-        ReportExportMetadataEntry(
-          label: 'rowCount',
-          value: '${state.entries.length}',
-        ),
-        ReportExportMetadataEntry(
-          label: 'sourceState',
-          value: state.isDatasetComplete ? 'live <= 5000 linhas' : 'truncado',
-        ),
-        const ReportExportMetadataEntry(
-          label: 'disclaimer',
-          value:
-              'Relatório operacional bruto. Não constitui payout, comissão nem liquidação ao motorista.',
-        ),
-      ],
+      metadata: _driverMetadataBuilder.build(
+        reportId: 'driver-statement-${generatedAt.microsecondsSinceEpoch}',
+        schemaVersion: 'reports_v2',
+        workspace: 'Extrato do Motorista',
+        mode: 'gross_trips_based',
+        selectedEntity: state.hasSelectedDriver
+            ? state.selectedDriverName ??
+                  _driverIdentityPresenter.entityReference(
+                    state.selectedDriverId,
+                    entityLabel: 'Motorista',
+                  )
+            : 'Todos os motoristas',
+        periodStart: state.dateRange.start,
+        periodEnd: state.dateRange.end,
+        timezone: _timezoneLabel(DateTime.now()),
+        generatedAt: generatedAt,
+        generatedBy: generatedBy,
+        filtersApplied: [
+          if (state.hasSelectedDriver)
+            'motorista=${state.selectedDriverName ?? _driverIdentityPresenter.entityReference(state.selectedDriverId, entityLabel: 'Ref.')}'
+          else
+            'âmbito=todos os motoristas',
+        ].join(' | '),
+        rowCount: state.entries.length,
+        isDatasetComplete: state.isDatasetComplete,
+        disclaimer:
+            'Relatório operacional bruto. Não constitui payout, comissão nem liquidação ao motorista.',
+      ),
       columns: _driverExportColumns,
       rows: state.entries.map(_driverExportRow).toList(growable: false),
     );
@@ -351,8 +326,15 @@ class AdminDriverStatementTab extends ConsumerWidget {
           child: ListView(
             shrinkWrap: true,
             children: [
-              Text(entry.tripId, style: AppTypography.title),
+              Text(
+                _driverIdentityPresenter.tripReference(entry.tripId),
+                style: AppTypography.title,
+              ),
               const SizedBox(height: AppSpacing.s16),
+              _DetailLine(
+                label: 'ID técnico da viagem',
+                value: _driverIdentityPresenter.technicalId(entry.tripId),
+              ),
               _DetailLine(label: 'Motorista', value: entry.driverName),
               _DetailLine(label: 'Cliente', value: entry.clientName),
               _DetailLine(
@@ -392,7 +374,7 @@ class AdminDriverStatementTab extends ConsumerWidget {
       'Timezone: ${_timezoneLabel(DateTime.now())}',
       'Gerado em: ${state.generatedAt?.toIso8601String() ?? 'por gerar'}',
       'Modo: operacional bruto por viagem',
-      'Estado dos dados: ${state.isDatasetComplete ? 'live completo' : 'live acima do teto de exportação'}',
+      'Estado dos dados: ${_driverMetadataBuilder.sourceState(state.isDatasetComplete)}',
     ];
   }
 
@@ -582,7 +564,7 @@ class _DriverStatementTable extends StatelessWidget {
         header: const Text('Extrato do motorista'),
         rowsPerPage: 10,
         columns: const [
-          DataColumn(label: Text('Trip')),
+          DataColumn(label: Text('Referência')),
           DataColumn(label: Text('Pedido')),
           DataColumn(label: Text('Motorista')),
           DataColumn(label: Text('Cliente')),
@@ -626,7 +608,7 @@ class _DriverRowsDataSource extends DataTableSource {
       index: index,
       onSelectChanged: (_) => onRowSelected(entry),
       cells: [
-        DataCell(Text(entry.tripId)),
+        DataCell(Text(_driverIdentityPresenter.tripReference(entry.tripId))),
         DataCell(Text(_formatDateTime(entry.requestedAt, locale))),
         DataCell(Text(entry.driverName)),
         DataCell(Text(entry.clientName)),
@@ -896,13 +878,18 @@ ShareAnchorBounds? _buildShareAnchorBounds(BuildContext context) {
 
 const List<ReportExportColumn> _driverExportColumns = [
   ReportExportColumn(
+    key: 'tripReference',
+    label: 'Referência',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
     key: 'tripId',
-    label: 'tripId',
+    label: 'ID técnico da viagem',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'requestedAt',
-    label: 'requestedAt',
+    label: 'Pedido em',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
@@ -922,27 +909,27 @@ const List<ReportExportColumn> _driverExportColumns = [
   ),
   ReportExportColumn(
     key: 'clientName',
-    label: 'clientName',
+    label: 'Cliente',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'driverName',
-    label: 'driverName',
+    label: 'Motorista',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'vehicleName',
-    label: 'vehicleName',
+    label: 'Viatura',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'vehiclePlate',
-    label: 'vehiclePlate',
+    label: 'Matrícula',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'status',
-    label: 'status',
+    label: 'Estado',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
@@ -984,6 +971,7 @@ const List<ReportExportColumn> _driverExportColumns = [
 
 Map<String, Object?> _driverExportRow(DriverStatementEntry entry) {
   return {
+    'tripReference': _driverIdentityPresenter.tripReference(entry.tripId),
     'tripId': entry.tripId,
     'requestedAt': entry.requestedAt?.toIso8601String(),
     'acceptedAt': entry.acceptedAt?.toIso8601String(),

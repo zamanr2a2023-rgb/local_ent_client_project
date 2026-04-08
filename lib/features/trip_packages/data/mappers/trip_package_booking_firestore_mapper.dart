@@ -2,6 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/trip_package_booking.dart';
+import '../../domain/entities/trip_package_booking_approval.dart';
+import '../../domain/entities/trip_package_ops_issue_code.dart';
+import '../../domain/entities/trip_package_ops_queue_bucket.dart';
 import '../mappers/trip_package_firestore_mapper.dart';
 
 class TripPackageBookingFirestoreMapper {
@@ -44,6 +47,10 @@ class TripPackageBookingFirestoreMapper {
         json['price'],
         fieldName: 'tripPackageBookings.price',
       ),
+      priceAdjustmentMinor: _readInt(
+        json['priceAdjustmentMinor'],
+        fallback: 0,
+      ),
       clientCancellationClosesAt: _requireDate(
         json['clientCancellationClosesAt'],
         'clientCancellationClosesAt',
@@ -61,6 +68,11 @@ class TripPackageBookingFirestoreMapper {
       assignmentWindowStartsAt: _readDate(json['assignmentWindowStartsAt']),
       nextAssignmentAttemptAt: _readDate(json['nextAssignmentAttemptAt']),
       lastAssignmentAttemptAt: _readDate(json['lastAssignmentAttemptAt']),
+      approval: _mapApproval(json['approval']),
+      opsQueueBucket: _mapOpsQueueBucket(json['opsQueueBucket'] as String?),
+      opsNextActionAt: _readDate(json['opsNextActionAt']),
+      opsIsActionable: json['opsIsActionable'] as bool? ?? false,
+      opsLastIssueCode: _mapOpsIssueCode(json['opsLastIssueCode'] as String?),
       assignmentAttemptsCount: _readInt(
         json['assignmentAttemptsCount'],
         fallback: 0,
@@ -73,12 +85,25 @@ class TripPackageBookingFirestoreMapper {
 
   TripPackageBookingStatus _mapStatus(String? value) {
     switch (value) {
+      case 'pending_approval':
+        return TripPackageBookingStatus.pendingApproval;
+      case 'approved':
+      case 'confirmed':
+        return TripPackageBookingStatus.approved;
+      case 'awaiting_driver_acceptance':
+        return TripPackageBookingStatus.awaitingDriverAcceptance;
+      case 'driver_assigned':
+        return TripPackageBookingStatus.driverAssigned;
+      case 'activation_in_progress':
+        return TripPackageBookingStatus.activationInProgress;
       case 'cancelled':
         return TripPackageBookingStatus.cancelled;
+      case 'rejected':
+        return TripPackageBookingStatus.rejected;
       case 'completed':
         return TripPackageBookingStatus.completed;
       default:
-        return TripPackageBookingStatus.confirmed;
+        return TripPackageBookingStatus.pendingApproval;
     }
   }
 
@@ -99,6 +124,73 @@ class TripPackageBookingFirestoreMapper {
         return TripPackageBookingAssignmentStatus.failed;
       default:
         return TripPackageBookingAssignmentStatus.pending;
+    }
+  }
+
+  TripPackageBookingApproval _mapApproval(Object? value) {
+    if (value is! Map) {
+      return const TripPackageBookingApproval(
+        requestedAt: null,
+        decidedAt: null,
+        decidedByUserId: null,
+        decidedByRole: null,
+        decision: TripPackageBookingApprovalDecision.pending,
+        reason: null,
+      );
+    }
+    final json = Map<String, dynamic>.from(value);
+    return TripPackageBookingApproval(
+      requestedAt: _readDate(json['requestedAt']),
+      decidedAt: _readDate(json['decidedAt']),
+      decidedByUserId: _readNullableString(json, 'decidedByUserId'),
+      decidedByRole: _readNullableString(json, 'decidedByRole'),
+      decision: _mapApprovalDecision(json['decision'] as String?),
+      reason: _readNullableString(json, 'reason'),
+    );
+  }
+
+  TripPackageBookingApprovalDecision _mapApprovalDecision(String? value) {
+    switch (value) {
+      case 'approved':
+        return TripPackageBookingApprovalDecision.approved;
+      case 'rejected':
+        return TripPackageBookingApprovalDecision.rejected;
+      default:
+        return TripPackageBookingApprovalDecision.pending;
+    }
+  }
+
+  TripPackageOpsQueueBucket _mapOpsQueueBucket(String? value) {
+    switch (value) {
+      case 'pending_approval':
+        return TripPackageOpsQueueBucket.pendingApproval;
+      case 'approved_waiting_ops_window':
+        return TripPackageOpsQueueBucket.approvedWaitingOpsWindow;
+      case 'awaiting_driver_acceptance':
+        return TripPackageOpsQueueBucket.awaitingDriverAcceptance;
+      case 'activation_issues':
+        return TripPackageOpsQueueBucket.activationIssues;
+      default:
+        return TripPackageOpsQueueBucket.finalized;
+    }
+  }
+
+  TripPackageOpsIssueCode _mapOpsIssueCode(String? value) {
+    switch (value) {
+      case 'no_eligible_drivers_found':
+        return TripPackageOpsIssueCode.noEligibleDriversFound;
+      case 'driver_acceptance_timed_out':
+        return TripPackageOpsIssueCode.driverAcceptanceTimedOut;
+      case 'driver_acceptance_declined_all':
+        return TripPackageOpsIssueCode.driverAcceptanceDeclinedAll;
+      case 'activation_window_missed':
+        return TripPackageOpsIssueCode.activationWindowMissed;
+      case 'activation_creation_failed':
+        return TripPackageOpsIssueCode.activationCreationFailed;
+      case 'operational_pre_execution_failed':
+        return TripPackageOpsIssueCode.operationalPreExecutionFailed;
+      default:
+        return TripPackageOpsIssueCode.none;
     }
   }
 

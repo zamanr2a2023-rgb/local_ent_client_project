@@ -24,6 +24,7 @@ void main() {
               id: 'standard',
               name: 'Standard',
               description: 'Viagem padrão',
+              packagePriceMultiplierBasisPoints: 10000,
             ),
           ),
           tariff: _tariff(
@@ -87,6 +88,7 @@ void main() {
             id: 'premium',
             name: 'Premium',
             description: 'Viagem premium',
+            packagePriceMultiplierBasisPoints: 10000,
           ),
         ),
         tariff: _tariff(),

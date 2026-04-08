@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/domain/services/short_reference_formatter.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../admin/data/mappers/balance_adjustment_firestore_mapper.dart';
 import '../../../admin/data/mappers/client_profile_firestore_mapper.dart';
@@ -30,6 +31,8 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
   final FirestoreService _firestoreService;
   final BalanceAdjustmentFirestoreMapper _balanceAdjustmentMapper;
   final ClientProfileFirestoreMapper _clientProfileMapper;
+  final ShortReferenceFormatter _shortReferenceFormatter =
+      const ShortReferenceFormatter();
 
   @override
   Future<ClientStatementDataset> fetchDataset(
@@ -458,9 +461,17 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
         source: source,
         referenceLabel: adjustment.tripId == null
             ? adjustment.reason
-            : 'Viagem ${adjustment.tripId}',
+            : _buildTripReferenceLabel(adjustment.tripId),
       ),
     );
+  }
+
+  String _buildTripReferenceLabel(String? tripId) {
+    final shortReference = _shortReferenceFormatter.format(tripId);
+    if (shortReference.isEmpty) {
+      return 'Viagem sem referência';
+    }
+    return 'Viagem $shortReference';
   }
 
   bool _matchesMovementFilter(

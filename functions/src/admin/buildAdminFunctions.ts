@@ -201,6 +201,11 @@ export function buildAdminFunctions(params: {
         payload?.initialBaseFare,
         "initialBaseFare",
       );
+      const packagePriceMultiplierBasisPoints =
+        parsePackagePriceMultiplierBasisPoints(
+          payload?.packagePriceMultiplierBasisPoints,
+          "packagePriceMultiplierBasisPoints",
+        );
 
       if (
         requestedId &&
@@ -274,6 +279,7 @@ export function buildAdminFunctions(params: {
         transaction.set(transportTypeRef, {
           name,
           description,
+          packagePriceMultiplierBasisPoints,
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         });
@@ -291,6 +297,7 @@ export function buildAdminFunctions(params: {
         transportTypeId,
         requesterId,
         initialBaseFareMinor: initialBaseFare.amountMinor,
+        packagePriceMultiplierBasisPoints,
       });
       return { ok: true, transportTypeId };
     },
@@ -316,6 +323,11 @@ export function buildAdminFunctions(params: {
           ? payload.description.trim()
           : "";
       const baseFare = parseEuroMoneyPayload(payload?.baseFare, "baseFare");
+      const packagePriceMultiplierBasisPoints =
+        parsePackagePriceMultiplierBasisPoints(
+          payload?.packagePriceMultiplierBasisPoints,
+          "packagePriceMultiplierBasisPoints",
+        );
 
       if (!id || name.length < 2 || name.length > 120) {
         throw new HttpsError(
@@ -363,6 +375,7 @@ export function buildAdminFunctions(params: {
         transaction.update(transportTypeRef, {
           name,
           description,
+          packagePriceMultiplierBasisPoints,
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         });
         transaction.set(
@@ -379,6 +392,7 @@ export function buildAdminFunctions(params: {
         transportTypeId: id,
         requesterId,
         baseFareMinor: baseFare.amountMinor,
+        packagePriceMultiplierBasisPoints,
       });
 
       const backfillResult = await backfillVehicleTransportTypeName({
@@ -1282,6 +1296,17 @@ function parseOptionalInteger(
     return undefined;
   }
   return parseRequiredInteger(value, fieldPath, minimum);
+}
+
+function parsePackagePriceMultiplierBasisPoints(
+  value: unknown,
+  fieldPath: string,
+): number {
+  const basisPoints = parseRequiredInteger(value, fieldPath, 1);
+  if (basisPoints < 5000 || basisPoints > 30000) {
+    throw new HttpsError("invalid-argument", `${fieldPath} inválido.`);
+  }
+  return basisPoints;
 }
 
 function parseMultiplierValue(value: unknown, fieldPath: string): number {

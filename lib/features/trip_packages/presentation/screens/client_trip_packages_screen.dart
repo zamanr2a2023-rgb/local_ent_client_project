@@ -11,6 +11,7 @@ import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/trip_package.dart';
 import '../../domain/entities/trip_package_booking.dart';
+import '../formatters/trip_package_booking_labels.dart';
 import '../providers/trip_package_providers.dart';
 import '../widgets/trip_package_cover_image.dart';
 
@@ -46,7 +47,7 @@ class ClientTripPackagesScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.s8),
               Text(
-                'Escolha um package, defina origem, data, hora e o transporte adequado ao seu grupo.',
+                'Escolha um package, defina recolha, data, hora e o transporte adequado ao seu grupo.',
                 style: AppTypography.body,
               ),
               const SizedBox(height: AppSpacing.s24),
@@ -175,7 +176,7 @@ class _TripPackageCatalogCard extends StatelessWidget {
                     ),
                   ),
                   const Chip(
-                    label: Text('Origem, data e hora escolhidas por si'),
+                    label: Text('Recolha, data e hora escolhidas por si'),
                   ),
                   Chip(
                     label: Text(
@@ -229,11 +230,7 @@ class _TripPackageBookingCard extends StatelessWidget {
   }
 
   String _bookingStatusLabel(TripPackageBookingStatus status) {
-    return switch (status) {
-      TripPackageBookingStatus.confirmed => 'Confirmado',
-      TripPackageBookingStatus.cancelled => 'Cancelado',
-      TripPackageBookingStatus.completed => 'Concluído',
-    };
+    return tripPackageBookingStatusLabel(status);
   }
 }
 

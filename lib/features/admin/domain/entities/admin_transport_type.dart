@@ -5,6 +5,7 @@ class AdminTransportType {
   final String name;
   final String description;
   final Money? baseFare;
+  final int packagePriceMultiplierBasisPoints;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -12,6 +13,7 @@ class AdminTransportType {
     required this.id,
     required this.name,
     required this.description,
+    required this.packagePriceMultiplierBasisPoints,
     this.baseFare,
     this.createdAt,
     this.updatedAt,
@@ -22,6 +24,7 @@ class AdminTransportType {
     String? name,
     String? description,
     Money? baseFare,
+    int? packagePriceMultiplierBasisPoints,
     DateTime? createdAt,
     DateTime? updatedAt,
     bool clearBaseFare = false,
@@ -31,6 +34,9 @@ class AdminTransportType {
       name: name ?? this.name,
       description: description ?? this.description,
       baseFare: clearBaseFare ? null : (baseFare ?? this.baseFare),
+      packagePriceMultiplierBasisPoints:
+          packagePriceMultiplierBasisPoints ??
+          this.packagePriceMultiplierBasisPoints,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

@@ -7,6 +7,8 @@ import 'firestore_write_action.dart';
 import 'validators/audit_entry_validator.dart';
 import 'validators/balance_adjustment_validator.dart';
 import 'validators/balance_validator.dart';
+import 'validators/chat_message_validator.dart';
+import 'validators/chat_thread_validator.dart';
 import 'validators/cancellation_policy_validator.dart';
 import 'validators/driver_status_validator.dart';
 import 'validators/driver_vehicle_assignment_validator.dart';
@@ -97,6 +99,8 @@ class FirestoreSchemaValidator {
         PricingScheduleValidator(),
         SpecialDayValidator(),
         BalanceValidator(),
+        ChatThreadValidator(),
+        ChatMessageValidator(),
         BalanceAdjustmentValidator(),
         TripPackageValidator(),
         TripPackageBookingValidator(),

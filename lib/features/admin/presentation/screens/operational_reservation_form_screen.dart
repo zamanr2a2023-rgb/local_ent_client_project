@@ -69,6 +69,7 @@ class _OperationalReservationFormScreenState
         id: initialReservation.transportType.id,
         name: initialReservation.transportType.name,
         description: initialReservation.transportType.name,
+        packagePriceMultiplierBasisPoints: 10000,
       );
       _scheduledAt = initialReservation.scheduledAt;
       _createdByUserId = initialReservation.createdByUserId;

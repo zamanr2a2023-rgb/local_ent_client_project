@@ -1,11 +1,15 @@
 import {
   TRIP_PACKAGE_ACTIVATION_LEAD_MINUTES,
+  TRIP_PACKAGE_APPROVAL_DECISIONS,
   TRIP_PACKAGE_ASSIGNMENT_RETRY_MINUTES,
   TRIP_PACKAGE_ASSIGNMENT_WINDOW_LEAD_MINUTES,
+  TRIP_PACKAGE_BOOKING_STATUSES,
   TRIP_PACKAGE_CANCELLATION_REASON_CODES,
   TRIP_PACKAGE_CLIENT_CANCELLATION_WINDOW_MINUTES,
   TRIP_PACKAGE_MIN_BOOKING_LEAD_MINUTES,
   TRIP_PACKAGE_OPERATION_TIMEZONE,
+  TRIP_PACKAGE_OPS_ISSUE_CODES,
+  TRIP_PACKAGE_OPS_QUEUE_BUCKETS,
   buildTripPackageActivationAt,
   buildNextTripPackageAssignmentAttemptAt,
   buildTripPackageAssignmentWindowStartsAt,
@@ -13,10 +17,14 @@ import {
   buildTripPackageBookingRequestHash,
   buildTripPackageChargeLedgerId,
   buildTripPackageClientCancellationClosesAt,
+  deriveTripPackageOpsQueueBucket,
   buildTripPackageRefundLedgerId,
   buildTripPackageTripId,
   canClientCancelTripPackageBooking,
+  isTripPackageBookingActionable,
+  isTripPackageBookingTerminal,
   isTripPackagePurchaseAllowed,
+  normalizeTripPackageBookingStatus,
 } from "./tripPackagePolicy";
 
 function assert(condition: boolean, message: string): void {
@@ -54,6 +62,23 @@ function testCanonicalConstants(): void {
     TRIP_PACKAGE_CANCELLATION_REASON_CODES.operationalPreExecutionFailed ===
       "operational_pre_execution_failed",
     "Expected canonical operational failure code.",
+  );
+  assert(
+    TRIP_PACKAGE_BOOKING_STATUSES.pendingApproval === "pending_approval",
+    "Expected governed pending approval booking state.",
+  );
+  assert(
+    TRIP_PACKAGE_APPROVAL_DECISIONS.approved === "approved",
+    "Expected canonical approval decision.",
+  );
+  assert(
+    TRIP_PACKAGE_OPS_QUEUE_BUCKETS.activationIssues === "activation_issues",
+    "Expected canonical activation issues queue bucket.",
+  );
+  assert(
+    TRIP_PACKAGE_OPS_ISSUE_CODES.activationCreationFailed ===
+      "activation_creation_failed",
+    "Expected canonical activation creation failure code.",
   );
 }
 
@@ -148,11 +173,55 @@ function testDeterministicIdentifiers(): void {
   );
 }
 
+function testGovernedLifecycleHelpers(): void {
+  assert(
+    normalizeTripPackageBookingStatus("confirmed") ===
+      TRIP_PACKAGE_BOOKING_STATUSES.approved,
+    "Expected legacy confirmed status to normalize to approved.",
+  );
+  assert(
+    !isTripPackageBookingActionable(TRIP_PACKAGE_BOOKING_STATUSES.approved),
+    "Approved should not be actionable before the ops window.",
+  );
+  assert(
+    isTripPackageBookingActionable(
+      TRIP_PACKAGE_BOOKING_STATUSES.awaitingDriverAcceptance,
+    ),
+    "Awaiting driver acceptance should be actionable.",
+  );
+  assert(
+    isTripPackageBookingTerminal(TRIP_PACKAGE_BOOKING_STATUSES.rejected),
+    "Rejected should be terminal.",
+  );
+  assert(
+    deriveTripPackageOpsQueueBucket({
+      status: TRIP_PACKAGE_BOOKING_STATUSES.pendingApproval,
+      opsLastIssueCode: null,
+    }) === TRIP_PACKAGE_OPS_QUEUE_BUCKETS.pendingApproval,
+    "Expected pending approval bucket.",
+  );
+  assert(
+    deriveTripPackageOpsQueueBucket({
+      status: TRIP_PACKAGE_BOOKING_STATUSES.approved,
+      opsLastIssueCode: null,
+    }) === TRIP_PACKAGE_OPS_QUEUE_BUCKETS.approvedWaitingOpsWindow,
+    "Expected approved waiting ops bucket.",
+  );
+  assert(
+    deriveTripPackageOpsQueueBucket({
+      status: TRIP_PACKAGE_BOOKING_STATUSES.driverAssigned,
+      opsLastIssueCode: TRIP_PACKAGE_OPS_ISSUE_CODES.noEligibleDriversFound,
+    }) === TRIP_PACKAGE_OPS_QUEUE_BUCKETS.activationIssues,
+    "Expected activation issues bucket when an issue code is present.",
+  );
+}
+
 async function main(): Promise<void> {
   testCanonicalConstants();
   testThresholds();
   testPolicies();
   testDeterministicIdentifiers();
+  testGovernedLifecycleHelpers();
   // eslint-disable-next-line no-console
   console.log("tripPackagePolicy tests passed.");
 }

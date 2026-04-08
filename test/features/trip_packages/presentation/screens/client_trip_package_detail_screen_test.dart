@@ -51,7 +51,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Comprar package', skipOffstage: false), findsOneWidget);
-      expect(find.text('Origem', skipOffstage: false), findsOneWidget);
+      expect(find.text('Recolha', skipOffstage: false), findsOneWidget);
       expect(find.text('Data', skipOffstage: false), findsOneWidget);
       expect(find.text('Hora', skipOffstage: false), findsOneWidget);
       expect(find.text('Transporte', skipOffstage: false), findsOneWidget);
@@ -62,7 +62,10 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Sem lugares mínimos', skipOffstage: false), findsOneWidget);
+      expect(
+        find.text('Sem lugares mínimos', skipOffstage: false),
+        findsOneWidget,
+      );
       expect(find.text('Standard', skipOffstage: false), findsWidgets);
       expect(find.text('Van', skipOffstage: false), findsWidgets);
       expect(find.text('Reservar 1 lugar'), findsNothing);
@@ -107,7 +110,7 @@ void main() {
       await tester.tap(find.text('Confirmar compra'));
       await tester.pump();
 
-      expect(find.text('Selecione a origem.'), findsOneWidget);
+      expect(find.text('Selecione a recolha.'), findsOneWidget);
       expect(repository.confirmRequests, isEmpty);
     }, createHttpClient: (_) => FakeImageHttpClient());
   });

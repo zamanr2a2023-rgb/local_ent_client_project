@@ -47,6 +47,8 @@ class AdminTransportTypeRepositoryImpl implements AdminTransportTypeRepository {
         'name': draft.name,
         'description': draft.description,
         'initialBaseFare': draft.initialBaseFare.toJson(),
+        'packagePriceMultiplierBasisPoints':
+            draft.packagePriceMultiplierBasisPoints,
       },
     );
   }
@@ -67,6 +69,8 @@ class AdminTransportTypeRepositoryImpl implements AdminTransportTypeRepository {
           'name': update.name,
           'description': update.description,
           'baseFare': update.baseFare.toJson(),
+          'packagePriceMultiplierBasisPoints':
+              update.packagePriceMultiplierBasisPoints,
         },
       );
       final payload = response ?? <String, dynamic>{};

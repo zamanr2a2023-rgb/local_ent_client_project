@@ -5575,6 +5575,12 @@ abstract class AppLocalizations {
   /// **'Editar tipo de transporte'**
   String get adminTransportTypesEditTitle;
 
+  /// No description provided for @adminTransportTypesIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Identificador'**
+  String get adminTransportTypesIdLabel;
+
   /// No description provided for @adminTransportTypesNameLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -7704,6 +7710,18 @@ abstract class AppLocalizations {
   /// **'Módulos'**
   String get managerHomeModulesTitle;
 
+  /// No description provided for @managerHomeModuleChatsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Conversas'**
+  String get managerHomeModuleChatsTitle;
+
+  /// No description provided for @managerHomeModuleChatsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Inbox operacional para chats de suporte e de viagens.'**
+  String get managerHomeModuleChatsDescription;
+
   /// No description provided for @managerHomeModuleTripsTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -8295,7 +8313,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientTripPackagesBookingsEmpty.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Ainda não confirmou nenhum pacote.'**
+  /// **'Ainda não tem compras de pacote.'**
   String get clientTripPackagesBookingsEmpty;
 
   /// No description provided for @clientTripPackagesLoadError.

@@ -27,6 +27,7 @@ void main() {
 
         final now = DateTime.now().toUtc();
         final booking = buildTestTripPackageBooking(
+          status: TripPackageBookingStatus.pendingApproval,
           scheduledAt: now.add(const Duration(hours: 4)),
           clientCancellationClosesAt: now.add(const Duration(hours: 3)),
         );
@@ -64,18 +65,31 @@ void main() {
             find.text('Estado do booking', skipOffstage: false),
             findsOneWidget,
           );
+          await tester.scrollUntilVisible(
+            find.text('Reservation'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
           expect(find.text('Reservation', skipOffstage: false), findsOneWidget);
           expect(find.text('Trip', skipOffstage: false), findsOneWidget);
+          expect(
+            find.text('Decisão da equipa', skipOffstage: false),
+            findsOneWidget,
+          );
+          expect(find.text('Pendente', skipOffstage: false), findsOneWidget);
           await tester.scrollUntilVisible(
             find.text('Cancelar compra'),
             200,
             scrollable: find.byType(Scrollable).first,
           );
           expect(find.text('Cancelar compra'), findsOneWidget);
-          expect(find.text('Ainda não criado', skipOffstage: false), findsOneWidget);
+          expect(
+            find.text('Ainda não criado', skipOffstage: false),
+            findsOneWidget,
+          );
           expect(
             find.text(
-              'Reserva criada, atribuição final pendente',
+              'Sem ação operacional até existir decisão da equipa.',
               skipOffstage: false,
             ),
             findsOneWidget,
@@ -136,7 +150,10 @@ void main() {
           scrollable: find.byType(Scrollable).first,
         );
         expect(find.text('Cancelar compra', skipOffstage: false), findsNothing);
-        expect(find.textContaining('já não pode ser cancelado'), findsOneWidget);
+        expect(
+          find.textContaining('já não pode ser cancelado'),
+          findsOneWidget,
+        );
         expect(
           find.text('Motivo do cancelamento', skipOffstage: false),
           findsOneWidget,
@@ -147,6 +164,10 @@ void main() {
         );
         expect(
           find.text('Operação cancelada', skipOffstage: false),
+          findsNothing,
+        );
+        expect(
+          find.text('Operação cancelada.', skipOffstage: false),
           findsOneWidget,
         );
       }, createHttpClient: (_) => FakeImageHttpClient());

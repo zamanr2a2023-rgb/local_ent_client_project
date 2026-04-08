@@ -16,6 +16,9 @@
 ## Matriz de papéis e permissões
 - `client`: pedir viagem, acompanhar viagem, consultar saldo, pacotes e histórico.
   Pode submeter avaliação de viagem concluída (write restrito de `rating` em `trips/{tripId}`).
+  Pode usar:
+  - chat de suporte geral (`support_client_ops`);
+  - chat da viagem durante a janela operacional da trip.
   No dashboard, a saudação no topo é personalizada com o nome do cliente (`Olá, {nome}`).
   O dashboard do cliente expõe dois atalhos primários em largura total:
   `Minhas viagens` e `Pedir viagem`.
@@ -24,6 +27,7 @@
   No detalhe da viagem, quando existe recibo pago, a UI expõe `Recibo` com ação `Exportar PDF`; não expõe `Cobrança` nem `Detalhes técnicos`.
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
   Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
+  Pode usar o chat da viagem durante a janela operacional da trip.
   No dashboard, o atalho `Eventos do dia` mostra badge vermelha sem número quando há eventos/reservas pendentes de hoje com horário `>= agora`.
   No dashboard, a app mostra copy neutra a informar que a viatura de serviço é monitorizada apenas em contexto operacional/on-duty, com acesso restrito e sem penalizações automáticas neste MVP.
   No detalhe da viagem, a UI não expõe `Detalhes técnicos`.
@@ -33,6 +37,7 @@
   Pode gerir `tripPackages` apenas quando a claim de permissões incluir `tp`.
   A gestão de `tripPackages` é comercial: template, preço fixo, destino fixo, `allowedTransportTypes`, ativação/desativação, arquivo e delete que bloqueia apenas novas vendas.
   Pode gerir reservas `internal_staff` apenas quando a claim incluir em simultâneo `vt`, `vd` e `vc`.
+  Pode aceder ao módulo `Conversas` apenas quando a claim incluir `ch`.
   Pode consultar incidentes operacionais quando a claim incluir `vt` e `vd`.
   Pode rever incidentes operacionais e aprovar reposicionamentos temporários quando a claim incluir `ts`.
   No detalhe operacional da viagem, a UI mantém `Detalhes técnicos`.
@@ -70,13 +75,14 @@
 - Catálogo canónico:
   - Leitura: `vt` (trips), `vr` (reports), `va` (audit), `vd` (drivers), `vc` (clients), `vs` (supportRequests).
   - Ações: `cs` (cancelTripBySupport), `ts` (updateTripSupport), `rp` (resolvePasswordHelpRequest), `me` (manageEvents), `av` (assignVehicleToDriver), `ed` (editDriverStatus).
-  - Catálogo/Produto: `mt` (manageTariffs), `tp` (manageTripPackages).
+  - Catálogo/Produto: `mt` (manageTariffs), `tp` (manageTripPackages), `ch` (manageClientChats).
 - Dependências normalizadas no backend:
   - `cs => vt`
   - `ts => vt`
   - `rp => vs`
   - `av => vd`
   - `me => vd`
+  - `ch => vc`
   - `mt` não tem dependências adicionais.
   - `tp` não tem dependências adicionais.
 - Manager sem `mp` válido fica bloqueado por defeito:

@@ -271,6 +271,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                     _QuickActions(
                       tripsLabel: l10n.clientDashboardTripsCta,
                       tripPackagesLabel: l10n.clientDashboardTripPackagesTitle,
+                      supportLabel: 'Suporte',
                       onTrips: () {
                         developer.log(
                           'Aceder às viagens do cliente.',
@@ -282,6 +283,15 @@ class ClientDashboardScreen extends ConsumerWidget {
                         Navigator.of(
                           context,
                         ).pushNamed(AppRoutes.clientTripPackages);
+                      },
+                      onSupport: () {
+                        developer.log(
+                          'Aceder ao chat de suporte do cliente.',
+                          name: 'ClientDashboardScreen',
+                        );
+                        Navigator.of(
+                          context,
+                        ).pushNamed(AppRoutes.clientSupportChat);
                       },
                     ),
 
@@ -1266,14 +1276,18 @@ class _QuickActions extends StatelessWidget {
   const _QuickActions({
     required this.tripsLabel,
     required this.tripPackagesLabel,
+    required this.supportLabel,
     required this.onTrips,
     required this.onTripPackages,
+    required this.onSupport,
   });
 
   final String tripsLabel;
   final String tripPackagesLabel;
+  final String supportLabel;
   final VoidCallback onTrips;
   final VoidCallback onTripPackages;
+  final VoidCallback onSupport;
 
   @override
   Widget build(BuildContext context) {
@@ -1289,6 +1303,12 @@ class _QuickActions extends StatelessWidget {
           icon: Icons.luggage_outlined,
           title: tripPackagesLabel,
           onTap: onTripPackages,
+        ),
+        const SizedBox(height: AppSpacing.s12),
+        _ActionCard(
+          icon: Icons.support_agent_outlined,
+          title: supportLabel,
+          onTap: onSupport,
         ),
       ],
     );

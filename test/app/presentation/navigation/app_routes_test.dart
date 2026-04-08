@@ -39,4 +39,19 @@ void main() {
       expect(AppRoutes.parseAdminOperationalIncidentDetail(null), isNull);
     });
   });
+
+  group('AppRoutes chat', () {
+    test('builds and parses ops chat detail route', () {
+      final route = AppRoutes.opsChatDetail('trip_trip123');
+
+      expect(route, '/ops/chats/trip_trip123');
+      expect(AppRoutes.parseOpsChatDetail(route), 'trip_trip123');
+    });
+
+    test('returns null when ops chat detail route is invalid', () {
+      expect(AppRoutes.parseOpsChatDetail('/ops/chats/'), isNull);
+      expect(AppRoutes.parseOpsChatDetail('/ops/chat/trip_trip123'), isNull);
+      expect(AppRoutes.parseOpsChatDetail(null), isNull);
+    });
+  });
 }

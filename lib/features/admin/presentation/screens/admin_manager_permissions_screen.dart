@@ -322,6 +322,7 @@ class _AdminManagerPermissionsScreenState
       ManagerPermission.viewDrivers: true,
       ManagerPermission.viewClients: true,
       ManagerPermission.viewSupportRequests: true,
+      ManagerPermission.manageClientChats: true,
     };
   }
 
@@ -345,6 +346,8 @@ class _AdminManagerPermissionsScreenState
         return l10n.managerPermissionViewClients;
       case ManagerPermission.viewSupportRequests:
         return l10n.managerPermissionViewSupportRequests;
+      case ManagerPermission.manageClientChats:
+        return 'Gerir conversas de clientes';
       case ManagerPermission.cancelTripBySupport:
         return l10n.managerPermissionCancelTripBySupport;
       case ManagerPermission.updateTripSupport:

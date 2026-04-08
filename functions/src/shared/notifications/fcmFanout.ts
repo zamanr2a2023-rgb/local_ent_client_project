@@ -51,25 +51,34 @@ export async function fetchNotificationTargetsByRoles(params: {
     return [];
   }
 
-  const targets: NotificationTarget[] = [];
-  for (const userDoc of usersSnapshot.docs) {
-    const userId = userDoc.id.trim();
-    if (!userId) {
-      continue;
-    }
-    const tokens = await fetchUserTokens({
-      firestore,
-      userId,
-    });
-    if (tokens.length === 0) {
-      continue;
-    }
-    targets.push({
-      userId,
-      tokens,
-    });
+  return fetchNotificationTargetsFromUsersSnapshot({
+    firestore,
+    usersSnapshot,
+  });
+}
+
+export async function fetchNotificationTargetsByUserIds(params: {
+  firestore: admin.firestore.Firestore;
+  userIds: string[];
+}): Promise<NotificationTarget[]> {
+  const normalizedUserIds = Array.from(
+    new Set(
+      params.userIds
+        .map((userId) => userId.trim())
+        .filter((userId) => userId.length > 0),
+    ),
+  );
+  if (normalizedUserIds.length === 0) {
+    return [];
   }
-  return targets;
+
+  const usersSnapshot = await Promise.all(
+    normalizedUserIds.map((userId) => params.firestore.doc(`users/${userId}`).get()),
+  );
+  return fetchNotificationTargetsFromUsersSnapshot({
+    firestore: params.firestore,
+    usersSnapshot,
+  });
 }
 
 export async function dispatchNotificationToTargets(params: {
@@ -155,6 +164,37 @@ async function fetchUserTokens(params: {
     }
   }
   return Array.from(uniqueTokens);
+}
+
+async function fetchNotificationTargetsFromUsersSnapshot(params: {
+  firestore: admin.firestore.Firestore;
+  usersSnapshot:
+    | admin.firestore.DocumentSnapshot[]
+    | admin.firestore.QuerySnapshot;
+}): Promise<NotificationTarget[]> {
+  const { firestore } = params;
+  const usersSnapshot = Array.isArray(params.usersSnapshot) ?
+    params.usersSnapshot :
+    params.usersSnapshot.docs;
+  const targets: NotificationTarget[] = [];
+  for (const userDoc of usersSnapshot) {
+    const userId = userDoc.id.trim();
+    if (!userId || !userDoc.exists) {
+      continue;
+    }
+    const tokens = await fetchUserTokens({
+      firestore,
+      userId,
+    });
+    if (tokens.length === 0) {
+      continue;
+    }
+    targets.push({
+      userId,
+      tokens,
+    });
+  }
+  return targets;
 }
 
 async function cleanupInvalidTokens(params: {

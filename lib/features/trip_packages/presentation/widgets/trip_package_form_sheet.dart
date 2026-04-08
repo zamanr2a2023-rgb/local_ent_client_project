@@ -366,6 +366,8 @@ class _TripPackageFormSheetState extends ConsumerState<TripPackageFormSheet> {
           (transportType) => TripPackageTransportSnapshot(
             id: transportType.id,
             name: transportType.name,
+            packagePriceMultiplierBasisPoints:
+                transportType.packagePriceMultiplierBasisPoints,
           ),
         )
         .toList(growable: false);

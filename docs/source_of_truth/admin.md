@@ -51,20 +51,22 @@
   - criação e edição de `transport_types/{id}` no backoffice admin;
   - o identificador técnico é gerado automaticamente a partir do nome e não é apresentado na UI administrativa;
   - `id` imutável em edição;
-  - criação usa callable autenticado `createTransportType` com `initialBaseFare`, criando o catálogo e semeando `tariffs/admin_default.baseByTransportType[id]` de forma atómica;
-  - atualização de `name`, `description` e `baseFare` via callable autenticado `updateTransportType`;
-  - o catálogo já não transporta multiplicador;
+  - criação usa callable autenticado `createTransportType` com `initialBaseFare` e `packagePriceMultiplierBasisPoints`, criando o catálogo e semeando `tariffs/admin_default.baseByTransportType[id]` de forma atómica;
+  - atualização de `name`, `description`, `baseFare` e `packagePriceMultiplierBasisPoints` via callable autenticado `updateTransportType`;
+  - `packagePriceMultiplierBasisPoints` existe apenas para pricing comercial de `tripPackages` e é ignorado no pricing normal das trips;
+  - a UI administrativa edita o fator em formato amigável (`1.25x`), mas persiste sempre basis points;
   - o scope ativo é apenas `criar/editar`; não existe delete/retire neste change;
   - backfill automático de `vehicles.defaultTransportType.name` para viaturas que referenciam esse tipo;
   - viagens e reservas históricas não são regravadas.
 - Gestão de packages pré-pagos:
-  - modelo ativo: `tripPackages` -> `tripPackageDepartures` -> `tripPackageBookings`;
+  - modelo ativo: `tripPackages` -> `tripPackageBookings`;
   - fotografia do template é obrigatória;
   - admin pode criar, editar, desativar, arquivar e apagar templates elegíveis;
   - manager só acede ao mesmo módulo quando tem a permissão `tp`;
-  - o módulo administrativo mostra ocupação por saída (`x/y lugares`), estado da saída e badge de sujeição a confirmação;
-  - admin e manager com `tp` podem cancelar saídas e publicar ponto de encontro;
-  - lugares, preço e horário deixam de ser editáveis em saídas já reservadas.
+  - cada package define `allowedTransportTypes[]` com snapshot `{ id, name, packagePriceMultiplierBasisPoints }`;
+  - o checkout comercial mostra `preço base + ajuste + total`;
+  - o booking persiste `price`, `priceAdjustmentMinor`, `chargedAmount` e o snapshot do transporte aplicado;
+  - refunds e leitura histórica usam apenas o snapshot persistido no booking.
 - Consulta de auditoria e exportação de relatórios.
   - `Relatórios` exporta `CSV` e `XLSX`.
   - Em Android/iOS, a exportação grava ficheiro temporário e abre a share sheet nativa do sistema.
@@ -74,7 +76,13 @@
   - presets rápidos (`Leitura`, `Operacional`) e aplicação em lote para managers não configurados;
   - gravação via callable `setManagerPermissions` com merge seguro de claims e validação de payload `<= 1000 bytes`;
   - espelho no perfil (`users/{uid}.managerPermissions`) com `updatedAt`/`updatedBy`.
-  - catálogo inclui `mt` para gestão de tarifário e `tp` para gestão de trip packages.
+  - catálogo inclui `mt` para gestão de tarifário, `tp` para gestão de trip packages e `ch` para gerir conversas de clientes.
+- Módulo `Conversas`:
+  - disponível para `admin`;
+  - disponível para `manager` apenas com permissão `ch`;
+  - inbox baseada em `chatThreads`, com filtros `Suporte` e `Viagem`;
+  - `admin`/`manager` podem responder apenas em `support_client_ops`;
+  - no `trip_client_driver`, operações têm leitura apenas na v1.
 - Consulta de avaliações de motorista com contexto operacional:
   - header com avatar/foto do motorista;
   - linhas com cliente legível, data+hora e feedback quando existir;
@@ -105,6 +113,11 @@
   - exportação é sempre derivada de `filtros estruturados + workspace/mode ativos`, nunca da página atualmente visível nem de colunas escondidas;
   - a exportação tenta carregar o dataset filtrado completo até ao teto de `5000` linhas;
   - acima desse teto, a app bloqueia a exportação e pede para refinar os filtros; nunca emite ficheiro parcial como se fosse completo;
+  - o reporting distingue:
+    - `source filters`: filtros suportados pela query base desta fase e que definem o universo exportável com confiança;
+    - `materialized filters`: filtros aplicados sobre o dataset já materializado localmente por snapshots/pós-filtragem;
+  - quando existirem `materialized filters`, o contexto do relatório indica explicitamente que a leitura é exploratória sobre dataset materializado;
+  - se o dataset não estiver completo, a exportação principal fica bloqueada com instrução explícita para refinar `período` e/ou outros filtros fonte; a app não exporta ficheiros semanticamente ambíguos;
   - exports incluem proveniência explícita:
     - `reportId`
     - `schemaVersion`
@@ -118,11 +131,13 @@
     - `filtersApplied`
     - `rowCount`
     - `sourceState`
+    - `exportScope`
     - `disclaimer`
   - `Panorama Operacional` suporta drill-through de modos agrupados para `Detalhe`, pré-preenchendo o filtro exato da entidade e mantendo o período;
   - roadmap Fase 2 mantém-se: read models dedicados com Algolia para pesquisa textual/facetada e BigQuery para analytics e reconciliação histórica de maior escala.
   - Período de viagens concluídas é avaliado por `completedAt` (janela temporal `[from, to)`).
   - Identidade de cliente/motorista/viatura é resolvida em modo `snapshot-only` a partir de `clientSummary`/`driverSummary`/`vehicleSummary`.
+  - A identidade primária em tabelas, detalhe e export segue `human-readable first`; IDs completos ficam fora do fluxo principal e aparecem apenas em detalhes técnicos/colunas técnicas.
   - Quando faltar summary legível, o fallback é `Referência ABCD...WXYZ` (sem ID cru por defeito).
 - Auditoria administrativa apresenta `Alvo` em formato legível; IDs completos ficam apenas em `Detalhes técnicos`.
   - Quando o alvo representa um utilizador, a identidade principal é `nome - email`.
@@ -143,6 +158,7 @@
   - `Tariff.baseByTransportType` define uma tarifa base obrigatória por tipo de transporte existente;
   - o save falha se faltar algum tipo de transporte ativo ou se existirem chaves desconhecidas;
   - a diferenciação por tipo de transporte aplica-se apenas à tarifa base; deixou de existir multiplicador de transporte sobre a tarifa inteira;
+  - `transport_types.packagePriceMultiplierBasisPoints` não participa no cálculo do tarifário/trip fare; o seu scope é exclusivamente comercial para `tripPackages`;
   - o contrato ativo do tarifário não inclui preço por minuto de viagem nem tarifa própria de extensão;
   - a única componente temporal monetária configurável é `perWaitMinute`;
   - a edição das faixas de distância é sequencial: a faixa seguinte só desbloqueia quando a anterior estiver completa;

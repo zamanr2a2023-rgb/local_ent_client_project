@@ -7,6 +7,7 @@ import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/domain/services/europe_lisbon_time.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -59,6 +60,13 @@ class _ClientTripPackageDetailScreenState
         }
         _selectedTransportTypeId ??= package.allowedTransportTypes.first.id;
         _rebuildScheduledAt();
+        final selectedTransportType = _resolveSelectedTransportType(package);
+        final adjustedTotal = _resolveAdjustedPackageTotal(
+          package: package,
+          transportType: selectedTransportType,
+        );
+        final priceAdjustmentMinor =
+            adjustedTotal.amountMinor - package.price.amountMinor;
         return _buildScaffold(
           l10n: l10n,
           body: SafeArea(
@@ -97,14 +105,14 @@ class _ClientTripPackageDetailScreenState
                 Text('Comprar package', style: AppTypography.title),
                 const SizedBox(height: AppSpacing.s8),
                 const Text(
-                  'Escolha a origem, o dia, a hora e o transporte. A escolha do transporte é sua e deve ser adequada ao grupo que pretende levar.',
+                  'Escolha a recolha, o dia, a hora e o transporte. A escolha do transporte é sua e deve ser adequada ao grupo que pretende levar.',
                   style: AppTypography.bodySmall,
                 ),
                 const SizedBox(height: AppSpacing.s16),
                 _PurchaseFieldTile(
-                  label: 'Origem',
+                  label: 'Recolha',
                   value: _pickup?.address,
-                  hint: 'Selecionar origem',
+                  hint: 'Selecionar recolha',
                   onTap: _isSubmitting ? null : _pickPickup,
                 ),
                 const SizedBox(height: AppSpacing.s12),
@@ -162,9 +170,33 @@ class _ClientTripPackageDetailScreenState
                   ),
                   const SizedBox(height: AppSpacing.s8),
                   _PurchaseSummaryRow(
-                    label: 'Preço',
+                    label: 'Preço base',
                     value: euroCurrencyFormatter.formatMoney(
                       package.price,
+                      locale: Localizations.localeOf(context).toString(),
+                    ),
+                  ),
+                  if (selectedTransportType != null) ...<Widget>[
+                    const SizedBox(height: AppSpacing.s8),
+                    _PurchaseSummaryRow(
+                      label: 'Transporte',
+                      value:
+                          '${selectedTransportType.name} · '
+                          '${_formatPackageMultiplier(selectedTransportType)}',
+                    ),
+                  ],
+                  if (priceAdjustmentMinor != 0) ...<Widget>[
+                    const SizedBox(height: AppSpacing.s8),
+                    _PurchaseSummaryRow(
+                      label: 'Ajuste',
+                      value: _formatAdjustmentAmount(priceAdjustmentMinor),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.s8),
+                  _PurchaseSummaryRow(
+                    label: 'Total a cobrar',
+                    value: euroCurrencyFormatter.formatMoney(
+                      adjustedTotal,
                       locale: Localizations.localeOf(context).toString(),
                     ),
                   ),
@@ -240,9 +272,9 @@ class _ClientTripPackageDetailScreenState
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       builder: (_) => const TripPackageLocationPickerSheet(
-        title: 'Selecionar origem',
-        searchLabel: 'Origem',
-        searchHint: 'Procurar origem',
+        title: 'Selecionar recolha',
+        searchLabel: 'Recolha',
+        searchHint: 'Procurar recolha',
       ),
     );
     if (pickup == null || !mounted) {
@@ -288,7 +320,7 @@ class _ClientTripPackageDetailScreenState
     final pickup = _pickup;
     final scheduledAt = _scheduledAt;
     if (pickup == null) {
-      _showMessage('Selecione a origem.');
+      _showMessage('Selecione a recolha.');
       return;
     }
     if (scheduledAt == null || _scheduledAtError != null) {
@@ -353,6 +385,65 @@ class _ClientTripPackageDetailScreenState
         });
       }
     }
+  }
+
+  TripPackageTransportSnapshot? _resolveSelectedTransportType(
+    TripPackage package,
+  ) {
+    final selectedId = _selectedTransportTypeId;
+    if (selectedId == null) {
+      return null;
+    }
+    for (final transportType in package.allowedTransportTypes) {
+      if (transportType.id == selectedId) {
+        return transportType;
+      }
+    }
+    return null;
+  }
+
+  Money _resolveAdjustedPackageTotal({
+    required TripPackage package,
+    required TripPackageTransportSnapshot? transportType,
+  }) {
+    final basisPoints =
+        transportType?.packagePriceMultiplierBasisPoints ?? 10000;
+    final amountMinor = _roundHalfUp(
+      numerator:
+          BigInt.from(package.price.amountMinor) * BigInt.from(basisPoints),
+      denominator: BigInt.from(10000),
+    ).toInt();
+    return Money(amountMinor: amountMinor, currency: package.price.currency);
+  }
+
+  String _formatPackageMultiplier(TripPackageTransportSnapshot transportType) {
+    return '${(transportType.packagePriceMultiplierBasisPoints / 10000).toStringAsFixed(2)}x';
+  }
+
+  String _formatAdjustmentAmount(int amountMinor) {
+    final absoluteMoney = Money(
+      amountMinor: amountMinor.abs(),
+      currency: CurrencyCode.eur,
+    );
+    final formatted = euroCurrencyFormatter.formatMoney(
+      absoluteMoney,
+      locale: Localizations.localeOf(context).toString(),
+    );
+    return amountMinor >= 0 ? '+$formatted' : '-$formatted';
+  }
+
+  BigInt _roundHalfUp({
+    required BigInt numerator,
+    required BigInt denominator,
+  }) {
+    final quotient = numerator ~/ denominator;
+    final remainder = numerator % denominator;
+    if (remainder == BigInt.zero) {
+      return quotient;
+    }
+    return remainder * BigInt.from(2) >= denominator
+        ? quotient + BigInt.one
+        : quotient;
   }
 
   void _rebuildScheduledAt() {

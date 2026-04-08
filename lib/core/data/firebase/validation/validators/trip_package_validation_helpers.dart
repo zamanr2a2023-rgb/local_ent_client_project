@@ -1,9 +1,38 @@
 import '../firestore_validation_builder.dart';
 
 const Set<String> kTripPackageBookingStatuses = <String>{
-  'confirmed',
+  'pending_approval',
+  'approved',
+  'awaiting_driver_acceptance',
+  'driver_assigned',
+  'activation_in_progress',
   'cancelled',
+  'rejected',
   'completed',
+};
+
+const Set<String> kTripPackageApprovalDecisions = <String>{
+  'pending',
+  'approved',
+  'rejected',
+};
+
+const Set<String> kTripPackageOpsQueueBuckets = <String>{
+  'pending_approval',
+  'approved_waiting_ops_window',
+  'awaiting_driver_acceptance',
+  'activation_issues',
+  'finalized',
+};
+
+const Set<String> kTripPackageOpsIssueCodes = <String>{
+  'none',
+  'no_eligible_drivers_found',
+  'driver_acceptance_timed_out',
+  'driver_acceptance_declined_all',
+  'activation_window_missed',
+  'activation_creation_failed',
+  'operational_pre_execution_failed',
 };
 
 const Set<String> kTripPackageRefundStatuses = <String>{
@@ -23,6 +52,9 @@ const Set<String> kTripPackageCancellationReasonCodes = <String>{
   'admin_cancelled',
   'package_deleted',
 };
+
+const int kTripPackageMinMultiplierBasisPoints = 5000;
+const int kTripPackageMaxMultiplierBasisPoints = 30000;
 
 void validateTripPackageMoney(
   FirestoreValidationBuilder builder,
@@ -93,9 +125,19 @@ void validateTripPackageTransportSnapshots(
     if (requireFields) {
       builder.requireNonEmptyString(map, 'id');
       builder.requireNonEmptyString(map, 'name');
+      builder.requireInt(map, 'packagePriceMultiplierBasisPoints');
     } else {
       builder.optionalNonEmptyString(map, 'id');
       builder.optionalNonEmptyString(map, 'name');
+      builder.optionalInt(map, 'packagePriceMultiplierBasisPoints');
+    }
+    final multiplier = map['packagePriceMultiplierBasisPoints'];
+    if (multiplier is int &&
+        (multiplier < kTripPackageMinMultiplierBasisPoints ||
+            multiplier > kTripPackageMaxMultiplierBasisPoints)) {
+      builder.critical(
+        'packagePriceMultiplierBasisPoints fora do intervalo válido.',
+      );
     }
   }
 }
@@ -115,9 +157,17 @@ void validateTripPackageTransportSnapshot(
   if (requireFields) {
     builder.requireNonEmptyString(snapshot, 'id');
     builder.requireNonEmptyString(snapshot, 'name');
+    builder.requireInt(snapshot, 'packagePriceMultiplierBasisPoints');
   } else {
     builder.optionalNonEmptyString(snapshot, 'id');
     builder.optionalNonEmptyString(snapshot, 'name');
+    builder.optionalInt(snapshot, 'packagePriceMultiplierBasisPoints');
+  }
+  final multiplier = snapshot['packagePriceMultiplierBasisPoints'];
+  if (multiplier is int &&
+      (multiplier < kTripPackageMinMultiplierBasisPoints ||
+          multiplier > kTripPackageMaxMultiplierBasisPoints)) {
+    builder.critical('packagePriceMultiplierBasisPoints inválido.');
   }
 }
 
@@ -146,6 +196,28 @@ void validateTripPackageCancellation(
   if (reasonCode is String &&
       !kTripPackageCancellationReasonCodes.contains(reasonCode)) {
     builder.critical('reasonCode inválido: $reasonCode.');
+  }
+}
+
+void validateTripPackageApproval(
+  FirestoreValidationBuilder builder,
+  Map<String, dynamic> data,
+  String key,
+) {
+  final approval = builder.optionalMap(data, key);
+  if (approval == null) {
+    return;
+  }
+  builder.optionalTimestamp(approval, 'requestedAt');
+  builder.optionalTimestamp(approval, 'decidedAt');
+  builder.optionalNonEmptyString(approval, 'decidedByUserId');
+  builder.optionalNonEmptyString(approval, 'decidedByRole');
+  builder.optionalNonEmptyString(approval, 'decision');
+  builder.optionalNonEmptyString(approval, 'reason');
+
+  final decision = approval['decision'];
+  if (decision is String && !kTripPackageApprovalDecisions.contains(decision)) {
+    builder.critical('approval.decision inválido: $decision.');
   }
 }
 

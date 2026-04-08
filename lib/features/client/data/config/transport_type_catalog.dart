@@ -16,16 +16,19 @@ const TransportTypeCatalog transportTypeCatalog = TransportTypeCatalog(
       id: 'standard',
       name: 'Standard',
       description: '',
+      packagePriceMultiplierBasisPoints: 10000,
     ),
     TransportType(
       id: 'xl_van',
       name: 'XL/Van',
       description: '',
+      packagePriceMultiplierBasisPoints: 10000,
     ),
     TransportType(
       id: 'premium',
       name: 'Premium',
       description: '',
+      packagePriceMultiplierBasisPoints: 10000,
     ),
   ],
 );

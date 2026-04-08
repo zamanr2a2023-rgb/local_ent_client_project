@@ -31,6 +31,7 @@
 - `Tariff.baseByTransportType` é um mapa `{transportTypeId -> Money}` persistido em `tariffs/admin_default` e espelhado para `tariffs/public_default`.
 - O `transportTypeId` é técnico e gerado automaticamente pelo backend na criação do tipo de transporte.
 - Esta modelação é uma decisão explícita de produto: o tipo de transporte deixou de multiplicar a tarifa inteira e passou a selecionar apenas a tarifa base.
+- `transport_types.packagePriceMultiplierBasisPoints` é um contrato separado e exclusivo de `tripPackages`; é ignorado no pricing normal das trips.
 - `Tariff.distanceTiers` define faixas de distância (`startMetersInclusive`, `endMetersExclusive?`, `perKm`).
 - Semântica canónica das faixas:
   - início inclusivo;
@@ -40,10 +41,15 @@
 - `TripPricingSnapshot` persistido com campos monetários em `Money` para `base`, `perKm`, `perWaitMinute`, penalizações e snapshot de `distanceTiers`.
 - `trips.finalCost` é `Money` no fecho financeiro.
 - `balance_adjustments.delta` é `Money` nos débitos/créditos.
+- `tripPackageBookings` persistem `price`, `priceAdjustmentMinor`, `chargedAmount` e `transportType.packagePriceMultiplierBasisPoints` como snapshot financeiro autoritativo do checkout comercial.
 
 ## Regras de cálculo
 - Estimativa no app usa tarifa base do tipo de transporte selecionado + distância + multiplicador dinâmico.
 - Valor final é calculado no backend no fecho (`finalizeTripPayment`) com metering real.
+- O checkout de `tripPackages` segue regra separada:
+  - `chargedAmount = roundHalfUp(price.amountMinor * packagePriceMultiplierBasisPoints / 10000)`
+  - `priceAdjustmentMinor = chargedAmount - price.amountMinor`
+  - este ajuste não altera nem contamina o pricing normal das trips.
 - Momento canónico de pricing lock:
   - viagem imediata: `requestedAt` / criação do pedido;
   - reserva: criação da viagem a partir da reserva, avaliando sempre `scheduledAt`.

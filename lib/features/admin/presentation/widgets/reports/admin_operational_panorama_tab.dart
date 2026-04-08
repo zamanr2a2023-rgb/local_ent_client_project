@@ -10,6 +10,8 @@ import '../../../../../app/theme/app_typography.dart';
 import '../../../../../core/domain/entities/share_anchor_bounds.dart';
 import '../../../../../core/domain/value_objects/money.dart';
 import '../../../../../core/services/currency_formatter.dart';
+import '../../formatters/report_export_metadata_builder.dart';
+import '../../formatters/report_identity_presenter.dart';
 import '../../../../../features/auth/application/providers/auth_domain_providers.dart';
 import '../../../../../features/reports/domain/entities/operational_report_group_row.dart';
 import '../../../../../features/reports/domain/entities/operational_report_summary.dart';
@@ -24,6 +26,9 @@ import '../../../../../features/reports/presentation/providers/trip_explorer_con
 import '../../../../../features/trips/domain/entities/trip_state.dart';
 import 'report_workspace_sections.dart';
 
+const ReportIdentityPresenter _reportIdentityPresenter =
+    ReportIdentityPresenter();
+
 class AdminOperationalPanoramaTab extends ConsumerStatefulWidget {
   const AdminOperationalPanoramaTab({super.key});
 
@@ -34,6 +39,9 @@ class AdminOperationalPanoramaTab extends ConsumerStatefulWidget {
 
 class _AdminOperationalPanoramaTabState
     extends ConsumerState<AdminOperationalPanoramaTab> {
+  static const ReportExportMetadataBuilder _metadataBuilder =
+      ReportExportMetadataBuilder();
+
   @override
   void initState() {
     super.initState();
@@ -267,7 +275,7 @@ class _AdminOperationalPanoramaTabState
                     initialValue: clientText,
                     decoration: const InputDecoration(
                       labelText: 'Cliente',
-                      hintText: 'Nome ou ID',
+                      hintText: 'Nome ou referência legível',
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (value) => clientText = value,
@@ -277,7 +285,7 @@ class _AdminOperationalPanoramaTabState
                     initialValue: driverText,
                     decoration: const InputDecoration(
                       labelText: 'Motorista',
-                      hintText: 'Nome ou ID',
+                      hintText: 'Nome ou referência legível',
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (value) => driverText = value,
@@ -287,7 +295,7 @@ class _AdminOperationalPanoramaTabState
                     initialValue: vehicleText,
                     decoration: const InputDecoration(
                       labelText: 'Viatura',
-                      hintText: 'Modelo, matrícula ou ID',
+                      hintText: 'Matrícula ou identificação útil',
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (value) => vehicleText = value,
@@ -346,7 +354,7 @@ class _AdminOperationalPanoramaTabState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'O dataset excede 5000 linhas. Refine os filtros antes de exportar.',
+            'O universo filtrado ainda não está materializado por completo. Refine período e/ou estado para desbloquear a exportação.',
           ),
         ),
       );
@@ -397,9 +405,7 @@ class _AdminOperationalPanoramaTabState
       rowCount: mode == PanoramaMode.detail
           ? state.visibleRecords.length
           : panorama.groupRows.length,
-      sourceState: state.isDatasetComplete
-          ? 'live <= 5000 linhas'
-          : 'truncado; exportação bloqueada',
+      isDatasetComplete: state.isDatasetComplete,
     );
     if (mode == PanoramaMode.detail) {
       return ReportExportDocument(
@@ -429,7 +435,7 @@ class _AdminOperationalPanoramaTabState
     required DateTime generatedAt,
     required List<String> filters,
     required int rowCount,
-    required String sourceState,
+    required bool isDatasetComplete,
   }) {
     final generatedBy =
         ref.read(getCurrentUserEmailProvider)() ??
@@ -437,38 +443,25 @@ class _AdminOperationalPanoramaTabState
         'unknown';
     final timezone = _timezoneLabel(DateTime.now());
     final reportId = 'reports-${generatedAt.microsecondsSinceEpoch}';
-    return [
-      ReportExportMetadataEntry(label: 'reportId', value: reportId),
-      const ReportExportMetadataEntry(
-        label: 'schemaVersion',
-        value: 'reports_v2',
-      ),
-      ReportExportMetadataEntry(label: 'workspace', value: workspace),
-      ReportExportMetadataEntry(label: 'mode', value: mode),
-      ReportExportMetadataEntry(label: 'selectedEntity', value: selectedEntity),
-      ReportExportMetadataEntry(
-        label: 'period',
-        value:
-            '${dateRange.start.toIso8601String()} -> ${dateRange.end.toIso8601String()}',
-      ),
-      ReportExportMetadataEntry(label: 'timezone', value: timezone),
-      ReportExportMetadataEntry(
-        label: 'generatedAt',
-        value: generatedAt.toIso8601String(),
-      ),
-      ReportExportMetadataEntry(label: 'generatedBy', value: generatedBy),
-      ReportExportMetadataEntry(
-        label: 'filtersApplied',
-        value: filters.isEmpty ? 'Sem filtros adicionais' : filters.join(' | '),
-      ),
-      ReportExportMetadataEntry(label: 'rowCount', value: '$rowCount'),
-      ReportExportMetadataEntry(label: 'sourceState', value: sourceState),
-      const ReportExportMetadataEntry(
-        label: 'disclaimer',
-        value:
-            'Relatório operacional interno. Não constitui fatura, recibo legal nem extrato de payout.',
-      ),
-    ];
+    return _metadataBuilder.build(
+      reportId: reportId,
+      schemaVersion: 'reports_v2',
+      workspace: workspace,
+      mode: mode,
+      selectedEntity: selectedEntity,
+      periodStart: dateRange.start,
+      periodEnd: dateRange.end,
+      timezone: timezone,
+      generatedAt: generatedAt,
+      generatedBy: generatedBy,
+      filtersApplied: filters.isEmpty
+          ? 'Sem filtros adicionais'
+          : filters.join(' | '),
+      rowCount: rowCount,
+      isDatasetComplete: isDatasetComplete,
+      disclaimer:
+          'Relatório operacional interno. Não constitui fatura, recibo legal nem extrato de payout.',
+    );
   }
 
   void _drillIntoGroup(
@@ -566,8 +559,19 @@ class _AdminOperationalPanoramaTabState
           child: ListView(
             shrinkWrap: true,
             children: [
-              Text(record.operational.tripId, style: AppTypography.title),
+              Text(
+                _reportIdentityPresenter.tripReference(
+                  record.operational.tripId,
+                ),
+                style: AppTypography.title,
+              ),
               const SizedBox(height: AppSpacing.s16),
+              _DetailLine(
+                label: 'Referência técnica',
+                value: _reportIdentityPresenter.technicalId(
+                  record.operational.tripId,
+                ),
+              ),
               _DetailLine(
                 label: 'Cliente',
                 value: record.relational.clientName,
@@ -620,12 +624,12 @@ class _AdminOperationalPanoramaTabState
                 ),
               ),
               _DetailLine(
-                label: 'Tarifa',
+                label: 'Tarifa técnica',
                 value: record.financial.tariffId ?? 'Sem tarifa',
               ),
               _DetailLine(
-                label: 'Support',
-                value: record.audit.supportStatus ?? 'Sem estado support',
+                label: 'Suporte',
+                value: record.audit.supportStatus ?? 'Sem estado de suporte',
               ),
               _DetailLine(
                 label: 'Cancelamento',
@@ -712,20 +716,31 @@ class _AdminOperationalPanoramaTabState
       'Timezone: ${_timezoneLabel(DateTime.now())}',
       'Gerado em: ${state.generatedAt?.toIso8601String() ?? 'por gerar'}',
       'Filtros: ${_appliedFilters(state).isEmpty ? 'Sem filtros adicionais' : _appliedFilters(state).join(' | ')}',
-      'Estado dos dados: ${state.isDatasetComplete ? 'live completo' : 'live acima do teto de exportação'}',
+      'Filtros fonte: ${_sourceFilters(state).isEmpty ? 'Período' : _sourceFilters(state).join(' | ')}',
+      if (_materializedFilters(state).isNotEmpty)
+        'Filtros materializados: ${_materializedFilters(state).join(' | ')}',
+      if (_materializedFilters(state).isNotEmpty)
+        'Leitura exploratória sobre dataset materializado. A exportação só é desbloqueada quando o universo filtrado estiver completo.',
+      'Estado dos dados: ${_metadataBuilder.sourceState(state.isDatasetComplete)}',
     ];
   }
 
   List<String> _appliedFilters(TripExplorerState state) {
     final filters = <String>[];
     if (state.exactClientId?.trim().isNotEmpty ?? false) {
-      filters.add('clientId=${state.exactClientId}');
+      filters.add(
+        'cliente exato=${_reportIdentityPresenter.entityReference(state.exactClientId, entityLabel: 'Ref.')}',
+      );
     }
     if (state.exactDriverId?.trim().isNotEmpty ?? false) {
-      filters.add('driverId=${state.exactDriverId}');
+      filters.add(
+        'motorista exato=${_reportIdentityPresenter.entityReference(state.exactDriverId, entityLabel: 'Ref.')}',
+      );
     }
     if (state.exactVehicleId?.trim().isNotEmpty ?? false) {
-      filters.add('vehicleId=${state.exactVehicleId}');
+      filters.add(
+        'viatura exata=${_reportIdentityPresenter.entityReference(state.exactVehicleId, entityLabel: 'Ref.')}',
+      );
     }
     if (state.clientFilterText.trim().isNotEmpty) {
       filters.add('cliente~${state.clientFilterText.trim()}');
@@ -749,17 +764,62 @@ class _AdminOperationalPanoramaTabState
     return filters;
   }
 
+  List<String> _sourceFilters(TripExplorerState state) {
+    final filters = <String>[
+      'período',
+    ];
+    if (state.tripStatus != null) {
+      filters.add('estado=${_tripStatusLabel(state.tripStatus!)}');
+    }
+    return filters;
+  }
+
+  List<String> _materializedFilters(TripExplorerState state) {
+    final filters = <String>[];
+    if (state.exactClientId?.trim().isNotEmpty ?? false) {
+      filters.add('cliente exato');
+    }
+    if (state.exactDriverId?.trim().isNotEmpty ?? false) {
+      filters.add('motorista exato');
+    }
+    if (state.exactVehicleId?.trim().isNotEmpty ?? false) {
+      filters.add('viatura exata');
+    }
+    if (state.clientFilterText.trim().isNotEmpty) {
+      filters.add('cliente textual');
+    }
+    if (state.driverFilterText.trim().isNotEmpty) {
+      filters.add('motorista textual');
+    }
+    if (state.vehicleFilterText.trim().isNotEmpty) {
+      filters.add('viatura textual');
+    }
+    if (state.debtFilter != ReportDebtFilter.all) {
+      filters.add('dívida');
+    }
+    return filters;
+  }
+
   String _selectedEntityLabel(TripExplorerState state) {
     if (state.exactClientId?.isNotEmpty ?? false) {
-      return 'client:${state.exactClientId}';
+      return _reportIdentityPresenter.entityReference(
+        state.exactClientId,
+        entityLabel: 'Cliente',
+      );
     }
     if (state.exactDriverId?.isNotEmpty ?? false) {
-      return 'driver:${state.exactDriverId}';
+      return _reportIdentityPresenter.entityReference(
+        state.exactDriverId,
+        entityLabel: 'Motorista',
+      );
     }
     if (state.exactVehicleId?.isNotEmpty ?? false) {
-      return 'vehicle:${state.exactVehicleId}';
+      return _reportIdentityPresenter.entityReference(
+        state.exactVehicleId,
+        entityLabel: 'Viatura',
+      );
     }
-    return 'global';
+    return 'Âmbito global';
   }
 
   String _modeLabel(PanoramaMode mode) {
@@ -975,7 +1035,7 @@ class _DetailTable extends StatelessWidget {
         header: const Text('Viagens'),
         rowsPerPage: 10,
         columns: const [
-          DataColumn(label: Text('Trip')),
+          DataColumn(label: Text('Referência')),
           DataColumn(label: Text('Cliente')),
           DataColumn(label: Text('Motorista')),
           DataColumn(label: Text('Viatura')),
@@ -1065,7 +1125,11 @@ class _TripRowsDataSource extends DataTableSource {
       index: index,
       onSelectChanged: (_) => onRowSelected(record),
       cells: [
-        DataCell(Text(record.operational.tripId)),
+        DataCell(
+          Text(
+            _reportIdentityPresenter.tripReference(record.operational.tripId),
+          ),
+        ),
         DataCell(Text(record.relational.clientName)),
         DataCell(Text(record.relational.driverName ?? 'Sem motorista')),
         DataCell(
@@ -1269,53 +1333,58 @@ ShareAnchorBounds? _buildShareAnchorBounds(BuildContext context) {
 
 const List<ReportExportColumn> _detailExportColumns = [
   ReportExportColumn(
+    key: 'tripReference',
+    label: 'Referência',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
     key: 'tripId',
-    label: 'tripId',
+    label: 'ID técnico da viagem',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'clientId',
-    label: 'clientId',
+    label: 'ID técnico do cliente',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'clientName',
-    label: 'clientName',
+    label: 'Cliente',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'driverId',
-    label: 'driverId',
+    label: 'ID técnico do motorista',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'driverName',
-    label: 'driverName',
+    label: 'Motorista',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'vehicleId',
-    label: 'vehicleId',
+    label: 'ID técnico da viatura',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'vehicleName',
-    label: 'vehicleName',
+    label: 'Viatura',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'vehiclePlate',
-    label: 'vehiclePlate',
+    label: 'Matrícula',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'status',
-    label: 'status',
+    label: 'Estado',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'requestedAt',
-    label: 'requestedAt',
+    label: 'Pedido em',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
@@ -1583,17 +1652,17 @@ const List<ReportExportColumn> _detailExportColumns = [
 const List<ReportExportColumn> _groupExportColumns = [
   ReportExportColumn(
     key: 'groupKey',
-    label: 'groupKey',
+    label: 'Chave do grupo',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'label',
-    label: 'label',
+    label: 'Grupo',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'entityId',
-    label: 'entityId',
+    label: 'ID técnico da entidade',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
@@ -1657,6 +1726,9 @@ Map<String, Object?> _detailExportRow(TripExplorerRecord record) {
   final estimatedMinor = record.financial.estimatedTotal?.amountMinor;
   final finalMinor = record.financial.finalCost?.amountMinor;
   return {
+    'tripReference': _reportIdentityPresenter.tripReference(
+      record.operational.tripId,
+    ),
     'tripId': record.operational.tripId,
     'clientId': record.relational.clientId,
     'clientName': record.relational.clientName,

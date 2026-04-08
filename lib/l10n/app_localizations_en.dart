@@ -3089,6 +3089,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTransportTypesEditTitle => 'Editar tipo de transporte';
 
   @override
+  String get adminTransportTypesIdLabel => 'Identificador';
+
+  @override
   String get adminTransportTypesNameLabel => 'Nome';
 
   @override
@@ -4325,6 +4328,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get managerHomeModulesTitle => 'Modules';
 
   @override
+  String get managerHomeModuleChatsTitle => 'Conversations';
+
+  @override
+  String get managerHomeModuleChatsDescription =>
+      'Operational inbox for support and trip chats.';
+
+  @override
   String get managerHomeModuleTripsTitle => 'Operational trips';
 
   @override
@@ -4663,7 +4673,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientTripPackagesBookingsEmpty =>
-      'You have not confirmed any package yet.';
+      'You do not have any package bookings yet.';
 
   @override
   String get clientTripPackagesLoadError => 'Could not load the packages.';

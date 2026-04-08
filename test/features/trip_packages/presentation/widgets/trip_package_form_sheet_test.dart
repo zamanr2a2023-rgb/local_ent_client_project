@@ -196,11 +196,13 @@ class _FakeTransportTypeRepository implements TransportTypeRepository {
         id: 'standard',
         name: 'Standard',
         description: 'Veículo standard',
+        packagePriceMultiplierBasisPoints: 10000,
       ),
       TransportType(
         id: 'van',
         name: 'Van',
         description: 'Carrinha para grupo',
+        packagePriceMultiplierBasisPoints: 12500,
       ),
     ];
   }
@@ -211,6 +213,7 @@ class _FakeTransportTypeRepository implements TransportTypeRepository {
       id: 'standard',
       name: 'Standard',
       description: 'Veículo standard',
+      packagePriceMultiplierBasisPoints: 10000,
     );
   }
 }
