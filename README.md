@@ -49,7 +49,16 @@ The workflow `.github/workflows/android-app-distribution.yml`:
 - distributes `dev` automatically on pushes to `main`;
 - supports manual `dev` or `prod` distribution via `workflow_dispatch`;
 - uploads a signed release APK to Firebase App Distribution;
+- publishes a GitHub Release on automatic `main` runs so the APK is downloadable from Releases;
+- creates a new versioned GitHub Release when `pubspec.yaml` app version changes;
+- otherwise updates the rolling `android-dev-main-latest` GitHub Release with the newest APK from `main`;
 - can trigger Firebase automated tests when `FIREBASE_TEST_DEVICES_DEV|PROD` repo variables are configured.
+
+GitHub Release naming:
+
+- versioned tag: `android-<flavor>-v<pubspec version>`
+- rolling tag for unchanged `main` version: `android-dev-main-latest`
+- rolling APK asset: `local-transport-dev-main-latest.apk`
 
 Required GitHub secrets:
 
@@ -61,6 +70,10 @@ Required GitHub secrets:
 - `FIREBASE_APPDIST_SERVICE_ACCOUNT_PROD`
 - `GOOGLE_MAPS_API_KEY_DEV`
 - `GOOGLE_MAPS_API_KEY_PROD`
+
+Required GitHub Actions permission:
+
+- `contents: write` for the GitHub Release publishing job only.
 
 Optional GitHub variables:
 
