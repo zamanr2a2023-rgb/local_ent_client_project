@@ -58,6 +58,7 @@ import '../features/manager/presentation/screens/manager_trip_detail_screen.dart
 import '../features/manager/presentation/screens/manager_trips_screen.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/notifications/presentation/widgets/notification_banner_listener.dart';
+import '../features/notifications/presentation/widgets/notification_open_listener.dart';
 import '../features/operational_incidents/presentation/screens/operational_incident_detail_screen.dart';
 import '../features/operational_incidents/presentation/screens/operational_incidents_screen.dart';
 import '../features/operational_incidents/presentation/screens/operational_monitoring_settings_screen.dart';
@@ -128,8 +129,10 @@ class LocalTransportApp extends ConsumerWidget {
             child: AppTelemetrySessionBinder(
               child: AuthStateRedirector(
                 child: ConnectivityStatusBanner(
-                  child: NotificationBannerListener(
-                    child: child ?? const SizedBox.shrink(),
+                  child: NotificationOpenListener(
+                    child: NotificationBannerListener(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),

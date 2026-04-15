@@ -37,6 +37,35 @@ class MessagingService {
     });
   }
 
+  Stream<RemoteMessage> get onMessageOpenedApp {
+    debugPrint(
+      'MessagingService: a escutar abertura da app a partir de notificação.',
+    );
+    return FirebaseMessaging.onMessageOpenedApp.map((message) {
+      debugPrint(
+        'MessagingService: notificação abriu a app '
+        '(${message.messageId ?? "sem ID"}).',
+      );
+      return message;
+    });
+  }
+
+  Future<RemoteMessage?> getInitialMessage() async {
+    debugPrint(
+      'MessagingService: a obter notificação responsável pelo arranque.',
+    );
+    final message = await _messaging.getInitialMessage();
+    if (message == null) {
+      debugPrint('MessagingService: arranque sem notificação pendente.');
+      return null;
+    }
+    debugPrint(
+      'MessagingService: arranque provocado por notificação '
+      '(${message.messageId ?? "sem ID"}).',
+    );
+    return message;
+  }
+
   Future<NotificationSettings> requestPermission() async {
     debugPrint('MessagingService: a pedir permissões de notificações.');
     final settings = await _messaging.requestPermission();
