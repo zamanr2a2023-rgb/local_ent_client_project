@@ -201,7 +201,7 @@ Future<void> _waitForCondition(bool Function() predicate) async {
     }
     await Future<void>.delayed(const Duration(milliseconds: 10));
   }
-  fail('Condição não satisfeita no tempo esperado.');
+  fail('Condição não atingida no tempo esperado.');
 }
 
 class _FakeDriverStatusStore implements DriverStatusStore {
