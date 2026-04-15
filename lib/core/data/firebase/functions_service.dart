@@ -13,6 +13,8 @@ typedef FunctionsCallableInvoker =
       Map<String, dynamic>? parameters,
     });
 
+typedef FunctionsAuthenticationFailureHandler = Future<void> Function();
+
 class FunctionsAuthSession {
   const FunctionsAuthSession({
     required this.uid,
@@ -32,8 +34,10 @@ class FunctionsService {
     FirebaseFunctions? functions, {
     required AppConfig appConfig,
     required AuthSessionSynchronizer authSessionSynchronizer,
+    FunctionsAuthenticationFailureHandler? onAuthenticationFailure,
     FunctionsCallableInvoker? callableInvoker,
   }) : _authSessionSynchronizer = authSessionSynchronizer,
+       _onAuthenticationFailure = onAuthenticationFailure,
        _callableInvoker =
            callableInvoker ??
            _buildCallableInvoker(
@@ -46,6 +50,7 @@ class FunctionsService {
        );
 
   final AuthSessionSynchronizer _authSessionSynchronizer;
+  final FunctionsAuthenticationFailureHandler? _onAuthenticationFailure;
   final FunctionsCallableInvoker _callableInvoker;
   static const Map<String, String> _callableRegions = {
     'requestTrip': 'europe-southwest1',
@@ -115,13 +120,27 @@ class FunctionsService {
           'após refresh (uid=${refreshedSession.uid ?? 'none'}, '
           'hasToken=${refreshedSession.hasToken}).',
         );
+        await _handleAuthenticationFailure(name);
         rethrow;
       }
-      return _callableInvoker<T>(
-        name: name,
-        region: region,
-        parameters: parameters,
-      );
+      try {
+        return await _callableInvoker<T>(
+          name: name,
+          region: region,
+          parameters: parameters,
+        );
+      } on FirebaseFunctionsException catch (retryError, retryStackTrace) {
+        if (retryError.code != 'unauthenticated') {
+          rethrow;
+        }
+        debugPrint(
+          'FunctionsService: callable $name continua unauthenticated '
+          'após refresh.',
+        );
+        debugPrintStack(stackTrace: retryStackTrace);
+        await _handleAuthenticationFailure(name);
+        rethrow;
+      }
     }
   }
 
@@ -137,6 +156,22 @@ class FunctionsService {
       );
       debugPrintStack(stackTrace: stackTrace);
       return const FunctionsAuthSession.unauthenticated();
+    }
+  }
+
+  Future<void> _handleAuthenticationFailure(String name) async {
+    final handler = _onAuthenticationFailure;
+    if (handler == null) {
+      return;
+    }
+    try {
+      await handler();
+    } catch (error, stackTrace) {
+      debugPrint(
+        'FunctionsService: falha ao terminar sessão após erro auth em $name: '
+        '$error',
+      );
+      debugPrintStack(stackTrace: stackTrace);
     }
   }
 

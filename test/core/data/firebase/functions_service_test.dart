@@ -86,6 +86,50 @@ void main() {
         expect(callableCount, 1);
       },
     );
+
+    test(
+      'termina sessão quando a callable continua unauthenticated após refresh',
+      () async {
+        var logoutCount = 0;
+
+        final service = FunctionsService(
+          null,
+          appConfig: AppConfig.mockedTest(),
+          authSessionSynchronizer: ({required forceRefresh}) async {
+            if (!forceRefresh) {
+              return const FunctionsAuthSession(
+                uid: 'client-1',
+                hasToken: true,
+              );
+            }
+            return const FunctionsAuthSession(
+              uid: 'client-1',
+              hasToken: true,
+            );
+          },
+          onAuthenticationFailure: () async {
+            logoutCount += 1;
+          },
+          callableInvoker:
+              <T>({
+                required String name,
+                String? region,
+                Map<String, dynamic>? parameters,
+              }) async {
+                throw _TestFirebaseFunctionsException(
+                  code: 'unauthenticated',
+                  message: 'Auth required',
+                );
+              },
+        );
+
+        await expectLater(
+          service.call<void>(name: 'sendSupportChatMessage'),
+          throwsA(isA<FirebaseFunctionsException>()),
+        );
+        expect(logoutCount, 1);
+      },
+    );
   });
 }
 

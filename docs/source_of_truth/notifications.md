@@ -52,6 +52,7 @@
 3. Falha de envio nunca reverte compra, cancelamento, refund, aprovação nem conclusão.
 4. Jobs e handlers mantêm idempotência para evitar duplicados em retries.
 5. Tokens inválidos/stale são limpos por rotina agendada.
+6. Quando o utilizador abre a app a partir de uma push, a navegação usa o contrato `type` do payload; para `driver.new_trip_assigned`, o motorista é levado ao dashboard do motorista, onde o pedido atribuído fica visível para aceitar/recusar.
 
 ## Packages governados
 - Checkout:

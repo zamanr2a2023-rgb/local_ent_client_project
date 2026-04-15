@@ -3901,6 +3901,12 @@ abstract class AppLocalizations {
   /// **'Não foi possível enviar o pedido. Tente novamente.'**
   String get forgotPasswordErrorGeneric;
 
+  /// No description provided for @chatSendMessageFailedError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível enviar a mensagem.'**
+  String get chatSendMessageFailedError;
+
   /// No description provided for @forgotPasswordRequestSentNotice.
   ///
   /// In pt_PT, this message translates to:
