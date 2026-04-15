@@ -856,7 +856,7 @@
   "forgotPasswordLoading": "A enviar pedido de reposição...",
   "forgotPasswordErrorMissingEmail": "Indique o seu email para continuar.",
   "forgotPasswordErrorGeneric": "Não foi possível enviar o pedido. Tente novamente.",
-  "chatSendMessageFailedError": "Não foi possível enviar a mensagem.",
+  "chatSendMessageFailedError": "No se pudo enviar el mensaje.",
   "forgotPasswordRequestSentNotice": "Se o email existir, enviámos um link para repor a palavra-passe.",
   "clientTripCurrentTitle": "Viagem em curso",
   "clientTripCurrentEmptyTitle": "Sem viagem ativa",

@@ -285,6 +285,14 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     );
   }
 
+  int _retryBackoffMultiplier(int attempt) {
+    var multiplier = 1;
+    for (var index = 1; index < attempt; index += 1) {
+      multiplier *= 2;
+    }
+    return multiplier;
+  }
+
   Future<void> _syncAvailabilitySharingAndUpdateState({
     required bool isAvailable,
     required int requestId,
@@ -378,7 +386,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
           name: 'DriverHomeController',
         );
         if (attempt < _unavailablePersistMaxAttempts) {
-          final backoffMultiplier = 1 << (attempt - 1);
+          final backoffMultiplier = _retryBackoffMultiplier(attempt);
           await Future<void>.delayed(
             _unavailablePersistRetryDelay * backoffMultiplier,
           );
