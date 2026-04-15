@@ -252,7 +252,16 @@ class DriverLocationSharingCoordinator {
         error: error,
         stackTrace: stackTrace,
       );
-      await _streamer.stop();
+      try {
+        await _streamer.stop();
+      } catch (stopError, stopStackTrace) {
+        _logger.warn(
+          'Falha ao limpar stream após erro no arranque.',
+          driverId: driverId,
+          error: stopError,
+          stackTrace: stopStackTrace,
+        );
+      }
       _activeDeviceDistanceThresholdMeters = null;
       _activePresenceHeartbeatInterval = null;
       _activeLocationKeepAliveInterval = null;

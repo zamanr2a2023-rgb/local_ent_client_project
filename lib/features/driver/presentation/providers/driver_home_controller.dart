@@ -72,6 +72,8 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
 
   String? _driverId;
   static const _availabilitySyncWarningThreshold = Duration(seconds: 5);
+  static const _unavailablePersistRetryDelay = Duration(milliseconds: 200);
+  static const _unavailablePersistMaxAttempts = 3;
   int _retryAttempts = 0;
   static const int _maxRetryAttempts = 5;
   bool _isLoadingInitialState = false;
@@ -356,16 +358,49 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       );
       return;
     }
-    try {
-      await saveDriverStatusForDriver(
-        driverId,
-        const DriverStatus(isAvailable: false),
+    var revertSaved = false;
+    Object? lastSaveError;
+    for (
+      var attempt = 1;
+      attempt <= _unavailablePersistMaxAttempts && !revertSaved;
+      attempt += 1
+    ) {
+      if (
+          _isOutdatedAvailabilityRequest(
+            requestId: requestId,
+            isAvailable: true,
+          )) {
+        return;
+      }
+      try {
+        await saveDriverStatusForDriver(
+          driverId,
+          const DriverStatus(isAvailable: false),
+        );
+        revertSaved = true;
+      } catch (error) {
+        lastSaveError = error;
+        developer.log(
+          'Falha ao reverter driverStatus para indisponível '
+          '(tentativa $attempt/$_unavailablePersistMaxAttempts): $error',
+          name: 'DriverHomeController',
+        );
+        if (attempt < _unavailablePersistMaxAttempts) {
+          await Future<void>.delayed(_unavailablePersistRetryDelay);
+        }
+      }
+    }
+    if (!revertSaved) {
+      state = state.copyWith(
+        isAvailable: false,
+        isStreaming: locationSharingCoordinator.isStreaming,
+        errorType: DriverHomeErrorType.updateFailed,
       );
-    } catch (error) {
       developer.log(
-        'Falha ao reverter driverStatus para indisponível: $error',
+        'Reversão de driverStatus esgotou tentativas: $lastSaveError',
         name: 'DriverHomeController',
       );
+      return;
     }
     if (
         _isOutdatedAvailabilityRequest(

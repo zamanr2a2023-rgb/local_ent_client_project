@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../l10n/app_localizations.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
@@ -97,10 +96,8 @@ class _SharedChatThreadScreenState
         messenger
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(
-              content: Text(
-                AppLocalizations.of(context).adminUsersRequestFailedError,
-              ),
+            const SnackBar(
+              content: Text('Não foi possível enviar a mensagem.'),
             ),
           );
       }

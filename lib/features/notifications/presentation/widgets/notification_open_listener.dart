@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -25,9 +26,11 @@ class NotificationOpenListener extends ConsumerStatefulWidget {
 class _NotificationOpenListenerState
     extends ConsumerState<NotificationOpenListener> {
   static const _routeResolver = NotificationOpenRouteResolver();
+  static const _maxHandledMessageKeys = 200;
 
   final _mapper = NotificationEventMapper();
   final Set<String> _handledMessageKeys = <String>{};
+  final Queue<String> _handledMessageOrder = ListQueue<String>();
   StreamSubscription<RemoteMessage>? _openedAppSubscription;
 
   @override
@@ -56,6 +59,9 @@ class _NotificationOpenListenerState
       if (message == null) {
         return;
       }
+      if (!mounted) {
+        return;
+      }
       _handleMessage(message);
     } catch (error, stackTrace) {
       _handleError(error, stackTrace);
@@ -63,6 +69,9 @@ class _NotificationOpenListenerState
   }
 
   void _handleMessage(RemoteMessage message) {
+    if (!mounted) {
+      return;
+    }
     final event = _mapper.fromRemoteMessage(message);
     final route = _routeResolver.resolve(event);
     if (route == null) {
@@ -73,7 +82,7 @@ class _NotificationOpenListenerState
       return;
     }
     final messageKey = _messageKey(message, event);
-    if (!_handledMessageKeys.add(messageKey)) {
+    if (!_registerMessageKey(messageKey)) {
       debugPrint(
         'NotificationOpenListener: notificação duplicada ignorada '
         '($messageKey).',
@@ -81,6 +90,9 @@ class _NotificationOpenListenerState
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
       final navigator = AppNavigatorKey.root.currentState;
       if (navigator == null) {
         debugPrint(
@@ -101,6 +113,18 @@ class _NotificationOpenListenerState
     return message.messageId ??
         '${event.type.name}|${tripId ?? 'sem-trip'}|'
             '${message.sentTime?.millisecondsSinceEpoch ?? 0}';
+  }
+
+  bool _registerMessageKey(String messageKey) {
+    if (!_handledMessageKeys.add(messageKey)) {
+      return false;
+    }
+    _handledMessageOrder.addLast(messageKey);
+    while (_handledMessageOrder.length > _maxHandledMessageKeys) {
+      final removedKey = _handledMessageOrder.removeFirst();
+      _handledMessageKeys.remove(removedKey);
+    }
+    return true;
   }
 
   void _handleError(Object error, StackTrace stackTrace) {

@@ -35,10 +35,34 @@ void main() {
       expect(presenceStore.startSessionCalls, 1);
     },
   );
+
+  test(
+    'não propaga erro quando a limpeza do stream também falha',
+    () async {
+      final streamer = _ThrowingDriverLocationStreamer(throwOnStop: true);
+      final coordinator = DriverLocationSharingCoordinator(
+        streamer: streamer,
+        shouldShareDriverLocation: const ShouldShareDriverLocation(
+          IsBackgroundTrackingTripState(),
+        ),
+        presenceStore: _FakeDriverPresenceStore(),
+        isBackgroundTrackingTripState: const IsBackgroundTrackingTripState(),
+      );
+
+      await coordinator.setDriverContext(
+        driverId: 'driver-1',
+        isAvailable: true,
+      );
+
+      expect(streamer.startCalls, 1);
+      expect(streamer.stopCalls, 1);
+      expect(coordinator.isStreaming, false);
+    },
+  );
 }
 
 class _ThrowingDriverLocationStreamer extends DriverLocationStreamer {
-  _ThrowingDriverLocationStreamer()
+  _ThrowingDriverLocationStreamer({this.throwOnStop = false})
     : super(
         _FakeDriverDeviceLocationRepository(),
         _FakeDriverLocationRepository(),
@@ -46,6 +70,7 @@ class _ThrowingDriverLocationStreamer extends DriverLocationStreamer {
         _FakeDriverPresenceStore(),
       );
 
+  final bool throwOnStop;
   int startCalls = 0;
   int stopCalls = 0;
 
@@ -67,6 +92,9 @@ class _ThrowingDriverLocationStreamer extends DriverLocationStreamer {
   @override
   Future<void> stop() async {
     stopCalls += 1;
+    if (throwOnStop) {
+      throw StateError('stop failed');
+    }
   }
 }
 

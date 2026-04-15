@@ -3,6 +3,8 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 
 typedef RealtimeDbAuthRecoveryHandler = Future<bool> Function();
+typedef RealtimeDbPermissionDeniedChecker =
+    bool Function(FirebaseException error);
 
 class RealtimeDbService {
   RealtimeDbService(
@@ -108,29 +110,13 @@ class RealtimeDbService {
     required String path,
     required Future<void> Function() operation,
   }) async {
-    try {
-      await operation();
-    } on FirebaseException catch (error) {
-      if (!_isPermissionDenied(error)) {
-        rethrow;
-      }
-      debugPrint(
-        'RealtimeDbService: $action recebeu permission-denied em $path. '
-        'A tentar recuperar autenticação.',
-      );
-      final recovered = await _recoverAuthentication();
-      if (!recovered) {
-        debugPrint(
-          'RealtimeDbService: recuperação de autenticação falhou para $action '
-          'em $path.',
-        );
-        rethrow;
-      }
-      debugPrint(
-        'RealtimeDbService: autenticação recuperada. A repetir $action em $path.',
-      );
-      await operation();
-    }
+    await runRealtimeDbWriteWithRecovery(
+      action: action,
+      path: path,
+      operation: operation,
+      recoverAuthentication: _recoverAuthentication,
+      isPermissionDenied: _isPermissionDenied,
+    );
   }
 
   bool _isPermissionDenied(FirebaseException error) {
@@ -152,5 +138,38 @@ class RealtimeDbService {
       debugPrintStack(stackTrace: stackTrace);
       return false;
     }
+  }
+}
+
+@visibleForTesting
+Future<void> runRealtimeDbWriteWithRecovery({
+  required String action,
+  required String path,
+  required Future<void> Function() operation,
+  required RealtimeDbAuthRecoveryHandler recoverAuthentication,
+  required RealtimeDbPermissionDeniedChecker isPermissionDenied,
+}) async {
+  try {
+    await operation();
+  } on FirebaseException catch (error) {
+    if (!isPermissionDenied(error)) {
+      rethrow;
+    }
+    debugPrint(
+      'RealtimeDbService: $action recebeu permission-denied em $path. '
+      'A tentar recuperar autenticação.',
+    );
+    final recovered = await recoverAuthentication();
+    if (!recovered) {
+      debugPrint(
+        'RealtimeDbService: recuperação de autenticação falhou para $action '
+        'em $path.',
+      );
+      rethrow;
+    }
+    debugPrint(
+      'RealtimeDbService: autenticação recuperada. A repetir $action em $path.',
+    );
+    await operation();
   }
 }
