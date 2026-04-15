@@ -278,6 +278,13 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         state.isAvailable != isAvailable;
   }
 
+  bool _isOutdatedAvailableRequest(int requestId) {
+    return _isOutdatedAvailabilityRequest(
+      requestId: requestId,
+      isAvailable: true,
+    );
+  }
+
   Future<void> _syncAvailabilitySharingAndUpdateState({
     required bool isAvailable,
     required int requestId,
@@ -327,11 +334,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   Future<void> _revertAvailabilityToUnavailable({
     required int requestId,
   }) async {
-    if (
-        _isOutdatedAvailabilityRequest(
-          requestId: requestId,
-          isAvailable: true,
-        )) {
+    if (_isOutdatedAvailableRequest(requestId)) {
       return;
     }
     final driverId = _driverId;
@@ -343,11 +346,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         name: 'DriverHomeController',
       );
     }
-    if (
-        _isOutdatedAvailabilityRequest(
-          requestId: requestId,
-          isAvailable: true,
-        )) {
+    if (_isOutdatedAvailableRequest(requestId)) {
       return;
     }
     if (driverId == null) {
@@ -362,11 +361,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     Object? lastSaveError;
     var attempt = 1;
     while (attempt <= _unavailablePersistMaxAttempts && !revertSaved) {
-      if (
-          _isOutdatedAvailabilityRequest(
-            requestId: requestId,
-            isAvailable: true,
-          )) {
+      if (_isOutdatedAvailableRequest(requestId)) {
         return;
       }
       try {
@@ -383,7 +378,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
           name: 'DriverHomeController',
         );
         if (attempt < _unavailablePersistMaxAttempts) {
-          await Future<void>.delayed(_unavailablePersistRetryDelay);
+          await Future<void>.delayed(_unavailablePersistRetryDelay * attempt);
         }
       }
       attempt += 1;
@@ -400,11 +395,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       );
       return;
     }
-    if (
-        _isOutdatedAvailabilityRequest(
-          requestId: requestId,
-          isAvailable: true,
-        )) {
+    if (_isOutdatedAvailableRequest(requestId)) {
       return;
     }
     state = state.copyWith(
