@@ -265,6 +265,9 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     }
   }
 
+  /// Ignora resultados assíncronos de sincronização que já não representam
+  /// o estado atual: quando existe um pedido mais recente (requestId) ou quando
+  /// o estado local já mudou de disponibilidade.
   bool _isOutdatedAvailabilityRequest({
     required int requestId,
     required bool isAvailable,

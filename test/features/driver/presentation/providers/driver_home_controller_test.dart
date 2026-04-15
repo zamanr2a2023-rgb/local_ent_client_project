@@ -81,6 +81,7 @@ void main() {
       unawaited(controller.toggleAvailability(true));
       await _waitForCondition(
         () => statusStore.saveCalls == 1 && !controller.state.isLoading,
+        debugLabel: 'toggle true concluir save inicial e libertar loading',
       );
 
       expect(statusStore.saveCalls, 1);
@@ -121,6 +122,7 @@ void main() {
         () =>
             statusStore.saveCalls == 2 &&
             controller.state.errorType == DriverHomeErrorType.locationFailed,
+        debugLabel: 'reversão para indisponível após falha de tracking',
       );
 
       expect(statusStore.saveCalls, 2);
@@ -167,15 +169,20 @@ void main() {
       unawaited(controller.toggleAvailability(true));
       await _waitForCondition(
         () => locationCoordinator.updateAvailabilityCalls.contains(true),
+        debugLabel: 'sync de disponibilidade=true iniciar no coordenador',
       );
 
       await controller.toggleAvailability(false);
       await _waitForCondition(
         () => locationCoordinator.updateAvailabilityCalls.contains(false),
+        debugLabel: 'sync de disponibilidade=false iniciar no coordenador',
       );
 
       locationCoordinator.completeTrueAvailabilitySync();
-      await _waitForCondition(() => !controller.state.isLoading);
+      await _waitForCondition(
+        () => !controller.state.isLoading,
+        debugLabel: 'controller finalizar atualização após completar sync stale',
+      );
 
       expect(statusStore.saveCalls, 2);
       expect(controller.state.isAvailable, false);
@@ -191,17 +198,23 @@ void main() {
 }
 
 Future<void> _waitForDriverHomeIdle(DriverHomeController controller) async {
-  await _waitForCondition(() => !controller.state.isLoading);
+  await _waitForCondition(
+    () => !controller.state.isLoading,
+    debugLabel: 'driver home sair de loading',
+  );
 }
 
-Future<void> _waitForCondition(bool Function() predicate) async {
+Future<void> _waitForCondition(
+  bool Function() predicate, {
+  required String debugLabel,
+}) async {
   for (var attempt = 0; attempt < 30; attempt += 1) {
     if (predicate()) {
       return;
     }
     await Future<void>.delayed(const Duration(milliseconds: 10));
   }
-  fail('Condição não atingida no tempo esperado.');
+  fail('Condição não atingida no tempo esperado: $debugLabel');
 }
 
 class _FakeDriverStatusStore implements DriverStatusStore {
