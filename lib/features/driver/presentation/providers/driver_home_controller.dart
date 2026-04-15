@@ -77,6 +77,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   bool _isLoadingInitialState = false;
   bool _isAvailabilityToggleInFlight = false;
   bool _hasAttemptedStatusBackfill = false;
+  int _latestAvailabilityRequestId = 0;
 
   Future<void> _loadInitialState() async {
     if (_isLoadingInitialState) {
@@ -137,7 +138,13 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         clearError: true,
         isStreaming: locationSharingCoordinator.isStreaming,
       );
-      unawaited(_syncAvailabilitySharingAndUpdateState(isAvailable));
+      final requestId = ++_latestAvailabilityRequestId;
+      unawaited(
+        _syncAvailabilitySharingAndUpdateState(
+          isAvailable: isAvailable,
+          requestId: requestId,
+        ),
+      );
     } catch (error) {
       developer.log(
         'Erro ao carregar estado do motorista: $error',
@@ -196,6 +203,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       'A atualizar disponibilidade para $isAvailable.',
       name: 'DriverHomeController',
     );
+    final requestId = ++_latestAvailabilityRequestId;
     _isAvailabilityToggleInFlight = true;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
@@ -208,7 +216,12 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         isLoading: false,
         isStreaming: locationSharingCoordinator.isStreaming,
       );
-      unawaited(_syncAvailabilitySharingAndUpdateState(isAvailable));
+      unawaited(
+        _syncAvailabilitySharingAndUpdateState(
+          isAvailable: isAvailable,
+          requestId: requestId,
+        ),
+      );
     } catch (error) {
       developer.log(
         'Erro ao atualizar disponibilidade: $error',
@@ -252,11 +265,27 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     }
   }
 
-  Future<void> _syncAvailabilitySharingAndUpdateState(
-    bool isAvailable,
-  ) async {
+  bool _isOutdatedAvailabilityRequest({
+    required int requestId,
+    required bool isAvailable,
+  }) {
+    return requestId != _latestAvailabilityRequestId ||
+        state.isAvailable != isAvailable;
+  }
+
+  Future<void> _syncAvailabilitySharingAndUpdateState({
+    required bool isAvailable,
+    required int requestId,
+  }) async {
     try {
       await _syncAvailabilitySharing(isAvailable);
+      if (
+          _isOutdatedAvailabilityRequest(
+            requestId: requestId,
+            isAvailable: isAvailable,
+          )) {
+        return;
+      }
       final isStreaming = locationSharingCoordinator.isStreaming;
       if (isAvailable && !isStreaming) {
         developer.log(
@@ -264,7 +293,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
           'A reverter driverStatus para indisponivel.',
           name: 'DriverHomeController',
         );
-        await _revertAvailabilityToUnavailable();
+        await _revertAvailabilityToUnavailable(requestId: requestId);
         return;
       }
       state = state.copyWith(
@@ -272,19 +301,50 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       );
     } catch (error) {
       developer.log(
-        'Falha a sincronizar disponibilidade com tracking ativo: $error',
+        'Falha ao sincronizar disponibilidade com tracking ativo: $error',
         name: 'DriverHomeController',
       );
+      if (
+          _isOutdatedAvailabilityRequest(
+            requestId: requestId,
+            isAvailable: isAvailable,
+          )) {
+        return;
+      }
       if (isAvailable) {
-        await _revertAvailabilityToUnavailable();
+        await _revertAvailabilityToUnavailable(requestId: requestId);
         return;
       }
       state = state.copyWith(errorType: DriverHomeErrorType.locationFailed);
     }
   }
 
-  Future<void> _revertAvailabilityToUnavailable() async {
+  Future<void> _revertAvailabilityToUnavailable({
+    required int requestId,
+  }) async {
+    if (
+        _isOutdatedAvailabilityRequest(
+          requestId: requestId,
+          isAvailable: true,
+        )) {
+      return;
+    }
     final driverId = _driverId;
+    try {
+      await locationSharingCoordinator.updateAvailability(false);
+    } catch (error) {
+      developer.log(
+        'Falha ao reverter disponibilidade no coordenador de tracking: $error',
+        name: 'DriverHomeController',
+      );
+    }
+    if (
+        _isOutdatedAvailabilityRequest(
+          requestId: requestId,
+          isAvailable: true,
+        )) {
+      return;
+    }
     if (driverId == null) {
       state = state.copyWith(
         isAvailable: false,
@@ -303,6 +363,13 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         'Falha ao reverter driverStatus para indisponivel: $error',
         name: 'DriverHomeController',
       );
+    }
+    if (
+        _isOutdatedAvailabilityRequest(
+          requestId: requestId,
+          isAvailable: true,
+        )) {
+      return;
     }
     state = state.copyWith(
       isAvailable: false,
