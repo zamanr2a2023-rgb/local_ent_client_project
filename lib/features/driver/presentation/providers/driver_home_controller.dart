@@ -257,12 +257,58 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   ) async {
     try {
       await _syncAvailabilitySharing(isAvailable);
+      final isStreaming = locationSharingCoordinator.isStreaming;
+      if (isAvailable && !isStreaming) {
+        developer.log(
+          'Disponibilidade ativa sem stream RTDB armado. '
+          'A reverter driverStatus para indisponivel.',
+          name: 'DriverHomeController',
+        );
+        await _revertAvailabilityToUnavailable();
+        return;
+      }
       state = state.copyWith(
-        isStreaming: locationSharingCoordinator.isStreaming,
+        isStreaming: isStreaming,
       );
     } catch (error) {
+      developer.log(
+        'Falha a sincronizar disponibilidade com tracking ativo: $error',
+        name: 'DriverHomeController',
+      );
+      if (isAvailable) {
+        await _revertAvailabilityToUnavailable();
+        return;
+      }
       state = state.copyWith(errorType: DriverHomeErrorType.locationFailed);
     }
+  }
+
+  Future<void> _revertAvailabilityToUnavailable() async {
+    final driverId = _driverId;
+    if (driverId == null) {
+      state = state.copyWith(
+        isAvailable: false,
+        isStreaming: locationSharingCoordinator.isStreaming,
+        errorType: DriverHomeErrorType.locationFailed,
+      );
+      return;
+    }
+    try {
+      await saveDriverStatusForDriver(
+        driverId,
+        const DriverStatus(isAvailable: false),
+      );
+    } catch (error) {
+      developer.log(
+        'Falha ao reverter driverStatus para indisponivel: $error',
+        name: 'DriverHomeController',
+      );
+    }
+    state = state.copyWith(
+      isAvailable: false,
+      isStreaming: locationSharingCoordinator.isStreaming,
+      errorType: DriverHomeErrorType.locationFailed,
+    );
   }
 }
 

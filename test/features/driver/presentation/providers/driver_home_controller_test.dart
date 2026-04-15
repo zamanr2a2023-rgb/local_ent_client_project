@@ -36,7 +36,9 @@ void main() {
           statusStore,
           _FakeDriverPresenceStore(),
         ),
-        locationSharingCoordinator: _FakeDriverLocationSharingCoordinator(),
+        locationSharingCoordinator: _FakeDriverLocationSharingCoordinator(
+          streamingAfterAvailabilitySync: true,
+        ),
       );
 
       await _waitForDriverHomeIdle(controller);
@@ -69,7 +71,9 @@ void main() {
           statusStore,
           presenceStore,
         ),
-        locationSharingCoordinator: _FakeDriverLocationSharingCoordinator(),
+        locationSharingCoordinator: _FakeDriverLocationSharingCoordinator(
+          streamingAfterAvailabilitySync: true,
+        ),
       );
 
       await _waitForDriverHomeIdle(controller);
@@ -83,6 +87,39 @@ void main() {
       expect(controller.state.isLoading, false);
 
       presenceStore.completeSync();
+      controller.dispose();
+    },
+  );
+
+  test(
+    'reverts availability when tracking cannot arm a live session',
+    () async {
+      final statusStore = _FakeDriverStatusStore(
+        fetchedStatus: const DriverStatus(
+          isAvailable: false,
+          isActive: true,
+          availabilityEnabled: true,
+        ),
+      );
+      final controller = DriverHomeController(
+        getCurrentUserId: GetCurrentUserId(_FakeAuthRepository(userId: 'd1')),
+        getDriverStatusForDriver: GetDriverStatusForDriver(statusStore),
+        saveDriverStatusForDriver: SaveDriverStatusForDriver(
+          statusStore,
+          _FakeDriverPresenceStore(),
+        ),
+        locationSharingCoordinator: _FakeDriverLocationSharingCoordinator(),
+      );
+
+      await _waitForDriverHomeIdle(controller);
+      await controller.toggleAvailability(true);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      expect(statusStore.saveCalls, 2);
+      expect(controller.state.isAvailable, false);
+      expect(controller.state.isStreaming, false);
+      expect(controller.state.errorType, DriverHomeErrorType.locationFailed);
+
       controller.dispose();
     },
   );
@@ -166,26 +203,32 @@ class _CompleterDriverPresenceStore implements DriverPresenceStore {
 
 class _FakeDriverLocationSharingCoordinator
     extends DriverLocationSharingCoordinator {
-  _FakeDriverLocationSharingCoordinator()
-    : super(
-        streamer: DriverLocationStreamer(
-          _FakeDriverDeviceLocationRepository(),
-          _FakeDriverLocationRepository(),
-          _FakeDriverHeartbeatStore(),
-          _FakeDriverPresenceStore(),
-        ),
-        shouldShareDriverLocation: const ShouldShareDriverLocation(
-          IsBackgroundTrackingTripState(),
-        ),
-        presenceStore: _FakeDriverPresenceStore(),
-        isBackgroundTrackingTripState: const IsBackgroundTrackingTripState(),
-      );
+  _FakeDriverLocationSharingCoordinator({
+    this.streamingAfterAvailabilitySync = false,
+  }) : super(
+         streamer: DriverLocationStreamer(
+           _FakeDriverDeviceLocationRepository(),
+           _FakeDriverLocationRepository(),
+           _FakeDriverHeartbeatStore(),
+           _FakeDriverPresenceStore(),
+         ),
+         shouldShareDriverLocation: const ShouldShareDriverLocation(
+           IsBackgroundTrackingTripState(),
+         ),
+         presenceStore: _FakeDriverPresenceStore(),
+         isBackgroundTrackingTripState: const IsBackgroundTrackingTripState(),
+       );
+
+  final bool streamingAfterAvailabilitySync;
+  bool _isStreaming = false;
 
   @override
-  bool get isStreaming => false;
+  bool get isStreaming => _isStreaming;
 
   @override
-  Future<void> updateAvailability(bool isAvailable) async {}
+  Future<void> updateAvailability(bool isAvailable) async {
+    _isStreaming = isAvailable && streamingAfterAvailabilitySync;
+  }
 }
 
 class _FakeDriverDeviceLocationRepository
