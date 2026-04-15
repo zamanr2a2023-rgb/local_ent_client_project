@@ -299,11 +299,10 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   }) async {
     try {
       await _syncAvailabilitySharing(isAvailable);
-      if (
-          _isOutdatedAvailabilityRequest(
-            requestId: requestId,
-            isAvailable: isAvailable,
-          )) {
+      if (_isOutdatedAvailabilityRequest(
+        requestId: requestId,
+        isAvailable: isAvailable,
+      )) {
         return;
       }
       final isStreaming = locationSharingCoordinator.isStreaming;
@@ -324,11 +323,10 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         'Falha ao sincronizar disponibilidade com tracking ativo: $error',
         name: 'DriverHomeController',
       );
-      if (
-          _isOutdatedAvailabilityRequest(
-            requestId: requestId,
-            isAvailable: isAvailable,
-          )) {
+      if (_isOutdatedAvailabilityRequest(
+        requestId: requestId,
+        isAvailable: isAvailable,
+      )) {
         return;
       }
       if (isAvailable) {

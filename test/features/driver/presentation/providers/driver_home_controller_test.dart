@@ -321,8 +321,7 @@ class _FakeDriverLocationSharingCoordinator
   }
 
   void completeTrueAvailabilitySync() {
-    if (
-        trueAvailabilitySyncCompleter != null &&
+    if (trueAvailabilitySyncCompleter != null &&
         !trueAvailabilitySyncCompleter!.isCompleted) {
       trueAvailabilitySyncCompleter!.complete();
     }
