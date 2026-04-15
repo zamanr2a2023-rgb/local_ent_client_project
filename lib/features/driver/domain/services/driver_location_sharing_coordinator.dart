@@ -165,14 +165,13 @@ class DriverLocationSharingCoordinator {
         );
         return;
       }
-      await _streamer.start(
+      final started = await _startStreaming(
         driverId: driverId,
-        deviceDistanceThresholdMeters: profile.deviceDistanceThresholdMeters,
-        presenceHeartbeatInterval: profile.presenceHeartbeatInterval,
-        locationKeepAliveInterval: profile.locationKeepAliveInterval,
-        movementThresholdMeters: profile.movementThresholdMeters,
+        profile: profile,
       );
-      _rememberActiveProfile(profile);
+      if (started) {
+        _rememberActiveProfile(profile);
+      }
       return;
     }
     if (shouldShare && _streamer.isRunning) {
@@ -205,14 +204,13 @@ class DriverLocationSharingCoordinator {
           return;
         }
         await _streamer.stop();
-        await _streamer.start(
+        final started = await _startStreaming(
           driverId: driverId,
-          deviceDistanceThresholdMeters: profile.deviceDistanceThresholdMeters,
-          presenceHeartbeatInterval: profile.presenceHeartbeatInterval,
-          locationKeepAliveInterval: profile.locationKeepAliveInterval,
-          movementThresholdMeters: profile.movementThresholdMeters,
+          profile: profile,
         );
-        _rememberActiveProfile(profile);
+        if (started) {
+          _rememberActiveProfile(profile);
+        }
         return;
       }
       if (publishingProfileChanged) {
@@ -231,6 +229,35 @@ class DriverLocationSharingCoordinator {
       _activePresenceHeartbeatInterval = null;
       _activeLocationKeepAliveInterval = null;
       _activeMovementThresholdMeters = null;
+    }
+  }
+
+  Future<bool> _startStreaming({
+    required String driverId,
+    required _DriverLocationSharingProfile profile,
+  }) async {
+    try {
+      await _streamer.start(
+        driverId: driverId,
+        deviceDistanceThresholdMeters: profile.deviceDistanceThresholdMeters,
+        presenceHeartbeatInterval: profile.presenceHeartbeatInterval,
+        locationKeepAliveInterval: profile.locationKeepAliveInterval,
+        movementThresholdMeters: profile.movementThresholdMeters,
+      );
+      return true;
+    } catch (error, stackTrace) {
+      _logger.error(
+        'Falha ao armar stream de tracking do motorista.',
+        driverId: driverId,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      await _streamer.stop();
+      _activeDeviceDistanceThresholdMeters = null;
+      _activePresenceHeartbeatInterval = null;
+      _activeLocationKeepAliveInterval = null;
+      _activeMovementThresholdMeters = null;
+      return false;
     }
   }
 

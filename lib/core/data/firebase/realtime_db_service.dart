@@ -1,10 +1,17 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 
+typedef RealtimeDbAuthRecoveryHandler = Future<bool> Function();
+
 class RealtimeDbService {
-  RealtimeDbService(this._database);
+  RealtimeDbService(
+    this._database, {
+    RealtimeDbAuthRecoveryHandler? authRecoveryHandler,
+  }) : _authRecoveryHandler = authRecoveryHandler;
 
   final FirebaseDatabase _database;
+  final RealtimeDbAuthRecoveryHandler? _authRecoveryHandler;
 
   Stream<bool> watchConnectionState() {
     const path = '/.info/connected';
@@ -35,7 +42,11 @@ class RealtimeDbService {
     required Map<String, dynamic> value,
   }) async {
     debugPrint('RealtimeDbService: a gravar dados em $path.');
-    await _database.ref(path).set(value);
+    await _runWriteWithRecovery(
+      action: 'set',
+      path: path,
+      operation: () => _database.ref(path).set(value),
+    );
   }
 
   Future<void> updateValue({
@@ -43,7 +54,11 @@ class RealtimeDbService {
     required Map<String, Object?> value,
   }) async {
     debugPrint('RealtimeDbService: a atualizar dados em $path.');
-    await _database.ref(path).update(value);
+    await _runWriteWithRecovery(
+      action: 'update',
+      path: path,
+      operation: () => _database.ref(path).update(value),
+    );
   }
 
   Future<void> setOnDisconnect({
@@ -51,17 +66,29 @@ class RealtimeDbService {
     required Map<String, Object?> value,
   }) async {
     debugPrint('RealtimeDbService: a configurar onDisconnect em $path.');
-    await _database.ref(path).onDisconnect().update(value);
+    await _runWriteWithRecovery(
+      action: 'onDisconnect.update',
+      path: path,
+      operation: () => _database.ref(path).onDisconnect().update(value),
+    );
   }
 
   Future<void> cancelOnDisconnect({required String path}) async {
     debugPrint('RealtimeDbService: a cancelar onDisconnect em $path.');
-    await _database.ref(path).onDisconnect().cancel();
+    await _runWriteWithRecovery(
+      action: 'onDisconnect.cancel',
+      path: path,
+      operation: () => _database.ref(path).onDisconnect().cancel(),
+    );
   }
 
   Future<void> clearValue({required String path}) async {
     debugPrint('RealtimeDbService: a remover dados em $path.');
-    await _database.ref(path).remove();
+    await _runWriteWithRecovery(
+      action: 'remove',
+      path: path,
+      operation: () => _database.ref(path).remove(),
+    );
   }
 
   Future<Map<String, dynamic>?> fetchValue(String path) async {
@@ -74,5 +101,56 @@ class RealtimeDbService {
       );
     }
     return null;
+  }
+
+  Future<void> _runWriteWithRecovery({
+    required String action,
+    required String path,
+    required Future<void> Function() operation,
+  }) async {
+    try {
+      await operation();
+    } on FirebaseException catch (error) {
+      if (!_isPermissionDenied(error)) {
+        rethrow;
+      }
+      debugPrint(
+        'RealtimeDbService: $action recebeu permission-denied em $path. '
+        'A tentar recuperar autenticação.',
+      );
+      final recovered = await _recoverAuthentication();
+      if (!recovered) {
+        debugPrint(
+          'RealtimeDbService: recuperação de autenticação falhou para $action '
+          'em $path.',
+        );
+        rethrow;
+      }
+      debugPrint(
+        'RealtimeDbService: autenticação recuperada. A repetir $action em $path.',
+      );
+      await operation();
+    }
+  }
+
+  bool _isPermissionDenied(FirebaseException error) {
+    return error.plugin == 'firebase_database' &&
+        error.code == 'permission-denied';
+  }
+
+  Future<bool> _recoverAuthentication() async {
+    final handler = _authRecoveryHandler;
+    if (handler == null) {
+      return false;
+    }
+    try {
+      return await handler();
+    } catch (error, stackTrace) {
+      debugPrint(
+        'RealtimeDbService: erro ao recuperar autenticação: $error',
+      );
+      debugPrintStack(stackTrace: stackTrace);
+      return false;
+    }
   }
 }

@@ -26,5 +26,6 @@ final functionsServiceProvider = Provider<FunctionsService>((ref) {
         hasToken: token?.trim().isNotEmpty ?? false,
       );
     },
+    onAuthenticationFailure: () => authService.signOut(),
   );
 });

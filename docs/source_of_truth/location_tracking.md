@@ -21,6 +21,7 @@
 6. A atribuição backend aplica pesquisa por raios progressivos (`12km` → `24km` → `40km` → `60km` → `80km` → `100km`) e seleciona o melhor candidato dentro do primeiro raio com elegíveis.
 7. O trigger backend de monitorização operacional consome o RTDB como fonte high-frequency, atualiza `driverOperationalStates/{driverId}` e persiste apenas replay limitado + métricas agregadas, sem arquivo bruto always-on em Firestore.
 8. Se o motorista ativar disponibilidade mas a app não conseguir armar uma sessão RTDB/stream de localização válida, a disponibilidade é revertida para `false` no `driverStatus` para evitar falso positivo de despacho.
+9. Quando uma escrita RTDB de tracking falha com `permission-denied`, a app tenta refrescar o token Firebase uma vez; se a sessão continuar inválida, termina sessão local e exige novo login antes de voltar a prometer disponibilidade operacional.
 
 ## Invariantes de negócio
 - Tracking ativo apenas em contexto operacional válido.
@@ -50,6 +51,7 @@
 - Permissão `While In Use` sem `Always`: foreground continua possível, background tracking fica bloqueado com aviso explícito.
 - App pode não receber o evento de fim de viagem enquanto está suspensa em background; ao regressar a foreground, o runtime reconcilia a viagem ativa e limpa tracking pendente.
 - Falha de stream de localização ou conectividade.
+- Escritas RTDB de tracking com sessão Firebase inválida: a app tenta refresh forçado uma vez e, se continuar sem autenticação válida, termina sessão para evitar falso disponível e novas escritas negadas.
 - Dados stale e inconsistentes entre presença e estado real da viagem.
 - Documento `driverStatus` inválido é tratado como erro explícito (sem coerção de tipos legados).
 

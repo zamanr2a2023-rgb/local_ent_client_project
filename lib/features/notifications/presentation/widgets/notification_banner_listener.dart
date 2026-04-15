@@ -4,6 +4,7 @@ import '../../../../app/presentation/navigation/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/presentation/navigation/app_navigator_key.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/notification_event.dart';
@@ -56,9 +57,18 @@ class _NotificationBannerListenerState
         'concluída. type=${event.type.name} reason=$unfulfilledReason',
       );
       ref.read(currentTripProvider.notifier).clear();
-      Navigator.of(
-        context,
-      ).pushNamedAndRemoveUntil(AppRoutes.clientDashboard, (route) => false);
+      final navigator = AppNavigatorKey.root.currentState;
+      if (navigator == null) {
+        debugPrint(
+          'NotificationBannerListener: Navigator indisponível; '
+          'redirecionamento ignorado.',
+        );
+      } else {
+        navigator.pushNamedAndRemoveUntil(
+          AppRoutes.clientDashboard,
+          (route) => false,
+        );
+      }
     }
 
     final messenger = ScaffoldMessenger.maybeOf(context);
