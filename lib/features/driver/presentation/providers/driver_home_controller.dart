@@ -290,7 +290,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       if (isAvailable && !isStreaming) {
         developer.log(
           'Disponibilidade ativa sem stream RTDB armado. '
-          'A reverter driverStatus para indisponivel.',
+          'A reverter driverStatus para indisponível.',
           name: 'DriverHomeController',
         );
         await _revertAvailabilityToUnavailable(requestId: requestId);
@@ -360,7 +360,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       );
     } catch (error) {
       developer.log(
-        'Falha ao reverter driverStatus para indisponivel: $error',
+        'Falha ao reverter driverStatus para indisponível: $error',
         name: 'DriverHomeController',
       );
     }
