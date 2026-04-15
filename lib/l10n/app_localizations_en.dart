@@ -2153,6 +2153,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Não foi possível enviar o pedido. Tente novamente.';
 
   @override
+  String get chatSendMessageFailedError => 'Não foi possível enviar a mensagem.';
+
+  @override
   String get forgotPasswordRequestSentNotice =>
       'Se o email existir, enviámos um link para repor a palavra-passe.';
 

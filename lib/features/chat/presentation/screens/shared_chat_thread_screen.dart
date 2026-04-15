@@ -99,7 +99,7 @@ class _SharedChatThreadScreenState
           ..showSnackBar(
             SnackBar(
               content: Text(
-                AppLocalizations.of(context).forgotPasswordErrorGeneric,
+                AppLocalizations.of(context).chatSendMessageFailedError,
               ),
             ),
           );

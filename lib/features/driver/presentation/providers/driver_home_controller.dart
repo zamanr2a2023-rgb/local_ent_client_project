@@ -378,7 +378,10 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
           name: 'DriverHomeController',
         );
         if (attempt < _unavailablePersistMaxAttempts) {
-          await Future<void>.delayed(_unavailablePersistRetryDelay * attempt);
+          final backoffMultiplier = 1 << (attempt - 1);
+          await Future<void>.delayed(
+            _unavailablePersistRetryDelay * backoffMultiplier,
+          );
         }
       }
       attempt += 1;
