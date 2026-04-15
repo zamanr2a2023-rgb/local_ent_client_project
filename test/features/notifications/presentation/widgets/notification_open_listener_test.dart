@@ -3,7 +3,7 @@ import 'package:local_transport/features/notifications/presentation/widgets/noti
 
 void main() {
   group('NotificationHandledMessageCache', () {
-    test('evicta a chave mais antiga ao ultrapassar o limite', () {
+    test('remove a chave mais antiga ao ultrapassar o limite', () {
       final cache = NotificationHandledMessageCache(maxSize: 2);
 
       expect(cache.register('k1'), isTrue);

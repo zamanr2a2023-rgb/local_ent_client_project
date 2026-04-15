@@ -360,11 +360,8 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     }
     var revertSaved = false;
     Object? lastSaveError;
-    for (
-      var attempt = 1;
-      attempt <= _unavailablePersistMaxAttempts && !revertSaved;
-      attempt += 1
-    ) {
+    var attempt = 1;
+    while (attempt <= _unavailablePersistMaxAttempts && !revertSaved) {
       if (
           _isOutdatedAvailabilityRequest(
             requestId: requestId,
@@ -389,6 +386,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
           await Future<void>.delayed(_unavailablePersistRetryDelay);
         }
       }
+      attempt += 1;
     }
     if (!revertSaved) {
       state = state.copyWith(

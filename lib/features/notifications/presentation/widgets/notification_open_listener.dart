@@ -124,6 +124,8 @@ class NotificationHandledMessageCache {
   NotificationHandledMessageCache({required this.maxSize});
 
   final int maxSize;
+  // _keys garante lookup O(1) para deduplicação e _order permite
+  // evicção FIFO determinística quando o limite é excedido.
   final Set<String> _keys = <String>{};
   final Queue<String> _order = ListQueue<String>();
 
