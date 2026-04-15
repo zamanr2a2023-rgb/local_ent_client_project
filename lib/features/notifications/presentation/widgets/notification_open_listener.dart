@@ -26,11 +26,9 @@ class NotificationOpenListener extends ConsumerStatefulWidget {
 class _NotificationOpenListenerState
     extends ConsumerState<NotificationOpenListener> {
   static const _routeResolver = NotificationOpenRouteResolver();
-  static const _maxHandledMessageKeys = 200;
 
   final _mapper = NotificationEventMapper();
-  final Set<String> _handledMessageKeys = <String>{};
-  final Queue<String> _handledMessageOrder = ListQueue<String>();
+  final _handledMessagesCache = NotificationHandledMessageCache(maxSize: 200);
   StreamSubscription<RemoteMessage>? _openedAppSubscription;
 
   @override
@@ -82,7 +80,7 @@ class _NotificationOpenListenerState
       return;
     }
     final messageKey = _messageKey(message, event);
-    if (!_registerMessageKey(messageKey)) {
+    if (!_handledMessagesCache.register(messageKey)) {
       debugPrint(
         'NotificationOpenListener: notificação duplicada ignorada '
         '($messageKey).',
@@ -115,21 +113,29 @@ class _NotificationOpenListenerState
             '${message.sentTime?.millisecondsSinceEpoch ?? 0}';
   }
 
-  bool _registerMessageKey(String messageKey) {
-    if (!_handledMessageKeys.add(messageKey)) {
-      return false;
-    }
-    _handledMessageOrder.addLast(messageKey);
-    while (_handledMessageOrder.length > _maxHandledMessageKeys) {
-      final removedKey = _handledMessageOrder.removeFirst();
-      _handledMessageKeys.remove(removedKey);
-    }
-    return true;
-  }
-
   void _handleError(Object error, StackTrace stackTrace) {
     debugPrint('NotificationOpenListener: erro ao processar abertura push.');
     debugPrint('$error');
     debugPrintStack(stackTrace: stackTrace);
+  }
+}
+
+class NotificationHandledMessageCache {
+  NotificationHandledMessageCache({required this.maxSize});
+
+  final int maxSize;
+  final Set<String> _keys = <String>{};
+  final Queue<String> _order = ListQueue<String>();
+
+  bool register(String key) {
+    if (!_keys.add(key)) {
+      return false;
+    }
+    _order.addLast(key);
+    while (_order.length > maxSize) {
+      final evicted = _order.removeFirst();
+      _keys.remove(evicted);
+    }
+    return true;
   }
 }
