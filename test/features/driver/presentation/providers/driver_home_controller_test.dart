@@ -9,6 +9,7 @@ import 'package:local_transport/features/auth/domain/repositories/auth_repositor
 import 'package:local_transport/features/auth/domain/usecases/get_current_user_id.dart';
 import 'package:local_transport/features/driver/domain/entities/driver_location.dart';
 import 'package:local_transport/features/driver/domain/entities/driver_status.dart';
+import 'package:local_transport/features/driver/domain/entities/driver_tracking_failure.dart';
 import 'package:local_transport/features/driver/domain/repositories/driver_device_location_repository.dart';
 import 'package:local_transport/features/driver/domain/repositories/driver_heartbeat_store.dart';
 import 'package:local_transport/features/driver/domain/repositories/driver_location_repository.dart';
@@ -181,7 +182,8 @@ void main() {
       locationCoordinator.completeTrueAvailabilitySync();
       await _waitForCondition(
         () => !controller.state.isLoading,
-        debugLabel: 'controller finalizar atualização após completar sync stale',
+        debugLabel:
+            'controller finalizar atualização após completar sync stale',
       );
 
       expect(statusStore.saveCalls, 2);
@@ -191,6 +193,51 @@ void main() {
         locationCoordinator.updateAvailabilityCalls,
         [false, true, false],
       );
+
+      controller.dispose();
+    },
+  );
+
+  test(
+    'updates UI to unavailable when coordinator reports critical tracking failure',
+    () async {
+      final locationCoordinator = _FakeDriverLocationSharingCoordinator(
+        streamingAfterAvailabilitySync: true,
+      );
+      final controller = DriverHomeController(
+        getCurrentUserId: GetCurrentUserId(_FakeAuthRepository(userId: 'd1')),
+        getDriverStatusForDriver: GetDriverStatusForDriver(
+          _FakeDriverStatusStore(
+            fetchedStatus: const DriverStatus(
+              isAvailable: true,
+              isActive: true,
+              availabilityEnabled: true,
+            ),
+          ),
+        ),
+        saveDriverStatusForDriver: SaveDriverStatusForDriver(
+          _FakeDriverStatusStore(
+            fetchedStatus: const DriverStatus(
+              isAvailable: true,
+              isActive: true,
+              availabilityEnabled: true,
+            ),
+          ),
+          _FakeDriverPresenceStore(),
+        ),
+        locationSharingCoordinator: locationCoordinator,
+      );
+
+      await _waitForDriverHomeIdle(controller);
+      locationCoordinator.emitTrackingFailure('d1');
+
+      await _waitForCondition(
+        () => controller.state.errorType == DriverHomeErrorType.locationFailed,
+        debugLabel: 'home refletir falha crítica de tracking',
+      );
+
+      expect(controller.state.isAvailable, false);
+      expect(controller.state.isStreaming, false);
 
       controller.dispose();
     },
@@ -290,6 +337,16 @@ class _FakeDriverLocationSharingCoordinator
     this.streamingAfterAvailabilitySync = false,
     this.trueAvailabilitySyncCompleter,
   }) : super(
+         saveDriverStatusForDriver: SaveDriverStatusForDriver(
+           _FakeDriverStatusStore(
+             fetchedStatus: const DriverStatus(
+               isAvailable: false,
+               isActive: true,
+               availabilityEnabled: true,
+             ),
+           ),
+           _FakeDriverPresenceStore(),
+         ),
          streamer: DriverLocationStreamer(
            _FakeDriverDeviceLocationRepository(),
            _FakeDriverLocationRepository(),
@@ -305,11 +362,16 @@ class _FakeDriverLocationSharingCoordinator
 
   final bool streamingAfterAvailabilitySync;
   final Completer<void>? trueAvailabilitySyncCompleter;
+  final StreamController<DriverTrackingFailure> _failureController =
+      StreamController<DriverTrackingFailure>.broadcast();
   bool _isStreaming = false;
   final List<bool> updateAvailabilityCalls = <bool>[];
 
   @override
   bool get isStreaming => _isStreaming;
+
+  @override
+  Stream<DriverTrackingFailure> get failures => _failureController.stream;
 
   @override
   Future<void> updateAvailability(bool isAvailable) async {
@@ -325,6 +387,18 @@ class _FakeDriverLocationSharingCoordinator
         !trueAvailabilitySyncCompleter!.isCompleted) {
       trueAvailabilitySyncCompleter!.complete();
     }
+  }
+
+  void emitTrackingFailure(String driverId) {
+    _failureController.add(
+      DriverTrackingFailure.realtimeDbPermissionDenied(
+        driverId: driverId,
+        action: 'update',
+        path: '/driverLocations/$driverId',
+        currentAuthenticatedUid: null,
+        targetUserId: driverId,
+      ),
+    );
   }
 }
 

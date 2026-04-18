@@ -21,6 +21,7 @@ import 'package:local_transport/features/driver/domain/services/driver_location_
 import 'package:local_transport/features/driver/domain/usecases/cleanup_driver_session.dart';
 import 'package:local_transport/features/driver/domain/usecases/driver_location_streamer.dart';
 import 'package:local_transport/features/driver/domain/usecases/is_background_tracking_trip_state.dart';
+import 'package:local_transport/features/driver/domain/usecases/save_driver_status_for_driver.dart';
 import 'package:local_transport/features/driver/domain/usecases/should_share_driver_location.dart';
 import 'package:local_transport/features/notifications/domain/repositories/notification_token_repository.dart';
 import 'package:local_transport/features/notifications/domain/usecases/remove_notification_token.dart';
@@ -45,6 +46,10 @@ void main() {
           ),
           presenceStore: presenceStore,
           isBackgroundTrackingTripState: const IsBackgroundTrackingTripState(),
+          saveDriverStatusForDriver: SaveDriverStatusForDriver(
+            _FakeDriverStatusStore(),
+            presenceStore,
+          ),
         );
         await locationSharingCoordinator.setDriverContext(
           driverId: 'driver_1',
@@ -99,6 +104,10 @@ void main() {
               presenceStore: _FakeDriverPresenceStore(),
               isBackgroundTrackingTripState:
                   const IsBackgroundTrackingTripState(),
+              saveDriverStatusForDriver: SaveDriverStatusForDriver(
+                _FakeDriverStatusStore(),
+                _FakeDriverPresenceStore(),
+              ),
             ),
           ),
           removeNotificationToken: RemoveNotificationToken(

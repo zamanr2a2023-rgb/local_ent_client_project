@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../domain/entities/driver_status.dart';
+import '../../domain/entities/driver_tracking_failure.dart';
 import '../../application/providers/driver_domain_providers.dart';
 import '../../domain/services/driver_location_sharing_coordinator.dart';
 import '../../domain/usecases/get_driver_status_for_driver.dart';
@@ -62,6 +63,9 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     required this.saveDriverStatusForDriver,
     required this.locationSharingCoordinator,
   }) : super(DriverHomeState.initial()) {
+    _trackingFailureSubscription = locationSharingCoordinator.failures.listen(
+      _handleTrackingFailure,
+    );
     _loadInitialState();
   }
 
@@ -80,6 +84,8 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   bool _isAvailabilityToggleInFlight = false;
   bool _hasAttemptedStatusBackfill = false;
   int _latestAvailabilityRequestId = 0;
+  late final StreamSubscription<DriverTrackingFailure>
+  _trackingFailureSubscription;
 
   Future<void> _loadInitialState() async {
     if (_isLoadingInitialState) {
@@ -412,6 +418,33 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       isStreaming: locationSharingCoordinator.isStreaming,
       errorType: DriverHomeErrorType.locationFailed,
     );
+  }
+
+  void _handleTrackingFailure(DriverTrackingFailure failure) {
+    final driverId = _driverId;
+    if (driverId == null || failure.driverId != driverId) {
+      return;
+    }
+    developer.log(
+      'Falha crítica de tracking recebida na home do motorista. '
+      'action=${failure.action} path=${failure.path} '
+      'authUid=${failure.currentAuthenticatedUid ?? 'none'} '
+      'targetUserId=${failure.targetUserId ?? 'unknown'} '
+      'mismatch=${failure.hasAuthMismatch}',
+      name: 'DriverHomeController',
+    );
+    state = state.copyWith(
+      isAvailable: false,
+      isLoading: false,
+      isStreaming: false,
+      errorType: DriverHomeErrorType.locationFailed,
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_trackingFailureSubscription.cancel());
+    super.dispose();
   }
 }
 

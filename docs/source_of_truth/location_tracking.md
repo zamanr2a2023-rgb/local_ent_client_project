@@ -22,6 +22,8 @@
 7. O trigger backend de monitorização operacional consome o RTDB como fonte high-frequency, atualiza `driverOperationalStates/{driverId}` e persiste apenas replay limitado + métricas agregadas, sem arquivo bruto always-on em Firestore.
 8. Se o motorista ativar disponibilidade mas a app não conseguir armar uma sessão RTDB/stream de localização válida, a disponibilidade é revertida para `false` no `driverStatus` para evitar falso positivo de despacho.
 9. Quando uma escrita RTDB de tracking falha com `permission-denied`, a app tenta refrescar o token Firebase uma vez; se a sessão continuar inválida, termina sessão local e exige novo login antes de voltar a prometer disponibilidade operacional.
+10. O backend monitoriza `driverStatus.lastSeenAt` a cada minuto e força `isAvailable=false` quando o heartbeat fica stale ou ausente, para impedir que um motorista continue elegível para despacho com tracking morto.
+11. Se a publicação crítica RTDB falhar depois do stream já estar armado, a app trata a sessão de tracking como inválida, pára o stream e persiste imediatamente `isAvailable=false` para não deixar motoristas stale marcados como disponíveis.
 
 ## Invariantes de negócio
 - Tracking ativo apenas em contexto operacional válido.
@@ -31,6 +33,8 @@
 - Localização stale pode excluir motorista de atribuições automáticas.
 - Janela stale canónica de localização RTDB para matching: `180s`.
 - Heartbeat stale em Firestore é avaliado com margem operacional superior ao throttling do app para evitar falsos positivos de offline.
+- Heartbeat stale ou ausente em `driverStatus.lastSeenAt` invalida a disponibilidade operacional no backend e remove o motorista da pool de despacho até novo heartbeat válido.
+- Falha crítica de autorização RTDB durante tracking invalida imediatamente a disponibilidade operacional no cliente, mesmo que o toggle já estivesse ativo.
 - Encerramento de sessão remove/atualiza presença para evitar falso disponível.
 - O toggle de disponibilidade do motorista só pode permanecer ativo quando a partilha operacional consegue armar presença RTDB e stream de localização compatíveis com despacho.
 - Paths RTDB canónicos (`driverLocations/{driverId}` e `driverPresence/{driverId}`) e contrato de `onDisconnect` mantêm-se.

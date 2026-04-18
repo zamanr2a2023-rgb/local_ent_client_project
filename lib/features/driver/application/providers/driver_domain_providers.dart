@@ -104,6 +104,7 @@ final driverLocationSharingCoordinatorProvider =
         isBackgroundTrackingTripState: ref.watch(
           isBackgroundTrackingTripStateProvider,
         ),
+        saveDriverStatusForDriver: ref.watch(saveDriverStatusForDriverProvider),
       );
     });
 

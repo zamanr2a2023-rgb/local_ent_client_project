@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import '../../../../core/logging/app_logger.dart';
+import '../entities/driver_status.dart';
+import '../entities/driver_tracking_failure.dart';
 import '../entities/driver_tracking_permission_status.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../repositories/driver_presence_store.dart';
 import '../usecases/driver_location_streamer.dart';
 import '../usecases/is_background_tracking_trip_state.dart';
+import '../usecases/save_driver_status_for_driver.dart';
 import '../usecases/should_share_driver_location.dart';
 
 class DriverLocationSharingCoordinator {
@@ -12,15 +17,27 @@ class DriverLocationSharingCoordinator {
     required ShouldShareDriverLocation shouldShareDriverLocation,
     required DriverPresenceStore presenceStore,
     required IsBackgroundTrackingTripState isBackgroundTrackingTripState,
+    required SaveDriverStatusForDriver saveDriverStatusForDriver,
   }) : _streamer = streamer,
        _shouldShareDriverLocation = shouldShareDriverLocation,
        _presenceStore = presenceStore,
-       _isBackgroundTrackingTripState = isBackgroundTrackingTripState;
+       _isBackgroundTrackingTripState = isBackgroundTrackingTripState,
+       _saveDriverStatusForDriver = saveDriverStatusForDriver {
+    _streamerFailureSubscription = _streamer.failures.listen((failure) {
+      _failureController.add(failure);
+      unawaited(_handleTrackingFailure(failure));
+    });
+  }
 
   final DriverLocationStreamer _streamer;
   final ShouldShareDriverLocation _shouldShareDriverLocation;
   final DriverPresenceStore _presenceStore;
   final IsBackgroundTrackingTripState _isBackgroundTrackingTripState;
+  final SaveDriverStatusForDriver _saveDriverStatusForDriver;
+  final StreamController<DriverTrackingFailure> _failureController =
+      StreamController<DriverTrackingFailure>.broadcast();
+  late final StreamSubscription<DriverTrackingFailure>
+  _streamerFailureSubscription;
 
   static const _idleDistanceThresholdMeters = 50;
   static const _idlePresenceHeartbeatInterval = Duration(seconds: 45);
@@ -52,8 +69,10 @@ class DriverLocationSharingCoordinator {
   Duration? _activePresenceHeartbeatInterval;
   Duration? _activeLocationKeepAliveInterval;
   int? _activeMovementThresholdMeters;
+  bool _isHandlingTrackingFailure = false;
 
   bool get isStreaming => _streamer.isRunning;
+  Stream<DriverTrackingFailure> get failures => _failureController.stream;
 
   Future<void> setDriverContext({
     required String driverId,
@@ -126,6 +145,11 @@ class DriverLocationSharingCoordinator {
     _activePresenceHeartbeatInterval = null;
     _activeLocationKeepAliveInterval = null;
     _activeMovementThresholdMeters = null;
+  }
+
+  Future<void> dispose() async {
+    await _streamerFailureSubscription.cancel();
+    await _failureController.close();
   }
 
   Future<void> _refreshStreaming() async {
@@ -229,6 +253,52 @@ class DriverLocationSharingCoordinator {
       _activePresenceHeartbeatInterval = null;
       _activeLocationKeepAliveInterval = null;
       _activeMovementThresholdMeters = null;
+    }
+  }
+
+  Future<void> _handleTrackingFailure(DriverTrackingFailure failure) async {
+    final driverId = _driverId;
+    if (driverId == null || driverId != failure.driverId) {
+      _logger.warn(
+        'Falha de tracking ignorada por não corresponder ao contexto ativo.',
+        driverId: driverId,
+      );
+      return;
+    }
+    if (_isHandlingTrackingFailure) {
+      _logger.warn(
+        'Falha crítica de tracking já está a ser processada.',
+        driverId: driverId,
+      );
+      return;
+    }
+    _isHandlingTrackingFailure = true;
+    _logger.error(
+      'Tracking RTDB inválido. A desativar disponibilidade operacional.',
+      driverId: driverId,
+      error: StateError(
+        'action=${failure.action} path=${failure.path} '
+        'authUid=${failure.currentAuthenticatedUid ?? 'none'} '
+        'targetUserId=${failure.targetUserId ?? 'unknown'} '
+        'mismatch=${failure.hasAuthMismatch}',
+      ),
+    );
+    try {
+      _isAvailable = false;
+      await _saveDriverStatusForDriver(
+        driverId,
+        const DriverStatus(isAvailable: false),
+      );
+    } catch (error, stackTrace) {
+      _logger.error(
+        'Falha ao persistir motorista indisponível após erro crítico de tracking.',
+        driverId: driverId,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      await _refreshStreaming();
+      _isHandlingTrackingFailure = false;
     }
   }
 

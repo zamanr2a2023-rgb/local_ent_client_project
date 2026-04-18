@@ -18,6 +18,7 @@ import 'package:local_transport/features/driver/domain/services/driver_tracking_
 import 'package:local_transport/features/driver/domain/usecases/driver_location_streamer.dart';
 import 'package:local_transport/features/driver/domain/usecases/get_driver_status_for_driver.dart';
 import 'package:local_transport/features/driver/domain/usecases/is_background_tracking_trip_state.dart';
+import 'package:local_transport/features/driver/domain/usecases/save_driver_status_for_driver.dart';
 import 'package:local_transport/features/driver/domain/usecases/should_share_driver_location.dart';
 import 'package:local_transport/features/driver/presentation/providers/driver_background_tracking_runtime_controller.dart';
 import 'package:local_transport/features/trips/domain/repositories/trip_repository.dart';
@@ -47,6 +48,10 @@ class FakeDriverBackgroundTrackingRuntimeController
            ),
            presenceStore: _FakeDriverPresenceStore(),
            isBackgroundTrackingTripState: const IsBackgroundTrackingTripState(),
+           saveDriverStatusForDriver: SaveDriverStatusForDriver(
+             _FakeDriverStatusStore(),
+             _FakeDriverPresenceStore(),
+           ),
          ),
          driverTrackingPermissionService:
              _FakeDriverTrackingPermissionService(),
