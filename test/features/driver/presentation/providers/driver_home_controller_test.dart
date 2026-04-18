@@ -133,7 +133,7 @@ void main() {
         (controller.locationSharingCoordinator
                 as _FakeDriverLocationSharingCoordinator)
             .updateAvailabilityCalls,
-        [true, false],
+        [false, true, false],
       );
 
       controller.dispose();
@@ -189,7 +189,7 @@ void main() {
       expect(controller.state.errorType, isNull);
       expect(
         locationCoordinator.updateAvailabilityCalls,
-        [true, false],
+        [false, true, false],
       );
 
       controller.dispose();

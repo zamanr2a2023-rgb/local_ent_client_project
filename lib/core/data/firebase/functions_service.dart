@@ -135,10 +135,13 @@ class FunctionsService {
         }
         debugPrint(
           'FunctionsService: callable $name continua unauthenticated '
-          'após refresh.',
+          'após refresh apesar de a sessão local continuar autenticada '
+          '(uid=${refreshedSession.uid ?? 'none'}, '
+          'hasToken=${refreshedSession.hasToken}). '
+          'A sessão local será preservada porque a falha também pode vir de '
+          'App Check ou de validação backend.',
         );
         debugPrintStack(stackTrace: retryStackTrace);
-        await _handleAuthenticationFailure(name);
         rethrow;
       }
     }

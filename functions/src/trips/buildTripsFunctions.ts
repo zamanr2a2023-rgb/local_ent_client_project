@@ -3895,6 +3895,7 @@ export function buildTripsFunctions(params: {
   };
 
   async function fetchAvailableDrivers(): Promise<DriverStatusSnapshot[]> {
+    const staleCutoff = new Date(Date.now() - DRIVER_HEARTBEAT_STALE_MS);
     const snapshot = await firestore
       .collection(DRIVER_STATUS_COLLECTION)
       .where("isAvailable", "==", true)
@@ -3907,6 +3908,7 @@ export function buildTripsFunctions(params: {
 
     let inactiveCount = 0;
     let availabilityDisabledCount = 0;
+    let staleHeartbeatCount = 0;
     const drivers = snapshot.docs.flatMap((doc) => {
       const data = doc.data() ?? {};
       if (data.isActive === false) {
@@ -3917,6 +3919,11 @@ export function buildTripsFunctions(params: {
         availabilityDisabledCount += 1;
         return [];
       }
+      const lastSeenAt = parseTimestampToDate(data.lastSeenAt);
+      if (!lastSeenAt || lastSeenAt < staleCutoff) {
+        staleHeartbeatCount += 1;
+        return [];
+      }
       const vehicleId =
         typeof data.vehicleId === "string" ? data.vehicleId : null;
       const currentTripId =
@@ -3925,7 +3932,7 @@ export function buildTripsFunctions(params: {
       return {
         driverId: doc.id,
         vehicleId,
-        lastSeenAt: parseTimestampToDate(data.lastSeenAt),
+        lastSeenAt,
         availabilityEnabled: data.availabilityEnabled === true,
         currentTripId,
         isBusy,
@@ -3935,6 +3942,8 @@ export function buildTripsFunctions(params: {
       availableCount: drivers.length,
       inactiveFiltered: inactiveCount,
       availabilityDisabledFiltered: availabilityDisabledCount,
+      staleHeartbeatFiltered: staleHeartbeatCount,
+      staleCutoff: staleCutoff.toISOString(),
     });
     return drivers;
   }

@@ -2,18 +2,30 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 
+import 'realtime_db_write_exception.dart';
+
 typedef RealtimeDbAuthRecoveryHandler = Future<bool> Function();
 typedef RealtimeDbPermissionDeniedChecker =
     bool Function(FirebaseException error);
+typedef RealtimeDbCurrentUserIdReader = String? Function();
+typedef RealtimeDbConnectionRestarter = Future<void> Function();
+typedef RealtimeDbPermissionDeniedExceptionBuilder =
+    RealtimeDbPermissionDeniedException Function({
+      required String action,
+      required String path,
+    });
 
 class RealtimeDbService {
   RealtimeDbService(
     this._database, {
     RealtimeDbAuthRecoveryHandler? authRecoveryHandler,
-  }) : _authRecoveryHandler = authRecoveryHandler;
+    RealtimeDbCurrentUserIdReader? currentUserIdReader,
+  }) : _authRecoveryHandler = authRecoveryHandler,
+       _currentUserIdReader = currentUserIdReader;
 
   final FirebaseDatabase _database;
   final RealtimeDbAuthRecoveryHandler? _authRecoveryHandler;
+  final RealtimeDbCurrentUserIdReader? _currentUserIdReader;
 
   Stream<bool> watchConnectionState() {
     const path = '/.info/connected';
@@ -116,6 +128,11 @@ class RealtimeDbService {
       operation: operation,
       recoverAuthentication: _recoverAuthentication,
       isPermissionDenied: _isPermissionDenied,
+      restartConnection: () async {
+        await _database.goOffline();
+        await _database.goOnline();
+      },
+      buildPermissionDeniedException: _buildPermissionDeniedException,
     );
   }
 
@@ -139,6 +156,25 @@ class RealtimeDbService {
       return false;
     }
   }
+
+  RealtimeDbPermissionDeniedException _buildPermissionDeniedException({
+    required String action,
+    required String path,
+  }) {
+    final normalizedPath = path.startsWith('/') ? path.substring(1) : path;
+    final segments = normalizedPath.split('/');
+    final targetUserId = switch (segments) {
+      ['driverLocations', final driverId, ...] => driverId,
+      ['driverPresence', final driverId, ...] => driverId,
+      _ => null,
+    };
+    return RealtimeDbPermissionDeniedException(
+      action: action,
+      path: path,
+      currentAuthenticatedUid: _currentUserIdReader?.call(),
+      targetUserId: targetUserId,
+    );
+  }
 }
 
 @visibleForTesting
@@ -148,6 +184,8 @@ Future<void> runRealtimeDbWriteWithRecovery({
   required Future<void> Function() operation,
   required RealtimeDbAuthRecoveryHandler recoverAuthentication,
   required RealtimeDbPermissionDeniedChecker isPermissionDenied,
+  RealtimeDbConnectionRestarter? restartConnection,
+  RealtimeDbPermissionDeniedExceptionBuilder? buildPermissionDeniedException,
 }) async {
   try {
     await operation();
@@ -165,11 +203,25 @@ Future<void> runRealtimeDbWriteWithRecovery({
         'RealtimeDbService: recuperação de autenticação falhou para $action '
         'em $path.',
       );
+      if (buildPermissionDeniedException != null) {
+        throw buildPermissionDeniedException(action: action, path: path);
+      }
       rethrow;
     }
     debugPrint(
       'RealtimeDbService: autenticação recuperada. A repetir $action em $path.',
     );
-    await operation();
+    if (restartConnection != null) {
+      await restartConnection();
+    }
+    try {
+      await operation();
+    } on FirebaseException catch (retryError) {
+      if (isPermissionDenied(retryError) &&
+          buildPermissionDeniedException != null) {
+        throw buildPermissionDeniedException(action: action, path: path);
+      }
+      rethrow;
+    }
   }
 }

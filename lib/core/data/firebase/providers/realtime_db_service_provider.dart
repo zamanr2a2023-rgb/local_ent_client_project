@@ -53,6 +53,7 @@ final realtimeDbServiceProvider = Provider<RealtimeDbService>((ref) {
         databaseURL: emulatorConfig.realtimeDatabaseUrl,
       ),
       authRecoveryHandler: recoverAuthentication,
+      currentUserIdReader: () => authService.currentUser()?.uid,
     );
   }
   if (databaseUrl.isEmpty) {
@@ -62,6 +63,7 @@ final realtimeDbServiceProvider = Provider<RealtimeDbService>((ref) {
     return RealtimeDbService(
       FirebaseDatabase.instance,
       authRecoveryHandler: recoverAuthentication,
+      currentUserIdReader: () => authService.currentUser()?.uid,
     );
   }
   debugPrint(
@@ -73,5 +75,6 @@ final realtimeDbServiceProvider = Provider<RealtimeDbService>((ref) {
       databaseURL: databaseUrl,
     ),
     authRecoveryHandler: recoverAuthentication,
+    currentUserIdReader: () => authService.currentUser()?.uid,
   );
 });
