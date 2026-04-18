@@ -57,89 +57,122 @@ export function buildChatFunctions(params: {
       enforceAppCheck: true,
     },
     async (request) => {
-      const requesterId = requireAuthenticatedUid(request.auth);
-      const callerRole = await resolveCallerRole({
-        firestore,
-        auth: request.auth,
+      const requestData = toRecord(request.data);
+      const requestBody = requestData?.body;
+      logger.info("Support chat send requested.", {
+        authUid: request.auth?.uid ?? null,
+        authRole: request.auth?.token?.role ?? null,
+        appId: request.app?.appId ?? null,
+        hasAppCheck: request.app != null,
+        clientMessageId: requestData?.clientMessageId ?? null,
+        targetClientId: requestData?.clientId ?? null,
+        bodyLength: typeof requestBody === "string"
+          ? requestBody.trim().length
+          : null,
       });
-      if (callerRole !== "client" && callerRole !== "admin" && callerRole !== "manager") {
-        throw new HttpsError("permission-denied", "Permissões insuficientes.");
-      }
-      if (callerRole === "manager") {
-        assertManagerPermission({
-          role: callerRole,
-          authToken: request.auth?.token ?? null,
-          permission: "ch",
-          context: "sendSupportChatMessage",
-        });
-      }
-
-      const payload = parseMessagePayload(request.data);
-      const clientId = callerRole === "client" ? requesterId : resolveTargetClientId(payload);
-      const threadId = buildSupportThreadId(clientId);
-      const senderProfile = await resolveSenderProfile({
-        firestore,
-        userId: requesterId,
-        callerRole,
-      });
-      const result = await runChatMessageIdempotent({
-        firestore,
-        threadId,
-        clientMessageId: payload.clientMessageId,
-        execute: async (transaction) => {
-          const threadRef = firestore.doc(`chatThreads/${threadId}`);
-          const messageRef = threadRef.collection("chatMessages").doc();
-          const threadSnapshot = await transaction.get(threadRef);
-          const createdAtValue = admin.firestore.FieldValue.serverTimestamp();
-          const summaryText = summarizeMessage(payload.body);
-          const createdAt = threadSnapshot.data()?.createdAt ?? createdAtValue;
-          transaction.set(
-            messageRef,
-            {
-              threadId,
-              senderUserId: requesterId,
-              senderRole: senderProfile.senderRole,
-              senderDisplayName: senderProfile.displayName,
-              body: payload.body,
-              createdAt: createdAtValue,
-              clientMessageId: payload.clientMessageId,
-            },
-          );
-          transaction.set(
-            threadRef,
-            {
-              type: "support_client_ops",
-              status: "open",
-              clientId,
-              createdAt,
-              updatedAt: createdAtValue,
-              lastMessageAt: createdAtValue,
-              lastMessageText: summaryText,
-              lastSenderUserId: requesterId,
-              lastSenderRole: senderProfile.senderRole,
-              needsOpsAttention: senderProfile.senderRole === "client",
-            },
-            { merge: true },
-          );
-          return {
-            ok: true,
-            threadId,
-            messageId: messageRef.id,
-          };
-        },
-      });
-
-      if (!result.duplicated) {
-        await notifySupportThreadParticipants({
+      try {
+        const requesterId = requireAuthenticatedUid(request.auth);
+        const callerRole = await resolveCallerRole({
           firestore,
-          messaging,
-          actorId: requesterId,
-          body: payload.body,
+          auth: request.auth,
+        });
+        if (callerRole !== "client" && callerRole !== "admin" && callerRole !== "manager") {
+          throw new HttpsError("permission-denied", "Permissões insuficientes.");
+        }
+        if (callerRole === "manager") {
+          assertManagerPermission({
+            role: callerRole,
+            authToken: request.auth?.token ?? null,
+            permission: "ch",
+            context: "sendSupportChatMessage",
+          });
+        }
+
+        const payload = parseMessagePayload(request.data);
+        const clientId = callerRole === "client" ? requesterId : resolveTargetClientId(payload);
+        const threadId = buildSupportThreadId(clientId);
+        const senderProfile = await resolveSenderProfile({
+          firestore,
+          userId: requesterId,
+          callerRole,
+        });
+        const result = await runChatMessageIdempotent({
+          firestore,
+          threadId,
+          clientMessageId: payload.clientMessageId,
+          execute: async (transaction) => {
+            const threadRef = firestore.doc(`chatThreads/${threadId}`);
+            const messageRef = threadRef.collection("chatMessages").doc();
+            const threadSnapshot = await transaction.get(threadRef);
+            const createdAtValue = admin.firestore.FieldValue.serverTimestamp();
+            const summaryText = summarizeMessage(payload.body);
+            const createdAt = threadSnapshot.data()?.createdAt ?? createdAtValue;
+            transaction.set(
+              messageRef,
+              {
+                threadId,
+                senderUserId: requesterId,
+                senderRole: senderProfile.senderRole,
+                senderDisplayName: senderProfile.displayName,
+                body: payload.body,
+                createdAt: createdAtValue,
+                clientMessageId: payload.clientMessageId,
+              },
+            );
+            transaction.set(
+              threadRef,
+              {
+                type: "support_client_ops",
+                status: "open",
+                clientId,
+                createdAt,
+                updatedAt: createdAtValue,
+                lastMessageAt: createdAtValue,
+                lastMessageText: summaryText,
+                lastSenderUserId: requesterId,
+                lastSenderRole: senderProfile.senderRole,
+                needsOpsAttention: senderProfile.senderRole === "client",
+              },
+              { merge: true },
+            );
+            return {
+              ok: true,
+              threadId,
+              messageId: messageRef.id,
+            };
+          },
+        });
+
+        if (!result.duplicated) {
+          await notifySupportThreadParticipants({
+            firestore,
+            messaging,
+            actorId: requesterId,
+            body: payload.body,
+            threadId,
+            clientId,
+          });
+        }
+        logger.info("Support chat message stored.", {
+          requesterId,
+          callerRole,
           threadId,
           clientId,
+          duplicated: result.duplicated,
+          messageId: result.response.messageId,
         });
+        return result.response;
+      } catch (error) {
+        logger.error("Support chat send failed.", {
+          authUid: request.auth?.uid ?? null,
+          authRole: request.auth?.token?.role ?? null,
+          appId: request.app?.appId ?? null,
+          hasAppCheck: request.app != null,
+          errorMessage: error instanceof Error ? error.message : String(error),
+          errorCode: error instanceof HttpsError ? error.code : null,
+        });
+        throw error;
       }
-      return result.response;
     },
   );
 
