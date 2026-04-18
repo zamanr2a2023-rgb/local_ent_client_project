@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import '../../../../core/data/firebase/realtime_db_write_exception.dart';
 import '../../../../core/logging/app_logger.dart';
 import '../entities/driver_location.dart';
 import '../repositories/driver_device_location_repository.dart';
@@ -189,7 +190,6 @@ class DriverLocationStreamer {
         driverId: driverId,
       );
     }
-    final operations = <Future<void>>[];
     if (shouldSendRtdbLocation) {
       _logger.debugSampled(
         'A enviar localização RTDB para $driverId.',
@@ -197,34 +197,24 @@ class DriverLocationStreamer {
         sampleRate: 0.15,
         driverId: driverId,
       );
-      operations.add(
-        _locationRepository.updateLocation(driverId, payload).then((_) {
-          _lastRtdbLocationWriteAt = now;
-          _lastRtdbLocationPayload = payload;
-          if (payload.heading != null) {
-            _lastSentHeading = payload.heading;
-          }
-          if (payload.speed != null) {
-            _lastSentSpeed = payload.speed;
-          }
-        }),
-      );
+      await _locationRepository.updateLocation(driverId, payload);
+      _lastRtdbLocationWriteAt = now;
+      _lastRtdbLocationPayload = payload;
+      if (payload.heading != null) {
+        _lastSentHeading = payload.heading;
+      }
+      if (payload.speed != null) {
+        _lastSentSpeed = payload.speed;
+      }
     }
     if (shouldSendPresenceHeartbeat) {
-      operations.add(
-        _presenceStore.updateHeartbeat(driverId).then((_) {
-          _lastPresenceHeartbeatWriteAt = now;
-        }),
-      );
+      await _presenceStore.updateHeartbeat(driverId);
+      _lastPresenceHeartbeatWriteAt = now;
     }
     if (shouldWriteHeartbeat) {
-      operations.add(
-        _heartbeatStore.updateLastSeenAt(driverId).then((_) {
-          _lastFirestoreHeartbeatWriteAt = now;
-        }),
-      );
+      await _heartbeatStore.updateLastSeenAt(driverId);
+      _lastFirestoreHeartbeatWriteAt = now;
     }
-    await Future.wait(operations);
   }
 
   bool _shouldWriteFirestoreHeartbeat(DateTime now) {
@@ -334,6 +324,17 @@ class DriverLocationStreamer {
 
   void _sendLocationSafely(DriverLocation location) {
     _sendLocation(location).catchError((error) {
+      if (error is RealtimeDbPermissionDeniedException) {
+        _logger.error(
+          'Falha crítica de autorização RTDB ao publicar localização do motorista. '
+          'authUid=${error.currentAuthenticatedUid ?? 'none'} '
+          'targetUserId=${error.targetUserId ?? 'unknown'} '
+          'mismatch=${error.hasAuthMismatch}',
+          driverId: _driverId,
+          error: error,
+        );
+        return;
+      }
       _logger.error(
         'Erro ao enviar localização: $error',
         driverId: _driverId,
