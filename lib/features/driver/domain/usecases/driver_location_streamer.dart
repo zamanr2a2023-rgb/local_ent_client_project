@@ -144,6 +144,11 @@ class DriverLocationStreamer {
     _driverId = null;
   }
 
+  Future<void> dispose() async {
+    await stop();
+    await _failureController.close();
+  }
+
   void _handleLocationUpdate(DriverLocation location) {
     _lastLocation = location;
     _sendLocationSafely(location);

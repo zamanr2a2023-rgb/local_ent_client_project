@@ -241,11 +241,15 @@ Future<void> runRealtimeDbWriteWithRecovery({
       await operation();
     } on FirebaseException catch (retryError) {
       if (isPermissionDenied(retryError)) {
+        final permissionDeniedException =
+            buildPermissionDeniedException != null
+                ? buildPermissionDeniedException(action: action, path: path)
+                : null;
         if (handlePersistentPermissionDenied != null) {
           await handlePersistentPermissionDenied();
         }
-        if (buildPermissionDeniedException != null) {
-          throw buildPermissionDeniedException(action: action, path: path);
+        if (permissionDeniedException != null) {
+          throw permissionDeniedException;
         }
       }
       rethrow;

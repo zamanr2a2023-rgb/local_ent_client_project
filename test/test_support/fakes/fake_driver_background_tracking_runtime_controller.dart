@@ -28,11 +28,19 @@ class FakeDriverBackgroundTrackingRuntimeController
     extends DriverBackgroundTrackingRuntimeController {
   FakeDriverBackgroundTrackingRuntimeController({
     DriverBackgroundTrackingRuntimeState? initialState,
+  }) : this._internal(
+         initialState: initialState,
+         sharedPresenceStore: _FakeDriverPresenceStore(),
+         sharedStatusStore: _FakeDriverStatusStore(),
+       );
+
+  FakeDriverBackgroundTrackingRuntimeController._internal({
+    DriverBackgroundTrackingRuntimeState? initialState,
+    required _FakeDriverPresenceStore sharedPresenceStore,
+    required _FakeDriverStatusStore sharedStatusStore,
   }) : super(
          getCurrentUserId: GetCurrentUserId(const _FakeDriverAuthRepository()),
-         getDriverStatusForDriver: GetDriverStatusForDriver(
-           _FakeDriverStatusStore(),
-         ),
+         getDriverStatusForDriver: GetDriverStatusForDriver(sharedStatusStore),
          watchActiveTripForDriver: WatchActiveTripForDriver(
            _FakeTripRepository(),
          ),
@@ -41,16 +49,16 @@ class FakeDriverBackgroundTrackingRuntimeController
              _FakeDriverDeviceLocationRepository(),
              _FakeDriverLocationRepository(),
              _FakeDriverHeartbeatStore(),
-             _FakeDriverPresenceStore(),
+             sharedPresenceStore,
            ),
            shouldShareDriverLocation: const ShouldShareDriverLocation(
              IsBackgroundTrackingTripState(),
            ),
-           presenceStore: _FakeDriverPresenceStore(),
+           presenceStore: sharedPresenceStore,
            isBackgroundTrackingTripState: const IsBackgroundTrackingTripState(),
            saveDriverStatusForDriver: SaveDriverStatusForDriver(
-             _FakeDriverStatusStore(),
-             _FakeDriverPresenceStore(),
+             sharedStatusStore,
+             sharedPresenceStore,
            ),
          ),
          driverTrackingPermissionService:
