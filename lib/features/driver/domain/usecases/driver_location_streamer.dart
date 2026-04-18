@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import '../../../../core/data/firebase/realtime_db_write_exception.dart';
 import '../../../../core/logging/app_logger.dart';
 import '../entities/driver_location.dart';
+import '../entities/driver_tracking_failure.dart';
 import '../repositories/driver_device_location_repository.dart';
 import '../repositories/driver_heartbeat_store.dart';
 import '../repositories/driver_location_repository.dart';
@@ -21,6 +22,8 @@ class DriverLocationStreamer {
   final DriverLocationRepository _locationRepository;
   final DriverHeartbeatStore _heartbeatStore;
   final DriverPresenceStore _presenceStore;
+  final StreamController<DriverTrackingFailure> _failureController =
+      StreamController<DriverTrackingFailure>.broadcast();
 
   StreamSubscription<DriverLocation>? _subscription;
   Timer? _timer;
@@ -35,6 +38,7 @@ class DriverLocationStreamer {
   Duration _presenceHeartbeatInterval = const Duration(seconds: 45);
   Duration _locationKeepAliveInterval = const Duration(seconds: 45);
   int _distanceDeltaThresholdMeters = 35;
+  bool _hasReportedCriticalFailure = false;
 
   static const _firestoreHeartbeatWriteInterval = Duration(seconds: 120);
   static const _headingDeltaThreshold = 20;
@@ -43,6 +47,7 @@ class DriverLocationStreamer {
   static const _logger = AppLogger('DriverLocationStreamer');
 
   bool get isRunning => _subscription != null;
+  Stream<DriverTrackingFailure> get failures => _failureController.stream;
   bool get _isDebugMode {
     var isDebugMode = false;
     assert(() {
@@ -70,6 +75,7 @@ class DriverLocationStreamer {
     _presenceHeartbeatInterval = presenceHeartbeatInterval;
     _locationKeepAliveInterval = locationKeepAliveInterval;
     _distanceDeltaThresholdMeters = movementThresholdMeters;
+    _hasReportedCriticalFailure = false;
     _logger.info(
       'A iniciar partilha de localização para $driverId.',
       driverId: driverId,
@@ -134,7 +140,13 @@ class DriverLocationStreamer {
     _presenceHeartbeatInterval = const Duration(seconds: 45);
     _locationKeepAliveInterval = const Duration(seconds: 45);
     _distanceDeltaThresholdMeters = 35;
+    _hasReportedCriticalFailure = false;
     _driverId = null;
+  }
+
+  Future<void> dispose() async {
+    await stop();
+    await _failureController.close();
   }
 
   void _handleLocationUpdate(DriverLocation location) {
@@ -325,14 +337,27 @@ class DriverLocationStreamer {
   void _sendLocationSafely(DriverLocation location) {
     _sendLocation(location).catchError((error) {
       if (error is RealtimeDbPermissionDeniedException) {
+        final driverId = _driverId;
         _logger.error(
           'Falha crítica de autorização RTDB ao publicar localização do motorista. '
           'authUid=${error.currentAuthenticatedUid ?? 'none'} '
           'targetUserId=${error.targetUserId ?? 'unknown'} '
           'mismatch=${error.hasAuthMismatch}',
-          driverId: _driverId,
+          driverId: driverId,
           error: error,
         );
+        if (driverId != null) {
+          _emitCriticalFailure(
+            DriverTrackingFailure.realtimeDbPermissionDenied(
+              driverId: driverId,
+              path: error.path,
+              action: error.action,
+              currentAuthenticatedUid: error.currentAuthenticatedUid,
+              targetUserId: error.targetUserId,
+            ),
+          );
+          unawaited(_stopAfterCriticalFailure(driverId));
+        }
         return;
       }
       _logger.error(
@@ -341,5 +366,26 @@ class DriverLocationStreamer {
         error: error,
       );
     });
+  }
+
+  void _emitCriticalFailure(DriverTrackingFailure failure) {
+    if (_hasReportedCriticalFailure) {
+      return;
+    }
+    _hasReportedCriticalFailure = true;
+    _failureController.add(failure);
+  }
+
+  Future<void> _stopAfterCriticalFailure(String driverId) async {
+    try {
+      await stop();
+    } catch (error, stackTrace) {
+      _logger.warn(
+        'Falha ao parar stream após erro crítico RTDB.',
+        driverId: driverId,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 }

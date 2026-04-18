@@ -224,6 +224,55 @@ test('cliente não consegue ler nem gerir reservas', async () => {
   await assertFails(deleteDoc(doc(clientDb, 'reservations', 'reservation-1')));
 });
 
+test('cliente consegue abrir thread de suporte vazia antes da primeira mensagem', async () => {
+  await seedRole(roleFixtures.client);
+
+  const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
+
+  await assertSucceeds(
+    getDoc(doc(clientDb, 'chatThreads', 'support_client_client-1')),
+  );
+  await assertSucceeds(
+    getDocs(
+      query(
+        collection(
+          clientDb,
+          'chatThreads',
+          'support_client_client-1',
+          'chatMessages',
+        ),
+        orderBy('createdAt'),
+      ),
+    ),
+  );
+});
+
+test('cliente não consegue abrir thread de suporte de outro cliente', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole({ uid: 'client-2', role: 'client' }),
+  ]);
+
+  const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
+
+  await assertFails(
+    getDoc(doc(clientDb, 'chatThreads', 'support_client_client-2')),
+  );
+  await assertFails(
+    getDocs(
+      query(
+        collection(
+          clientDb,
+          'chatThreads',
+          'support_client_client-2',
+          'chatMessages',
+        ),
+        orderBy('createdAt'),
+      ),
+    ),
+  );
+});
+
 test('admin consegue criar, cancelar e apagar reservas operacionais', async () => {
   await Promise.all([
     seedRole(roleFixtures.client),

@@ -9,6 +9,7 @@ typedef RealtimeDbPermissionDeniedChecker =
     bool Function(FirebaseException error);
 typedef RealtimeDbCurrentUserIdReader = String? Function();
 typedef RealtimeDbConnectionRestarter = Future<void> Function();
+typedef RealtimeDbPersistentPermissionDeniedHandler = Future<void> Function();
 typedef RealtimeDbPermissionDeniedExceptionBuilder =
     RealtimeDbPermissionDeniedException Function({
       required String action,
@@ -20,12 +21,17 @@ class RealtimeDbService {
     this._database, {
     RealtimeDbAuthRecoveryHandler? authRecoveryHandler,
     RealtimeDbCurrentUserIdReader? currentUserIdReader,
+    RealtimeDbPersistentPermissionDeniedHandler?
+    persistentPermissionDeniedHandler,
   }) : _authRecoveryHandler = authRecoveryHandler,
-       _currentUserIdReader = currentUserIdReader;
+       _currentUserIdReader = currentUserIdReader,
+       _persistentPermissionDeniedHandler = persistentPermissionDeniedHandler;
 
   final FirebaseDatabase _database;
   final RealtimeDbAuthRecoveryHandler? _authRecoveryHandler;
   final RealtimeDbCurrentUserIdReader? _currentUserIdReader;
+  final RealtimeDbPersistentPermissionDeniedHandler?
+  _persistentPermissionDeniedHandler;
 
   Stream<bool> watchConnectionState() {
     const path = '/.info/connected';
@@ -133,6 +139,7 @@ class RealtimeDbService {
         await _database.goOnline();
       },
       buildPermissionDeniedException: _buildPermissionDeniedException,
+      handlePersistentPermissionDenied: _handlePersistentPermissionDenied,
     );
   }
 
@@ -175,6 +182,21 @@ class RealtimeDbService {
       targetUserId: targetUserId,
     );
   }
+
+  Future<void> _handlePersistentPermissionDenied() async {
+    final handler = _persistentPermissionDeniedHandler;
+    if (handler == null) {
+      return;
+    }
+    try {
+      await handler();
+    } catch (error, stackTrace) {
+      debugPrint(
+        'RealtimeDbService: erro ao terminar sessão após permission-denied persistente: $error',
+      );
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
 }
 
 @visibleForTesting
@@ -186,6 +208,7 @@ Future<void> runRealtimeDbWriteWithRecovery({
   required RealtimeDbPermissionDeniedChecker isPermissionDenied,
   RealtimeDbConnectionRestarter? restartConnection,
   RealtimeDbPermissionDeniedExceptionBuilder? buildPermissionDeniedException,
+  RealtimeDbPersistentPermissionDeniedHandler? handlePersistentPermissionDenied,
 }) async {
   try {
     await operation();
@@ -217,9 +240,17 @@ Future<void> runRealtimeDbWriteWithRecovery({
     try {
       await operation();
     } on FirebaseException catch (retryError) {
-      if (isPermissionDenied(retryError) &&
-          buildPermissionDeniedException != null) {
-        throw buildPermissionDeniedException(action: action, path: path);
+      if (isPermissionDenied(retryError)) {
+        final permissionDeniedException =
+            buildPermissionDeniedException != null
+                ? buildPermissionDeniedException(action: action, path: path)
+                : null;
+        if (handlePersistentPermissionDenied != null) {
+          await handlePersistentPermissionDenied();
+        }
+        if (permissionDeniedException != null) {
+          throw permissionDeniedException;
+        }
       }
       rethrow;
     }

@@ -71,12 +71,45 @@ void main() {
           },
           isPermissionDenied: _isPermissionDenied,
         ),
-        throwsA(isA<FirebaseException>()),
+        throwsA(isA<StateError>()),
       );
 
       expect(operationCalls, 1);
       expect(recoveryCalls, 1);
     });
+
+    test(
+      'termina sessão quando permission-denied persiste após refresh',
+      () async {
+        var operationCalls = 0;
+        var recoveryCalls = 0;
+        var terminalFailureCalls = 0;
+
+        await expectLater(
+          runRealtimeDbWriteWithRecovery(
+            action: 'update',
+            path: '/driverLocations/d1',
+            operation: () async {
+              operationCalls += 1;
+              throw _TestFirebaseException(code: 'permission-denied');
+            },
+            recoverAuthentication: () async {
+              recoveryCalls += 1;
+              return true;
+            },
+            isPermissionDenied: _isPermissionDenied,
+            handlePersistentPermissionDenied: () async {
+              terminalFailureCalls += 1;
+            },
+          ),
+          throwsA(isA<FirebaseException>()),
+        );
+
+        expect(operationCalls, 2);
+        expect(recoveryCalls, 1);
+        expect(terminalFailureCalls, 1);
+      },
+    );
   });
 }
 

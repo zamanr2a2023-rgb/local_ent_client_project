@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -6,6 +8,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/services/crash_reporting_service.dart';
+import '../../../../core/services/providers/crash_reporting_service_provider.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/chat_sender_role.dart';
 import '../../domain/entities/chat_thread.dart';
@@ -36,6 +40,7 @@ class SharedChatThreadScreen extends ConsumerStatefulWidget {
 class _SharedChatThreadScreenState
     extends ConsumerState<SharedChatThreadScreen> {
   final TextEditingController _messageController = TextEditingController();
+  final Set<String> _reportedErrorKeys = <String>{};
   bool _isSending = false;
 
   @override
@@ -48,6 +53,8 @@ class _SharedChatThreadScreenState
   Widget build(BuildContext context) {
     final threadAsync = ref.watch(chatThreadProvider(widget.threadId));
     final messagesAsync = ref.watch(chatMessagesProvider(widget.threadId));
+    _reportAsyncErrorIfNeeded(source: 'thread_load', state: threadAsync);
+    _reportAsyncErrorIfNeeded(source: 'messages_load', state: messagesAsync);
     return Column(
       children: [
         Expanded(
@@ -88,7 +95,12 @@ class _SharedChatThreadScreenState
     try {
       await widget.onSend!(body);
       _messageController.clear();
-    } catch (_) {
+    } catch (error, stackTrace) {
+      _reportError(
+        source: 'send_message',
+        error: error,
+        stackTrace: stackTrace,
+      );
       if (!mounted) {
         return;
       }
@@ -109,6 +121,62 @@ class _SharedChatThreadScreenState
         setState(() => _isSending = false);
       }
     }
+  }
+
+  void _reportAsyncErrorIfNeeded({
+    required String source,
+    required AsyncValue<Object?> state,
+  }) {
+    final error = state.error;
+    final stackTrace = state.stackTrace;
+    if (error == null || stackTrace == null) {
+      return;
+    }
+    _reportError(
+      source: source,
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
+
+  void _reportError({
+    required String source,
+    required Object error,
+    required StackTrace stackTrace,
+  }) {
+    final errorKey = '$source|${error.runtimeType}|$error';
+    if (_reportedErrorKeys.contains(errorKey)) {
+      return;
+    }
+    _reportedErrorKeys.add(errorKey);
+    final crashReporting = ref.read(crashReportingServiceProvider);
+    unawaited(
+      _recordChatError(
+        crashReporting: crashReporting,
+        source: source,
+        error: error,
+        stackTrace: stackTrace,
+      ),
+    );
+  }
+
+  Future<void> _recordChatError({
+    required CrashReportingService crashReporting,
+    required String source,
+    required Object error,
+    required StackTrace stackTrace,
+  }) async {
+    await crashReporting.setCustomKey('chat_thread_id', widget.threadId);
+    await crashReporting.setCustomKey('chat_error_source', source);
+    await crashReporting.setCustomKey('chat_read_only', widget.readOnly);
+    await crashReporting.log(
+      'Falha no chat ($source) para thread ${widget.threadId}.',
+    );
+    await crashReporting.recordError(
+      error,
+      stackTrace,
+      reason: 'chat_$source',
+    );
   }
 }
 

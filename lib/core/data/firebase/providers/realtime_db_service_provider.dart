@@ -43,6 +43,14 @@ final realtimeDbServiceProvider = Provider<RealtimeDbService>((ref) {
     return false;
   }
 
+  Future<void> terminateSessionAfterPersistentPermissionDenied() async {
+    debugPrint(
+      'RealtimeDbServiceProvider: permission-denied persistente após refresh. '
+      'A terminar sessão local.',
+    );
+    await authService.signOut();
+  }
+
   if (appConfig.useFirebaseEmulators && emulatorConfig != null) {
     debugPrint(
       'RealtimeDbServiceProvider: a usar emulador em ${emulatorConfig.realtimeDatabaseUrl}.',
@@ -54,6 +62,8 @@ final realtimeDbServiceProvider = Provider<RealtimeDbService>((ref) {
       ),
       authRecoveryHandler: recoverAuthentication,
       currentUserIdReader: () => authService.currentUser()?.uid,
+      persistentPermissionDeniedHandler:
+          terminateSessionAfterPersistentPermissionDenied,
     );
   }
   if (databaseUrl.isEmpty) {
@@ -64,6 +74,8 @@ final realtimeDbServiceProvider = Provider<RealtimeDbService>((ref) {
       FirebaseDatabase.instance,
       authRecoveryHandler: recoverAuthentication,
       currentUserIdReader: () => authService.currentUser()?.uid,
+      persistentPermissionDeniedHandler:
+          terminateSessionAfterPersistentPermissionDenied,
     );
   }
   debugPrint(
@@ -76,5 +88,7 @@ final realtimeDbServiceProvider = Provider<RealtimeDbService>((ref) {
     ),
     authRecoveryHandler: recoverAuthentication,
     currentUserIdReader: () => authService.currentUser()?.uid,
+    persistentPermissionDeniedHandler:
+        terminateSessionAfterPersistentPermissionDenied,
   );
 });

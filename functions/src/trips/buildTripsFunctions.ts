@@ -3802,7 +3802,11 @@ export function buildTripsFunctions(params: {
       queryBuilder: (collection) =>
         collection
           .where("isAvailable", "==", true)
-          .where("lastSeenAt", "<", cutoff),
+          .where(
+            "lastSeenAt",
+            "<",
+            admin.firestore.Timestamp.fromDate(cutoff),
+          ),
     });
 
     const staleDrivers = snapshots.flatMap((snapshot) => snapshot.docs);
@@ -3824,11 +3828,6 @@ export function buildTripsFunctions(params: {
         continue;
       }
 
-      const isStale = !lastSeenAt || lastSeenAt < cutoff;
-      if (!isStale) {
-        continue;
-      }
-
       logger.warn("Driver heartbeat is stale.", {
         driverId,
         lastSeenAt: lastSeenAt?.toISOString?.(),
@@ -3842,6 +3841,7 @@ export function buildTripsFunctions(params: {
       });
 
       const statusPayload = {
+        isAvailable: false,
         lastHeartbeatAlertAt: admin.firestore.FieldValue.serverTimestamp(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       };
@@ -3852,6 +3852,10 @@ export function buildTripsFunctions(params: {
       await firestore
         .doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`)
         .set(statusPayload, { merge: true });
+      logger.warn("Driver availability disabled due to stale heartbeat.", {
+        driverId,
+        lastSeenAt: lastSeenAt?.toISOString?.() ?? null,
+      });
     }
   };
 
