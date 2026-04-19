@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/repositories/driver_repository.dart';
@@ -74,12 +76,14 @@ final saveDriverStatusForDriverProvider = Provider<SaveDriverStatusForDriver>((
 });
 
 final driverLocationStreamerProvider = Provider<DriverLocationStreamer>((ref) {
-  return DriverLocationStreamer(
+  final streamer = DriverLocationStreamer(
     ref.watch(driverDeviceLocationRepositoryProvider),
     ref.watch(driverLocationRepositoryProvider),
     ref.watch(driverHeartbeatStoreProvider),
     ref.watch(driverPresenceStoreProvider),
   );
+  ref.onDispose(() => unawaited(streamer.dispose()));
+  return streamer;
 });
 
 final isBackgroundTrackingTripStateProvider =
@@ -97,7 +101,7 @@ final shouldShareDriverLocationProvider = Provider<ShouldShareDriverLocation>((
 
 final driverLocationSharingCoordinatorProvider =
     Provider<DriverLocationSharingCoordinator>((ref) {
-      return DriverLocationSharingCoordinator(
+      final coordinator = DriverLocationSharingCoordinator(
         streamer: ref.watch(driverLocationStreamerProvider),
         shouldShareDriverLocation: ref.watch(shouldShareDriverLocationProvider),
         presenceStore: ref.watch(driverPresenceStoreProvider),
@@ -106,6 +110,8 @@ final driverLocationSharingCoordinatorProvider =
         ),
         saveDriverStatusForDriver: ref.watch(saveDriverStatusForDriverProvider),
       );
+      ref.onDispose(() => unawaited(coordinator.dispose()));
+      return coordinator;
     });
 
 final driverMarkerHeadingCalculatorProvider =

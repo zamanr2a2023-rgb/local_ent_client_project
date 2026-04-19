@@ -59,6 +59,7 @@ jobs:
           api-level: 35
           arch: x86_64
           profile: pixel_7
+          disk-size: 6000M
           script: |
             test -n "$APP_CHECK_DEBUG_TOKEN_FROM_CI" || (echo "APP_CHECK_DEBUG_TOKEN_FROM_CI secret is required" && exit 1)
             test -f integration_test/emulator/baseline/firebase-export-metadata.json || (echo "Emulator baseline export is required" && exit 1)

@@ -8,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/services/crash_reporting_service.dart';
 import '../../../../core/services/providers/crash_reporting_service_provider.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/chat_sender_role.dart';
@@ -148,8 +149,10 @@ class _SharedChatThreadScreenState
       return;
     }
     _reportedErrorKeys.add(errorKey);
+    final crashReporting = ref.read(crashReportingServiceProvider);
     unawaited(
       _recordChatError(
+        crashReporting: crashReporting,
         source: source,
         error: error,
         stackTrace: stackTrace,
@@ -158,11 +161,11 @@ class _SharedChatThreadScreenState
   }
 
   Future<void> _recordChatError({
+    required CrashReportingService crashReporting,
     required String source,
     required Object error,
     required StackTrace stackTrace,
   }) async {
-    final crashReporting = ref.read(crashReportingServiceProvider);
     await crashReporting.setCustomKey('chat_thread_id', widget.threadId);
     await crashReporting.setCustomKey('chat_error_source', source);
     await crashReporting.setCustomKey('chat_read_only', widget.readOnly);

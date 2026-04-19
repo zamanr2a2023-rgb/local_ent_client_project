@@ -3799,16 +3799,17 @@ export function buildTripsFunctions(params: {
 
     const snapshots = await fetchDriverStatusSnapshots({
       driverIds: eligibleDriverIds,
-      queryBuilder: (collection) => collection.where("isAvailable", "==", true),
+      queryBuilder: (collection) =>
+        collection
+          .where("isAvailable", "==", true)
+          .where(
+            "lastSeenAt",
+            "<",
+            admin.firestore.Timestamp.fromDate(cutoff),
+          ),
     });
 
-    const staleDrivers = snapshots.flatMap((snapshot) => snapshot.docs).filter((
-      doc,
-    ) => {
-      const statusData = doc.data() ?? {};
-      const lastSeenAt = parseTimestampToDate(statusData.lastSeenAt);
-      return !lastSeenAt || lastSeenAt < cutoff;
-    });
+    const staleDrivers = snapshots.flatMap((snapshot) => snapshot.docs);
     if (staleDrivers.length === 0) {
       logger.info("No available drivers found for heartbeat monitoring.");
       return;
@@ -3824,11 +3825,6 @@ export function buildTripsFunctions(params: {
       const lastAlertAt = parseTimestampToDate(alertedAtValue);
 
       if (lastAlertAt && lastAlertAt > cutoff) {
-        continue;
-      }
-
-      const isStale = !lastSeenAt || lastSeenAt < cutoff;
-      if (!isStale) {
         continue;
       }
 
