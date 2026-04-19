@@ -215,6 +215,19 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     _isAvailabilityToggleInFlight = true;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
+      if (isAvailable) {
+        await _syncAvailabilitySharing(isAvailable);
+        final isStreaming = locationSharingCoordinator.isStreaming;
+        if (!isStreaming) {
+          developer.log(
+            'Tracking não ficou armado durante toggle=true. '
+            'A reverter para indisponível.',
+            name: 'DriverHomeController',
+          );
+          await _revertAvailabilityToUnavailable(requestId: requestId);
+          return;
+        }
+      }
       await saveDriverStatusForDriver(
         driverId,
         DriverStatus(isAvailable: isAvailable),
@@ -224,6 +237,9 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         isLoading: false,
         isStreaming: locationSharingCoordinator.isStreaming,
       );
+      if (isAvailable) {
+        return;
+      }
       unawaited(
         _syncAvailabilitySharingAndUpdateState(
           isAvailable: isAvailable,

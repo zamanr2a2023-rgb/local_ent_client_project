@@ -73,6 +73,7 @@ import 'presentation/widgets/auth_state_redirector.dart';
 import 'presentation/widgets/connectivity_status_banner.dart';
 import 'presentation/widgets/manager_permission_route_guard.dart';
 import 'presentation/widgets/manager_permissions_lifecycle_binder.dart';
+import 'presentation/widgets/realtime_db_auth_session_binder.dart';
 import 'presentation/widgets/role_route_guard.dart';
 import 'presentation/role_based_home_shell.dart';
 import 'presentation/screens/settings_screen.dart';
@@ -126,12 +127,14 @@ class LocalTransportApp extends ConsumerWidget {
       builder: (context, child) {
         return ManagerPermissionsLifecycleBinder(
           child: DriverBackgroundTrackingRuntimeBinder(
-            child: AppTelemetrySessionBinder(
-              child: AuthStateRedirector(
-                child: ConnectivityStatusBanner(
-                  child: NotificationOpenListener(
-                    child: NotificationBannerListener(
-                      child: child ?? const SizedBox.shrink(),
+            child: RealtimeDbAuthSessionBinder(
+              child: AppTelemetrySessionBinder(
+                child: AuthStateRedirector(
+                  child: ConnectivityStatusBanner(
+                    child: NotificationOpenListener(
+                      child: NotificationBannerListener(
+                        child: child ?? const SizedBox.shrink(),
+                      ),
                     ),
                   ),
                 ),
