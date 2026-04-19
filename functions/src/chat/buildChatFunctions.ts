@@ -54,7 +54,6 @@ export function buildChatFunctions(params: {
   const sendSupportChatMessage = onCall(
     {
       ...CRITICAL_CALLABLE_RUNTIME_OPTIONS,
-      enforceAppCheck: true,
     },
     async (request) => {
       const requestData = toRecord(request.data);
@@ -179,7 +178,6 @@ export function buildChatFunctions(params: {
   const sendTripChatMessage = onCall(
     {
       ...CRITICAL_CALLABLE_RUNTIME_OPTIONS,
-      enforceAppCheck: true,
     },
     async (request) => {
       const requesterId = requireAuthenticatedUid(request.auth);
