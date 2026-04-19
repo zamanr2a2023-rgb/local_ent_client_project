@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app.dart';
 import '../../config/app_config.dart';
 import '../../config/app_config_provider.dart';
+import '../../config/environment_config.dart';
 import '../../di/provider_overrides.dart';
 import '../../../core/data/firebase/firebase_app_check_initializer.dart';
 import '../../../core/data/firebase/firebase_app_initializer.dart';
@@ -39,8 +40,16 @@ class LocalTransportAppBootstrap {
     AppConfig? appConfig,
     List<Override> overrides = const <Override>[],
   }) async {
-    final resolvedAppConfig = appConfig ?? AppConfig.fromEnvironment();
     WidgetsFlutterBinding.ensureInitialized();
+    await EnvironmentConfig.initialize();
+    debugPrint('Local Transport app starting');
+    debugPrint('Ambiente ativo: ${EnvironmentConfig.flavorName}.');
+    if (EnvironmentConfig.googleMapsApiKey.isEmpty) {
+      debugPrint(
+        'Chave Google Maps não configurada para ${EnvironmentConfig.flavorName}.',
+      );
+    }
+    final resolvedAppConfig = appConfig ?? AppConfig.fromEnvironment();
     await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,

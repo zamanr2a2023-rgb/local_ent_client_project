@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../../../core/logging/app_logger.dart';
 import '../entities/driver_status.dart';
+import '../entities/driver_location.dart';
 import '../entities/driver_tracking_failure.dart';
 import '../entities/driver_tracking_permission_status.dart';
 import '../../../trips/domain/entities/trip_state.dart';
@@ -87,17 +88,31 @@ class DriverLocationSharingCoordinator {
     await _refreshStreaming();
   }
 
-  Future<void> updateAvailability(bool isAvailable) async {
+  Future<void> updateAvailability(
+    bool isAvailable, {
+    DriverLocation? initialLocation,
+  }) async {
     _isAvailable = isAvailable;
     final driverId = _driverId;
     if (driverId == null || driverId.isEmpty) {
       return;
     }
+    if (!isAvailable) {
+      await _presenceStore.syncAvailability(
+        driverId: driverId,
+        isAvailable: false,
+      );
+      await _refreshStreaming();
+      return;
+    }
+    await _refreshStreaming(initialLocation: initialLocation);
+    if (!_streamer.isRunning) {
+      return;
+    }
     await _presenceStore.syncAvailability(
       driverId: driverId,
-      isAvailable: isAvailable,
+      isAvailable: true,
     );
-    await _refreshStreaming();
   }
 
   Future<void> updateTripState(TripState? tripState) async {
@@ -152,7 +167,9 @@ class DriverLocationSharingCoordinator {
     await _failureController.close();
   }
 
-  Future<void> _refreshStreaming() async {
+  Future<void> _refreshStreaming({
+    DriverLocation? initialLocation,
+  }) async {
     final driverId = _driverId;
     if (driverId == null || driverId.isEmpty) {
       _logger.warn(
@@ -192,6 +209,7 @@ class DriverLocationSharingCoordinator {
       final started = await _startStreaming(
         driverId: driverId,
         profile: profile,
+        initialLocation: initialLocation,
       );
       if (started) {
         _rememberActiveProfile(profile);
@@ -231,6 +249,7 @@ class DriverLocationSharingCoordinator {
         final started = await _startStreaming(
           driverId: driverId,
           profile: profile,
+          initialLocation: initialLocation,
         );
         if (started) {
           _rememberActiveProfile(profile);
@@ -305,6 +324,7 @@ class DriverLocationSharingCoordinator {
   Future<bool> _startStreaming({
     required String driverId,
     required _DriverLocationSharingProfile profile,
+    DriverLocation? initialLocation,
   }) async {
     try {
       await _streamer.start(
@@ -313,6 +333,7 @@ class DriverLocationSharingCoordinator {
         presenceHeartbeatInterval: profile.presenceHeartbeatInterval,
         locationKeepAliveInterval: profile.locationKeepAliveInterval,
         movementThresholdMeters: profile.movementThresholdMeters,
+        initialLocation: initialLocation,
       );
       return true;
     } catch (error, stackTrace) {

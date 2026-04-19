@@ -7,6 +7,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val channelName = "local_transport/maps"
+    private val environmentChannelName = "local_transport/environment"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -21,6 +22,26 @@ class MainActivity : FlutterActivity() {
                         "Google Maps availability check: $isAvailable"
                     )
                     result.success(isAvailable)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, environmentChannelName)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "getEnvironmentMetadata") {
+                    val flavorResourceId = resources.getIdentifier(
+                        "environment_flavor",
+                        "string",
+                        packageName
+                    )
+                    val flavorName =
+                        if (flavorResourceId == 0) null else resources.getString(flavorResourceId)
+                    val metadata = mapOf(
+                        "flavor" to flavorName,
+                        "applicationId" to packageName,
+                    )
+                    Log.i("MainActivity", "Environment metadata requested: $metadata")
+                    result.success(metadata)
                 } else {
                     result.notImplemented()
                 }

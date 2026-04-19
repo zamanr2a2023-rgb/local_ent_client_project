@@ -139,6 +139,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         resValue("string", "google_maps_api_key", googleMapsApiKeyFallback)
+        resValue("string", "environment_flavor", "prod")
         testInstrumentationRunnerArguments["firebaseAppCheckDebugSecret"] =
             firebaseAppCheckDebugSecret
     }
@@ -151,11 +152,13 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             resValue("string", "app_name", "Local Transport Dev")
+            resValue("string", "environment_flavor", "dev")
             resValue("string", "google_maps_api_key", googleMapsApiKeyDevResolved)
         }
         create("prod") {
             dimension = "environment"
             resValue("string", "app_name", "Local Transport")
+            resValue("string", "environment_flavor", "prod")
             resValue("string", "google_maps_api_key", googleMapsApiKeyProdResolved)
         }
     }

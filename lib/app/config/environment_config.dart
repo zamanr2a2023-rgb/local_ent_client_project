@@ -1,14 +1,19 @@
 import 'env.dart';
+import 'environment_flavor_resolver.dart';
+import 'native_environment_flavor_resolver.dart';
 
 enum EnvironmentFlavor { dev, prod }
 
 class EnvironmentConfig {
   const EnvironmentConfig._();
 
-  static const String flavorName = String.fromEnvironment(
+  static const String _compiledFlavorName = String.fromEnvironment(
     'APP_FLAVOR',
     defaultValue: String.fromEnvironment('FLAVOR', defaultValue: 'prod'),
   );
+  static String? _runtimeFlavorName;
+
+  static String get flavorName => _runtimeFlavorName ?? _compiledFlavorName;
 
   static const String _defaultRealtimeDatabaseUrlDev =
       'https://local-transport-482015-default-rtdb.europe-west1.firebasedatabase.app';
@@ -87,6 +92,17 @@ class EnvironmentConfig {
     'SKIP_APP_TELEMETRY',
   );
 
+  static Future<void> initialize({
+    EnvironmentFlavorResolver flavorResolver =
+        const NativeEnvironmentFlavorResolver(),
+  }) async {
+    final resolvedFlavorName = await flavorResolver.resolveFlavorName();
+    if (resolvedFlavorName == null || resolvedFlavorName.isEmpty) {
+      return;
+    }
+    _runtimeFlavorName = resolvedFlavorName;
+  }
+
   static bool get isDev => flavor == EnvironmentFlavor.dev;
 
   static String get googleMapsApiKey {
@@ -139,5 +155,9 @@ class EnvironmentConfig {
       return devValue;
     }
     return prodValue;
+  }
+
+  static void debugResetForTests() {
+    _runtimeFlavorName = null;
   }
 }
