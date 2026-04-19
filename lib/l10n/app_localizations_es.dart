@@ -5529,4 +5529,139 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get driverOperationalMonitoringBody =>
       'Durante el periodo operativo y de disponibilidad, la empresa monitoriza el uso del vehículo de servicio para revisión operativa y auditoría. El acceso es restringido y no hay penalizaciones automáticas en este MVP.';
+
+  @override
+  String get placeSelectionRecentRemoveAction => 'Quitar de recientes';
+
+  @override
+  String get adminUsersEditPasswordLabel => 'Nueva contraseña';
+
+  @override
+  String get adminUsersEditPasswordHint =>
+      'Opcional. Rellena solo si quieres cambiar la contraseña de este usuario.';
+
+  @override
+  String get tripRequestRepeatAction => 'Pedir de nuevo';
+
+  @override
+  String get tripRequestTimerRemainingSuffix => 'restante';
+
+  @override
+  String get tripRequestTimerElapsedSuffix => 'transcurrido';
+
+  @override
+  String get tripRequestTimerLoading => 'Cargando temporizador…';
+
+  @override
+  String get tripRequestTimerUnavailable => 'Temporizador no disponible.';
+
+  @override
+  String get tripRequestNoDriversDialogTitle =>
+      'No hay conductores disponibles';
+
+  @override
+  String get tripRequestNoDriversDialogBody =>
+      'No hemos encontrado un conductor disponible para este viaje. Si necesitas ayuda, contacta con soporte.';
+
+  @override
+  String tripRequestNoDriversDialogBodyWithPhone(Object phone) {
+    return 'No hemos encontrado un conductor disponible para este viaje. Si necesitas ayuda, contacta con soporte en $phone.';
+  }
+
+  @override
+  String get tripRequestSupportCallAction => 'Llamar a soporte';
+
+  @override
+  String get tripRequestSupportCallUnavailable =>
+      'No fue posible iniciar la llamada al soporte.';
+
+  @override
+  String get tripPackageManagementCatalogDescription =>
+      'Gestiona productos comerciales con destino fijo, precio fijo y tipos de transporte permitidos.';
+
+  @override
+  String get tripPackageManagementFixedPriceDestinationLabel => 'Destino fijo';
+
+  @override
+  String get tripPackageManagementDestinationPickerTitle =>
+      'Seleccionar destino';
+
+  @override
+  String get tripPackageManagementDestinationPickerHint => 'Buscar destino';
+
+  @override
+  String get tripPackageManagementDestinationRequiredError =>
+      'Selecciona el destino fijo del paquete.';
+
+  @override
+  String get tripPackageManagementPhotoRequiredError =>
+      'La foto del paquete es obligatoria.';
+
+  @override
+  String get tripPackageManagementFixedPriceLabel => 'Precio fijo';
+
+  @override
+  String get tripPackageManagementSalesActiveLabel => 'Ventas activas';
+
+  @override
+  String get tripPackageManagementSalesActiveHint =>
+      'Cuando esté desactivado, el paquete deja de aparecer para nuevas compras.';
+
+  @override
+  String get tripPackageManagementAllowedTransportTypesTitle =>
+      'Tipos de transporte permitidos';
+
+  @override
+  String get tripPackageManagementAllowedTransportTypesHint =>
+      'El cliente solo podrá comprar este paquete con uno de los tipos de transporte de abajo.';
+
+  @override
+  String get tripPackageManagementTransportTypeRequiredError =>
+      'Selecciona al menos un tipo de transporte.';
+
+  @override
+  String get tripPackageManagementTransportTypeUnavailableError =>
+      'Los tipos de transporte seleccionados ya no están disponibles.';
+
+  @override
+  String get tripPackageManagementDeleteAction => 'Eliminar';
+
+  @override
+  String get tripPackageManagementArchiveTitle => 'Archivar paquete';
+
+  @override
+  String get tripPackageManagementArchiveBody =>
+      'El paquete deja de aparecer en el catálogo para nuevas compras. Las reservas ya aprobadas siguen siendo válidas.';
+
+  @override
+  String get tripPackageManagementArchiveSuccess =>
+      'Paquete archivado con éxito.';
+
+  @override
+  String get tripPackageManagementArchiveError =>
+      'No fue posible archivar el paquete.';
+
+  @override
+  String get tripPackageManagementDeleteTitle => 'Eliminar paquete';
+
+  @override
+  String get tripPackageManagementDeleteBody =>
+      'Eliminar la plantilla bloquea nuevas ventas. Las reservas futuras ya aprobadas siguen siendo válidas hasta que exista una cancelación explícita.';
+
+  @override
+  String get tripPackageManagementDeleteSuccess =>
+      'Paquete eliminado con éxito.';
+
+  @override
+  String tripPackageManagementDeleteSuccessWithRefunds(Object count) {
+    return 'Paquete eliminado con éxito. Reservas reembolsadas: $count.';
+  }
+
+  @override
+  String get tripPackageManagementDeleteError =>
+      'No fue posible eliminar el paquete.';
+
+  @override
+  String get tripPackageManagementPermissionError =>
+      'Sin permiso para gestionar paquetes. Actualiza la sesión y confirma el permiso de catálogo.';
 }

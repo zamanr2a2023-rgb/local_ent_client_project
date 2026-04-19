@@ -5497,4 +5497,139 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get driverOperationalMonitoringBody =>
       'During operational and availability time, the company monitors service vehicle use for operational review and audit. Access is restricted and there are no automatic penalties in this MVP.';
+
+  @override
+  String get placeSelectionRecentRemoveAction => 'Remove from recents';
+
+  @override
+  String get adminUsersEditPasswordLabel => 'New password';
+
+  @override
+  String get adminUsersEditPasswordHint =>
+      'Optional. Fill only if you want to change this user\'s password.';
+
+  @override
+  String get tripRequestRepeatAction => 'Request again';
+
+  @override
+  String get tripRequestTimerRemainingSuffix => 'remaining';
+
+  @override
+  String get tripRequestTimerElapsedSuffix => 'elapsed';
+
+  @override
+  String get tripRequestTimerLoading => 'Loading timer…';
+
+  @override
+  String get tripRequestTimerUnavailable => 'Timer unavailable.';
+
+  @override
+  String get tripRequestNoDriversDialogTitle => 'No drivers available';
+
+  @override
+  String get tripRequestNoDriversDialogBody =>
+      'We could not find an available driver for this trip. If you need help, contact support.';
+
+  @override
+  String tripRequestNoDriversDialogBodyWithPhone(Object phone) {
+    return 'We could not find an available driver for this trip. If you need help, contact support at $phone.';
+  }
+
+  @override
+  String get tripRequestSupportCallAction => 'Call support';
+
+  @override
+  String get tripRequestSupportCallUnavailable =>
+      'Could not start the support call.';
+
+  @override
+  String get tripPackageManagementCatalogDescription =>
+      'Manage commercial products with fixed destination, fixed price, and allowed transport types.';
+
+  @override
+  String get tripPackageManagementFixedPriceDestinationLabel =>
+      'Fixed destination';
+
+  @override
+  String get tripPackageManagementDestinationPickerTitle =>
+      'Select destination';
+
+  @override
+  String get tripPackageManagementDestinationPickerHint => 'Search destination';
+
+  @override
+  String get tripPackageManagementDestinationRequiredError =>
+      'Select the fixed package destination.';
+
+  @override
+  String get tripPackageManagementPhotoRequiredError =>
+      'A package photo is required.';
+
+  @override
+  String get tripPackageManagementFixedPriceLabel => 'Fixed price';
+
+  @override
+  String get tripPackageManagementSalesActiveLabel => 'Sales active';
+
+  @override
+  String get tripPackageManagementSalesActiveHint =>
+      'When disabled, the package no longer appears for new purchases.';
+
+  @override
+  String get tripPackageManagementAllowedTransportTypesTitle =>
+      'Allowed transport types';
+
+  @override
+  String get tripPackageManagementAllowedTransportTypesHint =>
+      'The client can only buy this package with one of the transport types below.';
+
+  @override
+  String get tripPackageManagementTransportTypeRequiredError =>
+      'Select at least one transport type.';
+
+  @override
+  String get tripPackageManagementTransportTypeUnavailableError =>
+      'The selected transport types are no longer available.';
+
+  @override
+  String get tripPackageManagementDeleteAction => 'Delete';
+
+  @override
+  String get tripPackageManagementArchiveTitle => 'Archive package';
+
+  @override
+  String get tripPackageManagementArchiveBody =>
+      'The package stops appearing in the catalog for new purchases. Approved bookings remain valid.';
+
+  @override
+  String get tripPackageManagementArchiveSuccess =>
+      'Package archived successfully.';
+
+  @override
+  String get tripPackageManagementArchiveError =>
+      'Could not archive the package.';
+
+  @override
+  String get tripPackageManagementDeleteTitle => 'Delete package';
+
+  @override
+  String get tripPackageManagementDeleteBody =>
+      'Deleting the template blocks new sales. Future approved bookings remain valid until explicitly cancelled.';
+
+  @override
+  String get tripPackageManagementDeleteSuccess =>
+      'Package deleted successfully.';
+
+  @override
+  String tripPackageManagementDeleteSuccessWithRefunds(Object count) {
+    return 'Package deleted successfully. Refunded bookings: $count.';
+  }
+
+  @override
+  String get tripPackageManagementDeleteError =>
+      'Could not delete the package.';
+
+  @override
+  String get tripPackageManagementPermissionError =>
+      'No permission to manage packages. Refresh the session and confirm catalog permission.';
 }

@@ -2036,5 +2036,52 @@
   "operationalStateOperationalIdle": "Operativo sin viaje",
   "operationalStateOffDuty": "Fuera de servicio",
   "driverOperationalMonitoringTitle": "Monitorización operativa del vehículo",
-  "driverOperationalMonitoringBody": "Durante el periodo operativo y de disponibilidad, la empresa monitoriza el uso del vehículo de servicio para revisión operativa y auditoría. El acceso es restringido y no hay penalizaciones automáticas en este MVP."
+  "driverOperationalMonitoringBody": "Durante el periodo operativo y de disponibilidad, la empresa monitoriza el uso del vehículo de servicio para revisión operativa y auditoría. El acceso es restringido y no hay penalizaciones automáticas en este MVP.",
+  "placeSelectionRecentRemoveAction": "Quitar de recientes",
+  "adminUsersEditPasswordLabel": "Nueva contraseña",
+  "adminUsersEditPasswordHint": "Opcional. Rellena solo si quieres cambiar la contraseña de este usuario.",
+  "tripRequestRepeatAction": "Pedir de nuevo",
+  "tripRequestTimerRemainingSuffix": "restante",
+  "tripRequestTimerElapsedSuffix": "transcurrido",
+  "tripRequestTimerLoading": "Cargando temporizador…",
+  "tripRequestTimerUnavailable": "Temporizador no disponible.",
+  "tripRequestNoDriversDialogTitle": "No hay conductores disponibles",
+  "tripRequestNoDriversDialogBody": "No hemos encontrado un conductor disponible para este viaje. Si necesitas ayuda, contacta con soporte.",
+  "tripRequestNoDriversDialogBodyWithPhone": "No hemos encontrado un conductor disponible para este viaje. Si necesitas ayuda, contacta con soporte en {phone}.",
+  "@tripRequestNoDriversDialogBodyWithPhone": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "tripRequestSupportCallAction": "Llamar a soporte",
+  "tripRequestSupportCallUnavailable": "No fue posible iniciar la llamada al soporte.",
+  "tripPackageManagementCatalogDescription": "Gestiona productos comerciales con destino fijo, precio fijo y tipos de transporte permitidos.",
+  "tripPackageManagementFixedPriceDestinationLabel": "Destino fijo",
+  "tripPackageManagementDestinationPickerTitle": "Seleccionar destino",
+  "tripPackageManagementDestinationPickerHint": "Buscar destino",
+  "tripPackageManagementDestinationRequiredError": "Selecciona el destino fijo del paquete.",
+  "tripPackageManagementPhotoRequiredError": "La foto del paquete es obligatoria.",
+  "tripPackageManagementFixedPriceLabel": "Precio fijo",
+  "tripPackageManagementSalesActiveLabel": "Ventas activas",
+  "tripPackageManagementSalesActiveHint": "Cuando esté desactivado, el paquete deja de aparecer para nuevas compras.",
+  "tripPackageManagementAllowedTransportTypesTitle": "Tipos de transporte permitidos",
+  "tripPackageManagementAllowedTransportTypesHint": "El cliente solo podrá comprar este paquete con uno de los tipos de transporte de abajo.",
+  "tripPackageManagementTransportTypeRequiredError": "Selecciona al menos un tipo de transporte.",
+  "tripPackageManagementTransportTypeUnavailableError": "Los tipos de transporte seleccionados ya no están disponibles.",
+  "tripPackageManagementDeleteAction": "Eliminar",
+  "tripPackageManagementArchiveTitle": "Archivar paquete",
+  "tripPackageManagementArchiveBody": "El paquete deja de aparecer en el catálogo para nuevas compras. Las reservas ya aprobadas siguen siendo válidas.",
+  "tripPackageManagementArchiveSuccess": "Paquete archivado con éxito.",
+  "tripPackageManagementArchiveError": "No fue posible archivar el paquete.",
+  "tripPackageManagementDeleteTitle": "Eliminar paquete",
+  "tripPackageManagementDeleteBody": "Eliminar la plantilla bloquea nuevas ventas. Las reservas futuras ya aprobadas siguen siendo válidas hasta que exista una cancelación explícita.",
+  "tripPackageManagementDeleteSuccess": "Paquete eliminado con éxito.",
+  "tripPackageManagementDeleteSuccessWithRefunds": "Paquete eliminado con éxito. Reservas reembolsadas: {count}.",
+  "@tripPackageManagementDeleteSuccessWithRefunds": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "tripPackageManagementDeleteError": "No fue posible eliminar el paquete.",
+  "tripPackageManagementPermissionError": "Sin permiso para gestionar paquetes. Actualiza la sesión y confirma el permiso de catálogo."
 }

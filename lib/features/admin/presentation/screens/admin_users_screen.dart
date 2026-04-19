@@ -107,7 +107,11 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(_isRestrictedMode ? 'Motoristas' : l10n.adminUsersTitle),
+        title: Text(
+          _isRestrictedMode
+              ? l10n.managerHomeModuleDriversTitle
+              : l10n.adminUsersTitle,
+        ),
         actions: [SettingsActionButton(tooltip: l10n.settingsAction)],
       ),
       body: SafeArea(
@@ -117,14 +121,14 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
             children: [
               Text(
                 _isRestrictedMode
-                    ? 'Gestão operacional de motoristas'
+                    ? l10n.managerHomeModuleDriversTitle
                     : l10n.adminUsersHeadline,
                 style: AppTypography.headline,
               ),
               const SizedBox(height: AppSpacing.s8),
               Text(
                 _isRestrictedMode
-                    ? 'Edite estado operacional e atribuições de viaturas.'
+                    ? l10n.managerHomeModuleDriversDescription
                     : l10n.adminUsersDescription,
                 style: AppTypography.body,
               ),
@@ -783,6 +787,9 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                         id: user.id,
                         name: payload.name,
                         phone: payload.phone,
+                        newPassword: payload.password.trim().isEmpty
+                            ? null
+                            : payload.password.trim(),
                         email: payload.email.isEmpty ? null : payload.email,
                         role: role,
                         isActive: payload.isActive,

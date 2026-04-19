@@ -29,6 +29,7 @@ class PlaceSearchPanel extends StatefulWidget {
     this.isLoadingRecentDestinations = false,
     this.recentDestinationsLabel,
     this.onRecentDestinationSelected,
+    this.onRecentDestinationRemoved,
     this.errorMessage,
     this.permissionMessage,
     this.onRetry,
@@ -51,6 +52,7 @@ class PlaceSearchPanel extends StatefulWidget {
   final bool isLoadingRecentDestinations;
   final String? recentDestinationsLabel;
   final ValueChanged<PlaceDetails>? onRecentDestinationSelected;
+  final ValueChanged<PlaceDetails>? onRecentDestinationRemoved;
   final String? errorMessage;
   final String? permissionMessage;
   final VoidCallback? onRetry;
@@ -246,6 +248,8 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
                       recentDestinationsLabel: widget.recentDestinationsLabel,
                       onRecentDestinationSelected:
                           widget.onRecentDestinationSelected,
+                      onRecentDestinationRemoved:
+                          widget.onRecentDestinationRemoved,
                       selectedMode: _destinationListMode,
                       favoriteDestinationKeys: _favoriteDestinationKeys,
                       onDestinationModeChanged: _handleDestinationModeChanged,
@@ -287,6 +291,7 @@ class _RecentDestinationsList extends StatelessWidget {
     required this.recentDestinations,
     required this.recentDestinationsLabel,
     required this.onRecentDestinationSelected,
+    required this.onRecentDestinationRemoved,
     required this.selectedMode,
     required this.favoriteDestinationKeys,
     required this.onDestinationModeChanged,
@@ -298,6 +303,7 @@ class _RecentDestinationsList extends StatelessWidget {
   final List<PlaceDetails> recentDestinations;
   final String? recentDestinationsLabel;
   final ValueChanged<PlaceDetails>? onRecentDestinationSelected;
+  final ValueChanged<PlaceDetails>? onRecentDestinationRemoved;
   final _PlaceDestinationListMode selectedMode;
   final Set<String> favoriteDestinationKeys;
   final ValueChanged<_PlaceDestinationListMode> onDestinationModeChanged;
@@ -392,16 +398,25 @@ class _RecentDestinationsList extends StatelessWidget {
                             : Icons.history,
                       ),
                       title: Text(destination.formattedAddress),
-                      trailing: IconButton(
-                        onPressed: () =>
-                            onToggleFavoriteDestination(destination),
-                        icon: Icon(
-                          isFavorite ? Icons.star : Icons.star_outline,
-                        ),
-                        tooltip: isFavorite
-                            ? l10n.placeSelectionFavoriteRemoveAction
-                            : l10n.placeSelectionFavoriteAddAction,
-                      ),
+                      trailing:
+                          selectedMode == _PlaceDestinationListMode.favorites
+                          ? IconButton(
+                              onPressed: () =>
+                                  onToggleFavoriteDestination(destination),
+                              icon: Icon(
+                                isFavorite ? Icons.star : Icons.star_outline,
+                              ),
+                              tooltip: isFavorite
+                                  ? l10n.placeSelectionFavoriteRemoveAction
+                                  : l10n.placeSelectionFavoriteAddAction,
+                            )
+                          : IconButton(
+                              onPressed: () => onRecentDestinationRemoved?.call(
+                                destination,
+                              ),
+                              icon: const Icon(Icons.delete_outline),
+                              tooltip: l10n.placeSelectionRecentRemoveAction,
+                            ),
                       onTap: () =>
                           onRecentDestinationSelected?.call(destination),
                     );

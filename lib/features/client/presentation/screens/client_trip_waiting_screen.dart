@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
@@ -18,6 +19,7 @@ import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
 import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
+import '../../../support/application/providers/support_domain_providers.dart';
 import '../providers/trip_draft_provider.dart';
 import '../providers/trip_request_cancellation_provider.dart';
 import '../services/repeat_trip_request_coordinator.dart';
@@ -44,6 +46,8 @@ class _ClientTripWaitingScreenState
   Trip? _trip;
   String? _tripId;
   bool _quickRepeatPendingCancellation = false;
+  DateTime? _waitingStartedAt;
+  bool _isHandlingNoDriversAvailable = false;
 
   @override
   void didChangeDependencies() {
@@ -57,6 +61,8 @@ class _ClientTripWaitingScreenState
       return;
     }
     _tripId = args.tripId;
+    _waitingStartedAt = DateTime.now();
+    _isHandlingNoDriversAvailable = false;
     _startWatchingTrip(args.tripId);
   }
 
@@ -131,7 +137,7 @@ class _ClientTripWaitingScreenState
                   onPressed: cancellationState.isCancelling || trip == null
                       ? null
                       : () => _requestQuickRepeat(trip),
-                  child: const Text('Pedir novamente'),
+                  child: Text(l10n.tripRequestRepeatAction),
                 ),
               ],
               if (timerMessage != null) ...[
@@ -202,12 +208,13 @@ class _ClientTripWaitingScreenState
         final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
         final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
         final suffix = timer.mode.name == 'countdown'
-            ? 'restante'
-            : 'decorrido';
+            ? AppLocalizations.of(context).tripRequestTimerRemainingSuffix
+            : AppLocalizations.of(context).tripRequestTimerElapsedSuffix;
         return '$minutes:$seconds · $suffix';
       },
-      loading: () => 'A carregar temporizador…',
-      error: (error, stackTrace) => 'Temporizador indisponível.',
+      loading: () => AppLocalizations.of(context).tripRequestTimerLoading,
+      error: (error, stackTrace) =>
+          AppLocalizations.of(context).tripRequestTimerUnavailable,
     );
   }
 
@@ -328,17 +335,7 @@ class _ClientTripWaitingScreenState
       );
     }
     if (trip.state == TripState.noDriversAvailable) {
-      developer.log(
-        'Sem motoristas disponíveis para a viagem ${trip.id}. '
-        'Motivo=${trip.unfulfilledReason ?? 'indisponível'}.',
-        name: 'ClientTripWaitingScreen',
-        level: 1000,
-      );
-      final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.tripRequestNoDriversAvailable)),
-      );
-      _navigateToDashboard();
+      unawaited(_handleNoDriversAvailable(trip));
       return;
     }
     final isTripAcceptedOrLater = ref.read(isTripAcceptedOrLaterProvider);
@@ -348,6 +345,90 @@ class _ClientTripWaitingScreenState
     ref.read(tripDraftProvider.notifier).clear();
     ref.read(currentTripProvider.notifier).setTrip(trip);
     _navigateToCurrentTrip(trip);
+  }
+
+  Future<void> _handleNoDriversAvailable(Trip trip) async {
+    if (_isHandlingNoDriversAvailable) {
+      return;
+    }
+    _isHandlingNoDriversAvailable = true;
+    developer.log(
+      'Sem motoristas disponíveis para a viagem ${trip.id}. '
+      'Motivo=${trip.unfulfilledReason ?? 'indisponível'}.',
+      name: 'ClientTripWaitingScreen',
+      level: 1000,
+    );
+    final waitingStartedAt = _waitingStartedAt ?? DateTime.now();
+    final elapsed = DateTime.now().difference(waitingStartedAt);
+    final remainingDelay = const Duration(seconds: 10) - elapsed;
+    if (remainingDelay > Duration.zero) {
+      await Future<void>.delayed(remainingDelay);
+    }
+    if (!mounted ||
+        _trip?.id != trip.id ||
+        _trip?.state != TripState.noDriversAvailable) {
+      _isHandlingNoDriversAvailable = false;
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    final supportPhone =
+        ref
+            .read(supportContactConfigStreamProvider)
+            .valueOrNull
+            ?.supportPhone
+            .trim() ??
+        '';
+    await showDialog<void>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(l10n.tripRequestNoDriversDialogTitle),
+          content: Text(
+            supportPhone.isEmpty
+                ? l10n.tripRequestNoDriversDialogBody
+                : l10n.tripRequestNoDriversDialogBodyWithPhone(supportPhone),
+          ),
+          actions: <Widget>[
+            if (supportPhone.isNotEmpty)
+              TextButton(
+                onPressed: () {
+                  unawaited(_openSupportPhoneCall(supportPhone));
+                  Navigator.of(context).pop();
+                },
+                child: Text(l10n.tripRequestSupportCallAction),
+              ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.closeActionLabel),
+            ),
+          ],
+        );
+      },
+    );
+    if (mounted) {
+      _navigateToDashboard();
+    }
+    _isHandlingNoDriversAvailable = false;
+  }
+
+  Future<void> _openSupportPhoneCall(String phone) async {
+    final sanitized = phone.trim();
+    if (sanitized.isEmpty) {
+      return;
+    }
+    final launched = await launchUrl(
+      Uri(scheme: 'tel', path: sanitized),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).tripRequestSupportCallUnavailable,
+          ),
+        ),
+      );
+    }
   }
 
   void _confirmCancellation(Trip trip) {

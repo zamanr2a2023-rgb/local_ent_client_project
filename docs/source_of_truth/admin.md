@@ -10,6 +10,7 @@
 
 ## Capacidades administrativas
 - Gestão de utilizadores (`admin` completo; `manager` restrito a operação).
+- Na edição de utilizadores, `admin` pode redefinir a palavra-passe de qualquer conta diretamente no formulário; o campo é opcional e só produz alteração quando preenchido.
 - Gestão de incidentes operacionais:
   - lista/detalhe leve para `admin` e `manager` com acesso operacional;
   - revisão com `acknowledge`, `dismiss`, `confirm` e `approve_exception`;

@@ -93,6 +93,7 @@
 - Antes de o cliente escrever no campo de destino, a UI pode sugerir até `3` destinos recentes.
 - Fonte de dados: viagens do cliente em `TripState.completed` e `TripState.chargeApplied`, ordenadas por `createdAt desc`.
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
+- O cliente pode remover explicitamente um destino recente da lista local de sugestões; esta ação apenas oculta a sugestão no dispositivo atual e não altera o histórico canónico da viagem.
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
 - O autocomplete textual de moradas usa o endpoint legacy de Places Autocomplete.
 - Em `prod`, restringe a pesquisa a `Cabo Verde`.
@@ -124,6 +125,8 @@
 ## Repetição rápida de pedido
 - Quando o cliente decide cancelar no ecrã de viagem atual, a confirmação inclui a ação `Cancelar e pedir novamente`.
 - Quando a viagem entra em `driverDeclined` no ecrã de espera, a UI expõe a ação `Pedir novamente`.
+- Quando a viagem entra em `noDriversAvailable` no ecrã de espera, a UI mantém o estado visível até perfazer `10` segundos desde a abertura do ecrã antes de encerrar o fluxo.
+- Ao fim desses `10` segundos, a UI apresenta um diálogo explícito com orientação de suporte; se `config/support.supportPhone` existir, a ação principal permite iniciar chamada telefónica direta.
 - Em ambos os casos, o fluxo rápido reaproveita `pickup` e `destination` da viagem anterior no `tripDraft`.
 - O tipo de transporte é selecionado no passo de transporte para garantir tarifa base e pricing consistentes com o catálogo ativo.
 

@@ -1,5 +1,7 @@
 import 'dart:developer' as developer;
 
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,18 +54,18 @@ class _TripPackageManagementScreenState
             ),
             const SizedBox(height: AppSpacing.s8),
             Text(
-              'Gerir produtos comerciais com destino fixo, preço fixo e tipos de transporte permitidos.',
+              l10n.tripPackageManagementCatalogDescription,
               style: AppTypography.body,
             ),
             const SizedBox(height: AppSpacing.s16),
             AppPrimaryButton(
-              label: 'Criar pacote',
+              label: l10n.tripPackageManagementCreateAction,
               onPressed: _isSubmitting ? null : () => _openForm(),
             ),
             const SizedBox(height: AppSpacing.s16),
             if (packages.isEmpty)
               Text(
-                'Ainda não existem packages configurados.',
+                l10n.tripPackageManagementEmpty,
                 style: AppTypography.body,
               ),
             ...packages.map(
@@ -148,7 +150,11 @@ class _TripPackageManagementScreenState
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).saveErrorLabel)),
+        SnackBar(
+          content: Text(
+            _buildSaveErrorMessage(AppLocalizations.of(context), error),
+          ),
+        ),
       );
     } finally {
       if (mounted) {
@@ -178,10 +184,10 @@ class _TripPackageManagementScreenState
   }
 
   Future<void> _archivePackage(String packageId) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await _confirmAction(
-      title: 'Arquivar package',
-      body:
-          'O package deixa de aparecer no catálogo para novas compras. Bookings já aprovados mantêm-se válidos.',
+      title: l10n.tripPackageManagementArchiveTitle,
+      body: l10n.tripPackageManagementArchiveBody,
     );
     if (!confirmed) {
       return;
@@ -190,17 +196,17 @@ class _TripPackageManagementScreenState
       action: () =>
           ref.read(tripPackageRepositoryProvider).archivePackage(packageId),
       actionLogMessage: 'A arquivar o package $packageId.',
-      successMessage: 'Package arquivado com sucesso.',
+      successMessage: l10n.tripPackageManagementArchiveSuccess,
       failureLogName: 'TripPackageManagementScreen.archivePackage',
-      failureMessage: 'Não foi possível arquivar o package.',
+      failureMessage: l10n.tripPackageManagementArchiveError,
     );
   }
 
   Future<bool> _deletePackage(String packageId) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await _confirmAction(
-      title: 'Eliminar package',
-      body:
-          'Eliminar o template bloqueia novas vendas. Bookings futuros já aprovados continuam válidos até existir cancelamento explícito.',
+      title: l10n.tripPackageManagementDeleteTitle,
+      body: l10n.tripPackageManagementDeleteBody,
     );
     if (!confirmed) {
       return false;
@@ -234,7 +240,7 @@ class _TripPackageManagementScreenState
         return false;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível eliminar o package.')),
+        SnackBar(content: Text(l10n.tripPackageManagementDeleteError)),
       );
       return false;
     } finally {
@@ -299,11 +305,11 @@ class _TripPackageManagementScreenState
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(AppLocalizations.of(context).tripRequestCancelKeep),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Confirmar'),
+            child: Text(AppLocalizations.of(context).tripRequestCancelConfirm),
           ),
         ],
       ),
@@ -312,12 +318,25 @@ class _TripPackageManagementScreenState
   }
 
   String _buildDeleteSuccessMessage(TripPackageDeleteResult result) {
+    final l10n = AppLocalizations.of(context);
     if (result.cancelledDeparturesCount == 0 &&
         result.refundedBookingsCount == 0) {
-      return 'Package eliminado com sucesso.';
+      return l10n.tripPackageManagementDeleteSuccess;
     }
-    return 'Package eliminado com sucesso. '
-        'Bookings reembolsados: ${result.refundedBookingsCount}.';
+    return l10n.tripPackageManagementDeleteSuccessWithRefunds(
+      result.refundedBookingsCount,
+    );
+  }
+
+  String _buildSaveErrorMessage(AppLocalizations l10n, Object error) {
+    if (error is FirebaseFunctionsException &&
+        error.code == 'permission-denied') {
+      return l10n.tripPackageManagementPermissionError;
+    }
+    if (error is FirebaseException && error.code == 'unauthorized') {
+      return l10n.tripPackageManagementPermissionError;
+    }
+    return l10n.saveErrorLabel;
   }
 }
 
@@ -342,7 +361,7 @@ class _TripPackageErrorState extends StatelessWidget {
             const SizedBox(height: AppSpacing.s12),
             OutlinedButton(
               onPressed: onRetry,
-              child: const Text('Tentar novamente'),
+              child: Text(AppLocalizations.of(context).retryActionLabel),
             ),
           ],
         ),

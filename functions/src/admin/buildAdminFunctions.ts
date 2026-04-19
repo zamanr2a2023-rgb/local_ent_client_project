@@ -22,6 +22,7 @@ import {
 
 export type AdminFunctions = {
   adminDeleteUser: ReturnType<typeof onCall>;
+  adminUpdateUserPassword: ReturnType<typeof onCall>;
   setManagerPermissions: ReturnType<typeof onCall>;
   createTransportType: ReturnType<typeof onCall>;
   updateTransportType: ReturnType<typeof onCall>;
@@ -100,6 +101,45 @@ export function buildAdminFunctions(params: {
       });
 
       return { userId: trimmedUserId };
+    },
+  );
+
+  const adminUpdateUserPassword = onCall(
+    {
+      region: "europe-southwest1",
+    },
+    async (request) => {
+      const requesterId = requireAuthenticatedUid(request.auth);
+      const callerRole = await resolveCallerRole({
+        firestore,
+        auth: request.auth,
+      });
+      assertCallerIsAdmin(callerRole);
+
+      const payload = request.data as Record<string, unknown> | null;
+      const userId =
+        typeof payload?.userId === "string" ? payload.userId.trim() : "";
+      const newPassword =
+        typeof payload?.newPassword === "string" ?
+          payload.newPassword.trim() :
+          "";
+
+      if (!userId) {
+        throw new HttpsError("invalid-argument", "Utilizador inválido.");
+      }
+      if (newPassword.length < 6) {
+        throw new HttpsError(
+          "invalid-argument",
+          "A palavra-passe deve ter pelo menos 6 caracteres.",
+        );
+      }
+
+      await auth.updateUser(userId, { password: newPassword });
+      logger.info("Admin updated user password.", {
+        userId,
+        requesterId,
+      });
+      return { ok: true };
     },
   );
 
@@ -884,6 +924,7 @@ export function buildAdminFunctions(params: {
 
   return {
     adminDeleteUser,
+    adminUpdateUserPassword,
     setManagerPermissions,
     createTransportType,
     updateTransportType,

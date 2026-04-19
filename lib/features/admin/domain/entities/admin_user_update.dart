@@ -9,6 +9,7 @@ class AdminUserUpdate {
   final ProfileRole role;
   final bool isActive;
   final bool? driverAvailability;
+  final String? newPassword;
 
   const AdminUserUpdate({
     required this.id,
@@ -19,5 +20,6 @@ class AdminUserUpdate {
     this.driverAvailability,
     this.email,
     this.photoUrl,
+    this.newPassword,
   });
 }

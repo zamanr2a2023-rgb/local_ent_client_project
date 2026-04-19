@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../../core/data/firebase/firebase_storage_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
@@ -109,6 +110,7 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
 
   @override
   Future<String> savePackage(TripPackageDraft draft) async {
+    await _refreshPrivilegedSession(context: 'savePackage');
     final packageId = (draft.id?.trim().isNotEmpty ?? false)
         ? draft.id!.trim()
         : FirebaseFirestore.instance.collection('tripPackages').doc().id;
@@ -155,17 +157,23 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
 
   @override
   Future<void> archivePackage(String packageId) {
-    return _functionsService.call<void>(
-      name: 'archiveTripPackageTemplate',
-      parameters: <String, dynamic>{'packageId': packageId},
+    return _runPrivilegedMutation(
+      context: 'archivePackage',
+      action: () => _functionsService.call<void>(
+        name: 'archiveTripPackageTemplate',
+        parameters: <String, dynamic>{'packageId': packageId},
+      ),
     );
   }
 
   @override
   Future<TripPackageDeleteResult> deletePackage(String packageId) async {
-    final payload = await _functionsService.call<Map<String, dynamic>>(
-      name: 'deleteTripPackageTemplate',
-      parameters: <String, dynamic>{'packageId': packageId},
+    final payload = await _runPrivilegedMutation<Map<String, dynamic>?>(
+      context: 'deletePackage',
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'deleteTripPackageTemplate',
+        parameters: <String, dynamic>{'packageId': packageId},
+      ),
     );
     final result = TripPackageDeleteResult(
       cancelledDeparturesCount: _toNonNegativeInt(
@@ -182,6 +190,31 @@ class TripPackageRepositoryImpl implements TripPackageRepository {
       name: 'TripPackageRepositoryImpl',
     );
     return result;
+  }
+
+  Future<T> _runPrivilegedMutation<T>({
+    required String context,
+    required Future<T> Function() action,
+  }) async {
+    await _refreshPrivilegedSession(context: context);
+    return action();
+  }
+
+  Future<void> _refreshPrivilegedSession({required String context}) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      developer.log(
+        'Sessão privilegiada ausente antes de $context.',
+        name: 'TripPackageRepositoryImpl',
+        level: 1000,
+      );
+      return;
+    }
+    await user.getIdToken(true);
+    developer.log(
+      'Token Firebase refrescado antes de $context.',
+      name: 'TripPackageRepositoryImpl',
+    );
   }
 
   @override

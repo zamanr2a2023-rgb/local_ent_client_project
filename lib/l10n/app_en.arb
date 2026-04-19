@@ -2036,5 +2036,52 @@
   "operationalStateOperationalIdle": "Operational idle",
   "operationalStateOffDuty": "Off duty",
   "driverOperationalMonitoringTitle": "Operational vehicle monitoring",
-  "driverOperationalMonitoringBody": "During operational and availability time, the company monitors service vehicle use for operational review and audit. Access is restricted and there are no automatic penalties in this MVP."
+  "driverOperationalMonitoringBody": "During operational and availability time, the company monitors service vehicle use for operational review and audit. Access is restricted and there are no automatic penalties in this MVP.",
+  "placeSelectionRecentRemoveAction": "Remove from recents",
+  "adminUsersEditPasswordLabel": "New password",
+  "adminUsersEditPasswordHint": "Optional. Fill only if you want to change this user's password.",
+  "tripRequestRepeatAction": "Request again",
+  "tripRequestTimerRemainingSuffix": "remaining",
+  "tripRequestTimerElapsedSuffix": "elapsed",
+  "tripRequestTimerLoading": "Loading timer…",
+  "tripRequestTimerUnavailable": "Timer unavailable.",
+  "tripRequestNoDriversDialogTitle": "No drivers available",
+  "tripRequestNoDriversDialogBody": "We could not find an available driver for this trip. If you need help, contact support.",
+  "tripRequestNoDriversDialogBodyWithPhone": "We could not find an available driver for this trip. If you need help, contact support at {phone}.",
+  "@tripRequestNoDriversDialogBodyWithPhone": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "tripRequestSupportCallAction": "Call support",
+  "tripRequestSupportCallUnavailable": "Could not start the support call.",
+  "tripPackageManagementCatalogDescription": "Manage commercial products with fixed destination, fixed price, and allowed transport types.",
+  "tripPackageManagementFixedPriceDestinationLabel": "Fixed destination",
+  "tripPackageManagementDestinationPickerTitle": "Select destination",
+  "tripPackageManagementDestinationPickerHint": "Search destination",
+  "tripPackageManagementDestinationRequiredError": "Select the fixed package destination.",
+  "tripPackageManagementPhotoRequiredError": "A package photo is required.",
+  "tripPackageManagementFixedPriceLabel": "Fixed price",
+  "tripPackageManagementSalesActiveLabel": "Sales active",
+  "tripPackageManagementSalesActiveHint": "When disabled, the package no longer appears for new purchases.",
+  "tripPackageManagementAllowedTransportTypesTitle": "Allowed transport types",
+  "tripPackageManagementAllowedTransportTypesHint": "The client can only buy this package with one of the transport types below.",
+  "tripPackageManagementTransportTypeRequiredError": "Select at least one transport type.",
+  "tripPackageManagementTransportTypeUnavailableError": "The selected transport types are no longer available.",
+  "tripPackageManagementDeleteAction": "Delete",
+  "tripPackageManagementArchiveTitle": "Archive package",
+  "tripPackageManagementArchiveBody": "The package stops appearing in the catalog for new purchases. Approved bookings remain valid.",
+  "tripPackageManagementArchiveSuccess": "Package archived successfully.",
+  "tripPackageManagementArchiveError": "Could not archive the package.",
+  "tripPackageManagementDeleteTitle": "Delete package",
+  "tripPackageManagementDeleteBody": "Deleting the template blocks new sales. Future approved bookings remain valid until explicitly cancelled.",
+  "tripPackageManagementDeleteSuccess": "Package deleted successfully.",
+  "tripPackageManagementDeleteSuccessWithRefunds": "Package deleted successfully. Refunded bookings: {count}.",
+  "@tripPackageManagementDeleteSuccessWithRefunds": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "tripPackageManagementDeleteError": "Could not delete the package.",
+  "tripPackageManagementPermissionError": "No permission to manage packages. Refresh the session and confirm catalog permission."
 }

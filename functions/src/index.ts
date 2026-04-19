@@ -109,6 +109,7 @@ export const syncTripPackageReservationLifecycle =
 export const syncTripPackageTripLifecycle =
   tripPackageFunctions.syncTripPackageTripLifecycle;
 export const adminDeleteUser = adminFunctions.adminDeleteUser;
+export const adminUpdateUserPassword = adminFunctions.adminUpdateUserPassword;
 export const setManagerPermissions = adminFunctions.setManagerPermissions;
 export const createTransportType = adminFunctions.createTransportType;
 export const updateTransportType = adminFunctions.updateTransportType;
