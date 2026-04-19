@@ -305,11 +305,13 @@ class _TripPackageManagementScreenState
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).tripRequestCancelKeep),
+            child: Text(
+              MaterialLocalizations.of(context).cancelButtonLabel,
+            ),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(AppLocalizations.of(context).tripRequestCancelConfirm),
+            child: Text(MaterialLocalizations.of(context).okButtonLabel),
           ),
         ],
       ),

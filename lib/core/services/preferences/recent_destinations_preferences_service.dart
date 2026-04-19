@@ -34,7 +34,14 @@ class RecentDestinationsPreferencesService {
       return;
     }
     final preferences = await SharedPreferences.getInstance();
-    final hiddenKeys = await readHiddenKeys(normalizedClientId);
+    final values = preferences.getStringList(
+      _buildKey(normalizedClientId),
+    );
+    final hiddenKeys =
+        values?.map((value) => value.trim()).where((value) {
+          return value.isNotEmpty;
+        }).toSet() ??
+        <String>{};
     hiddenKeys.add(normalizedKey);
     await preferences.setStringList(
       _buildKey(normalizedClientId),

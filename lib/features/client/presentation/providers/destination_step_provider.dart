@@ -114,8 +114,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   final GetCurrentLocationIfAuthorized _getCurrentLocationIfAuthorized;
   final GetCurrentUserId _getCurrentUserId;
   final GetRecentClientCompletedDestinations _getRecentDestinations;
-  final RecentDestinationsPreferencesService
-  _recentDestinationsPreferencesService;
+  final RecentDestinationsPreferencesService _recentDestinationsPreferencesService;
   final PlaceAutocompletePolicy _autocompletePolicy;
   Timer? _suggestionsDebounce;
   int _reverseGeocodeRequestId = 0;

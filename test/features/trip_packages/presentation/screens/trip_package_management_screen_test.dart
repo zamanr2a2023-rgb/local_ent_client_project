@@ -108,8 +108,10 @@ void main() {
           ),
           findsOneWidget,
         );
+        expect(find.text('Cancelar'), findsOneWidget);
+        expect(find.text('OK'), findsOneWidget);
 
-        await tester.tap(find.text('Cancelar'));
+        await tester.tap(find.text('OK'));
         await tester.pumpAndSettle();
 
         expect(repository.deletedPackageIds, <String>[package.id]);
