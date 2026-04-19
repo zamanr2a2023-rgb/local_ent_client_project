@@ -104,16 +104,18 @@ void main() {
         );
         expect(
           find.textContaining(
-            'Bookings futuros já aprovados continuam válidos',
+            'Marcações futuras já aprovadas continuam válidas',
           ),
           findsOneWidget,
         );
+        expect(find.text('Cancelar'), findsOneWidget);
+        expect(find.text('OK'), findsOneWidget);
 
-        await tester.tap(find.text('Confirmar'));
+        await tester.tap(find.text('OK'));
         await tester.pumpAndSettle();
 
         expect(repository.deletedPackageIds, <String>[package.id]);
-        expect(find.text('Package eliminado com sucesso.'), findsOneWidget);
+        expect(find.text('Pacote eliminado com sucesso.'), findsOneWidget);
       }, createHttpClient: (_) => FakeImageHttpClient());
     },
   );

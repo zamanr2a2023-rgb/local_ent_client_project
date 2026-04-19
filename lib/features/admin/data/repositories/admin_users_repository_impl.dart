@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../../core/data/firebase/admin_user_auth_service.dart';
@@ -193,6 +194,33 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
       'A atualizar utilizador ${update.id}.',
       name: 'AdminUsersRepositoryImpl',
     );
+    final newPassword = update.newPassword?.trim() ?? '';
+    if (newPassword.isNotEmpty) {
+      try {
+        await _functionsService.call<void>(
+          name: 'adminUpdateUserPassword',
+          parameters: <String, dynamic>{
+            'userId': update.id,
+            'newPassword': newPassword,
+          },
+        );
+      } on FirebaseFunctionsException catch (error, stackTrace) {
+        developer.log(
+          'Falha ao atualizar password do utilizador ${update.id}.',
+          name: 'AdminUsersRepositoryImpl',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        if (error.code == 'invalid-argument') {
+          throw const AdminUserWeakPasswordException(
+            'A palavra-passe deve ter pelo menos 6 caracteres.',
+          );
+        }
+        throw const AdminUserCreationFailedException(
+          'Falha ao atualizar a palavra-passe do utilizador.',
+        );
+      }
+    }
     await _firestoreService.updateDocument(
       path: 'users/${update.id}',
       data: _mapper.toUpdateJson(update),

@@ -253,27 +253,37 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: AppSpacing.s12),
-                if (isCreate) ...[
-                  TextFormField(
-                    key: _passwordFieldKey,
-                    focusNode: _passwordFocusNode,
-                    controller: _passwordController,
-                    decoration: _inputDecoration(l10n.adminUsersPasswordLabel),
-                    obscureText: true,
-                    textInputAction: TextInputAction.next,
-                    validator: AppValidators.compose([
+                TextFormField(
+                  key: _passwordFieldKey,
+                  focusNode: _passwordFocusNode,
+                  controller: _passwordController,
+                  decoration: _inputDecoration(
+                    isCreate
+                        ? l10n.adminUsersPasswordLabel
+                        : l10n.adminUsersEditPasswordLabel,
+                  ),
+                  obscureText: true,
+                  textInputAction: TextInputAction.next,
+                  validator: AppValidators.compose([
+                    if (isCreate)
                       AppValidators.requiredTrimmed(
                         message: l10n.adminUsersMissingFieldsError,
                       ),
-                      AppValidators.minLength(
-                        min: 6,
-                        message: l10n.adminUsersWeakPasswordError,
-                      ),
-                    ]),
-                    onChanged: (_) => setState(() {}),
+                    AppValidators.minLength(
+                      min: 6,
+                      message: l10n.adminUsersWeakPasswordError,
+                    ),
+                  ]),
+                  onChanged: (_) => setState(() {}),
+                ),
+                if (!isCreate) ...<Widget>[
+                  const SizedBox(height: AppSpacing.s4),
+                  Text(
+                    l10n.adminUsersEditPasswordHint,
+                    style: AppTypography.bodySmall,
                   ),
-                  const SizedBox(height: AppSpacing.s12),
                 ],
+                const SizedBox(height: AppSpacing.s12),
                 TextFormField(
                   key: _phoneFieldKey,
                   focusNode: _phoneFocusNode,

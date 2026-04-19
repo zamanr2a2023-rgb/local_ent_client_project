@@ -55,6 +55,7 @@ class FunctionsService {
   static const Map<String, String> _callableRegions = {
     'requestTrip': 'europe-southwest1',
     'adminDeleteUser': 'europe-southwest1',
+    'adminUpdateUserPassword': 'europe-southwest1',
     'setManagerPermissions': 'europe-southwest1',
     'createTransportType': 'europe-southwest1',
     'updateTransportType': 'europe-southwest1',

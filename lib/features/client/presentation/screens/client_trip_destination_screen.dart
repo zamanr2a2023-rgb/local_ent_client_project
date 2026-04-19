@@ -95,6 +95,11 @@ class _ClientTripDestinationScreenState
                     .read(destinationStepProvider.notifier)
                     .selectRecentDestination(destination);
               },
+              onRecentDestinationRemoved: (destination) {
+                ref
+                    .read(destinationStepProvider.notifier)
+                    .removeRecentDestination(destination);
+              },
               errorMessage: _failurePresenter.destinationErrorMessage(
                 l10n,
                 state.failure,

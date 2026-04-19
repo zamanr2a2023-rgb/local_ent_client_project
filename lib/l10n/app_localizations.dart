@@ -9692,6 +9692,228 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Durante o período operacional e de disponibilidade, a empresa monitoriza o uso do veículo de serviço para revisão operacional e auditoria. O acesso é restrito e não existem penalizações automáticas neste MVP.'**
   String get driverOperationalMonitoringBody;
+
+  /// No description provided for @placeSelectionRecentRemoveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Remover dos recentes'**
+  String get placeSelectionRecentRemoveAction;
+
+  /// No description provided for @adminUsersEditPasswordLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nova palavra-passe'**
+  String get adminUsersEditPasswordLabel;
+
+  /// No description provided for @adminUsersEditPasswordHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Opcional. Preencha apenas se quiser alterar a palavra-passe deste utilizador.'**
+  String get adminUsersEditPasswordHint;
+
+  /// No description provided for @tripRequestRepeatAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedir novamente'**
+  String get tripRequestRepeatAction;
+
+  /// No description provided for @tripRequestTimerRemainingSuffix.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'restante'**
+  String get tripRequestTimerRemainingSuffix;
+
+  /// No description provided for @tripRequestTimerElapsedSuffix.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'decorrido'**
+  String get tripRequestTimerElapsedSuffix;
+
+  /// No description provided for @tripRequestTimerLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar temporizador…'**
+  String get tripRequestTimerLoading;
+
+  /// No description provided for @tripRequestTimerUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Temporizador indisponível.'**
+  String get tripRequestTimerUnavailable;
+
+  /// No description provided for @tripRequestNoDriversDialogTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motoristas disponíveis'**
+  String get tripRequestNoDriversDialogTitle;
+
+  /// No description provided for @tripRequestNoDriversDialogBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não encontrámos um motorista disponível para esta viagem. Se precisar de ajuda, contacte o suporte.'**
+  String get tripRequestNoDriversDialogBody;
+
+  /// No description provided for @tripRequestNoDriversDialogBodyWithPhone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não encontrámos um motorista disponível para esta viagem. Se precisar de ajuda, contacte o suporte em {phone}.'**
+  String tripRequestNoDriversDialogBodyWithPhone(Object phone);
+
+  /// No description provided for @tripRequestSupportCallAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ligar para suporte'**
+  String get tripRequestSupportCallAction;
+
+  /// No description provided for @tripRequestSupportCallUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível iniciar a chamada para o suporte.'**
+  String get tripRequestSupportCallUnavailable;
+
+  /// No description provided for @tripPackageManagementCatalogDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Gerir produtos comerciais com destino fixo, preço fixo e tipos de transporte permitidos.'**
+  String get tripPackageManagementCatalogDescription;
+
+  /// No description provided for @tripPackageManagementFixedPriceDestinationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino fixo'**
+  String get tripPackageManagementFixedPriceDestinationLabel;
+
+  /// No description provided for @tripPackageManagementDestinationPickerTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar destino'**
+  String get tripPackageManagementDestinationPickerTitle;
+
+  /// No description provided for @tripPackageManagementDestinationPickerHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Procurar destino'**
+  String get tripPackageManagementDestinationPickerHint;
+
+  /// No description provided for @tripPackageManagementDestinationRequiredError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione o destino fixo do pacote.'**
+  String get tripPackageManagementDestinationRequiredError;
+
+  /// No description provided for @tripPackageManagementPhotoRequiredError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A fotografia do pacote é obrigatória.'**
+  String get tripPackageManagementPhotoRequiredError;
+
+  /// No description provided for @tripPackageManagementFixedPriceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço fixo'**
+  String get tripPackageManagementFixedPriceLabel;
+
+  /// No description provided for @tripPackageManagementSalesActiveLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Vendas ativas'**
+  String get tripPackageManagementSalesActiveLabel;
+
+  /// No description provided for @tripPackageManagementSalesActiveHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Quando desligado, o pacote deixa de aparecer para novas compras.'**
+  String get tripPackageManagementSalesActiveHint;
+
+  /// No description provided for @tripPackageManagementAllowedTransportTypesTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipos de transporte permitidos'**
+  String get tripPackageManagementAllowedTransportTypesTitle;
+
+  /// No description provided for @tripPackageManagementAllowedTransportTypesHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O cliente só poderá comprar este pacote com um dos tipos abaixo.'**
+  String get tripPackageManagementAllowedTransportTypesHint;
+
+  /// No description provided for @tripPackageManagementTransportTypeRequiredError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione pelo menos um tipo de transporte.'**
+  String get tripPackageManagementTransportTypeRequiredError;
+
+  /// No description provided for @tripPackageManagementTransportTypeUnavailableError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Os tipos de transporte selecionados já não estão disponíveis.'**
+  String get tripPackageManagementTransportTypeUnavailableError;
+
+  /// No description provided for @tripPackageManagementDeleteAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Eliminar'**
+  String get tripPackageManagementDeleteAction;
+
+  /// No description provided for @tripPackageManagementArchiveTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Arquivar pacote'**
+  String get tripPackageManagementArchiveTitle;
+
+  /// No description provided for @tripPackageManagementArchiveBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O pacote deixa de aparecer no catálogo para novas compras. Marcações já aprovadas mantêm-se válidas.'**
+  String get tripPackageManagementArchiveBody;
+
+  /// No description provided for @tripPackageManagementArchiveSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pacote arquivado com sucesso.'**
+  String get tripPackageManagementArchiveSuccess;
+
+  /// No description provided for @tripPackageManagementArchiveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível arquivar o pacote.'**
+  String get tripPackageManagementArchiveError;
+
+  /// No description provided for @tripPackageManagementDeleteTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Eliminar pacote'**
+  String get tripPackageManagementDeleteTitle;
+
+  /// No description provided for @tripPackageManagementDeleteBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Eliminar o template bloqueia novas vendas. Marcações futuras já aprovadas continuam válidas até existir cancelamento explícito.'**
+  String get tripPackageManagementDeleteBody;
+
+  /// No description provided for @tripPackageManagementDeleteSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pacote eliminado com sucesso.'**
+  String get tripPackageManagementDeleteSuccess;
+
+  /// No description provided for @tripPackageManagementDeleteSuccessWithRefunds.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pacote eliminado com sucesso. Marcações reembolsadas: {count}.'**
+  String tripPackageManagementDeleteSuccessWithRefunds(Object count);
+
+  /// No description provided for @tripPackageManagementDeleteError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível eliminar o pacote.'**
+  String get tripPackageManagementDeleteError;
+
+  /// No description provided for @tripPackageManagementPermissionError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem permissão para gerir pacotes. Atualize a sessão e confirme a permissão de catálogo.'**
+  String get tripPackageManagementPermissionError;
 }
 
 class _AppLocalizationsDelegate

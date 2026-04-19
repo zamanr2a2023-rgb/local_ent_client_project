@@ -152,6 +152,7 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
           isActive: update.isActive,
           driverAvailability: update.driverAvailability,
           photoUrl: photoUrl ?? update.photoUrl,
+          newPassword: update.newPassword,
         ),
       );
       developer.log(
@@ -165,6 +166,7 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
       );
       return true;
     } catch (error, stackTrace) {
+      final actionError = _resolveError(error);
       developer.log(
         'Falha ao atualizar utilizador.',
         name: 'AdminUserActionController',
@@ -173,7 +175,7 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
       );
       state = state.copyWith(
         status: AdminUserActionStatus.error,
-        error: AdminUserActionError.requestFailed,
+        error: actionError,
         action: AdminUserActionType.update,
       );
       return false;

@@ -2036,5 +2036,52 @@
   "operationalStateOperationalIdle": "Operacional sem viagem",
   "operationalStateOffDuty": "Fora de serviço",
   "driverOperationalMonitoringTitle": "Monitorização operacional do veículo",
-  "driverOperationalMonitoringBody": "Durante o período operacional e de disponibilidade, a empresa monitoriza o uso do veículo de serviço para revisão operacional e auditoria. O acesso é restrito e não existem penalizações automáticas neste MVP."
+  "driverOperationalMonitoringBody": "Durante o período operacional e de disponibilidade, a empresa monitoriza o uso do veículo de serviço para revisão operacional e auditoria. O acesso é restrito e não existem penalizações automáticas neste MVP.",
+  "placeSelectionRecentRemoveAction": "Remover dos recentes",
+  "adminUsersEditPasswordLabel": "Nova palavra-passe",
+  "adminUsersEditPasswordHint": "Opcional. Preencha apenas se quiser alterar a palavra-passe deste utilizador.",
+  "tripRequestRepeatAction": "Pedir novamente",
+  "tripRequestTimerRemainingSuffix": "restante",
+  "tripRequestTimerElapsedSuffix": "decorrido",
+  "tripRequestTimerLoading": "A carregar temporizador…",
+  "tripRequestTimerUnavailable": "Temporizador indisponível.",
+  "tripRequestNoDriversDialogTitle": "Sem motoristas disponíveis",
+  "tripRequestNoDriversDialogBody": "Não encontrámos um motorista disponível para esta viagem. Se precisar de ajuda, contacte o suporte.",
+  "tripRequestNoDriversDialogBodyWithPhone": "Não encontrámos um motorista disponível para esta viagem. Se precisar de ajuda, contacte o suporte em {phone}.",
+  "@tripRequestNoDriversDialogBodyWithPhone": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "tripRequestSupportCallAction": "Ligar para suporte",
+  "tripRequestSupportCallUnavailable": "Não foi possível iniciar a chamada para o suporte.",
+  "tripPackageManagementCatalogDescription": "Gerir produtos comerciais com destino fixo, preço fixo e tipos de transporte permitidos.",
+  "tripPackageManagementFixedPriceDestinationLabel": "Destino fixo",
+  "tripPackageManagementDestinationPickerTitle": "Selecionar destino",
+  "tripPackageManagementDestinationPickerHint": "Procurar destino",
+  "tripPackageManagementDestinationRequiredError": "Selecione o destino fixo do pacote.",
+  "tripPackageManagementPhotoRequiredError": "A fotografia do pacote é obrigatória.",
+  "tripPackageManagementFixedPriceLabel": "Preço fixo",
+  "tripPackageManagementSalesActiveLabel": "Vendas ativas",
+  "tripPackageManagementSalesActiveHint": "Quando desligado, o pacote deixa de aparecer para novas compras.",
+  "tripPackageManagementAllowedTransportTypesTitle": "Tipos de transporte permitidos",
+  "tripPackageManagementAllowedTransportTypesHint": "O cliente só poderá comprar este pacote com um dos tipos abaixo.",
+  "tripPackageManagementTransportTypeRequiredError": "Selecione pelo menos um tipo de transporte.",
+  "tripPackageManagementTransportTypeUnavailableError": "Os tipos de transporte selecionados já não estão disponíveis.",
+  "tripPackageManagementDeleteAction": "Eliminar",
+  "tripPackageManagementArchiveTitle": "Arquivar pacote",
+  "tripPackageManagementArchiveBody": "O pacote deixa de aparecer no catálogo para novas compras. Marcações já aprovadas mantêm-se válidas.",
+  "tripPackageManagementArchiveSuccess": "Pacote arquivado com sucesso.",
+  "tripPackageManagementArchiveError": "Não foi possível arquivar o pacote.",
+  "tripPackageManagementDeleteTitle": "Eliminar pacote",
+  "tripPackageManagementDeleteBody": "Eliminar o template bloqueia novas vendas. Marcações futuras já aprovadas continuam válidas até existir cancelamento explícito.",
+  "tripPackageManagementDeleteSuccess": "Pacote eliminado com sucesso.",
+  "tripPackageManagementDeleteSuccessWithRefunds": "Pacote eliminado com sucesso. Marcações reembolsadas: {count}.",
+  "@tripPackageManagementDeleteSuccessWithRefunds": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "tripPackageManagementDeleteError": "Não foi possível eliminar o pacote.",
+  "tripPackageManagementPermissionError": "Sem permissão para gerir pacotes. Atualize a sessão e confirme a permissão de catálogo."
 }

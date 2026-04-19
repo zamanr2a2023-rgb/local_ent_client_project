@@ -9,6 +9,8 @@ import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/get_recent_client_completed_destinations.dart';
+import '../../../../core/services/preferences/recent_destinations_preferences_service.dart';
+import '../../../../core/services/providers/recent_destinations_preferences_service_provider.dart';
 import '../../domain/entities/geo_coordinates.dart';
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
@@ -89,6 +91,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     this._getCurrentLocationIfAuthorized,
     this._getCurrentUserId,
     this._getRecentDestinations,
+    this._recentDestinationsPreferencesService,
     PlaceAutocompletePolicy autocompletePolicy,
   ) : _autocompletePolicy = autocompletePolicy,
       super(
@@ -111,6 +114,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   final GetCurrentLocationIfAuthorized _getCurrentLocationIfAuthorized;
   final GetCurrentUserId _getCurrentUserId;
   final GetRecentClientCompletedDestinations _getRecentDestinations;
+  final RecentDestinationsPreferencesService _recentDestinationsPreferencesService;
   final PlaceAutocompletePolicy _autocompletePolicy;
   Timer? _suggestionsDebounce;
   int _reverseGeocodeRequestId = 0;
@@ -140,6 +144,8 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       failure: null,
     );
     try {
+      final hiddenKeys = await _recentDestinationsPreferencesService
+          .readHiddenKeys(clientId);
       final recentDestinations = await _getRecentDestinations(
         clientId: clientId,
       );
@@ -150,6 +156,9 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
               longitude: destination.longitude,
               formattedAddress: destination.address,
             ),
+          )
+          .where(
+            (destination) => !hiddenKeys.contains(_destinationKey(destination)),
           )
           .toList(growable: false);
       state = state.copyWith(
@@ -171,6 +180,30 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
         recentDestinations: const <PlaceDetails>[],
       );
     }
+  }
+
+  Future<void> removeRecentDestination(PlaceDetails destination) async {
+    final clientId = _getCurrentUserId();
+    if (clientId == null || clientId.isEmpty) {
+      developer.log(
+        'Cliente autenticado indisponível para ocultar destino recente.',
+        name: 'DestinationStepController',
+      );
+      return;
+    }
+    final destinationKey = _destinationKey(destination);
+    await _recentDestinationsPreferencesService.hideDestination(
+      clientId: clientId,
+      destinationKey: destinationKey,
+    );
+    final updatedDestinations = state.recentDestinations
+        .where((item) => _destinationKey(item) != destinationKey)
+        .toList(growable: false);
+    state = state.copyWith(recentDestinations: updatedDestinations);
+    developer.log(
+      'Destino recente removido da lista: ${destination.formattedAddress}.',
+      name: 'DestinationStepController',
+    );
   }
 
   Future<void> updateQuery(String query) async {
@@ -410,6 +443,12 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     }
     return biasCoordinates == null ? 'indisponível' : 'ativo';
   }
+
+  String _destinationKey(PlaceDetails destination) {
+    return '${destination.latitude.toStringAsFixed(5)}|'
+        '${destination.longitude.toStringAsFixed(5)}|'
+        '${destination.formattedAddress.trim().toLowerCase()}';
+  }
 }
 
 final destinationStepProvider =
@@ -424,6 +463,7 @@ final destinationStepProvider =
         ref.watch(getCurrentLocationIfAuthorizedProvider),
         ref.watch(getCurrentUserIdProvider),
         ref.watch(getRecentClientCompletedDestinationsProvider),
+        ref.watch(recentDestinationsPreferencesServiceProvider),
         ref.watch(placeAutocompletePolicyProvider),
       )..loadRecentDestinations();
     });

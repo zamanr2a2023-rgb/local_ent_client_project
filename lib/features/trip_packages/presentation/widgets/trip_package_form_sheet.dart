@@ -11,6 +11,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../client/application/providers/client_domain_providers.dart';
 import '../../../client/domain/entities/transport_type.dart';
 import '../../../trips/domain/entities/trip_location.dart';
@@ -86,6 +87,7 @@ class _TripPackageFormSheetState extends ConsumerState<TripPackageFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isEditing = widget.package != null;
     return SafeArea(
       child: Padding(
@@ -109,7 +111,9 @@ class _TripPackageFormSheetState extends ConsumerState<TripPackageFormSheet> {
                       children: <Widget>[
                         Expanded(
                           child: Text(
-                            isEditing ? 'Editar package' : 'Criar package',
+                            isEditing
+                                ? l10n.tripPackageManagementEditAction
+                                : l10n.tripPackageManagementCreateAction,
                             style: AppTypography.headline,
                           ),
                         ),
@@ -127,42 +131,47 @@ class _TripPackageFormSheetState extends ConsumerState<TripPackageFormSheet> {
                     OutlinedButton.icon(
                       onPressed: _isSubmitting ? null : _pickPhoto,
                       icon: const Icon(Icons.photo_library_outlined),
-                      label: const Text('Escolher fotografia'),
+                      label: Text(l10n.tripPackageManagementPhotoAction),
                     ),
                     const SizedBox(height: AppSpacing.s16),
                     TextFormField(
                       controller: _nameController,
-                      decoration: const InputDecoration(labelText: 'Nome'),
+                      decoration: InputDecoration(
+                        labelText: l10n.tripPackageManagementNameLabel,
+                      ),
                       validator: AppValidators.compose(<AppFieldValidator>[
                         AppValidators.requiredTrimmed(
-                          message: 'Introduza o nome do package.',
+                          message: l10n.tripPackageManagementNameError,
                         ),
                         AppValidators.minLength(
                           min: 3,
-                          message: 'Introduza pelo menos 3 caracteres.',
+                          message: l10n.tripPackageManagementNameError,
                         ),
                       ]),
                     ),
                     const SizedBox(height: AppSpacing.s12),
                     _LocationSelectorTile(
-                      label: 'Destino fixo',
+                      label:
+                          l10n.tripPackageManagementFixedPriceDestinationLabel,
                       value: _destination?.address,
-                      hint: 'Selecionar destino',
+                      hint: l10n.tripPackageManagementDestinationAction,
                       onTap: _isSubmitting ? null : _pickDestination,
                     ),
                     const SizedBox(height: AppSpacing.s12),
                     TextFormField(
                       controller: _descriptionController,
-                      decoration: const InputDecoration(labelText: 'Descrição'),
+                      decoration: InputDecoration(
+                        labelText: l10n.tripPackageManagementDescriptionLabel,
+                      ),
                       minLines: 4,
                       maxLines: 6,
                       validator: AppValidators.compose(<AppFieldValidator>[
                         AppValidators.requiredTrimmed(
-                          message: 'Introduza a descrição do package.',
+                          message: l10n.tripPackageManagementDescriptionError,
                         ),
                         AppValidators.minLength(
                           min: 10,
-                          message: 'Introduza uma descrição mais completa.',
+                          message: l10n.tripPackageManagementDescriptionError,
                         ),
                       ]),
                     ),
@@ -172,14 +181,14 @@ class _TripPackageFormSheetState extends ConsumerState<TripPackageFormSheet> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Preço fixo',
+                      decoration: InputDecoration(
+                        labelText: l10n.tripPackageManagementFixedPriceLabel,
                       ),
                       validator: AppValidators.moneyAmount(
                         currency: CurrencyCode.eur,
-                        requiredMessage: 'Introduza o preço do package.',
-                        invalidMessage: 'Introduza um valor válido.',
-                        outOfRangeMessage: 'Introduza um valor válido.',
+                        requiredMessage: l10n.tripPackageManagementPriceError,
+                        invalidMessage: l10n.tripPackageManagementPriceError,
+                        outOfRangeMessage: l10n.tripPackageManagementPriceError,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.s16),
@@ -188,27 +197,27 @@ class _TripPackageFormSheetState extends ConsumerState<TripPackageFormSheet> {
                       onChanged: _isSubmitting
                           ? null
                           : (value) => setState(() => _isActive = value),
-                      title: const Text('Vendas ativas'),
-                      subtitle: const Text(
-                        'Quando desligado, o package deixa de aparecer para novas compras.',
+                      title: Text(l10n.tripPackageManagementSalesActiveLabel),
+                      subtitle: Text(
+                        l10n.tripPackageManagementSalesActiveHint,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.s16),
                     Text(
-                      'Tipos de transporte permitidos',
+                      l10n.tripPackageManagementAllowedTransportTypesTitle,
                       style: AppTypography.title,
                     ),
                     const SizedBox(height: AppSpacing.s4),
-                    const Text(
-                      'O cliente só poderá comprar este package com um dos tipos abaixo.',
+                    Text(
+                      l10n.tripPackageManagementAllowedTransportTypesHint,
                       style: AppTypography.bodySmall,
                     ),
                     const SizedBox(height: AppSpacing.s12),
                     if (snapshot.connectionState == ConnectionState.waiting)
                       const Center(child: CircularProgressIndicator())
                     else if (snapshot.hasError)
-                      const Text(
-                        'Não foi possível carregar os tipos de transporte.',
+                      Text(
+                        l10n.tripPackageManagementTransportTypeLoadError,
                         style: AppTypography.bodySmall,
                       )
                     else
@@ -246,7 +255,9 @@ class _TripPackageFormSheetState extends ConsumerState<TripPackageFormSheet> {
                       children: <Widget>[
                         Expanded(
                           child: AppPrimaryButton(
-                            label: isEditing ? 'Guardar' : 'Criar',
+                            label: isEditing
+                                ? l10n.saveActionLabel
+                                : l10n.tripPackageManagementCreateAction,
                             onPressed: _isSubmitting || snapshot.hasError
                                 ? null
                                 : () => _submit(transportTypes),
@@ -257,7 +268,9 @@ class _TripPackageFormSheetState extends ConsumerState<TripPackageFormSheet> {
                           Expanded(
                             child: OutlinedButton(
                               onPressed: _isSubmitting ? null : _handleDelete,
-                              child: const Text('Eliminar'),
+                              child: Text(
+                                l10n.tripPackageManagementDeleteAction,
+                              ),
                             ),
                           ),
                         ],
@@ -294,7 +307,11 @@ class _TripPackageFormSheetState extends ConsumerState<TripPackageFormSheet> {
       ),
       alignment: Alignment.center,
       child: imageProvider == null
-          ? const Text('Fotografia do package')
+          ? Text(
+              AppLocalizations.of(
+                context,
+              ).tripPackageManagementPhotoPlaceholder,
+            )
           : const SizedBox.shrink(),
     );
   }
@@ -320,14 +337,15 @@ class _TripPackageFormSheetState extends ConsumerState<TripPackageFormSheet> {
   }
 
   Future<void> _pickDestination() async {
+    final l10n = AppLocalizations.of(context);
     final location = await showModalBottomSheet<TripLocation>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
-      builder: (_) => const TripPackageLocationPickerSheet(
-        title: 'Selecionar destino',
-        searchLabel: 'Destino',
-        searchHint: 'Procurar destino',
+      builder: (_) => TripPackageLocationPickerSheet(
+        title: l10n.tripPackageManagementDestinationPickerTitle,
+        searchLabel: l10n.tripPackageManagementFixedPriceDestinationLabel,
+        searchHint: l10n.tripPackageManagementDestinationPickerHint,
       ),
     );
     if (location == null || !mounted) {
@@ -339,21 +357,22 @@ class _TripPackageFormSheetState extends ConsumerState<TripPackageFormSheet> {
   }
 
   Future<void> _submit(List<TransportType> transportTypes) async {
+    final l10n = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) {
       return;
     }
     if (_destination == null) {
-      _showMessage('Selecione o destino fixo do package.');
+      _showMessage(l10n.tripPackageManagementDestinationRequiredError);
       return;
     }
     if (_selectedTransportTypeIds.isEmpty) {
-      _showMessage('Selecione pelo menos um tipo de transporte.');
+      _showMessage(l10n.tripPackageManagementTransportTypeRequiredError);
       return;
     }
     final photoUrl =
         (_photoBytes == null ? widget.package?.photoUrl : null) ?? '';
     if (photoUrl.trim().isEmpty && _photoBytes == null) {
-      _showMessage('A fotografia do package é obrigatória.');
+      _showMessage(l10n.tripPackageManagementPhotoRequiredError);
       return;
     }
 
@@ -372,9 +391,7 @@ class _TripPackageFormSheetState extends ConsumerState<TripPackageFormSheet> {
         )
         .toList(growable: false);
     if (selectedTransportTypes.isEmpty) {
-      _showMessage(
-        'Os tipos de transporte selecionados já não estão disponíveis.',
-      );
+      _showMessage(l10n.tripPackageManagementTransportTypeUnavailableError);
       return;
     }
 
