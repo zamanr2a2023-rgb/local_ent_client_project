@@ -146,6 +146,7 @@ class _ThrowingDriverLocationStreamer extends DriverLocationStreamer {
     required Duration presenceHeartbeatInterval,
     required Duration locationKeepAliveInterval,
     required int movementThresholdMeters,
+    DriverLocation? initialLocation,
   }) async {
     startCalls += 1;
     throw StateError('permission-denied');
@@ -187,6 +188,7 @@ class _ControllableDriverLocationStreamer extends DriverLocationStreamer {
     required Duration presenceHeartbeatInterval,
     required Duration locationKeepAliveInterval,
     required int movementThresholdMeters,
+    DriverLocation? initialLocation,
   }) async {
     _isRunning = true;
   }

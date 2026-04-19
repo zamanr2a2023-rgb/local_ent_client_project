@@ -12,8 +12,9 @@ Internal Transport App
   - `dev`: `com.localtransport.app.dev`
   - `prod`: `com.localtransport.app`
 
-Flutter already injects the selected flavor into Dart as `FLAVOR`, so `--flavor dev|prod`
-is now the canonical switch for runtime environment selection on Android.
+O runtime Android passa agora a ler o flavor nativo (`BuildConfig.FLAVOR`) durante o arranque.
+`--flavor dev|prod` continua a ser o switch canónico, mas a app já não depende de `FLAVOR`
+estar disponível em Dart para escolher o projeto Firebase correto.
 
 ### Environment configuration (required)
 

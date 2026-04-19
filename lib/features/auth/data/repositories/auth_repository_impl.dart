@@ -7,6 +7,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import '../../../../core/data/firebase/auth_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/functions_service.dart';
+import '../../../../core/data/firebase/realtime_db_auth_session_synchronizer.dart';
 import '../../domain/entities/auth_status.dart';
 import '../../domain/entities/manager_permission.dart';
 import '../../domain/entities/manager_permissions_snapshot.dart';
@@ -23,6 +24,7 @@ class AuthRepositoryImpl implements AuthRepository {
     this._authService,
     this._firestoreService,
     this._functionsService,
+    this._realtimeDbAuthSessionSynchronizer,
     this._profileMapper,
   );
 
@@ -31,6 +33,7 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthService _authService;
   final FirestoreService _firestoreService;
   final FunctionsService _functionsService;
+  final RealtimeDbAuthSessionSynchronizer _realtimeDbAuthSessionSynchronizer;
   final UserProfileFirestoreMapper _profileMapper;
 
   @override
@@ -92,6 +95,9 @@ class AuthRepositoryImpl implements AuthRepository {
     await _authService.signInWithEmailAndPassword(
       email: email,
       password: password,
+    );
+    await _realtimeDbAuthSessionSynchronizer.synchronizeIfAuthenticated(
+      reason: 'sign-in',
     );
   }
 

@@ -540,11 +540,10 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
         quote: const TripCancellationQuote.driver(),
         reason: reason,
       );
-      await saveDriverStatusForDriver(
-        driverId,
-        const DriverStatus(isAvailable: true),
+      await _enableAvailabilityWithLiveTracking(
+        driverId: driverId,
+        reason: 'cancel-trip',
       );
-      await locationSharingCoordinator.updateAvailability(true);
       state = state.copyWith(isActionLoading: false);
     } catch (error) {
       developer.log(
@@ -685,17 +684,51 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
     if (driverId == null) {
       return;
     }
+    await _enableAvailabilityWithLiveTracking(
+      driverId: driverId,
+      reason: 'trip-finished',
+    );
+  }
+
+  Future<void> _enableAvailabilityWithLiveTracking({
+    required String driverId,
+    required String reason,
+  }) async {
     try {
+      await locationSharingCoordinator.updateAvailability(true);
+      if (!locationSharingCoordinator.isStreaming) {
+        throw StateError(
+          'Tracking RTDB não ficou armado ao ativar disponibilidade ($reason).',
+        );
+      }
       await saveDriverStatusForDriver(
         driverId,
         const DriverStatus(isAvailable: true),
       );
-      await locationSharingCoordinator.updateAvailability(true);
     } catch (error) {
       developer.log(
-        'Erro ao restaurar disponibilidade do motorista: $error',
+        'Falha ao ativar disponibilidade operacional com tracking vivo ($reason): $error',
         name: 'DriverActiveTripController',
       );
+      try {
+        await locationSharingCoordinator.updateAvailability(false);
+      } catch (trackingError) {
+        developer.log(
+          'Falha a limpar tracking após erro de disponibilidade ($reason): $trackingError',
+          name: 'DriverActiveTripController',
+        );
+      }
+      try {
+        await saveDriverStatusForDriver(
+          driverId,
+          const DriverStatus(isAvailable: false),
+        );
+      } catch (saveError) {
+        developer.log(
+          'Falha a persistir indisponibilidade após erro de tracking ($reason): $saveError',
+          name: 'DriverActiveTripController',
+        );
+      }
     }
   }
 }

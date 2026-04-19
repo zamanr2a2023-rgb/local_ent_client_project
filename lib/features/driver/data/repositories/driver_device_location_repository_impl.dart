@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:io';
 
@@ -8,6 +9,8 @@ import '../../domain/repositories/driver_device_location_repository.dart';
 
 class DriverDeviceLocationRepositoryImpl
     implements DriverDeviceLocationRepository {
+  static const _initialLocationTimeout = Duration(seconds: 12);
+
   @override
   Future<DriverLocation> fetchCurrentLocation() async {
     developer.log(
@@ -15,9 +18,28 @@ class DriverDeviceLocationRepositoryImpl
       name: 'DriverDeviceLocationRepositoryImpl',
     );
     await _ensurePermissions();
-    final position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.low,
-    );
+    Position? position;
+    try {
+      position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.low,
+        timeLimit: _initialLocationTimeout,
+      );
+    } on TimeoutException {
+      developer.log(
+        'Timeout ao obter localização atual. A tentar última posição conhecida.',
+        name: 'DriverDeviceLocationRepositoryImpl',
+      );
+    }
+    position ??= await Geolocator.getLastKnownPosition();
+    if (position == null) {
+      developer.log(
+        'Sem posição atual nem última posição conhecida disponível.',
+        name: 'DriverDeviceLocationRepositoryImpl',
+      );
+      throw Exception(
+        'Não foi possível obter a localização inicial do dispositivo.',
+      );
+    }
     return _toDriverLocation(position);
   }
 

@@ -37,6 +37,7 @@ void main() {
           statusStore,
           _FakeDriverPresenceStore(),
         ),
+        driverDeviceLocationRepository: _FakeDriverDeviceLocationRepository(),
         locationSharingCoordinator: _FakeDriverLocationSharingCoordinator(
           streamingAfterAvailabilitySync: true,
         ),
@@ -72,6 +73,7 @@ void main() {
           statusStore,
           presenceStore,
         ),
+        driverDeviceLocationRepository: _FakeDriverDeviceLocationRepository(),
         locationSharingCoordinator: _FakeDriverLocationSharingCoordinator(
           streamingAfterAvailabilitySync: true,
         ),
@@ -112,6 +114,7 @@ void main() {
           statusStore,
           _FakeDriverPresenceStore(),
         ),
+        driverDeviceLocationRepository: _FakeDriverDeviceLocationRepository(),
         locationSharingCoordinator: _FakeDriverLocationSharingCoordinator(
           streamingAfterAvailabilitySync: false,
         ),
@@ -162,6 +165,7 @@ void main() {
           statusStore,
           _FakeDriverPresenceStore(),
         ),
+        driverDeviceLocationRepository: _FakeDriverDeviceLocationRepository(),
         locationSharingCoordinator: locationCoordinator,
       );
 
@@ -225,6 +229,7 @@ void main() {
           ),
           _FakeDriverPresenceStore(),
         ),
+        driverDeviceLocationRepository: _FakeDriverDeviceLocationRepository(),
         locationSharingCoordinator: locationCoordinator,
       );
 
@@ -374,7 +379,10 @@ class _FakeDriverLocationSharingCoordinator
   Stream<DriverTrackingFailure> get failures => _failureController.stream;
 
   @override
-  Future<void> updateAvailability(bool isAvailable) async {
+  Future<void> updateAvailability(
+    bool isAvailable, {
+    DriverLocation? initialLocation,
+  }) async {
     updateAvailabilityCalls.add(isAvailable);
     if (isAvailable && trueAvailabilitySyncCompleter != null) {
       await trueAvailabilitySyncCompleter!.future;

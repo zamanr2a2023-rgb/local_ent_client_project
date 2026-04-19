@@ -24,6 +24,7 @@
 9. Quando uma escrita RTDB de tracking falha com `permission-denied`, a app tenta refrescar o token Firebase uma vez; se a sessão continuar inválida, termina sessão local e exige novo login antes de voltar a prometer disponibilidade operacional.
 10. O backend monitoriza `driverStatus.lastSeenAt` a cada minuto e força `isAvailable=false` quando o heartbeat fica stale ou ausente, para impedir que um motorista continue elegível para despacho com tracking morto.
 11. Se a publicação crítica RTDB falhar depois do stream já estar armado, a app trata a sessão de tracking como inválida, pára o stream e persiste imediatamente `isAvailable=false` para não deixar motoristas stale marcados como disponíveis.
+12. Se a localização inicial do dispositivo não puder ser obtida dentro da janela operacional de arranque, a ativação de disponibilidade falha rapidamente e a UI reverte para indisponível em vez de ficar presa em estado intermédio.
 
 ## Invariantes de negócio
 - Tracking ativo apenas em contexto operacional válido.
@@ -55,6 +56,7 @@
 - Permissão `While In Use` sem `Always`: foreground continua possível, background tracking fica bloqueado com aviso explícito.
 - App pode não receber o evento de fim de viagem enquanto está suspensa em background; ao regressar a foreground, o runtime reconcilia a viagem ativa e limpa tracking pendente.
 - Falha de stream de localização ou conectividade.
+- Obtenção da posição inicial sem fix útil: a app tenta usar a última posição conhecida e, se continuar sem coordenadas válidas, falha o armamento do tracking com timeout explícito.
 - Escritas RTDB de tracking com sessão Firebase inválida: a app tenta refresh forçado uma vez e, se continuar sem autenticação válida, termina sessão para evitar falso disponível e novas escritas negadas.
 - Dados stale e inconsistentes entre presença e estado real da viagem.
 - Documento `driverStatus` inválido é tratado como erro explícito (sem coerção de tipos legados).

@@ -63,6 +63,7 @@ class DriverLocationStreamer {
     required Duration presenceHeartbeatInterval,
     required Duration locationKeepAliveInterval,
     required int movementThresholdMeters,
+    DriverLocation? initialLocation,
   }) async {
     if (isRunning) {
       _logger.info(
@@ -81,10 +82,11 @@ class DriverLocationStreamer {
       driverId: driverId,
     );
 
-    final initialLocation = await _deviceLocationRepository
-        .fetchCurrentLocation();
-    _lastLocation = initialLocation;
-    await _sendLocation(initialLocation);
+    final resolvedInitialLocation =
+        initialLocation ??
+        await _deviceLocationRepository.fetchCurrentLocation();
+    _lastLocation = resolvedInitialLocation;
+    await _sendLocation(resolvedInitialLocation);
 
     _subscription = _deviceLocationRepository
         .watchLocationUpdates(

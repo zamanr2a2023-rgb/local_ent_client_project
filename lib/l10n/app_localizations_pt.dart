@@ -2158,7 +2158,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível enviar o pedido. Tente novamente.';
 
   @override
-  String get chatSendMessageFailedError => 'Não foi possível enviar a mensagem.';
+  String get chatSendMessageFailedError =>
+      'Não foi possível enviar a mensagem.';
 
   @override
   String get forgotPasswordRequestSentNotice =>
@@ -7682,7 +7683,8 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Não foi possível enviar o pedido. Tente novamente.';
 
   @override
-  String get chatSendMessageFailedError => 'Não foi possível enviar a mensagem.';
+  String get chatSendMessageFailedError =>
+      'Não foi possível enviar a mensagem.';
 
   @override
   String get forgotPasswordRequestSentNotice =>

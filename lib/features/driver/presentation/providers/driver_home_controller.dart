@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
+import '../../application/providers/driver_domain_providers.dart';
+import '../../domain/repositories/driver_device_location_repository.dart';
+import '../../domain/entities/driver_location.dart';
 import '../../domain/entities/driver_status.dart';
 import '../../domain/entities/driver_tracking_failure.dart';
-import '../../application/providers/driver_domain_providers.dart';
 import '../../domain/services/driver_location_sharing_coordinator.dart';
 import '../../domain/usecases/get_driver_status_for_driver.dart';
 import '../../domain/usecases/save_driver_status_for_driver.dart';
@@ -61,6 +63,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     required this.getCurrentUserId,
     required this.getDriverStatusForDriver,
     required this.saveDriverStatusForDriver,
+    required this.driverDeviceLocationRepository,
     required this.locationSharingCoordinator,
   }) : super(DriverHomeState.initial()) {
     _trackingFailureSubscription = locationSharingCoordinator.failures.listen(
@@ -72,10 +75,12 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   final GetCurrentUserId getCurrentUserId;
   final GetDriverStatusForDriver getDriverStatusForDriver;
   final SaveDriverStatusForDriver saveDriverStatusForDriver;
+  final DriverDeviceLocationRepository driverDeviceLocationRepository;
   final DriverLocationSharingCoordinator locationSharingCoordinator;
 
   String? _driverId;
   static const _availabilitySyncWarningThreshold = Duration(seconds: 5);
+  static const _availabilitySyncTimeout = Duration(seconds: 15);
   static const _unavailablePersistRetryDelay = Duration(milliseconds: 200);
   static const _unavailablePersistMaxAttempts = 3;
   int _retryAttempts = 0;
@@ -215,6 +220,24 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     _isAvailabilityToggleInFlight = true;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
+      DriverLocation? initialLocation;
+      if (isAvailable) {
+        initialLocation = await _primeInitialLocationForAvailability();
+        await _syncAvailabilitySharing(
+          isAvailable,
+          initialLocation: initialLocation,
+        );
+        final isStreaming = locationSharingCoordinator.isStreaming;
+        if (!isStreaming) {
+          developer.log(
+            'Tracking não ficou armado durante toggle=true. '
+            'A reverter para indisponível.',
+            name: 'DriverHomeController',
+          );
+          await _revertAvailabilityToUnavailable(requestId: requestId);
+          return;
+        }
+      }
       await saveDriverStatusForDriver(
         driverId,
         DriverStatus(isAvailable: isAvailable),
@@ -224,6 +247,9 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         isLoading: false,
         isStreaming: locationSharingCoordinator.isStreaming,
       );
+      if (isAvailable) {
+        return;
+      }
       unawaited(
         _syncAvailabilitySharingAndUpdateState(
           isAvailable: isAvailable,
@@ -244,7 +270,10 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     }
   }
 
-  Future<void> _syncAvailabilitySharing(bool isAvailable) async {
+  Future<void> _syncAvailabilitySharing(
+    bool isAvailable, {
+    DriverLocation? initialLocation,
+  }) async {
     final stopwatch = Stopwatch()..start();
     try {
       if (_driverId == null) {
@@ -254,7 +283,12 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         }
         _driverId = driverId;
       }
-      await locationSharingCoordinator.updateAvailability(isAvailable);
+      await locationSharingCoordinator
+          .updateAvailability(
+            isAvailable,
+            initialLocation: initialLocation,
+          )
+          .timeout(_availabilitySyncTimeout);
       stopwatch.stop();
       if (stopwatch.elapsed > _availabilitySyncWarningThreshold) {
         developer.log(
@@ -263,6 +297,13 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
           name: 'DriverHomeController',
         );
       }
+    } on TimeoutException catch (error) {
+      stopwatch.stop();
+      developer.log(
+        'Timeout ao sincronizar partilha de localização: $error',
+        name: 'DriverHomeController',
+      );
+      rethrow;
     } catch (error) {
       stopwatch.stop();
       developer.log(
@@ -341,6 +382,14 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       }
       state = state.copyWith(errorType: DriverHomeErrorType.locationFailed);
     }
+  }
+
+  Future<DriverLocation> _primeInitialLocationForAvailability() async {
+    developer.log(
+      'A validar localização inicial antes de ativar disponibilidade.',
+      name: 'DriverHomeController',
+    );
+    return driverDeviceLocationRepository.fetchCurrentLocation();
   }
 
   Future<void> _revertAvailabilityToUnavailable({
@@ -454,6 +503,9 @@ final driverHomeControllerProvider =
         getCurrentUserId: ref.watch(getCurrentUserIdProvider),
         getDriverStatusForDriver: ref.watch(getDriverStatusForDriverProvider),
         saveDriverStatusForDriver: ref.watch(saveDriverStatusForDriverProvider),
+        driverDeviceLocationRepository: ref.watch(
+          driverDeviceLocationRepositoryProvider,
+        ),
         locationSharingCoordinator: ref.watch(
           driverLocationSharingCoordinatorProvider,
         ),
