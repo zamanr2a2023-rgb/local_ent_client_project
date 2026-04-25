@@ -86,9 +86,9 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   int _retryAttempts = 0;
   static const int _maxRetryAttempts = 5;
   bool _isLoadingInitialState = false;
-  bool _isAvailabilityToggleInFlight = false;
   bool _hasAttemptedStatusBackfill = false;
   int _latestAvailabilityRequestId = 0;
+  bool? _latestAvailabilityTarget;
   late final StreamSubscription<DriverTrackingFailure>
   _trackingFailureSubscription;
 
@@ -152,6 +152,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         isStreaming: locationSharingCoordinator.isStreaming,
       );
       final requestId = ++_latestAvailabilityRequestId;
+      _latestAvailabilityTarget = isAvailable;
       unawaited(
         _syncAvailabilitySharingAndUpdateState(
           isAvailable: isAvailable,
@@ -190,9 +191,10 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   }
 
   Future<void> toggleAvailability(bool isAvailable) async {
-    if (_isAvailabilityToggleInFlight) {
+    if (_latestAvailabilityTarget == isAvailable && state.isLoading) {
       developer.log(
-        'Toggle de disponibilidade ignorado porque já existe uma atualização em curso.',
+        'Toggle de disponibilidade ignorado porque já existe '
+        'um pedido pendente para $isAvailable.',
         name: 'DriverHomeController',
       );
       return;
@@ -217,26 +219,12 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       name: 'DriverHomeController',
     );
     final requestId = ++_latestAvailabilityRequestId;
-    _isAvailabilityToggleInFlight = true;
+    _latestAvailabilityTarget = isAvailable;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       DriverLocation? initialLocation;
       if (isAvailable) {
         initialLocation = await _primeInitialLocationForAvailability();
-        await _syncAvailabilitySharing(
-          isAvailable,
-          initialLocation: initialLocation,
-        );
-        final isStreaming = locationSharingCoordinator.isStreaming;
-        if (!isStreaming) {
-          developer.log(
-            'Tracking não ficou armado durante toggle=true. '
-            'A reverter para indisponível.',
-            name: 'DriverHomeController',
-          );
-          await _revertAvailabilityToUnavailable(requestId: requestId);
-          return;
-        }
       }
       await saveDriverStatusForDriver(
         driverId,
@@ -247,13 +235,11 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         isLoading: false,
         isStreaming: locationSharingCoordinator.isStreaming,
       );
-      if (isAvailable) {
-        return;
-      }
       unawaited(
         _syncAvailabilitySharingAndUpdateState(
           isAvailable: isAvailable,
           requestId: requestId,
+          initialLocation: initialLocation,
         ),
       );
     } catch (error) {
@@ -265,8 +251,6 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         isLoading: false,
         errorType: DriverHomeErrorType.updateFailed,
       );
-    } finally {
-      _isAvailabilityToggleInFlight = false;
     }
   }
 
@@ -322,7 +306,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     required bool isAvailable,
   }) {
     return requestId != _latestAvailabilityRequestId ||
-        state.isAvailable != isAvailable;
+        _latestAvailabilityTarget != isAvailable;
   }
 
   bool _isOutdatedAvailableRequest(int requestId) {
@@ -343,9 +327,13 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   Future<void> _syncAvailabilitySharingAndUpdateState({
     required bool isAvailable,
     required int requestId,
+    DriverLocation? initialLocation,
   }) async {
     try {
-      await _syncAvailabilitySharing(isAvailable);
+      await _syncAvailabilitySharing(
+        isAvailable,
+        initialLocation: initialLocation,
+      );
       if (_isOutdatedAvailabilityRequest(
         requestId: requestId,
         isAvailable: isAvailable,
@@ -462,6 +450,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     if (_isOutdatedAvailableRequest(requestId)) {
       return;
     }
+    _latestAvailabilityTarget = false;
     state = state.copyWith(
       isAvailable: false,
       isStreaming: locationSharingCoordinator.isStreaming,
@@ -482,6 +471,8 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       'mismatch=${failure.hasAuthMismatch}',
       name: 'DriverHomeController',
     );
+    _latestAvailabilityRequestId += 1;
+    _latestAvailabilityTarget = false;
     state = state.copyWith(
       isAvailable: false,
       isLoading: false,

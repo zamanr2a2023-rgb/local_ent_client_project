@@ -35,6 +35,7 @@
   - fechado quando a viagem entra em qualquer estado terminal;
   - histórico continua legível depois do fecho.
 - No ecrã dedicado do motorista (`/driver/trip/current`), o dispositivo mantém-se acordado enquanto a fase for `inProgress` ou `postTripPendingPayment`; ao sair do ecrã ou ao entrar em estado finalizado, o wakelock é removido.
+- Quando uma notificação push de viagem chega com a app aberta em foreground, a UI mostra banner interno e também publica uma notificação Android visível no sistema, para evitar pedidos de recolha silenciosos.
 - No mapa da viagem ativa do motorista, a câmara arranca em modo automático por contexto:
   - antes do início da viagem, enquadra a rota para a recolha;
   - ao entrar em `inTrip`, faz um enquadramento único para a rota até ao destino.
@@ -97,7 +98,7 @@
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
 - O autocomplete textual de moradas usa o endpoint legacy de Places Autocomplete.
 - Em `prod`, restringe a pesquisa a `Cabo Verde`.
-- Em builds `debug` e no flavor `dev`, restringe a pesquisa a `Cabo Verde` e `Portugal` sem aplicar bias de localização.
+- Em builds `debug` e no flavor `dev`, restringe a pesquisa a `Cabo Verde` e `Portugal` e, quando a app já tem localização autorizada/disponível, aplica as coordenadas como bias de ranking.
 - Em `prod`, quando a app já tem localização autorizada/disponível, as sugestões usam essas coordenadas apenas como bias de ranking dentro dos países permitidos no ambiente ativo.
 - O fluxo de autocomplete do destino não pede nova permissão de localização; sem localização disponível, continua apenas com a restrição por país do ambiente ativo.
 - O painel de seleção inclui filtro leve em sessão:

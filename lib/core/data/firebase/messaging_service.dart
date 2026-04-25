@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -10,13 +11,23 @@ class MessagingService {
 
   Future<String?> getToken() async {
     debugPrint('MessagingService: a obter token de push.');
-    final token = await _messaging.getToken();
-    if (token == null) {
-      debugPrint('MessagingService: token indisponível.');
+    try {
+      final token = await _messaging.getToken();
+      if (token == null) {
+        debugPrint('MessagingService: token indisponível.');
+        return null;
+      }
+      debugPrint('MessagingService: token recebido.');
+      return token;
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha ao obter token FCM. A app continuará sem push neste dispositivo.',
+        name: 'MessagingService',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return null;
     }
-    debugPrint('MessagingService: token recebido.');
-    return token;
   }
 
   Stream<String> get onTokenRefresh {

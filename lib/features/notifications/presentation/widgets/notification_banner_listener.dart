@@ -4,6 +4,7 @@ import '../../../../app/presentation/navigation/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/services/providers/local_notification_service_provider.dart';
 import '../../../../app/presentation/navigation/app_navigator_key.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -86,6 +87,14 @@ class _NotificationBannerListenerState
     }
 
     debugPrint('NotificationBannerListener: a mostrar banner de notificação.');
+    unawaited(
+      ref
+          .read(localNotificationServiceProvider)
+          .show(
+            title: banner.title,
+            body: banner.message,
+          ),
+    );
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(

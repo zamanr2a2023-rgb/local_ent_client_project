@@ -70,8 +70,8 @@ class SaveDriverStatusForDriver {
       availabilityEnabled: resolvedAvailabilityEnabled,
       vehicleId: incoming.vehicleId ?? current.vehicleId,
       lastSeenAt: incoming.lastSeenAt ?? current.lastSeenAt,
-      currentTripId: incoming.currentTripId ?? current.currentTripId,
-      isBusy: incoming.isBusy ?? current.isBusy,
+      currentTripId: incoming.currentTripId,
+      isBusy: incoming.isBusy,
     );
   }
 }

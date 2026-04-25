@@ -1332,12 +1332,15 @@ export function buildTripsFunctions(params: {
       }
 
       const clientSupport = await fetchClientSupportSnapshot(clientId);
+      const normalizedPricingSnapshot = serializePricingSnapshotForTrip(
+        parsePricingSnapshot(tripData.pricingSnapshot),
+      );
       const tripPayload = buildTripCreatePayload({
         clientId,
         pickup: tripData.pickup as TripLocationPayload,
         destination: (tripData.destination as TripLocationPayload) ?? null,
         transportType: tripData.transportType as TransportTypePayload,
-        pricingSnapshot: tripData.pricingSnapshot as Record<string, unknown>,
+        pricingSnapshot: normalizedPricingSnapshot,
         meteringSnapshot:
           (tripData.meteringSnapshot as TripMeteringSnapshot) ?? null,
         assignedDriverId: (tripData.assignedDriverId as string) ?? null,
@@ -3867,35 +3870,51 @@ export function buildTripsFunctions(params: {
     });
 
     let deletedCount = 0;
-    for (;;) {
-      const snapshot = await firestore
-        .collectionGroup("fcmTokens")
+    const usersSnapshot = await firestore.collection("users").get();
+    if (usersSnapshot.empty) {
+      logger.info("FCM token cleanup finished.", { deletedCount });
+      return;
+    }
+
+    let pendingBatch = firestore.batch();
+    let pendingDeletes = 0;
+
+    const commitBatch = async (): Promise<void> => {
+      if (pendingDeletes == 0) {
+        return;
+      }
+      await pendingBatch.commit();
+      deletedCount += pendingDeletes;
+      logger.info("Deleted stale FCM token batch.", {
+        deletedInBatch: pendingDeletes,
+        deletedCount,
+      });
+      pendingBatch = firestore.batch();
+      pendingDeletes = 0;
+    };
+
+    for (const userDoc of usersSnapshot.docs) {
+      const expiredTokensSnapshot = await userDoc.ref
+        .collection("fcmTokens")
         .where("tokenExpiresAt", "<=", now)
         .limit(FCM_TOKEN_CLEANUP_BATCH_SIZE)
         .get();
 
-      if (snapshot.empty) {
-        logger.info("FCM token cleanup finished.", { deletedCount });
-        return;
+      if (expiredTokensSnapshot.empty) {
+        continue;
       }
 
-      const batch = firestore.batch();
-      for (const doc of snapshot.docs) {
-        batch.delete(doc.ref);
-      }
-      await batch.commit();
-      deletedCount += snapshot.size;
-
-      logger.info("Deleted stale FCM token batch.", {
-        deletedInBatch: snapshot.size,
-        deletedCount,
-      });
-
-      if (snapshot.size < FCM_TOKEN_CLEANUP_BATCH_SIZE) {
-        logger.info("FCM token cleanup finished.", { deletedCount });
-        return;
+      for (const tokenDoc of expiredTokensSnapshot.docs) {
+        pendingBatch.delete(tokenDoc.ref);
+        pendingDeletes += 1;
+        if (pendingDeletes >= FCM_TOKEN_CLEANUP_BATCH_SIZE) {
+          await commitBatch();
+        }
       }
     }
+
+    await commitBatch();
+    logger.info("FCM token cleanup finished.", { deletedCount });
   };
 
   async function fetchAvailableDrivers(): Promise<DriverStatusSnapshot[]> {

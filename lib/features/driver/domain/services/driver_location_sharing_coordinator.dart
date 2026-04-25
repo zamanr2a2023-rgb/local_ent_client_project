@@ -44,14 +44,14 @@ class DriverLocationSharingCoordinator {
   static const _idlePresenceHeartbeatInterval = Duration(seconds: 45);
   static const _idleLocationKeepAliveInterval = Duration(seconds: 45);
   static const _idleMovementThresholdMeters = 35;
-  static const _operationalDistanceThresholdMeters = 25;
+  static const _operationalDistanceThresholdMeters = 15;
   static const _operationalForegroundPresenceHeartbeatInterval = Duration(
     seconds: 30,
   );
   static const _operationalForegroundLocationKeepAliveInterval = Duration(
     seconds: 30,
   );
-  static const _operationalForegroundMovementThresholdMeters = 25;
+  static const _operationalForegroundMovementThresholdMeters = 15;
   static const _operationalBackgroundPresenceHeartbeatInterval = Duration(
     seconds: 45,
   );

@@ -17,6 +17,7 @@ import '../../../core/data/firebase/providers/firebase_messaging_initializer_pro
 import '../../../core/services/currency_formatter.dart';
 import '../../../core/services/providers/analytics_service_provider.dart';
 import '../../../core/services/providers/crash_reporting_service_provider.dart';
+import '../../../core/services/providers/local_notification_service_provider.dart';
 import '../../../core/services/providers/display_currency_preferences_service_provider.dart';
 import 'app_telemetry_bootstrap.dart';
 
@@ -175,6 +176,7 @@ class LocalTransportAppBootstrap {
   Future<void> _initializeMessaging(ProviderContainer container) async {
     final crashReportingService = container.read(crashReportingServiceProvider);
     try {
+      await container.read(localNotificationServiceProvider).initialize();
       await container.read(firebaseMessagingInitializerProvider).initialize();
     } catch (error, stackTrace) {
       debugPrint('Falha ao configurar notificações: $error');

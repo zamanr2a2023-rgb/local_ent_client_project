@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:ui' as ui;
 
@@ -17,6 +18,7 @@ import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../driver/domain/entities/driver_location.dart';
 import '../../../driver/application/providers/driver_domain_providers.dart';
+import '../../../driver/domain/services/driver_marker_motion_interpolator.dart';
 import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -830,9 +832,14 @@ class _TripMapView extends StatefulWidget {
 }
 
 class _TripMapViewState extends State<_TripMapView> {
+  static const _driverMarkerInterpolationTick = Duration(milliseconds: 90);
+  static const _driverMarkerMotionInterpolator =
+      DriverMarkerMotionInterpolator();
+
   GoogleMapController? _mapController;
   Marker? _driverMarker;
   DriverLocation? _lastDriverLocation;
+  DriverLocation? _displayDriverLocation;
   Set<Polyline> _polylines = const <Polyline>{};
   String? _lastPolylineSignature;
   String? _lastFittedRouteSignature;
@@ -841,17 +848,20 @@ class _TripMapViewState extends State<_TripMapView> {
   bool _isLoadingDriverIcon = false;
   BitmapDescriptor? _destinationMarkerIcon;
   bool _isLoadingDestinationIcon = false;
+  Timer? _driverMarkerAnimationTimer;
 
   @override
   void initState() {
     super.initState();
-    _refreshDriverMarker(widget.driverLocation);
+    _displayDriverLocation = widget.driverLocation;
+    _refreshDriverMarker(_displayDriverLocation);
     _recomputePolylinesIfNeeded();
     _fitRouteBoundsIfNeeded();
   }
 
   @override
   void dispose() {
+    _driverMarkerAnimationTimer?.cancel();
     _mapController?.dispose();
     super.dispose();
   }
@@ -867,7 +877,7 @@ class _TripMapViewState extends State<_TripMapView> {
   void didUpdateWidget(covariant _TripMapView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_sameDriverLocation(_lastDriverLocation, widget.driverLocation)) {
-      _refreshDriverMarker(widget.driverLocation);
+      _updateDriverMarkerMotion(widget.driverLocation);
     }
     _recomputePolylinesIfNeeded();
     _fitRouteBoundsIfNeeded();
@@ -955,6 +965,61 @@ class _TripMapViewState extends State<_TripMapView> {
     developer.log(
       'Driver marker updated (heading: ${driverLocation.heading}, rotation: ${widget.headingCalculator.toMapRotation(driverLocation)}).',
       name: '_TripMapView',
+    );
+  }
+
+  void _updateDriverMarkerMotion(DriverLocation? nextLocation) {
+    final currentLocation = _displayDriverLocation;
+    _driverMarkerAnimationTimer?.cancel();
+    _driverMarkerAnimationTimer = null;
+    if (nextLocation == null) {
+      _displayDriverLocation = null;
+      _refreshDriverMarker(null);
+      return;
+    }
+    if (currentLocation == null ||
+        !_driverMarkerMotionInterpolator.shouldAnimate(
+          from: currentLocation,
+          to: nextLocation,
+        )) {
+      _displayDriverLocation = nextLocation;
+      _refreshDriverMarker(nextLocation);
+      return;
+    }
+    final animationDuration = _driverMarkerMotionInterpolator.recommendDuration(
+      from: currentLocation,
+      to: nextLocation,
+    );
+    final startedAt = DateTime.now();
+    _driverMarkerAnimationTimer = Timer.periodic(
+      _driverMarkerInterpolationTick,
+      (timer) {
+        if (!mounted) {
+          timer.cancel();
+          return;
+        }
+        final elapsed = DateTime.now().difference(startedAt);
+        final progress =
+            elapsed.inMilliseconds / animationDuration.inMilliseconds;
+        if (progress >= 1) {
+          timer.cancel();
+          setState(() {
+            _displayDriverLocation = nextLocation;
+            _refreshDriverMarker(nextLocation);
+          });
+          return;
+        }
+        final interpolatedLocation = _driverMarkerMotionInterpolator
+            .interpolate(
+              from: currentLocation,
+              to: nextLocation,
+              progress: progress,
+            );
+        setState(() {
+          _displayDriverLocation = interpolatedLocation;
+          _refreshDriverMarker(interpolatedLocation);
+        });
+      },
     );
   }
 
