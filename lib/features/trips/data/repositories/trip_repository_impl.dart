@@ -27,6 +27,7 @@ import '../../domain/entities/trip_cancellation_type.dart';
 import '../../domain/exceptions/trip_request_exceptions.dart';
 import '../../domain/repositories/trip_repository.dart';
 import '../../domain/usecases/derive_trip_phase.dart';
+import 'trip_active_status_query.dart';
 import '../mappers/trip_firestore_mapper.dart';
 
 class TripRepositoryImpl implements TripRepository {
@@ -123,7 +124,10 @@ class TripRepositoryImpl implements TripRepository {
           path: 'trips',
           queryBuilder: (collection) => collection
               .where('assignedDriverId', isEqualTo: driverId)
-              .where('isActive', isEqualTo: true)
+              .where(
+                'status',
+                whereIn: TripActiveStatusQuery.driverStatuses,
+              )
               .orderBy('updatedAt', descending: true)
               .limit(1),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
@@ -142,7 +146,10 @@ class TripRepositoryImpl implements TripRepository {
           path: 'trips',
           queryBuilder: (collection) => collection
               .where('clientId', isEqualTo: clientId)
-              .where('isActive', isEqualTo: true)
+              .where(
+                'status',
+                whereIn: TripActiveStatusQuery.clientStatuses,
+              )
               .orderBy('updatedAt', descending: true)
               .limit(1),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),

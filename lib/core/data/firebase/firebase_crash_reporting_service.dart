@@ -14,8 +14,12 @@ class FirebaseCrashReportingService implements CrashReportingService {
   final FirebaseCrashlytics _crashlytics;
   final String _flavorName;
   final AppLogger _logger = const AppLogger('FirebaseCrashReportingService');
+  bool _isInitialized = false;
+  bool _isCollectionEnabled = false;
 
   bool get _isSupported => !kIsWeb;
+  bool get _shouldSendEvents =>
+      _isSupported && _isInitialized && _isCollectionEnabled;
 
   @override
   Future<void> initialize() async {
@@ -25,10 +29,19 @@ class FirebaseCrashReportingService implements CrashReportingService {
       );
       return;
     }
+    final enabled = !kDebugMode;
+    _isInitialized = true;
+    _isCollectionEnabled = enabled;
+    if (!enabled) {
+      _logger.info(
+        'Crashlytics desativado para $_flavorName ($_buildMode).',
+        requestId: _flavorName,
+      );
+      return;
+    }
     await _runSafely(
       action: 'inicializar Crashlytics',
       operation: () async {
-        final enabled = !kDebugMode;
         await _crashlytics.setCrashlyticsCollectionEnabled(enabled);
         await _crashlytics.setCustomKey('environment', _flavorName);
         await _crashlytics.setCustomKey('build_mode', _buildMode);
@@ -49,7 +62,7 @@ class FirebaseCrashReportingService implements CrashReportingService {
     required String userId,
     required String userRole,
   }) async {
-    if (!_isSupported) {
+    if (!_shouldSendEvents) {
       return;
     }
     await _runSafely(
@@ -63,7 +76,7 @@ class FirebaseCrashReportingService implements CrashReportingService {
 
   @override
   Future<void> clearUser() async {
-    if (!_isSupported) {
+    if (!_shouldSendEvents) {
       return;
     }
     await _runSafely(
@@ -80,7 +93,7 @@ class FirebaseCrashReportingService implements CrashReportingService {
     String key,
     Object value,
   ) async {
-    if (!_isSupported) {
+    if (!_shouldSendEvents) {
       return;
     }
     await _runSafely(
@@ -93,7 +106,7 @@ class FirebaseCrashReportingService implements CrashReportingService {
 
   @override
   Future<void> log(String message) async {
-    if (!_isSupported) {
+    if (!_shouldSendEvents) {
       return;
     }
     await _runSafely(
@@ -106,7 +119,7 @@ class FirebaseCrashReportingService implements CrashReportingService {
 
   @override
   Future<void> recordFlutterFatalError(FlutterErrorDetails details) async {
-    if (!_isSupported) {
+    if (!_shouldSendEvents) {
       return;
     }
     await _runSafely(
@@ -119,7 +132,7 @@ class FirebaseCrashReportingService implements CrashReportingService {
 
   @override
   Future<void> recordFlutterError(FlutterErrorDetails details) async {
-    if (!_isSupported) {
+    if (!_shouldSendEvents) {
       return;
     }
     await _runSafely(
@@ -137,7 +150,7 @@ class FirebaseCrashReportingService implements CrashReportingService {
     String? reason,
     bool fatal = false,
   }) async {
-    if (!_isSupported) {
+    if (!_shouldSendEvents) {
       return;
     }
     await _runSafely(
@@ -170,6 +183,7 @@ class FirebaseCrashReportingService implements CrashReportingService {
     try {
       await operation();
     } catch (error, stackTrace) {
+      _isCollectionEnabled = false;
       _logger.warn(
         'Falha ao $action.',
         error: error,

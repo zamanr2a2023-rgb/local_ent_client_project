@@ -85,6 +85,7 @@ import '../../features/trips/application/providers/reservation_domain_providers.
 import '../../features/trips/application/providers/trips_domain_providers.dart';
 import '../../core/services/providers/connectivity_service_provider.dart';
 import '../../core/services/providers/crash_reporting_service_provider.dart';
+import '../../core/services/providers/local_notification_service_provider.dart';
 import '../../core/services/providers/analytics_service_provider.dart';
 import '../../core/services/providers/screen_awake_service_provider.dart';
 import '../../core/services/providers/driver_location_simulation_preferences_service_provider.dart';
@@ -92,6 +93,7 @@ import '../../core/data/device/providers/screen_awake_service_provider.dart';
 import '../../core/data/network/providers/connectivity_service_provider.dart';
 import '../../core/data/firebase/providers/firebase_analytics_service_provider.dart';
 import '../../core/data/firebase/providers/firebase_crash_reporting_service_provider.dart';
+import '../../core/data/notifications/providers/flutter_local_notification_service_provider.dart';
 
 List<Override> buildProviderOverrides() {
   return <Override>[
@@ -103,6 +105,9 @@ List<Override> buildProviderOverrides() {
     }),
     connectivityServiceProvider.overrideWith((ref) {
       return ref.watch(connectivityServiceImplementationProvider);
+    }),
+    localNotificationServiceProvider.overrideWith((ref) {
+      return ref.watch(localNotificationServiceImplementationProvider);
     }),
     screenAwakeServiceProvider.overrideWith((ref) {
       return ref.watch(screenAwakeServiceImplementationProvider);

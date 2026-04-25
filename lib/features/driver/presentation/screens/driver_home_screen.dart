@@ -23,6 +23,7 @@ import '../../../auth/presentation/providers/current_user_profile_provider.dart'
 import '../../../auth/presentation/providers/auth_status_provider.dart';
 import '../../../driver/domain/entities/driver_location.dart';
 import '../../../driver/domain/entities/driver_status.dart';
+import '../../../driver/domain/services/driver_marker_motion_interpolator.dart';
 import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_phase.dart';
@@ -1652,6 +1653,10 @@ enum _ActiveTripMapCameraMode { automatic, manual }
 enum _ActiveTripMapFocusStage { pickupRoute, destinationRoute }
 
 class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
+  static const _driverMarkerInterpolationTick = Duration(milliseconds: 90);
+  static const _driverMarkerMotionInterpolator =
+      DriverMarkerMotionInterpolator();
+
   GoogleMapController? _mapController;
   Set<Marker> _markers = const {};
   Set<Polyline> _polylines = const {};
@@ -1668,15 +1673,24 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
   LatLng? _destination;
   LatLng? _driver;
   double? _driverHeading;
+  DriverLocation? _displayDriverLocation;
   BitmapDescriptor? _driverMarkerIcon;
   bool _isLoadingDriverIcon = false;
   bool _shouldRefreshDriverIcon = false;
   BitmapDescriptor? _destinationMarkerIcon;
   bool _isLoadingDestinationIcon = false;
   bool _shouldRefreshDestinationIcon = false;
+  Timer? _driverMarkerAnimationTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _displayDriverLocation = widget.driverLocation;
+  }
 
   @override
   void dispose() {
+    _driverMarkerAnimationTimer?.cancel();
     _mapController?.dispose();
     super.dispose();
   }
@@ -1686,6 +1700,14 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.trip.id != widget.trip.id) {
       _resetCameraStateForNewTrip();
+      _driverMarkerAnimationTimer?.cancel();
+      _driverMarkerAnimationTimer = null;
+      _displayDriverLocation = widget.driverLocation;
+    } else if (!_sameRenderedDriverLocation(
+      oldWidget.driverLocation,
+      widget.driverLocation,
+    )) {
+      _updateDriverMarkerMotion(widget.driverLocation);
     }
   }
 
@@ -1728,7 +1750,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         l10n: l10n,
         pickup: pickup,
         destination: destination,
-        driverLocation: widget.driverLocation,
+        driverLocation: _displayDriverLocation,
         route: widget.route!,
       );
     } else {
@@ -1736,7 +1758,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         l10n: l10n,
         pickup: pickup,
         destination: destination,
-        driverLocation: widget.driverLocation,
+        driverLocation: _displayDriverLocation,
       );
     }
     return Stack(
@@ -1772,6 +1794,74 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
           ),
       ],
     );
+  }
+
+  void _updateDriverMarkerMotion(DriverLocation? nextLocation) {
+    final currentLocation = _displayDriverLocation;
+    _driverMarkerAnimationTimer?.cancel();
+    _driverMarkerAnimationTimer = null;
+    if (nextLocation == null) {
+      setState(() {
+        _displayDriverLocation = null;
+      });
+      return;
+    }
+    if (currentLocation == null ||
+        !_driverMarkerMotionInterpolator.shouldAnimate(
+          from: currentLocation,
+          to: nextLocation,
+        )) {
+      setState(() {
+        _displayDriverLocation = nextLocation;
+      });
+      return;
+    }
+    final animationDuration = _driverMarkerMotionInterpolator.recommendDuration(
+      from: currentLocation,
+      to: nextLocation,
+    );
+    final startedAt = DateTime.now();
+    _driverMarkerAnimationTimer = Timer.periodic(
+      _driverMarkerInterpolationTick,
+      (timer) {
+        if (!mounted) {
+          timer.cancel();
+          return;
+        }
+        final elapsed = DateTime.now().difference(startedAt);
+        final progress =
+            elapsed.inMilliseconds / animationDuration.inMilliseconds;
+        if (progress >= 1) {
+          timer.cancel();
+          setState(() {
+            _displayDriverLocation = nextLocation;
+          });
+          return;
+        }
+        setState(() {
+          _displayDriverLocation = _driverMarkerMotionInterpolator.interpolate(
+            from: currentLocation,
+            to: nextLocation,
+            progress: progress,
+          );
+        });
+      },
+    );
+  }
+
+  bool _sameRenderedDriverLocation(
+    DriverLocation? first,
+    DriverLocation? second,
+  ) {
+    if (first == null && second == null) {
+      return true;
+    }
+    if (first == null || second == null) {
+      return false;
+    }
+    return first.latitude == second.latitude &&
+        first.longitude == second.longitude &&
+        first.heading == second.heading;
   }
 
   void _handleMapCreated(GoogleMapController controller) {

@@ -13,7 +13,7 @@
 1. Driver inicia sessão operacional e o runtime global do papel `driver` arma o pipeline canónico de tracking.
 2. App publica updates de localização/presença no RTDB com cadência adaptativa:
    - modo idle disponível em foreground: menor frequência (`45s`) e envio condicional por mudança relevante;
-   - viagem ativa em foreground: keepalive operacional (`30s`) com `distanceFilter=25m` e threshold de movimento `25m`;
+   - viagem ativa em foreground: keepalive operacional (`30s`) com `distanceFilter=15m` e threshold de movimento `15m`;
    - viagem ativa em background vivo: keepalive económico (`45s`) com o mesmo stream de dispositivo já armado e threshold de movimento `50m`.
 3. App atualiza `driverStatus.lastSeenAt` no Firestore com limitação de frequência (máximo 1 escrita por `120s` por motorista) para controlo de custos.
 4. Cliente consome localização do motorista durante viagem ativa.

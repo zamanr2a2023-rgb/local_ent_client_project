@@ -15,7 +15,7 @@ const PlaceAutocompletePolicy _productionAutocompletePolicy =
 const PlaceAutocompletePolicy _debugAutocompletePolicy =
     PlaceAutocompletePolicy(
       countryCodes: <String>['CV', 'PT'],
-      usesLocationBias: false,
+      usesLocationBias: true,
     );
 
 final placeAutocompletePolicyProvider = Provider<PlaceAutocompletePolicy>((
