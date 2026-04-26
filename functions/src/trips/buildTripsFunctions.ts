@@ -3886,12 +3886,6 @@ export function buildTripsFunctions(params: {
     });
 
     let deletedCount = 0;
-    const usersSnapshot = await firestore.collection("users").get();
-    if (usersSnapshot.empty) {
-      logger.info("FCM token cleanup finished.", { deletedCount });
-      return;
-    }
-
     let pendingBatch = firestore.batch();
     let pendingDeletes = 0;
 
@@ -3909,15 +3903,25 @@ export function buildTripsFunctions(params: {
       pendingDeletes = 0;
     };
 
-    for (const userDoc of usersSnapshot.docs) {
-      const expiredTokensSnapshot = await userDoc.ref
-        .collection("fcmTokens")
+    let lastTokenDoc: admin.firestore.QueryDocumentSnapshot | null = null;
+    let hasMore = true;
+
+    while (hasMore) {
+      let expiredTokensQuery = firestore
+        .collectionGroup("fcmTokens")
         .where("tokenExpiresAt", "<=", now)
-        .limit(FCM_TOKEN_CLEANUP_BATCH_SIZE)
-        .get();
+        .orderBy("tokenExpiresAt")
+        .orderBy(admin.firestore.FieldPath.documentId())
+        .limit(FCM_TOKEN_CLEANUP_BATCH_SIZE);
+
+      if (lastTokenDoc !== null) {
+        expiredTokensQuery = expiredTokensQuery.startAfter(lastTokenDoc);
+      }
+
+      const expiredTokensSnapshot = await expiredTokensQuery.get();
 
       if (expiredTokensSnapshot.empty) {
-        continue;
+        break;
       }
 
       for (const tokenDoc of expiredTokensSnapshot.docs) {
@@ -3926,6 +3930,13 @@ export function buildTripsFunctions(params: {
         if (pendingDeletes >= FCM_TOKEN_CLEANUP_BATCH_SIZE) {
           await commitBatch();
         }
+      }
+
+      if (expiredTokensSnapshot.size < FCM_TOKEN_CLEANUP_BATCH_SIZE) {
+        hasMore = false;
+      } else {
+        lastTokenDoc =
+          expiredTokensSnapshot.docs[expiredTokensSnapshot.docs.length - 1];
       }
     }
 
