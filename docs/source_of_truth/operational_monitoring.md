@@ -40,6 +40,7 @@
 
 ## Data contracts
 - Config canónica em `config/operations_monitoring`:
+  - `enabled` (default `false`; monitorização operacional full só corre quando explicitamente ativada)
   - `baseGeofence`
   - `serviceGeofences[]`
   - `dropoffWaitingRadiusMeters`
@@ -51,6 +52,7 @@
   - limiares de clearance
   - parâmetros de downsampling/replay
   - esta configuração é editável na app por `admin` e por `manager` com permissão `ts`
+- Escritas RTDB em `driverLocations/{driverId}` só carregam a configuração depois de confirmar que existe janela operacional ativa no `driverOperationalStates/{driverId}`.
 - Estado corrente por motorista em `driverOperationalStates/{driverId}`:
   - `operationalWindowId`
   - `operationalWindowType`

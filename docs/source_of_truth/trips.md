@@ -61,9 +61,19 @@
   - `status`, `statusEnteredAt`, timestamps de transição (`acceptedAt`, `arrivedAt`, `startedAt`, `completedAt`, etc.).
   - `cancellation`, `manualSurcharge`, `extensionRequest*`, `payment*`, `receipt`.
 - Campos operacionais de alta frequência:
-  - `meteringSnapshot` é persistido com throttling temporal e por mudança relevante.
-  - Atualizações de `meteringSnapshot` não atualizam `updatedAt` para evitar churn de ordering/listeners.
+  - metering vivo é persistido em `trips/{tripId}/metering/current`.
+  - consumidores leem `metering/current` primeiro e fazem fallback temporário para `trips/{tripId}.meteringSnapshot` durante a migração.
+  - o backend escreve o snapshot final em `trips/{tripId}.meteringSnapshot` apenas em transições canónicas relevantes (`ARRIVED_DESTINATION`, `COMPLETED`, `CHARGE_APPLIED`).
 - Objetivo: reduzir frequência de updates no doc principal durante viagem ativa sem alterar transições canónicas.
+
+## Runtime por utilizador
+- `userRuntime/{uid}` é um read model backend-owned para reduzir queries de descoberta em sessão.
+- Campos canónicos:
+  - `role`, `activeClientTripId`, `activeClientTripStatus`
+  - `activeDriverAssignmentTripId`, `activeDriverTripId`, `activeDriverTripStatus`
+  - `activePostChargeExtensionTripId`, `currentReservationId`
+  - `unreadSupportChatCount`, `unreadTripChatCount`, `updatedAt`
+- A app observa `userRuntime/{uid}` e, quando existe ponteiro, observa a viagem por path direto. Durante rollout mantém fallback para as queries antigas.
 
 ## Política de paginação de listas de viagens
 - Queries de histórico (`cliente`, `motorista`, `operacional`) usam cursor sem offsets.
@@ -254,7 +264,8 @@
   - `updatedAt` da viagem e do sub-workflow é sempre escrito pelo backend;
   - idempotência é obrigatória (callables + scheduler assumem `at least once`);
   - lock lógico de cobrança: `active -> chargeApplying` em transaction; concorrência secundária vira no-op;
-  - scheduler (`1/min`) processa timeouts por query:
+  - Cloud Tasks são o mecanismo primário para timeouts `driverPending`/`active`;
+  - scheduler de recuperação (`*/15min`) processa apenas itens vencidos por query:
     - `postChargeExtension.status == X`
     - `postChargeExtension.nextActionAt <= now`
     - `orderBy(postChargeExtension.nextActionAt)`.

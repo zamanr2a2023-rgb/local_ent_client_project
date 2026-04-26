@@ -88,6 +88,10 @@ const schedules = buildSchedules({
 });
 
 export const requestTrip = tripsFunctions.requestTrip;
+export const processDriverAcceptanceTimeout =
+  tripsFunctions.processDriverAcceptanceTimeout;
+export const processPostChargeExtensionNextAction =
+  tripsFunctions.processPostChargeExtensionNextAction;
 export const saveTripPackageTemplate =
   tripPackageFunctions.saveTripPackageTemplate;
 export const archiveTripPackageTemplate =
@@ -153,6 +157,8 @@ export const syncDriversPublicProfile =
   driversFunctions.syncDriversPublicProfile;
 export const syncDriversPublicVehicle =
   driversFunctions.syncDriversPublicVehicle;
+export const syncNotificationTargetToken =
+  tripsFunctions.syncNotificationTargetToken;
 export const syncOperationalTripContext =
   operationalMonitoringFunctions.syncOperationalTripContext;
 export const syncOperationalLocationState =

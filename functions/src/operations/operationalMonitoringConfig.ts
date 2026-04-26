@@ -7,6 +7,7 @@ import {
 } from "./operationalMonitoringTypes";
 
 const DEFAULT_CONFIG: OperationalMonitoringConfig = {
+  enabled: false,
   baseGeofence: null,
   serviceGeofences: [],
   dropoffWaitingRadiusMeters: 250,
@@ -39,6 +40,7 @@ export async function loadOperationalMonitoringConfig(params: {
   }
   const data = snapshot.data() ?? {};
   return {
+    enabled: data.enabled === true,
     baseGeofence: parseCircularGeofence(data.baseGeofence),
     serviceGeofences: parseGeofenceList(data.serviceGeofences),
     dropoffWaitingRadiusMeters:

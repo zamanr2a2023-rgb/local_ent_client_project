@@ -1,5 +1,6 @@
 class OperationalMonitoringConfig {
   const OperationalMonitoringConfig({
+    required this.enabled,
     required this.dropoffWaitingRadiusMeters,
     required this.postDropoffGracePeriodMinutes,
     required this.routeDeviationCorridorMeters,
@@ -23,6 +24,7 @@ class OperationalMonitoringConfig {
     this.updatedBy,
   });
 
+  final bool enabled;
   final double dropoffWaitingRadiusMeters;
   final double postDropoffGracePeriodMinutes;
   final double routeDeviationCorridorMeters;
@@ -48,6 +50,7 @@ class OperationalMonitoringConfig {
 
 class OperationalMonitoringConfigDraft {
   const OperationalMonitoringConfigDraft({
+    required this.enabled,
     required this.dropoffWaitingRadiusMeters,
     required this.postDropoffGracePeriodMinutes,
     required this.routeDeviationCorridorMeters,
@@ -68,6 +71,7 @@ class OperationalMonitoringConfigDraft {
     required this.updatedBy,
   });
 
+  final bool enabled;
   final double dropoffWaitingRadiusMeters;
   final double postDropoffGracePeriodMinutes;
   final double routeDeviationCorridorMeters;

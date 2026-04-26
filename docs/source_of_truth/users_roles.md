@@ -26,7 +26,7 @@
   No detalhe do booking de package, a UI separa explicitamente `estado comercial` de `estado operacional`.
   No detalhe da viagem, quando existe recibo pago, a UI expõe `Recibo` com ação `Exportar PDF`; não expõe `Cobrança` nem `Detalhes técnicos`.
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
-  Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
+  Pode persistir metering vivo em `trips/{tripId}/metering/current` quando é o motorista atribuído; o write direto legado para `trips/{tripId}.meteringSnapshot` só permanece como fallback de migração.
   Pode usar o chat da viagem durante a janela operacional da trip.
   No dashboard, o atalho `Eventos do dia` mostra badge vermelha sem número quando há eventos/reservas pendentes de hoje com horário `>= agora`.
   No dashboard, a app mostra copy neutra a informar que a viatura de serviço é monitorizada apenas em contexto operacional/on-duty, com acesso restrito e sem penalizações automáticas neste MVP.

@@ -701,8 +701,20 @@ export function buildTripPackageFunctions(params: {
       if (!afterData) {
         return;
       }
+      const previousTripStatus = normalizeTripStatus(beforeData?.status);
+      const nextTripStatus = normalizeTripStatus(afterData.status);
+      const previousBookingId =
+        optionalNonEmptyString(beforeData?.packageBookingId) ?? "";
       const bookingId =
         optionalNonEmptyString(afterData.packageBookingId) ?? "";
+      if (previousTripStatus === nextTripStatus && previousBookingId === bookingId) {
+        logger.info("cost_profile", {
+          functionName: "syncTripPackageTripLifecycle",
+          operation: "trigger_skipped_diff_guard",
+          tripId: event.params.tripId,
+        });
+        return;
+      }
       if (!bookingId) {
         return;
       }
@@ -716,8 +728,6 @@ export function buildTripPackageFunctions(params: {
         return;
       }
       const booking = parseBookingDocument(bookingId, bookingSnapshot.data());
-      const previousTripStatus = normalizeTripStatus(beforeData?.status);
-      const nextTripStatus = normalizeTripStatus(afterData.status);
       const updatePayload: Record<string, unknown> = {
         tripId: event.params.tripId,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),

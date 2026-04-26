@@ -100,6 +100,24 @@
       ]
     },
     {
+      "collectionGroup": "driverStatus",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "isActive", "order": "ASCENDING" },
+        { "fieldPath": "availabilityEnabled", "order": "ASCENDING" },
+        { "fieldPath": "isAvailable", "order": "ASCENDING" },
+        { "fieldPath": "lastSeenAt", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "notificationTargets",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "role", "order": "ASCENDING" },
+        { "fieldPath": "enabledTokenCount", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "driverLocations",
       "queryScope": "COLLECTION",
       "fields": [

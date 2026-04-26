@@ -48,6 +48,7 @@
 
 ## Workflow canónico
 1. A app inicializa FCM e regista/atualiza tokens em `users/{uid}/fcmTokens/{token}`.
+   O backend sincroniza esse contrato legado para `notificationTargets/{uid}` e `notificationTargets/{uid}/tokens/{tokenHash}` para fanout barato por papel/permissão.
 2. O backend dispara notificações apenas depois de a transição de negócio ter sido confirmada em Firestore.
 3. Falha de envio nunca reverte compra, cancelamento, refund, aprovação nem conclusão.
 4. Jobs e handlers mantêm idempotência para evitar duplicados em retries.
@@ -80,6 +81,7 @@
 
 ## Regras de entrega
 - Tokens ativos usam o contrato canónico `enabled == true`.
+- Fanout privilegiado tenta primeiro `notificationTargets`; `users/{uid}/fcmTokens` fica como fallback temporário de migração/reparação.
 - Dispatch multicast e fanout são backend-only.
 - Para packages, o público de operações é:
   - todos os `admin`

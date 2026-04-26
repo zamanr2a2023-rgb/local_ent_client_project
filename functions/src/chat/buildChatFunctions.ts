@@ -289,11 +289,21 @@ export function buildChatFunctions(params: {
       document: "trips/{tripId}",
     },
     async (event) => {
+      const before = event.data?.before.data();
       const after = event.data?.after.data();
       if (!after) {
         return;
       }
+      const beforeStatus = normalizeTripStatus(before?.status);
       const tripStatus = normalizeTripStatus(after.status);
+      if (beforeStatus === tripStatus) {
+        logger.info("cost_profile", {
+          functionName: "closeTripChatOnTripUpdate",
+          operation: "trigger_skipped_diff_guard",
+          tripId: event.params.tripId,
+        });
+        return;
+      }
       if (!INACTIVE_TRIP_STATUSES.has(tripStatus)) {
         return;
       }
