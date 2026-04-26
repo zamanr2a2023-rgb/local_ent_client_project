@@ -280,6 +280,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientTripPickupConfirmLabel => 'Confirmar recogida';
 
   @override
+  String get clientTripPickupCurrentLocationLabel => 'Tu posición actual';
+
+  @override
   String get clientTripDestinationTitle => 'Destino';
 
   @override

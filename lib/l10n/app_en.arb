@@ -86,6 +86,7 @@
   "clientTripPickupEmptyMessage": "Enter the pickup to get started.",
   "clientTripLocationPermissionDenied": "Location permission denied.",
   "clientTripPickupConfirmLabel": "Confirm pickup",
+  "clientTripPickupCurrentLocationLabel": "Your current position",
   "clientTripDestinationTitle": "Destination",
   "clientTripDestinationSearchLabel": "Where are we going?",
   "clientTripRecentDestinationsTitle": "Recent destinations",

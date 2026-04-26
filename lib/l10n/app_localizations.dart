@@ -587,6 +587,12 @@ abstract class AppLocalizations {
   /// **'Confirmar recolha'**
   String get clientTripPickupConfirmLabel;
 
+  /// No description provided for @clientTripPickupCurrentLocationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A sua posição atual'**
+  String get clientTripPickupCurrentLocationLabel;
+
   /// No description provided for @clientTripDestinationTitle.
   ///
   /// In pt_PT, this message translates to:

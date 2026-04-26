@@ -280,6 +280,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripPickupConfirmLabel => 'Confirmar recolha';
 
   @override
+  String get clientTripPickupCurrentLocationLabel => 'A sua posição atual';
+
+  @override
   String get clientTripDestinationTitle => 'Destino';
 
   @override
@@ -5937,6 +5940,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripPickupConfirmLabel => 'Confirmar recolha';
+
+  @override
+  String get clientTripPickupCurrentLocationLabel => 'A sua posição atual';
 
   @override
   String get clientTripDestinationTitle => 'Destino';

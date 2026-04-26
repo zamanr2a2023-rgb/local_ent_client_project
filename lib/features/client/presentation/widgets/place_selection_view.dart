@@ -7,6 +7,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/geo_coordinates.dart';
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
 
@@ -443,11 +444,15 @@ class PlaceMapPanel extends StatelessWidget {
     required this.onCameraIdle,
     required this.onConfirm,
     required this.confirmLabel,
+    this.currentClientLocation,
+    this.currentClientLocationLabel,
     super.key,
   });
 
   final PlaceDetails placeDetails;
   final LatLng? mapTarget;
+  final GeoCoordinates? currentClientLocation;
+  final String? currentClientLocationLabel;
   final ValueChanged<GoogleMapController> onMapCreated;
   final ValueChanged<CameraPosition> onCameraMove;
   final VoidCallback onCameraIdle;
@@ -457,6 +462,23 @@ class PlaceMapPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initialTarget = LatLng(placeDetails.latitude, placeDetails.longitude);
+    final clientLocation = currentClientLocation;
+    final markers = <Marker>{
+      if (clientLocation != null)
+        Marker(
+          markerId: const MarkerId('current-client-location'),
+          position: LatLng(
+            clientLocation.latitude,
+            clientLocation.longitude,
+          ),
+          icon: BitmapDescriptor.defaultMarkerWithHue(
+            BitmapDescriptor.hueAzure,
+          ),
+          infoWindow: InfoWindow(
+            title: currentClientLocationLabel,
+          ),
+        ),
+    };
     return Stack(
       children: <Widget>[
         GoogleMap(
@@ -464,6 +486,7 @@ class PlaceMapPanel extends StatelessWidget {
             target: mapTarget ?? initialTarget,
             zoom: 16,
           ),
+          markers: markers,
           onMapCreated: onMapCreated,
           onCameraMove: onCameraMove,
           onCameraIdle: onCameraIdle,

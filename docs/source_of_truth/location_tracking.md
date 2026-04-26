@@ -25,6 +25,7 @@
 10. O backend monitoriza `driverStatus.lastSeenAt` com query direta sobre motoristas ativos/disponíveis e força `isAvailable=false` quando o heartbeat fica stale ou ausente, para impedir que um motorista continue elegível para despacho com tracking morto.
 11. Se a publicação crítica RTDB falhar depois do stream já estar armado, a app trata a sessão de tracking como inválida, pára o stream e persiste imediatamente `isAvailable=false` para não deixar motoristas stale marcados como disponíveis.
 12. Se a localização inicial do dispositivo não puder ser obtida dentro da janela operacional de arranque, a ativação de disponibilidade falha rapidamente e a UI reverte para indisponível em vez de ficar presa em estado intermédio.
+13. No ecrã cliente de seleção de recolha, o mapa distingue o pin editável da recolha da posição real autorizada do cliente. O pin continua a definir a morada/ponto de recolha confirmado; a posição real do cliente é apenas contexto visual para reduzir erros quando o pin é ajustado.
 
 ## Invariantes de negócio
 - Tracking ativo apenas em contexto operacional válido.
@@ -40,6 +41,7 @@
 - O toggle de disponibilidade do motorista só pode permanecer ativo quando a partilha operacional consegue armar presença RTDB e stream de localização compatíveis com despacho.
 - Paths RTDB canónicos (`driverLocations/{driverId}` e `driverPresence/{driverId}`) e contrato de `onDisconnect` mantêm-se.
 - O stream de dispositivo não é reiniciado apenas por transição foreground/background; a mudança de lifecycle altera apenas o perfil de publicação/throttling.
+- A posição real do cliente no mapa de recolha não altera automaticamente o ponto confirmado quando o utilizador move o pin; a confirmação usa sempre o centro/pin escolhido.
 
 ## Regras de autorização
 - Escrita de localização/presença é ownership-based por `driverId`.

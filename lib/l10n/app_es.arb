@@ -86,6 +86,7 @@
   "clientTripPickupEmptyMessage": "Introduce la recogida para empezar.",
   "clientTripLocationPermissionDenied": "Permiso de ubicación denegado.",
   "clientTripPickupConfirmLabel": "Confirmar recogida",
+  "clientTripPickupCurrentLocationLabel": "Tu posición actual",
   "clientTripDestinationTitle": "Destino",
   "clientTripDestinationSearchLabel": "¿Adónde vamos?",
   "clientTripRecentDestinationsTitle": "Destinos recientes",
