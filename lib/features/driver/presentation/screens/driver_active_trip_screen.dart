@@ -45,6 +45,7 @@ class _DriverActiveTripScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final activeTripState = ref.watch(driverActiveTripControllerProvider);
+    final activeTripErrorType = activeTripState.errorType;
     final activeTripController = ref.read(
       driverActiveTripControllerProvider.notifier,
     );
@@ -72,6 +73,9 @@ class _DriverActiveTripScreenState
       previous,
       next,
     ) {
+      if (!mounted) {
+        return;
+      }
       final previousTrip = previous?.trip;
       if (previousTrip == null) {
         return;
@@ -96,6 +100,9 @@ class _DriverActiveTripScreenState
       previous,
       next,
     ) {
+      if (!mounted) {
+        return;
+      }
       final previousTrip = previous?.trip;
       if (previousTrip == null) {
         return;
@@ -192,12 +199,9 @@ class _DriverActiveTripScreenState
                   onRetryActiveTripMap: () =>
                       ref.invalidate(driverActiveTripControllerProvider),
                   isCriticalActionEnabled: isCriticalActionEnabled,
-                  errorMessage: activeTripState.errorType != null
-                      ? _activeTripErrorMessage(
-                          l10n,
-                          activeTripState.errorType!,
-                        )
-                      : null,
+                  errorMessage: activeTripErrorType == null
+                      ? null
+                      : _activeTripErrorMessage(l10n, activeTripErrorType),
                 ),
               ),
             ],

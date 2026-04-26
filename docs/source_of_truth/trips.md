@@ -135,6 +135,8 @@
 - `requestTrip`:
   - exige `tripData.pricingSnapshot.estimatedTotal: Money`.
   - aceita `tripData.pricingSnapshot.distanceTiers` (faixas em metros) e persiste no snapshot da viagem.
+  - cria `trips/{tripId}` e o evento inicial `tripEvents/{tripId}/events/requested` na mesma transação backend.
+  - o cliente não escreve evento inicial após o callable; falhas de timeline não podem marcar um pedido já criado como falhado.
 - `cancelTrip`:
   - exige `fee: Money`.
   - `feeMinor` é rejeitado.

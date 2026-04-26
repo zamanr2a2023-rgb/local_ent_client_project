@@ -1356,6 +1356,11 @@ export function buildTripsFunctions(params: {
 
       await firestore.runTransaction(async (transaction) => {
         const tripRef = firestore.doc(`trips/${tripId}`);
+        const eventRef = firestore
+          .collection("tripEvents")
+          .doc(tripId)
+          .collection("events")
+          .doc("requested");
         const existing = await transaction.get(tripRef);
         if (existing.exists) {
           logger.warn("Trip request rejected: trip already exists.", {
@@ -1364,7 +1369,18 @@ export function buildTripsFunctions(params: {
           });
           throw new HttpsError("already-exists", "Viagem já existe.");
         }
+        const eventPayload = buildTripStateTransitionEventPayload({
+          fromStatus: "REQUESTED",
+          toStatus: "REQUESTED",
+          actorId: clientId,
+          metadata: { source: "requestTrip" },
+        });
+        enforceTripEventPayload({
+          payload: eventPayload,
+          context: "requestTrip.initialEvent",
+        });
         transaction.set(tripRef, tripPayload);
+        transaction.set(eventRef, eventPayload);
       });
 
       logger.info("Trip request created.", {

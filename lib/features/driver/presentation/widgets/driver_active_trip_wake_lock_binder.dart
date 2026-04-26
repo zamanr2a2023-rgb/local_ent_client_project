@@ -4,10 +4,12 @@ import 'dart:developer' as developer;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/services/screen_awake_service.dart';
 import '../../../../core/services/providers/screen_awake_service_provider.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_phase.dart';
+import '../../../trips/domain/usecases/derive_trip_phase.dart';
 import '../providers/driver_active_trip_controller.dart';
 
 class DriverActiveTripWakeLockBinder extends ConsumerStatefulWidget {
@@ -26,11 +28,21 @@ class DriverActiveTripWakeLockBinder extends ConsumerStatefulWidget {
 class _DriverActiveTripWakeLockBinderState
     extends ConsumerState<DriverActiveTripWakeLockBinder>
     with WidgetsBindingObserver {
+  late final ScreenAwakeService _screenAwakeService;
+  late final DeriveTripPhase _deriveTripPhase;
+  Trip? _latestTrip;
+  bool? _lastWakeLockEnabled;
+
   @override
   void initState() {
     super.initState();
+    _screenAwakeService = ref.read(screenAwakeServiceProvider);
+    _deriveTripPhase = ref.read(deriveTripPhaseProvider);
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
       _syncWakeLockForCurrentState();
     });
   }
@@ -38,12 +50,15 @@ class _DriverActiveTripWakeLockBinderState
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _setWakeLock(enabled: false);
+    unawaited(_screenAwakeService.setEnabled(false));
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!mounted) {
+      return;
+    }
     if (state == AppLifecycleState.resumed) {
       developer.log(
         'App resumed. A reaplicar wakelock da viagem ativa do motorista.',
@@ -65,40 +80,31 @@ class _DriverActiveTripWakeLockBinderState
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<Trip?>(
+    final trip = ref.watch(
       driverActiveTripControllerProvider.select((state) => state.trip),
-      (
-        previous,
-        next,
-      ) {
-        final previousShouldEnable = _shouldEnableWakeLockForTrip(previous);
-        final nextShouldEnable = _shouldEnableWakeLockForTrip(next);
-        if (previousShouldEnable == nextShouldEnable) {
-          return;
-        }
-        developer.log(
-          'Atualização de wakelock no ecrã da viagem ativa '
-          '(trip=${next?.id}, phase=${_resolveTripPhase(next)?.name ?? 'none'}, '
-          'enabled=$nextShouldEnable).',
-          name: 'DriverActiveTripWakeLockBinder',
-        );
-        _setWakeLock(enabled: nextShouldEnable);
-      },
     );
+    _latestTrip = trip;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      _applyWakeLockForTrip(trip);
+    });
     return widget.child;
   }
 
   void _syncWakeLockForCurrentState() {
-    final trip = ref.read(driverActiveTripControllerProvider).trip;
-    _setWakeLock(enabled: _shouldEnableWakeLockForTrip(trip));
+    if (!mounted) {
+      return;
+    }
+    _applyWakeLockForTrip(_latestTrip);
   }
 
   TripPhase? _resolveTripPhase(Trip? trip) {
     if (trip == null) {
       return null;
     }
-    final phase = ref.read(deriveTripPhaseProvider)(trip);
-    return phase;
+    return _deriveTripPhase(trip);
   }
 
   bool _shouldKeepScreenAwake(Trip? trip) {
@@ -119,6 +125,24 @@ class _DriverActiveTripWakeLockBinderState
   }
 
   void _setWakeLock({required bool enabled}) {
-    unawaited(ref.read(screenAwakeServiceProvider).setEnabled(enabled));
+    if (!mounted) {
+      return;
+    }
+    unawaited(_screenAwakeService.setEnabled(enabled));
+  }
+
+  void _applyWakeLockForTrip(Trip? trip) {
+    final shouldEnable = _shouldEnableWakeLockForTrip(trip);
+    if (_lastWakeLockEnabled == shouldEnable) {
+      return;
+    }
+    _lastWakeLockEnabled = shouldEnable;
+    developer.log(
+      'Atualização de wakelock no ecrã da viagem ativa '
+      '(trip=${trip?.id}, phase=${_resolveTripPhase(trip)?.name ?? 'none'}, '
+      'enabled=$shouldEnable).',
+      name: 'DriverActiveTripWakeLockBinder',
+    );
+    _setWakeLock(enabled: shouldEnable);
   }
 }

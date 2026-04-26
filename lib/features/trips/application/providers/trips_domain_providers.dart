@@ -431,7 +431,6 @@ final startTripProvider = Provider<StartTrip>((ref) {
 final requestTripProvider = Provider<RequestTrip>((ref) {
   return RequestTrip(
     ref.watch(tripRepositoryProvider),
-    ref.watch(tripEventRepositoryProvider),
     ref.watch(tripIdGeneratorProvider),
   );
 });
