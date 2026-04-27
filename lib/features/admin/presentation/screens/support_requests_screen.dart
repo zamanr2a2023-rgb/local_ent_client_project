@@ -163,6 +163,14 @@ class _SupportRequestCard extends StatelessWidget {
                     Text(title, style: AppTypography.title),
                     const SizedBox(height: AppSpacing.s4),
                     Text(subtitle, style: AppTypography.bodySmall),
+                    if (request.subject?.isNotEmpty ?? false) ...<Widget>[
+                      const SizedBox(height: AppSpacing.s8),
+                      Text(request.subject!, style: AppTypography.body),
+                    ],
+                    if (request.message?.isNotEmpty ?? false) ...<Widget>[
+                      const SizedBox(height: AppSpacing.s8),
+                      Text(request.message!, style: AppTypography.bodySmall),
+                    ],
                   ],
                 ),
               ),

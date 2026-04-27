@@ -78,12 +78,16 @@
   - gravação via callable `setManagerPermissions` com merge seguro de claims e validação de payload `<= 1000 bytes`;
   - espelho no perfil (`users/{uid}.managerPermissions`) com `updatedAt`/`updatedBy`.
   - catálogo inclui `mt` para gestão de tarifário, `tp` para gestão de trip packages e `ch` para gerir conversas de clientes.
-- Módulo `Conversas`:
+- Módulo `Chats de viagem`:
   - disponível para `admin`;
   - disponível para `manager` apenas com permissão `ch`;
-  - inbox baseada em `chatThreads`, com filtros `Suporte` e `Viagem`;
-  - `admin`/`manager` podem responder apenas em `support_client_ops`;
-  - no `trip_client_driver`, operações têm leitura apenas na v1.
+  - inbox baseada em `chatThreads` apenas para `trip_client_driver`;
+  - operações têm leitura apenas na v1.
+- Módulo `Tickets de suporte`:
+  - disponível para `admin`;
+  - disponível para `manager` com permissão `vs`;
+  - suporte geral aberto por cliente fica em `supportRequests/{id}` com `requestedBy=client_support_ticket`;
+  - pedidos de recuperação de password continuam na mesma coleção com `requestedBy=forgot_password`.
 - Consulta de avaliações de motorista com contexto operacional:
   - header com avatar/foto do motorista;
   - linhas com cliente legível, data+hora e feedback quando existir;

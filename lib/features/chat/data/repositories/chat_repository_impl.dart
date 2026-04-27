@@ -82,27 +82,6 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  Future<void> sendSupportMessage({
-    String? clientId,
-    required String body,
-    required String clientMessageId,
-  }) async {
-    developer.log(
-      'A enviar mensagem de suporte.',
-      name: 'ChatRepositoryImpl',
-    );
-    await _functionsService.call<void>(
-      name: 'sendSupportChatMessage',
-      parameters: <String, dynamic>{
-        if (clientId != null && clientId.trim().isNotEmpty)
-          'clientId': clientId.trim(),
-        'body': body.trim(),
-        'clientMessageId': clientMessageId.trim(),
-      },
-    );
-  }
-
-  @override
   Future<void> sendTripMessage({
     required String tripId,
     required String body,

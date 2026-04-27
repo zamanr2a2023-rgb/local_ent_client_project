@@ -38,8 +38,8 @@ class AdminHomeShell extends ConsumerWidget {
         icon: Icons.support_agent_outlined,
       ),
       _AdminModuleItem(
-        title: 'Conversas',
-        description: 'Acompanhar chats de suporte e de viagens em tempo real.',
+        title: 'Chats de viagem',
+        description: 'Acompanhar conversas de viagens durante a operação.',
         routeName: AppRoutes.opsChats,
         icon: Icons.chat_bubble_outline,
       ),

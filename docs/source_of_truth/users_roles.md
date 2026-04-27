@@ -17,7 +17,7 @@
 - `client`: pedir viagem, acompanhar viagem, consultar saldo, pacotes e histórico.
   Pode submeter avaliação de viagem concluída (write restrito de `rating` em `trips/{tripId}`).
   Pode usar:
-  - chat de suporte geral (`support_client_ops`);
+  - tickets de suporte geral (`supportRequests`);
   - chat da viagem durante a janela operacional da trip.
   No dashboard, a saudação no topo é personalizada com o nome do cliente (`Olá, {nome}`).
   O dashboard do cliente expõe dois atalhos primários em largura total:
@@ -32,12 +32,12 @@
   No dashboard, a app mostra copy neutra a informar que a viatura de serviço é monitorizada apenas em contexto operacional/on-duty, com acesso restrito e sem penalizações automáticas neste MVP.
   No detalhe da viagem, a UI não expõe `Detalhes técnicos`.
 - `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, reservas operacionais, relatórios filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).
-  Também pode consultar e resolver pedidos de recuperação de password via `supportRequests` sem leitura global da coleção `users`.
+  Também pode consultar e resolver tickets de suporte e pedidos de recuperação de password via `supportRequests` sem leitura global da coleção `users`.
   Pode gerir tarifário apenas quando a claim de permissões incluir `mt`.
   Pode gerir `tripPackages` apenas quando a claim de permissões incluir `tp`.
   A gestão de `tripPackages` é comercial: template, preço fixo, destino fixo, `allowedTransportTypes`, ativação/desativação, arquivo e delete que bloqueia apenas novas vendas.
   Pode gerir reservas `internal_staff` apenas quando a claim incluir em simultâneo `vt`, `vd` e `vc`.
-  Pode aceder ao módulo `Conversas` apenas quando a claim incluir `ch`.
+  Pode aceder ao módulo `Chats de viagem` apenas quando a claim incluir `ch`.
   Pode consultar incidentes operacionais quando a claim incluir `vt` e `vd`.
   Pode rever incidentes operacionais e aprovar reposicionamentos temporários quando a claim incluir `ts`.
   No detalhe operacional da viagem, a UI mantém `Detalhes técnicos`.

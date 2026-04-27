@@ -1478,8 +1478,8 @@
       "supportPhone": {}
     }
   },
-  "adminSupportRequestsTitle": "Password requests",
-  "adminSupportRequestsDescription": "Track operational access recovery requests.",
+  "adminSupportRequestsTitle": "Support tickets",
+  "adminSupportRequestsDescription": "Track support requests opened by users.",
   "adminSupportSettingsTitle": "Support contact",
   "adminSupportSettingsDescription": "Define the official contact number used in password recovery flow.",
   "adminSupportSettingsHeadline": "Support contact configuration",
@@ -1500,9 +1500,9 @@
       "updatedBy": {}
     }
   },
-  "supportRequestsTitle": "Password recovery requests",
-  "supportRequestsEmptyState": "No pending recovery requests.",
-  "supportRequestsLoadError": "Unable to load recovery requests.",
+  "supportRequestsTitle": "Support tickets",
+  "supportRequestsEmptyState": "No pending support tickets.",
+  "supportRequestsLoadError": "Unable to load support tickets.",
   "supportRequestsResolveAction": "Mark as resolved",
   "supportRequestsResolving": "Resolving…",
   "supportRequestsResolveSuccess": "Request marked as resolved.",
@@ -1649,11 +1649,11 @@
   "managerHomeHeadline": "Operations hub",
   "managerHomeDescription": "Quick access to trip support and operational driver management.",
   "managerHomeModulesTitle": "Modules",
-  "managerHomeModuleChatsTitle": "Conversations",
-  "managerHomeModuleChatsDescription": "Operational inbox for support and trip chats.",
+  "managerHomeModuleChatsTitle": "Trip chats",
+  "managerHomeModuleChatsDescription": "Operational inbox for trip chats.",
   "managerHomeModuleTripsTitle": "Operational trips",
   "managerHomeModuleTripsDescription": "Track trips and perform support actions.",
-  "managerHomeModuleSupportRequestsTitle": "Password requests",
+  "managerHomeModuleSupportRequestsTitle": "Support tickets",
   "managerHomeModuleSupportRequestsDescription": "Resolve operational password recovery requests.",
   "managerHomeModuleDriversTitle": "Drivers",
   "managerHomeModuleDriversDescription": "Manage operational status and vehicle assignments.",

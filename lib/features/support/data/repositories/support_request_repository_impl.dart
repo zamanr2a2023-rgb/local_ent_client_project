@@ -32,6 +32,26 @@ class SupportRequestRepositoryImpl implements SupportRequestRepository {
   }
 
   @override
+  Future<void> requestTicket({
+    required String subject,
+    required String message,
+  }) async {
+    final normalizedSubject = subject.trim();
+    final normalizedMessage = message.trim();
+    developer.log(
+      'A abrir ticket de suporte do cliente.',
+      name: 'SupportRequestRepositoryImpl',
+    );
+    await _functionsService.call<void>(
+      name: 'requestSupportTicket',
+      parameters: <String, dynamic>{
+        'subject': normalizedSubject,
+        'message': normalizedMessage,
+      },
+    );
+  }
+
+  @override
   Future<void> resolveRequest({required String requestId}) async {
     final normalizedId = requestId.trim();
     developer.log(

@@ -18,19 +18,18 @@ class OpsChatsScreen extends ConsumerStatefulWidget {
 }
 
 class _OpsChatsScreenState extends ConsumerState<OpsChatsScreen> {
-  ChatThreadType? _selectedType;
   bool _onlyNeedsAttention = false;
 
   @override
   Widget build(BuildContext context) {
     final filter = ChatOpsThreadFilter(
-      type: _selectedType,
+      type: ChatThreadType.tripClientDriver,
       onlyNeedsAttention: _onlyNeedsAttention,
     );
     final threadsAsync = ref.watch(opsChatThreadsProvider(filter));
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Conversas')),
+      appBar: AppBar(title: const Text('Chats de viagem')),
       body: SafeArea(
         child: Column(
           children: [
@@ -40,25 +39,6 @@ class _OpsChatsScreenState extends ConsumerState<OpsChatsScreen> {
                 spacing: AppSpacing.s8,
                 runSpacing: AppSpacing.s8,
                 children: [
-                  ChoiceChip(
-                    label: const Text('Todas'),
-                    selected: _selectedType == null,
-                    onSelected: (_) => setState(() => _selectedType = null),
-                  ),
-                  ChoiceChip(
-                    label: const Text('Suporte'),
-                    selected: _selectedType == ChatThreadType.supportClientOps,
-                    onSelected: (_) => setState(
-                      () => _selectedType = ChatThreadType.supportClientOps,
-                    ),
-                  ),
-                  ChoiceChip(
-                    label: const Text('Viagem'),
-                    selected: _selectedType == ChatThreadType.tripClientDriver,
-                    onSelected: (_) => setState(
-                      () => _selectedType = ChatThreadType.tripClientDriver,
-                    ),
-                  ),
                   FilterChip(
                     label: const Text('Precisa atenção'),
                     selected: _onlyNeedsAttention,
@@ -139,7 +119,7 @@ class _OpsChatsScreenState extends ConsumerState<OpsChatsScreen> {
   String _titleForThread(ChatThread thread) {
     switch (thread.type) {
       case ChatThreadType.supportClientOps:
-        return 'Suporte · ${thread.clientId}';
+        return 'Ticket de suporte · ${thread.clientId}';
       case ChatThreadType.tripClientDriver:
         return 'Viagem · ${thread.tripId ?? thread.id}';
       case ChatThreadType.unknown:

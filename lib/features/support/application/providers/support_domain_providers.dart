@@ -5,6 +5,7 @@ import '../../domain/entities/support_request.dart';
 import '../../domain/repositories/support_config_repository.dart';
 import '../../domain/repositories/support_request_repository.dart';
 import '../../domain/usecases/resolve_support_request.dart';
+import '../../domain/usecases/request_support_ticket.dart';
 import '../../domain/usecases/save_support_contact_config.dart';
 import '../../domain/usecases/watch_support_contact_config.dart';
 import '../../domain/usecases/watch_support_requests.dart';
@@ -39,6 +40,10 @@ final watchSupportRequestsProvider = Provider<WatchSupportRequests>((ref) {
 
 final resolveSupportRequestProvider = Provider<ResolveSupportRequest>((ref) {
   return ResolveSupportRequest(ref.watch(supportRequestRepositoryProvider));
+});
+
+final requestSupportTicketProvider = Provider<RequestSupportTicket>((ref) {
+  return RequestSupportTicket(ref.watch(supportRequestRepositoryProvider));
 });
 
 final supportContactConfigStreamProvider =

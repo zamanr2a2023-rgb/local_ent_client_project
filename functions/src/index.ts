@@ -10,9 +10,8 @@ import { buildAdminFunctions } from "./admin/buildAdminFunctions";
 import { buildChatFunctions } from "./chat/buildChatFunctions";
 import { buildDriversFunctions } from "./drivers/buildDriversFunctions";
 import { buildNotificationsFunctions } from "./notifications/buildNotificationsFunctions";
-import {
-  buildOperationalMonitoringFunctions,
-} from "./operations/buildOperationalMonitoringFunctions";
+// eslint-disable-next-line max-len
+import { buildOperationalMonitoringFunctions } from "./operations/buildOperationalMonitoringFunctions";
 import { buildReservationsJobs } from "./reservations/buildReservationsJobs";
 import { buildSchedules } from "./schedules/buildSchedules";
 import { buildTripPackageFunctions } from "./trip_packages/buildTripPackageFunctions";
@@ -121,9 +120,9 @@ export const resolveAuditAdminEmails = adminFunctions.resolveAuditAdminEmails;
 export const resolveAuditSubjectIdentities =
   adminFunctions.resolveAuditSubjectIdentities;
 export const requestPasswordHelp = adminFunctions.requestPasswordHelp;
+export const requestSupportTicket = adminFunctions.requestSupportTicket;
 export const resolvePasswordHelpRequest =
   adminFunctions.resolvePasswordHelpRequest;
-export const sendSupportChatMessage = chatFunctions.sendSupportChatMessage;
 export const sendTripChatMessage = chatFunctions.sendTripChatMessage;
 export const syncPublicTariffFromAdmin =
   adminFunctions.syncPublicTariffFromAdmin;
@@ -175,4 +174,5 @@ export const evaluateOperationalMonitoring =
   schedules.evaluateOperationalMonitoring;
 export const cleanupOperationalMonitoringRetention =
   schedules.cleanupOperationalMonitoringRetention;
-export const closeTripChatOnTripUpdate = chatFunctions.closeTripChatOnTripUpdate;
+export const closeTripChatOnTripUpdate =
+  chatFunctions.closeTripChatOnTripUpdate;

@@ -15,7 +15,6 @@
   - `client.driver_arrived`
   - `client.trip_unfulfilled`
   - `client.trip_completed_charged`
-  - `client.support_chat_message`
   - `client.trip_chat_message`
 - Packages para cliente:
   - `client.package_booking_pending_approval`
@@ -44,6 +43,7 @@
 - Operações genéricas:
   - `ops.trip_unfulfilled`
   - `ops.password_help_request`
+  - `ops.support_ticket`
   - `ops.chat_message`
 
 ## Workflow canónico

@@ -1478,8 +1478,8 @@
       "supportPhone": {}
     }
   },
-  "adminSupportRequestsTitle": "Solicitudes de contraseña",
-  "adminSupportRequestsDescription": "Acompañar solicitudes operativas de recuperación de acceso.",
+  "adminSupportRequestsTitle": "Tickets de soporte",
+  "adminSupportRequestsDescription": "Acompañar solicitudes de soporte abiertas por los usuarios.",
   "adminSupportSettingsTitle": "Contacto de soporte",
   "adminSupportSettingsDescription": "Define el número oficial usado en el flujo de recuperación de contraseña.",
   "adminSupportSettingsHeadline": "Configuración del contacto de soporte",
@@ -1500,9 +1500,9 @@
       "updatedBy": {}
     }
   },
-  "supportRequestsTitle": "Solicitudes de recuperación de contraseña",
-  "supportRequestsEmptyState": "No hay solicitudes pendientes de recuperación.",
-  "supportRequestsLoadError": "No fue posible cargar las solicitudes de recuperación.",
+  "supportRequestsTitle": "Tickets de soporte",
+  "supportRequestsEmptyState": "No hay tickets de soporte pendientes.",
+  "supportRequestsLoadError": "No fue posible cargar los tickets de soporte.",
   "supportRequestsResolveAction": "Marcar como resuelto",
   "supportRequestsResolving": "Resolviendo…",
   "supportRequestsResolveSuccess": "Solicitud marcada como resuelta.",
@@ -1649,11 +1649,11 @@
   "managerHomeHeadline": "Centro operativo",
   "managerHomeDescription": "Acceso rápido al soporte de viajes y a la gestión operativa de conductores.",
   "managerHomeModulesTitle": "Módulos",
-  "managerHomeModuleChatsTitle": "Conversaciones",
-  "managerHomeModuleChatsDescription": "Bandeja operativa para chats de soporte y de viajes.",
+  "managerHomeModuleChatsTitle": "Chats de viaje",
+  "managerHomeModuleChatsDescription": "Bandeja operativa para chats de viajes.",
   "managerHomeModuleTripsTitle": "Viajes operativos",
   "managerHomeModuleTripsDescription": "Sigue los viajes y ejecuta acciones de soporte.",
-  "managerHomeModuleSupportRequestsTitle": "Solicitudes de contraseña",
+  "managerHomeModuleSupportRequestsTitle": "Tickets de soporte",
   "managerHomeModuleSupportRequestsDescription": "Resuelve solicitudes operativas de recuperación de acceso.",
   "managerHomeModuleDriversTitle": "Conductores",
   "managerHomeModuleDriversDescription": "Gestiona el estado operativo y las asignaciones de vehículos.",

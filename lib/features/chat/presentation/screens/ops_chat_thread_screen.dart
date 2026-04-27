@@ -3,9 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/data/firebase/providers/firestore_service_provider.dart';
-import '../../application/providers/chat_domain_providers.dart';
-import '../../domain/entities/chat_thread_type.dart';
 import '../providers/chat_thread_provider.dart';
 import 'shared_chat_thread_screen.dart';
 
@@ -33,26 +30,11 @@ class OpsChatThreadScreen extends ConsumerWidget {
               ),
             );
           }
-          final canReply = thread.type == ChatThreadType.supportClientOps;
           return SharedChatThreadScreen(
             threadId: threadId,
             emptyTitle: 'Conversa operacional',
             emptyDescription: 'Ainda não existem mensagens.',
-            readOnly: !canReply,
-            onSend: !canReply
-                ? null
-                : (body) async {
-                    final clientMessageId = ref
-                        .read(firestoreServiceProvider)
-                        .generateDocumentId(
-                          'chatThreads/$threadId/chatMessages',
-                        );
-                    await ref.read(sendSupportChatMessageProvider)(
-                      clientId: thread.clientId,
-                      body: body,
-                      clientMessageId: clientMessageId,
-                    );
-                  },
+            readOnly: true,
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),

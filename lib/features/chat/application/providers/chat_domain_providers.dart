@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/repositories/chat_repository.dart';
-import '../../domain/usecases/send_support_chat_message.dart';
 import '../../domain/usecases/send_trip_chat_message.dart';
 import '../../domain/usecases/watch_chat_messages.dart';
 import '../../domain/usecases/watch_chat_thread.dart';
@@ -21,10 +20,6 @@ final watchChatMessagesProvider = Provider<WatchChatMessages>((ref) {
 
 final watchOpsChatThreadsProvider = Provider<WatchOpsChatThreads>((ref) {
   return WatchOpsChatThreads(ref.watch(chatRepositoryProvider));
-});
-
-final sendSupportChatMessageProvider = Provider<SendSupportChatMessage>((ref) {
-  return SendSupportChatMessage(ref.watch(chatRepositoryProvider));
 });
 
 final sendTripChatMessageProvider = Provider<SendTripChatMessage>((ref) {

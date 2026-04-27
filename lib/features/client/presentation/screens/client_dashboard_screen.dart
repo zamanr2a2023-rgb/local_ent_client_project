@@ -287,7 +287,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                       },
                       onSupport: () {
                         developer.log(
-                          'Aceder ao chat de suporte do cliente.',
+                          'Aceder ao pedido de suporte do cliente.',
                           name: 'ClientDashboardScreen',
                         );
                         Navigator.of(

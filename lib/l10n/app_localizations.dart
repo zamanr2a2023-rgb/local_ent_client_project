@@ -6903,13 +6903,13 @@ abstract class AppLocalizations {
   /// No description provided for @adminSupportRequestsTitle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Pedidos de password'**
+  /// **'Tickets de suporte'**
   String get adminSupportRequestsTitle;
 
   /// No description provided for @adminSupportRequestsDescription.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Acompanhar pedidos operacionais de recuperação de acesso.'**
+  /// **'Acompanhar pedidos de suporte abertos pelos utilizadores.'**
   String get adminSupportRequestsDescription;
 
   /// No description provided for @adminSupportSettingsTitle.
@@ -6999,19 +6999,19 @@ abstract class AppLocalizations {
   /// No description provided for @supportRequestsTitle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Pedidos de recuperação de password'**
+  /// **'Tickets de suporte'**
   String get supportRequestsTitle;
 
   /// No description provided for @supportRequestsEmptyState.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Sem pedidos de recuperação pendentes.'**
+  /// **'Sem tickets de suporte pendentes.'**
   String get supportRequestsEmptyState;
 
   /// No description provided for @supportRequestsLoadError.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar os pedidos de recuperação.'**
+  /// **'Não foi possível carregar os tickets de suporte.'**
   String get supportRequestsLoadError;
 
   /// No description provided for @supportRequestsResolveAction.
@@ -7761,13 +7761,13 @@ abstract class AppLocalizations {
   /// No description provided for @managerHomeModuleChatsTitle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Conversas'**
+  /// **'Chats de viagem'**
   String get managerHomeModuleChatsTitle;
 
   /// No description provided for @managerHomeModuleChatsDescription.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Inbox operacional para chats de suporte e de viagens.'**
+  /// **'Inbox operacional para chats de viagens.'**
   String get managerHomeModuleChatsDescription;
 
   /// No description provided for @managerHomeModuleTripsTitle.
@@ -7785,7 +7785,7 @@ abstract class AppLocalizations {
   /// No description provided for @managerHomeModuleSupportRequestsTitle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Pedidos de password'**
+  /// **'Tickets de suporte'**
   String get managerHomeModuleSupportRequestsTitle;
 
   /// No description provided for @managerHomeModuleSupportRequestsDescription.

@@ -3877,11 +3877,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get adminSupportRequestsTitle => 'Solicitudes de contraseña';
+  String get adminSupportRequestsTitle => 'Tickets de soporte';
 
   @override
   String get adminSupportRequestsDescription =>
-      'Acompañar solicitudes operativas de recuperación de acceso.';
+      'Acompañar solicitudes de soporte abiertas por los usuarios.';
 
   @override
   String get adminSupportSettingsTitle => 'Contacto de soporte';
@@ -3937,16 +3937,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get supportRequestsTitle =>
-      'Solicitudes de recuperación de contraseña';
+  String get supportRequestsTitle => 'Tickets de soporte';
 
   @override
   String get supportRequestsEmptyState =>
-      'No hay solicitudes pendientes de recuperación.';
+      'No hay tickets de soporte pendientes.';
 
   @override
   String get supportRequestsLoadError =>
-      'No fue posible cargar las solicitudes de recuperación.';
+      'No fue posible cargar los tickets de soporte.';
 
   @override
   String get supportRequestsResolveAction => 'Marcar como resuelto';
@@ -4379,11 +4378,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get managerHomeModulesTitle => 'Módulos';
 
   @override
-  String get managerHomeModuleChatsTitle => 'Conversaciones';
+  String get managerHomeModuleChatsTitle => 'Chats de viaje';
 
   @override
   String get managerHomeModuleChatsDescription =>
-      'Bandeja operativa para chats de soporte y de viajes.';
+      'Bandeja operativa para chats de viajes.';
 
   @override
   String get managerHomeModuleTripsTitle => 'Viajes operativos';
@@ -4393,8 +4392,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sigue los viajes y ejecuta acciones de soporte.';
 
   @override
-  String get managerHomeModuleSupportRequestsTitle =>
-      'Solicitudes de contraseña';
+  String get managerHomeModuleSupportRequestsTitle => 'Tickets de soporte';
 
   @override
   String get managerHomeModuleSupportRequestsDescription =>

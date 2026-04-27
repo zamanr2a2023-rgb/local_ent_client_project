@@ -3879,11 +3879,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get adminSupportRequestsTitle => 'Pedidos de password';
+  String get adminSupportRequestsTitle => 'Tickets de suporte';
 
   @override
   String get adminSupportRequestsDescription =>
-      'Acompanhar pedidos operacionais de recuperação de acesso.';
+      'Acompanhar pedidos de suporte abertos pelos utilizadores.';
 
   @override
   String get adminSupportSettingsTitle => 'Contacto de suporte';
@@ -3939,15 +3939,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get supportRequestsTitle => 'Pedidos de recuperação de password';
+  String get supportRequestsTitle => 'Tickets de suporte';
 
   @override
-  String get supportRequestsEmptyState =>
-      'Sem pedidos de recuperação pendentes.';
+  String get supportRequestsEmptyState => 'Sem tickets de suporte pendentes.';
 
   @override
   String get supportRequestsLoadError =>
-      'Não foi possível carregar os pedidos de recuperação.';
+      'Não foi possível carregar os tickets de suporte.';
 
   @override
   String get supportRequestsResolveAction => 'Marcar como resolvido';
@@ -4378,11 +4377,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get managerHomeModulesTitle => 'Módulos';
 
   @override
-  String get managerHomeModuleChatsTitle => 'Conversas';
+  String get managerHomeModuleChatsTitle => 'Chats de viagem';
 
   @override
   String get managerHomeModuleChatsDescription =>
-      'Inbox operacional para chats de suporte e de viagens.';
+      'Inbox operacional para chats de viagens.';
 
   @override
   String get managerHomeModuleTripsTitle => 'Viagens Operacionais';
@@ -4392,7 +4391,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Acompanhe viagens e execute ações de suporte.';
 
   @override
-  String get managerHomeModuleSupportRequestsTitle => 'Pedidos de password';
+  String get managerHomeModuleSupportRequestsTitle => 'Tickets de suporte';
 
   @override
   String get managerHomeModuleSupportRequestsDescription =>
@@ -9565,11 +9564,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
-  String get adminSupportRequestsTitle => 'Pedidos de password';
+  String get adminSupportRequestsTitle => 'Tickets de suporte';
 
   @override
   String get adminSupportRequestsDescription =>
-      'Acompanhar pedidos operacionais de recuperação de acesso.';
+      'Acompanhar pedidos de suporte abertos pelos utilizadores.';
 
   @override
   String get adminSupportSettingsTitle => 'Contacto de suporte';
@@ -9625,15 +9624,14 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
-  String get supportRequestsTitle => 'Pedidos de recuperação de password';
+  String get supportRequestsTitle => 'Tickets de suporte';
 
   @override
-  String get supportRequestsEmptyState =>
-      'Sem pedidos de recuperação pendentes.';
+  String get supportRequestsEmptyState => 'Sem tickets de suporte pendentes.';
 
   @override
   String get supportRequestsLoadError =>
-      'Não foi possível carregar os pedidos de recuperação.';
+      'Não foi possível carregar os tickets de suporte.';
 
   @override
   String get supportRequestsResolveAction => 'Marcar como resolvido';
@@ -10064,11 +10062,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get managerHomeModulesTitle => 'Módulos';
 
   @override
-  String get managerHomeModuleChatsTitle => 'Conversas';
+  String get managerHomeModuleChatsTitle => 'Chats de viagem';
 
   @override
   String get managerHomeModuleChatsDescription =>
-      'Inbox operacional para chats de suporte e de viagens.';
+      'Inbox operacional para chats de viagens.';
 
   @override
   String get managerHomeModuleTripsTitle => 'Viagens Operacionais';
@@ -10078,7 +10076,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Acompanhe viagens e execute ações de suporte.';
 
   @override
-  String get managerHomeModuleSupportRequestsTitle => 'Pedidos de password';
+  String get managerHomeModuleSupportRequestsTitle => 'Tickets de suporte';
 
   @override
   String get managerHomeModuleSupportRequestsDescription =>

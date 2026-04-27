@@ -50,11 +50,11 @@ import '../features/admin/presentation/screens/admin_tariffs_screen.dart';
 import '../features/admin/presentation/screens/admin_transport_types_screen.dart';
 import '../features/admin/presentation/screens/admin_users_screen.dart';
 import '../features/admin/presentation/screens/support_requests_screen.dart';
-import '../features/chat/presentation/screens/client_support_chat_screen.dart';
 import '../features/chat/presentation/screens/client_trip_chat_screen.dart';
 import '../features/chat/presentation/screens/driver_trip_chat_screen.dart';
 import '../features/chat/presentation/screens/ops_chat_thread_screen.dart';
 import '../features/chat/presentation/screens/ops_chats_screen.dart';
+import '../features/support/presentation/screens/client_support_ticket_screen.dart';
 import '../features/manager/presentation/screens/manager_home_shell.dart';
 import '../features/manager/presentation/screens/manager_trip_detail_screen.dart';
 import '../features/manager/presentation/screens/manager_trips_screen.dart';
@@ -367,7 +367,7 @@ class LocalTransportApp extends ConsumerWidget {
         AppRoutes.clientDashboard: (_) => const ClientDashboardScreen(),
         AppRoutes.clientSupportChat: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.client},
-          child: ClientSupportChatScreen(),
+          child: ClientSupportTicketScreen(),
         ),
         AppRoutes.clientTripChat: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.client},

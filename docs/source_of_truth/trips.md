@@ -172,6 +172,7 @@
 - Ao fim desses `10` segundos, a UI apresenta um diálogo explícito com orientação de suporte; se `config/support.supportPhone` existir, a ação principal permite iniciar chamada telefónica direta.
 - Em ambos os casos, o fluxo rápido reaproveita `pickup` e `destination` da viagem anterior no `tripDraft`.
 - O tipo de transporte é selecionado no passo de transporte para garantir tarifa base e pricing consistentes com o catálogo ativo.
+- Se o catálogo remoto de tipos de transporte estiver vazio ou indisponível no passo cliente, o fluxo expõe `Standard` como opção visível e selecionada, permitindo continuar sem mostrar um estado vazio.
 
 ## Contratos críticos (callables)
 - `requestTrip`:

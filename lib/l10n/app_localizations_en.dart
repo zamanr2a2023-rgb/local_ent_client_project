@@ -3869,11 +3869,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adminSupportRequestsTitle => 'Password requests';
+  String get adminSupportRequestsTitle => 'Support tickets';
 
   @override
   String get adminSupportRequestsDescription =>
-      'Track operational access recovery requests.';
+      'Track support requests opened by users.';
 
   @override
   String get adminSupportSettingsTitle => 'Support contact';
@@ -3927,13 +3927,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get supportRequestsTitle => 'Password recovery requests';
+  String get supportRequestsTitle => 'Support tickets';
 
   @override
-  String get supportRequestsEmptyState => 'No pending recovery requests.';
+  String get supportRequestsEmptyState => 'No pending support tickets.';
 
   @override
-  String get supportRequestsLoadError => 'Unable to load recovery requests.';
+  String get supportRequestsLoadError => 'Unable to load support tickets.';
 
   @override
   String get supportRequestsResolveAction => 'Mark as resolved';
@@ -4358,11 +4358,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get managerHomeModulesTitle => 'Modules';
 
   @override
-  String get managerHomeModuleChatsTitle => 'Conversations';
+  String get managerHomeModuleChatsTitle => 'Trip chats';
 
   @override
   String get managerHomeModuleChatsDescription =>
-      'Operational inbox for support and trip chats.';
+      'Operational inbox for trip chats.';
 
   @override
   String get managerHomeModuleTripsTitle => 'Operational trips';
@@ -4372,7 +4372,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Track trips and perform support actions.';
 
   @override
-  String get managerHomeModuleSupportRequestsTitle => 'Password requests';
+  String get managerHomeModuleSupportRequestsTitle => 'Support tickets';
 
   @override
   String get managerHomeModuleSupportRequestsDescription =>
