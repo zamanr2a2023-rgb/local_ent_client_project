@@ -82,6 +82,9 @@ class _ClientTripDestinationScreenState
               recentDestinations: state.recentDestinations,
               isLoadingRecentDestinations: state.isLoadingRecentDestinations,
               recentDestinationsLabel: l10n.clientTripRecentDestinationsTitle,
+              removableRecentDestinationKeys:
+                  state.removableRecentDestinationKeys,
+              favoriteDestinationKeys: state.favoriteDestinationKeys,
               onQueryChanged: (value) {
                 ref.read(destinationStepProvider.notifier).updateQuery(value);
               },
@@ -100,6 +103,11 @@ class _ClientTripDestinationScreenState
                     .read(destinationStepProvider.notifier)
                     .removeRecentDestination(destination);
               },
+              onFavoriteDestinationToggled: (destination) {
+                ref
+                    .read(destinationStepProvider.notifier)
+                    .toggleFavoriteDestination(destination);
+              },
               errorMessage: _failurePresenter.destinationErrorMessage(
                 l10n,
                 state.failure,
@@ -113,6 +121,14 @@ class _ClientTripDestinationScreenState
               onCameraIdle: () => _handleCameraIdle(state),
               onConfirm: () => _handleConfirm(state.selectedPlace!),
               confirmLabel: l10n.clientTripDestinationConfirmLabel,
+              isFavorite: state.favoriteDestinationKeys.contains(
+                _destinationKey(state.selectedPlace!),
+              ),
+              onToggleFavorite: () {
+                ref
+                    .read(destinationStepProvider.notifier)
+                    .toggleFavoriteDestination(state.selectedPlace!);
+              },
             ),
     );
   }
@@ -149,5 +165,14 @@ class _ClientTripDestinationScreenState
       name: 'ClientTripDestinationScreen',
     );
     Navigator.of(context).pushNamed(AppRoutes.clientTripPickup);
+  }
+
+  String _destinationKey(PlaceDetails destination) {
+    return '${destination.latitude.toStringAsFixed(5)}|'
+        '${destination.longitude.toStringAsFixed(5)}|'
+        '${destination.formattedAddress.trim().toLowerCase().replaceAll(
+          RegExp(r'\s+'),
+          ' ',
+        )}';
   }
 }

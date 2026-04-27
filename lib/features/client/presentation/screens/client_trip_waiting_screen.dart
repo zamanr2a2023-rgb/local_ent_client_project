@@ -8,6 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/services/preferences/destination_preference_entry.dart';
+import '../../../../core/services/providers/recent_destinations_preferences_service_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -358,6 +360,7 @@ class _ClientTripWaitingScreenState
       name: 'ClientTripWaitingScreen',
       level: 1000,
     );
+    await _saveNoDriversDestination(trip);
     final waitingStartedAt = _waitingStartedAt ?? DateTime.now();
     final elapsed = DateTime.now().difference(waitingStartedAt);
     final remainingDelay = const Duration(seconds: 10) - elapsed;
@@ -429,6 +432,36 @@ class _ClientTripWaitingScreenState
         ),
       );
     }
+  }
+
+  Future<void> _saveNoDriversDestination(Trip trip) async {
+    final clientId = trip.participants.clientId.trim();
+    final address = trip.destination.address.trim();
+    if (clientId.isEmpty || address.isEmpty) {
+      developer.log(
+        'Destino sem motoristas não guardado por dados incompletos '
+        '(trip=${trip.id}).',
+        name: 'ClientTripWaitingScreen',
+      );
+      return;
+    }
+    final destination = DestinationPreferenceEntry(
+      latitude: trip.destination.latitude,
+      longitude: trip.destination.longitude,
+      formattedAddress: address,
+    );
+    final preferences = ref.read(recentDestinationsPreferencesServiceProvider);
+    await preferences.writeFailedDestination(
+      clientId: clientId,
+      destination: destination,
+    );
+    developer.log(
+      'CRITICAL: destino falhado guardado para próxima interação '
+      '(trip=${trip.id}, clientId=$clientId, source=noDriversAvailable, '
+      'key=${preferences.destinationKey(destination)}).',
+      name: 'ClientTripWaitingScreen',
+      level: 1000,
+    );
   }
 
   void _confirmCancellation(Trip trip) {

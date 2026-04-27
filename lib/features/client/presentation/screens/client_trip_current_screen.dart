@@ -32,6 +32,8 @@ import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
+import '../../../trips/presentation/models/trip_completion_route_args.dart';
+import '../../../trips/presentation/providers/trip_completion_handoff_provider.dart';
 import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
@@ -131,6 +133,26 @@ class _ClientTripCurrentScreenState
         if (previous != null && mounted) {
           if (_skipAutoDashboardRedirectOnce) {
             _skipAutoDashboardRedirectOnce = false;
+            return;
+          }
+          final completionSnapshot = ref.read(
+            tripCompletionHandoffProvider.select((state) => state[previous.id]),
+          );
+          if (completionSnapshot != null) {
+            developer.log(
+              'CRITICAL: Viagem finalizada. A navegar para conclusão do cliente '
+              '(trip=${previous.id}).',
+              name: 'ClientTripCurrentScreen',
+              level: 1000,
+            );
+            Navigator.of(context).pushNamedAndRemoveUntil(
+              AppRoutes.clientTripCompletion,
+              (route) => false,
+              arguments: TripCompletionRouteArgs(
+                tripId: previous.id,
+                snapshot: completionSnapshot,
+              ),
+            );
             return;
           }
           Navigator.of(context).pushNamedAndRemoveUntil(

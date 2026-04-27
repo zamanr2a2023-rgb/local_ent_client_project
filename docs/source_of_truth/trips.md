@@ -30,6 +30,37 @@
 ## Regra de viagem ativa por papel
 - Cliente: viagem ativa enquanto fase != `finalized`.
 - Motorista (ecrã de viagem ativa): apenas fases `inProgress` e `postTripPendingPayment`.
+- Quando uma viagem de cliente ou motorista entra em `completed` ou `chargeApplied`,
+  a UI não deve redirecionar bruscamente para dashboard. Deve preservar o último
+  snapshot conhecido e abrir um ecrã full-screen de fim de viagem.
+- O ecrã de fim de viagem é orientado por estado de apresentação:
+  - `loadingSnapshot`
+  - `chargingPending`
+  - `chargedExtensionEligible`
+  - `clientPrompt`
+  - `driverPending`
+  - `extensionActive`
+  - `extensionChargeApplying`
+  - `extensionClosed`
+  - `ratingAvailable`
+  - `ratingSubmitted`
+  - `errorMissingTrip`
+  - `errorTripNotFound`
+- No cliente, a prioridade visual do ecrã final é:
+  1. estado da cobrança;
+  2. decisão de prolongamento pós-cobrança;
+  3. resumo compacto da cobrança aplicada ao saldo;
+  4. avaliação opcional;
+  5. saída explícita para início ou detalhe da viagem.
+- Enquanto a viagem está em `completed` sem `chargeApplied`, a UI mostra
+  “A finalizar a viagem”, não mostra rating e não oferece prolongamento.
+- Em `chargeApplied`, a copy deve usar “cobrança aplicada ao saldo”, evitando
+  “pagamento” quando a operação representa débito no saldo interno.
+- No motorista, o ecrã final deve comunicar disponibilidade operacional e manter
+  o prolongamento visível se o cliente pedir tempo extra. Sair para dashboard não
+  cancela nem oculta o pedido ativo.
+- Android back / iOS swipe back no ecrã final não deve voltar ao ecrã de viagem
+  ativa; deve levar para dashboard/home do papel.
 - Chat de viagem:
   - disponível para cliente e motorista em `driverAccepted`, `driverEnRoute`, `driverArrived`, `inTrip`, `arrivedDestination` e `extensionWindow`;
   - fechado quando a viagem entra em qualquer estado terminal;
@@ -101,19 +132,20 @@
     - empty state expõe `Repor filtros` e `Ajustar filtros`.
 
 ## Sugestões de destino no pedido imediato
-- Antes de o cliente escrever no campo de destino, a UI pode sugerir até `3` destinos recentes.
+- Antes de o cliente escrever no campo de destino, a UI pode sugerir destinos locais do cliente, combinando favoritos persistidos, o destino mais recente de uma viagem não concretizada e até `3` destinos recentes concluídos.
 - Fonte de dados: viagens do cliente em `TripState.completed` e `TripState.chargeApplied`, ordenadas por `createdAt desc`.
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
 - O cliente pode remover explicitamente um destino recente da lista local de sugestões; esta ação apenas oculta a sugestão no dispositivo atual e não altera o histórico canónico da viagem.
+- Quando um pedido não se concretiza antes da criação da viagem ou termina em `noDriversAvailable`, o destino é guardado localmente por cliente para aparecer na próxima interação de escolha de destino.
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
 - O autocomplete textual de moradas usa o endpoint legacy de Places Autocomplete.
 - Em `prod`, restringe a pesquisa a `Cabo Verde`.
 - Em builds `debug` e no flavor `dev`, restringe a pesquisa a `Cabo Verde` e `Portugal` e, quando a app já tem localização autorizada/disponível, aplica as coordenadas como bias de ranking.
 - Em `prod`, quando a app já tem localização autorizada/disponível, as sugestões usam essas coordenadas apenas como bias de ranking dentro dos países permitidos no ambiente ativo.
 - O fluxo de autocomplete do destino não pede nova permissão de localização; sem localização disponível, continua apenas com a restrição por país do ambiente ativo.
-- O painel de seleção inclui filtro leve em sessão:
-  - `Recentes` (lista original);
-  - `Favoritos` (destinos recentes marcados com estrela pelo utilizador, apenas na sessão atual).
+- O painel de seleção inclui filtro local por cliente:
+  - `Recentes` (sugestões locais combinadas);
+  - `Favoritos` (destinos guardados com estrela, persistidos no dispositivo atual).
 
 ## Trip Preview do pedido imediato
 - O ecrã de pré-visualização mostra sempre, sem expansão:

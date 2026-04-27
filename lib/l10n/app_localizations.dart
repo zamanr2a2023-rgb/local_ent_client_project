@@ -608,7 +608,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientTripRecentDestinationsTitle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Destinos recentes'**
+  /// **'Sugestões de destino'**
   String get clientTripRecentDestinationsTitle;
 
   /// No description provided for @clientTripDestinationEmptyMessage.
@@ -6273,7 +6273,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeSelectionFavoritesEmptyMessage.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Sem favoritos. Marque destinos com a estrela.'**
+  /// **'Sem favoritos. Toque na estrela para guardar destinos.'**
   String get placeSelectionFavoritesEmptyMessage;
 
   /// No description provided for @placeSelectionFavoriteAddAction.

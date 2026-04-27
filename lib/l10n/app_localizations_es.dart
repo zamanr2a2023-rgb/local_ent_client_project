@@ -289,7 +289,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientTripDestinationSearchLabel => '¿Adónde vamos?';
 
   @override
-  String get clientTripRecentDestinationsTitle => 'Destinos recientes';
+  String get clientTripRecentDestinationsTitle => 'Sugerencias de destino';
 
   @override
   String get clientTripDestinationEmptyMessage =>
@@ -3526,7 +3526,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get placeSelectionFavoritesEmptyMessage =>
-      'Aún no hay favoritos. Marca destinos con la estrella.';
+      'Aún no hay favoritos. Usa la estrella para guardar destinos.';
 
   @override
   String get placeSelectionFavoriteAddAction => 'Añadir a favoritos';

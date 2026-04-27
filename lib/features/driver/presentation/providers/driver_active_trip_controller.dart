@@ -36,6 +36,7 @@ import '../../../trips/domain/usecases/derive_trip_phase.dart';
 import '../../../trips/domain/usecases/open_trip_destination_navigation.dart';
 import '../../../trips/domain/usecases/open_trip_pickup_navigation.dart';
 import '../../../trips/domain/usecases/watch_active_trip_for_driver.dart';
+import '../../../trips/presentation/providers/trip_completion_handoff_provider.dart';
 import '../../domain/usecases/watch_driver_location.dart';
 
 enum DriverActiveTripErrorType {
@@ -142,6 +143,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
     required this.deriveTripPhase,
     required this.saveDriverStatusForDriver,
     required this.locationSharingCoordinator,
+    required this.preserveCompletionHandoff,
     CanOpenExternalNavigation? canOpenExternalNavigation,
   }) : canOpenExternalNavigation =
            canOpenExternalNavigation ?? const CanOpenExternalNavigation(),
@@ -169,6 +171,8 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
   final DeriveTripPhase deriveTripPhase;
   final SaveDriverStatusForDriver saveDriverStatusForDriver;
   final DriverLocationSharingCoordinator locationSharingCoordinator;
+  final void Function(Trip trip, {required String source})
+  preserveCompletionHandoff;
 
   StreamSubscription<Trip?>? _tripSubscription;
   StreamSubscription<DriverLocation?>? _locationSubscription;
@@ -241,6 +245,13 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
         );
         if (_shouldRestoreAvailability(resolvedTrip.state)) {
           _restoreDriverAvailability();
+        }
+        if (resolvedTrip.state == TripState.completed ||
+            resolvedTrip.state == TripState.chargeApplied) {
+          preserveCompletionHandoff(
+            resolvedTrip,
+            source: 'driver_active_trip_finalized',
+          );
         }
         resolvedTrip = null;
       }
@@ -764,5 +775,8 @@ final driverActiveTripControllerProvider =
           driverLocationSharingCoordinatorProvider,
         ),
         deriveTripPhase: ref.watch(deriveTripPhaseProvider),
+        preserveCompletionHandoff: (trip, {required source}) => ref
+            .read(tripCompletionHandoffProvider.notifier)
+            .preserve(trip, source: source),
       );
     });

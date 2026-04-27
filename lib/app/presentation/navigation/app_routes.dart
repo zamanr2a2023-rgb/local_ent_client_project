@@ -24,6 +24,7 @@ class AppRoutes {
 
   static const String clientTrips = '/client/trips';
   static const String clientTripCurrent = '/client/trip/current';
+  static const String clientTripCompletion = '/client/trip/completion';
   static const String clientTripDestination = '/client/trip/destination';
   static const String clientTripPickup = '/client/trip/pickup';
   static const String clientTripTransport = '/client/trip/transport';
@@ -36,6 +37,7 @@ class AppRoutes {
   static const String driverDailyEvents = '/driver/daily-events';
   static const String driverHome = '/driver/home';
   static const String driverTripCurrent = '/driver/trip/current';
+  static const String driverTripCompletion = '/driver/trip/completion';
   static const String driverTrips = '/driver/trips';
   static const String driverTripChat = '/driver/trip/chat';
 

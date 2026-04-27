@@ -29,8 +29,11 @@ class PlaceSearchPanel extends StatefulWidget {
     this.recentDestinations = const <PlaceDetails>[],
     this.isLoadingRecentDestinations = false,
     this.recentDestinationsLabel,
+    this.removableRecentDestinationKeys = const <String>{},
+    this.favoriteDestinationKeys = const <String>{},
     this.onRecentDestinationSelected,
     this.onRecentDestinationRemoved,
+    this.onFavoriteDestinationToggled,
     this.errorMessage,
     this.permissionMessage,
     this.onRetry,
@@ -52,8 +55,11 @@ class PlaceSearchPanel extends StatefulWidget {
   final List<PlaceDetails> recentDestinations;
   final bool isLoadingRecentDestinations;
   final String? recentDestinationsLabel;
+  final Set<String> removableRecentDestinationKeys;
+  final Set<String> favoriteDestinationKeys;
   final ValueChanged<PlaceDetails>? onRecentDestinationSelected;
   final ValueChanged<PlaceDetails>? onRecentDestinationRemoved;
+  final ValueChanged<PlaceDetails>? onFavoriteDestinationToggled;
   final String? errorMessage;
   final String? permissionMessage;
   final VoidCallback? onRetry;
@@ -64,7 +70,6 @@ class PlaceSearchPanel extends StatefulWidget {
 }
 
 class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
-  final Set<String> _favoriteDestinationKeys = <String>{};
   _PlaceDestinationListMode _destinationListMode =
       _PlaceDestinationListMode.recent;
 
@@ -83,9 +88,6 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
     if (oldWidget.focusNode != widget.focusNode) {
       oldWidget.focusNode.removeListener(_handleFocusChange);
       widget.focusNode.addListener(_handleFocusChange);
-    }
-    if (oldWidget.recentDestinations != widget.recentDestinations) {
-      _syncFavoriteDestinationKeys();
     }
     if (!widget.showRecentDestinations &&
         _destinationListMode != _PlaceDestinationListMode.recent) {
@@ -120,15 +122,6 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
     }
   }
 
-  void _syncFavoriteDestinationKeys() {
-    final validKeys = widget.recentDestinations.map(_destinationKey).toSet();
-    _favoriteDestinationKeys.removeWhere((key) => !validKeys.contains(key));
-    if (_favoriteDestinationKeys.isEmpty &&
-        _destinationListMode == _PlaceDestinationListMode.favorites) {
-      _destinationListMode = _PlaceDestinationListMode.recent;
-    }
-  }
-
   void _handleDestinationModeChanged(_PlaceDestinationListMode mode) {
     if (_destinationListMode == mode) {
       return;
@@ -136,27 +129,6 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
     setState(() {
       _destinationListMode = mode;
     });
-  }
-
-  void _toggleFavoriteDestination(PlaceDetails destination) {
-    final key = _destinationKey(destination);
-    setState(() {
-      if (_favoriteDestinationKeys.contains(key)) {
-        _favoriteDestinationKeys.remove(key);
-      } else {
-        _favoriteDestinationKeys.add(key);
-      }
-    });
-    developer.log(
-      'Favorito atualizado para ${destination.formattedAddress}.',
-      name: 'PlaceSearchPanel',
-    );
-  }
-
-  String _destinationKey(PlaceDetails destination) {
-    return '${destination.latitude.toStringAsFixed(5)}|'
-        '${destination.longitude.toStringAsFixed(5)}|'
-        '${destination.formattedAddress.trim().toLowerCase()}';
   }
 
   @override
@@ -247,14 +219,17 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
                           widget.isLoadingRecentDestinations,
                       recentDestinations: widget.recentDestinations,
                       recentDestinationsLabel: widget.recentDestinationsLabel,
+                      removableRecentDestinationKeys:
+                          widget.removableRecentDestinationKeys,
                       onRecentDestinationSelected:
                           widget.onRecentDestinationSelected,
                       onRecentDestinationRemoved:
                           widget.onRecentDestinationRemoved,
                       selectedMode: _destinationListMode,
-                      favoriteDestinationKeys: _favoriteDestinationKeys,
+                      favoriteDestinationKeys: widget.favoriteDestinationKeys,
                       onDestinationModeChanged: _handleDestinationModeChanged,
-                      onToggleFavoriteDestination: _toggleFavoriteDestination,
+                      onToggleFavoriteDestination:
+                          widget.onFavoriteDestinationToggled,
                     )
                   : (widget.suggestions.isEmpty
                         ? Center(
@@ -291,6 +266,7 @@ class _RecentDestinationsList extends StatelessWidget {
     required this.isLoadingRecentDestinations,
     required this.recentDestinations,
     required this.recentDestinationsLabel,
+    required this.removableRecentDestinationKeys,
     required this.onRecentDestinationSelected,
     required this.onRecentDestinationRemoved,
     required this.selectedMode,
@@ -303,12 +279,13 @@ class _RecentDestinationsList extends StatelessWidget {
   final bool isLoadingRecentDestinations;
   final List<PlaceDetails> recentDestinations;
   final String? recentDestinationsLabel;
+  final Set<String> removableRecentDestinationKeys;
   final ValueChanged<PlaceDetails>? onRecentDestinationSelected;
   final ValueChanged<PlaceDetails>? onRecentDestinationRemoved;
   final _PlaceDestinationListMode selectedMode;
   final Set<String> favoriteDestinationKeys;
   final ValueChanged<_PlaceDestinationListMode> onDestinationModeChanged;
-  final ValueChanged<PlaceDetails> onToggleFavoriteDestination;
+  final ValueChanged<PlaceDetails>? onToggleFavoriteDestination;
 
   @override
   Widget build(BuildContext context) {
@@ -392,6 +369,11 @@ class _RecentDestinationsList extends StatelessWidget {
                     final isFavorite = favoriteDestinationKeys.contains(
                       destinationKey,
                     );
+                    final canRemoveRecent =
+                        selectedMode == _PlaceDestinationListMode.recent &&
+                        removableRecentDestinationKeys.contains(
+                          destinationKey,
+                        );
                     return ListTile(
                       leading: Icon(
                         selectedMode == _PlaceDestinationListMode.favorites
@@ -399,25 +381,32 @@ class _RecentDestinationsList extends StatelessWidget {
                             : Icons.history,
                       ),
                       title: Text(destination.formattedAddress),
-                      trailing:
-                          selectedMode == _PlaceDestinationListMode.favorites
-                          ? IconButton(
-                              onPressed: () =>
-                                  onToggleFavoriteDestination(destination),
-                              icon: Icon(
-                                isFavorite ? Icons.star : Icons.star_outline,
-                              ),
-                              tooltip: isFavorite
-                                  ? l10n.placeSelectionFavoriteRemoveAction
-                                  : l10n.placeSelectionFavoriteAddAction,
-                            )
-                          : IconButton(
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          IconButton(
+                            onPressed: onToggleFavoriteDestination == null
+                                ? null
+                                : () => onToggleFavoriteDestination!(
+                                    destination,
+                                  ),
+                            icon: Icon(
+                              isFavorite ? Icons.star : Icons.star_outline,
+                            ),
+                            tooltip: isFavorite
+                                ? l10n.placeSelectionFavoriteRemoveAction
+                                : l10n.placeSelectionFavoriteAddAction,
+                          ),
+                          if (canRemoveRecent)
+                            IconButton(
                               onPressed: () => onRecentDestinationRemoved?.call(
                                 destination,
                               ),
                               icon: const Icon(Icons.delete_outline),
                               tooltip: l10n.placeSelectionRecentRemoveAction,
                             ),
+                        ],
+                      ),
                       onTap: () =>
                           onRecentDestinationSelected?.call(destination),
                     );
@@ -431,7 +420,10 @@ class _RecentDestinationsList extends StatelessWidget {
   String _destinationKey(PlaceDetails destination) {
     return '${destination.latitude.toStringAsFixed(5)}|'
         '${destination.longitude.toStringAsFixed(5)}|'
-        '${destination.formattedAddress.trim().toLowerCase()}';
+        '${destination.formattedAddress.trim().toLowerCase().replaceAll(
+          RegExp(r'\s+'),
+          ' ',
+        )}';
   }
 }
 
@@ -444,6 +436,8 @@ class PlaceMapPanel extends StatelessWidget {
     required this.onCameraIdle,
     required this.onConfirm,
     required this.confirmLabel,
+    this.isFavorite = false,
+    this.onToggleFavorite,
     this.currentClientLocation,
     this.currentClientLocationLabel,
     super.key,
@@ -458,11 +452,14 @@ class PlaceMapPanel extends StatelessWidget {
   final VoidCallback onCameraIdle;
   final VoidCallback onConfirm;
   final String confirmLabel;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
     final initialTarget = LatLng(placeDetails.latitude, placeDetails.longitude);
     final clientLocation = currentClientLocation;
+    final l10n = AppLocalizations.of(context);
     final markers = <Marker>{
       if (clientLocation != null)
         Marker(
@@ -516,6 +513,26 @@ class PlaceMapPanel extends StatelessWidget {
             ),
           ),
         ),
+        if (onToggleFavorite != null)
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.s16),
+                child: Material(
+                  color: AppColors.surface,
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    onPressed: onToggleFavorite,
+                    icon: Icon(isFavorite ? Icons.star : Icons.star_outline),
+                    tooltip: isFavorite
+                        ? l10n.placeSelectionFavoriteRemoveAction
+                        : l10n.placeSelectionFavoriteAddAction,
+                  ),
+                ),
+              ),
+            ),
+          ),
         SafeArea(
           child: Align(
             alignment: Alignment.bottomCenter,

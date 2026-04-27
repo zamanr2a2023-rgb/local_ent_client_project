@@ -17,6 +17,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../driver/application/providers/driver_domain_providers.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
+import '../../../trips/presentation/models/trip_completion_route_args.dart';
+import '../../../trips/presentation/providers/trip_completion_handoff_provider.dart';
 import '../../../trips/domain/entities/trip_phase.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../providers/driver_active_trip_controller.dart';
@@ -86,6 +88,25 @@ class _DriverActiveTripScreenState
       _hasRedirected = true;
       final currentRoute = ModalRoute.of(context)?.settings.name;
       if (currentRoute == AppRoutes.driverHome) {
+        return;
+      }
+      final completionSnapshot = ref.read(
+        tripCompletionHandoffProvider.select((state) => state[previousTrip.id]),
+      );
+      if (completionSnapshot != null) {
+        developer.log(
+          'CRITICAL: Viagem terminou. A navegar para conclusão do motorista '
+          '(trip=${previousTrip.id}).',
+          name: 'DriverActiveTripScreen',
+          level: 1000,
+        );
+        Navigator.of(context).pushReplacementNamed(
+          AppRoutes.driverTripCompletion,
+          arguments: TripCompletionRouteArgs(
+            tripId: previousTrip.id,
+            snapshot: completionSnapshot,
+          ),
+        );
         return;
       }
       developer.log(
