@@ -85,7 +85,9 @@ class _ClientTripPackageBookingDetailScreenState
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Compra cancelada com sucesso.')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).clientTripPackageBookingCancelSuccess),
+        ),
       );
     } catch (error, stackTrace) {
       developer.log(
