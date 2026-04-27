@@ -165,7 +165,10 @@ class _ManagerTripDetailScreenState
                   supportUpdatedByLabel: supportUpdatedByLabel,
                 ),
                 const SizedBox(height: AppSpacing.s24),
-                const Text('Suporte', style: AppTypography.title),
+                const Text(
+                  l10n.managerTripSupportSectionTitle,
+                  style: AppTypography.title,
+                ),
                 if (canOpenTripChat) ...[
                   const SizedBox(height: AppSpacing.s12),
                   Align(
@@ -177,7 +180,7 @@ class _ManagerTripDetailScreenState
                         ),
                       ),
                       icon: const Icon(Icons.chat_bubble_outline),
-                      label: const Text('Abrir chat da viagem'),
+                      label: Text(l10n.managerTripOpenChatAction),
                     ),
                   ),
                 ],
@@ -273,7 +276,7 @@ class _ManagerTripDetailScreenState
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Guardar suporte'),
+                      : Text(l10n.managerTripSaveSupportAction),
                 ),
                 const SizedBox(height: AppSpacing.s12),
                 OutlinedButton.icon(
@@ -287,7 +290,7 @@ class _ManagerTripDetailScreenState
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Cancelar viagem (suporte)'),
+                      : Text(l10n.managerTripCancelSupportAction),
                 ),
                 if (!canCancelBySupport) ...[
                   const SizedBox(height: AppSpacing.s8),
@@ -376,7 +379,7 @@ class _ManagerTripDetailScreenState
       }
       ref.invalidate(managerOperationalTripsProvider);
       ref.invalidate(managerTripByIdProvider(widget.tripId));
-      _showSnackBar('Suporte atualizado.', isError: false);
+      _showSnackBar(AppLocalizations.of(context).managerTripSupportSavedSuccess, isError: false);
     } catch (error, stackTrace) {
       developer.log(
         'Falha ao atualizar suporte da viagem.',
@@ -434,7 +437,7 @@ class _ManagerTripDetailScreenState
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: const Text('Cancelar viagem'),
+              title: Text(AppLocalizations.of(context).managerTripCancelDialogTitle),
               content: Form(
                 key: formKey,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -469,7 +472,9 @@ class _ManagerTripDetailScreenState
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Fechar'),
+                  child: Text(
+                    AppLocalizations.of(context).closeActionLabel,
+                  ),
                 ),
                 TextButton(
                   onPressed: !canSubmit
@@ -496,7 +501,9 @@ class _ManagerTripDetailScreenState
                             context,
                           ).pop(reasonController.text.trim());
                         },
-                  child: const Text('Confirmar'),
+                  child: Text(
+                    AppLocalizations.of(context).confirmActionLabel,
+                  ),
                 ),
               ],
             );
@@ -610,7 +617,10 @@ class _OperationalStatusSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Estado operacional', style: AppTypography.title),
+          Text(
+            l10n.managerTripOperationalStateSectionTitle,
+            style: AppTypography.title,
+          ),
           const SizedBox(height: AppSpacing.s12),
           _OperationalStatusPill(
             presentation: statusPresentation,
@@ -830,9 +840,9 @@ class _DriverDeclinesSection extends StatelessWidget {
     return state.when(
       data: (entries) {
         if (entries.isEmpty) {
-          return const _ManagerDetailSectionContainer(
+          return _ManagerDetailSectionContainer(
             child: Text(
-              'Recusas de motorista: sem registos.',
+              l10n.managerTripNoDriverRefusals,
               style: AppTypography.bodySmall,
             ),
           );
@@ -843,7 +853,10 @@ class _DriverDeclinesSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Recusas de motorista', style: AppTypography.title),
+              Text(
+                l10n.managerTripDriverRefusalsSectionTitle,
+                style: AppTypography.title,
+              ),
               const SizedBox(height: AppSpacing.s12),
               ...entries.map((entry) {
                 final occurredAtLabel = entry.occurredAt == null

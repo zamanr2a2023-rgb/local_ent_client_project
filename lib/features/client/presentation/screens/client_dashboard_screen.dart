@@ -632,7 +632,7 @@ class _CurrentTripCard extends ConsumerWidget {
               child: TextButton.icon(
                 onPressed: onViewTrip,
                 icon: const Icon(Icons.arrow_forward, size: 16),
-                label: const Text('Ver viagem'),
+                label: Text(l10n.clientDashboardViewTripAction),
                 style: TextButton.styleFrom(
                   textStyle: AppTypography.label,
                   foregroundColor: AppColors.brand,

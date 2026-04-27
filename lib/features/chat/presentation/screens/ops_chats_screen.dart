@@ -5,6 +5,7 @@ import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/chat_ops_thread_filter.dart';
 import '../../domain/entities/chat_thread.dart';
 import '../../domain/entities/chat_thread_type.dart';
@@ -23,6 +24,7 @@ class _OpsChatsScreenState extends ConsumerState<OpsChatsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final filter = ChatOpsThreadFilter(
       type: _selectedType,
       onlyNeedsAttention: _onlyNeedsAttention,
@@ -30,7 +32,7 @@ class _OpsChatsScreenState extends ConsumerState<OpsChatsScreen> {
     final threadsAsync = ref.watch(opsChatThreadsProvider(filter));
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Conversas')),
+      appBar: AppBar(title: Text(l10n.chatOpsListTitle)),
       body: SafeArea(
         child: Column(
           children: [
@@ -41,26 +43,26 @@ class _OpsChatsScreenState extends ConsumerState<OpsChatsScreen> {
                 runSpacing: AppSpacing.s8,
                 children: [
                   ChoiceChip(
-                    label: const Text('Todas'),
+                    label: Text(l10n.chatOpsFilterAll),
                     selected: _selectedType == null,
                     onSelected: (_) => setState(() => _selectedType = null),
                   ),
                   ChoiceChip(
-                    label: const Text('Suporte'),
+                    label: Text(l10n.chatOpsFilterSupport),
                     selected: _selectedType == ChatThreadType.supportClientOps,
                     onSelected: (_) => setState(
                       () => _selectedType = ChatThreadType.supportClientOps,
                     ),
                   ),
                   ChoiceChip(
-                    label: const Text('Viagem'),
+                    label: Text(l10n.chatOpsFilterTrip),
                     selected: _selectedType == ChatThreadType.tripClientDriver,
                     onSelected: (_) => setState(
                       () => _selectedType = ChatThreadType.tripClientDriver,
                     ),
                   ),
                   FilterChip(
-                    label: const Text('Precisa atenção'),
+                    label: Text(l10n.chatOpsFilterNeedsAttention),
                     selected: _onlyNeedsAttention,
                     onSelected: (value) =>
                         setState(() => _onlyNeedsAttention = value),
@@ -72,11 +74,11 @@ class _OpsChatsScreenState extends ConsumerState<OpsChatsScreen> {
               child: threadsAsync.when(
                 data: (threads) {
                   if (threads.isEmpty) {
-                    return const Center(
+                    return Center(
                       child: Padding(
-                        padding: EdgeInsets.all(AppSpacing.s24),
+                        padding: const EdgeInsets.all(AppSpacing.s24),
                         child: Text(
-                          'Sem conversas para mostrar.',
+                          l10n.chatOpsEmptyState,
                           style: AppTypography.body,
                           textAlign: TextAlign.center,
                         ),
@@ -98,11 +100,11 @@ class _OpsChatsScreenState extends ConsumerState<OpsChatsScreen> {
                           borderRadius: BorderRadius.circular(AppSpacing.s12),
                           side: const BorderSide(color: AppColors.border),
                         ),
-                        title: Text(_titleForThread(thread)),
+                        title: Text(_titleForThread(l10n, thread)),
                         subtitle: Text(
                           thread.lastMessageText?.trim().isNotEmpty ?? false
                               ? thread.lastMessageText!
-                              : 'Sem mensagens ainda.',
+                              : l10n.chatOpsNoMessages,
                         ),
                         trailing: thread.needsOpsAttention
                             ? const Icon(Icons.mark_chat_unread_outlined)
@@ -118,11 +120,11 @@ class _OpsChatsScreenState extends ConsumerState<OpsChatsScreen> {
                   );
                 },
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, stackTrace) => const Center(
+                error: (error, stackTrace) => Center(
                   child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.s24),
+                    padding: const EdgeInsets.all(AppSpacing.s24),
                     child: Text(
-                      'Não foi possível carregar as conversas.',
+                      l10n.chatOpsLoadError,
                       style: AppTypography.body,
                       textAlign: TextAlign.center,
                     ),
@@ -136,12 +138,12 @@ class _OpsChatsScreenState extends ConsumerState<OpsChatsScreen> {
     );
   }
 
-  String _titleForThread(ChatThread thread) {
+  String _titleForThread(AppLocalizations l10n, ChatThread thread) {
     switch (thread.type) {
       case ChatThreadType.supportClientOps:
-        return 'Suporte · ${thread.clientId}';
+        return l10n.chatOpsSupportThreadTitle(thread.clientId);
       case ChatThreadType.tripClientDriver:
-        return 'Viagem · ${thread.tripId ?? thread.id}';
+        return l10n.chatOpsTripThreadTitle(thread.tripId ?? thread.id);
       case ChatThreadType.unknown:
         return thread.id;
     }

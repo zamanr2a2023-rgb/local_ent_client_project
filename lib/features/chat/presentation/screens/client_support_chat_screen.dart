@@ -5,6 +5,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../core/data/firebase/providers/firestore_service_provider.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
 import '../../application/providers/chat_domain_providers.dart';
 import '../../domain/services/chat_thread_id_codec.dart';
@@ -17,10 +18,11 @@ class ClientSupportChatScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final profileAsync = ref.watch(currentUserProfileProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Suporte')),
+      appBar: AppBar(title: Text(l10n.chatSupportTitle)),
       body: profileAsync.when(
         data: (profile) {
           final clientId = profile?.uid.trim() ?? '';
@@ -30,9 +32,8 @@ class ClientSupportChatScreen extends ConsumerWidget {
           final threadId = _threadIdCodec.supportThreadId(clientId);
           return SharedChatThreadScreen(
             threadId: threadId,
-            emptyTitle: 'Suporte operacional',
-            emptyDescription:
-                'Escreva uma mensagem para falar com a equipa operacional.',
+            emptyTitle: l10n.chatSupportEmptyTitle,
+            emptyDescription: l10n.chatSupportEmptyDescription,
             readOnly: false,
             onSend: (body) async {
               final clientMessageId = ref
@@ -57,11 +58,11 @@ class _ChatUnavailableState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(AppSpacing.s24),
+        padding: const EdgeInsets.all(AppSpacing.s24),
         child: Text(
-          'Não foi possível abrir o chat neste momento.',
+          AppLocalizations.of(context).chatUnavailableError,
           style: AppTypography.body,
           textAlign: TextAlign.center,
         ),

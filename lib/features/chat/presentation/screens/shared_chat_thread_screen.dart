@@ -66,10 +66,10 @@ class _SharedChatThreadScreenState
               emptyDescription: widget.emptyDescription,
             ),
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stackTrace) => const Center(
+            error: (error, stackTrace) => Center(
               child: Padding(
-                padding: EdgeInsets.all(AppSpacing.s24),
-                child: Text('Não foi possível carregar as mensagens.'),
+                padding: const EdgeInsets.all(AppSpacing.s24),
+                child: Text(AppLocalizations.of(context).chatMessagesLoadError),
               ),
             ),
           ),
@@ -306,12 +306,12 @@ class _Composer extends StatelessWidget {
         child: Column(
           children: [
             if (readOnly)
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
-                  padding: EdgeInsets.only(bottom: AppSpacing.s8),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.s8),
                   child: Text(
-                    'Esta conversa está fechada para novas mensagens.',
+                    AppLocalizations.of(context).chatClosedNotice,
                     style: AppTypography.caption,
                   ),
                 ),
@@ -323,9 +323,9 @@ class _Composer extends StatelessWidget {
                     controller: controller,
                     enabled: !readOnly && !isSending,
                     maxLength: 1000,
-                    decoration: const InputDecoration(
-                      hintText: 'Escrever mensagem',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      hintText: AppLocalizations.of(context).chatComposerHint,
+                      border: const OutlineInputBorder(),
                       counterText: '',
                     ),
                     minLines: 1,
@@ -341,7 +341,7 @@ class _Composer extends StatelessWidget {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Enviar'),
+                      : Text(AppLocalizations.of(context).chatSendAction),
                 ),
               ],
             ),

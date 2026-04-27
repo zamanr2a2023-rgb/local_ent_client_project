@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/data/firebase/providers/firestore_service_provider.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../application/providers/chat_domain_providers.dart';
 import '../../domain/entities/chat_thread_type.dart';
 import '../providers/chat_thread_provider.dart';
@@ -19,25 +20,26 @@ class OpsChatThreadScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final threadAsync = ref.watch(chatThreadProvider(threadId));
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Conversa')),
+      appBar: AppBar(title: Text(l10n.chatOpsConversationTitle)),
       body: threadAsync.when(
         data: (thread) {
           if (thread == null) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(AppSpacing.s24),
-                child: Text('Conversa não encontrada.'),
+                padding: const EdgeInsets.all(AppSpacing.s24),
+                child: Text(l10n.chatOpsConversationNotFound),
               ),
             );
           }
           final canReply = thread.type == ChatThreadType.supportClientOps;
           return SharedChatThreadScreen(
             threadId: threadId,
-            emptyTitle: 'Conversa operacional',
-            emptyDescription: 'Ainda não existem mensagens.',
+            emptyTitle: l10n.chatOpsConversationEmptyTitle,
+            emptyDescription: l10n.chatOpsConversationEmptyDescription,
             readOnly: !canReply,
             onSend: !canReply
                 ? null
@@ -56,10 +58,10 @@ class OpsChatThreadScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => const Center(
+        error: (error, stackTrace) => Center(
           child: Padding(
-            padding: EdgeInsets.all(AppSpacing.s24),
-            child: Text('Não foi possível carregar a conversa.'),
+            padding: const EdgeInsets.all(AppSpacing.s24),
+            child: Text(l10n.chatOpsConversationLoadError),
           ),
         ),
       ),

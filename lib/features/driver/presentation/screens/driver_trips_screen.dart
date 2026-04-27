@@ -46,7 +46,7 @@ class DriverTripsScreen extends ConsumerWidget {
     final controller = ref.read(driverTripsOverviewProvider.notifier);
     if (state.isLoading) {
       return ContextualStateView(
-        title: 'A carregar viagens',
+        title: l10n.driverTripsLoadingDialog,
         message: 'A reunir as viagens do período selecionado.',
         showLoader: true,
         primaryActionLabel: l10n.driverTripsRetry,

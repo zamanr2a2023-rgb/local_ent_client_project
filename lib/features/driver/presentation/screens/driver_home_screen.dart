@@ -385,10 +385,11 @@ class _DriverTripRedirectLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: ContextualStateView(
-        title: 'A abrir viagem ativa',
+        title: l10n.driverActiveTripOpeningDialog,
         message: 'A sincronizar o estado atual da viagem do motorista.',
         showLoader: true,
       ),

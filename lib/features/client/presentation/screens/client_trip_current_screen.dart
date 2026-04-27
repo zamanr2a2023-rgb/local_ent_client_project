@@ -211,8 +211,10 @@ class _ClientTripCurrentScreenState
     ).prepareDraftFromTripRoute(trip: trip, source: source);
     if (!prepared) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Não foi possível reutilizar o percurso da viagem.'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).clientTripReuseRouteError,
+          ),
         ),
       );
       return;
@@ -753,7 +755,7 @@ class _TripBody extends ConsumerWidget {
                               );
                         }
                       : null,
-                  child: const Text('Cancelar e pedir novamente'),
+                  child: Text(l10n.clientTripCancelAndRepeatAction),
                 ),
                 TextButton(
                   onPressed: isReady
