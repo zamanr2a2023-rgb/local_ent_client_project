@@ -42,6 +42,10 @@
 - Paths RTDB canónicos (`driverLocations/{driverId}` e `driverPresence/{driverId}`) e contrato de `onDisconnect` mantêm-se.
 - O stream de dispositivo não é reiniciado apenas por transição foreground/background; a mudança de lifecycle altera apenas o perfil de publicação/throttling.
 - A posição real do cliente no mapa de recolha não altera automaticamente o ponto confirmado quando o utilizador move o pin; a confirmação usa sempre o centro/pin escolhido.
+- A UI do cliente usa a rota ativa para mostrar tempo estimado restante, não tempo decorrido:
+  - antes da recolha, em `driverAssignedWaitingAcceptance`, `driverAccepted` e `driverEnRoute`, mostra ETA motorista -> recolha quando a rota `driverToPickup` existe;
+  - depois da recolha, em `inTrip`, mostra ETA motorista -> destino quando a rota `driverToDestination` existe;
+  - quando não há motorista atribuído, rota aplicável ou estado compatível, não deve cair para temporizador de estado "decorrido".
 
 ## Regras de autorização
 - Escrita de localização/presença é ownership-based por `driverId`.

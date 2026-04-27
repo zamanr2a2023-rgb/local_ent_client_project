@@ -4009,6 +4009,42 @@ abstract class AppLocalizations {
   /// **'Indisponível'**
   String get clientTripCurrentRouteUnavailable;
 
+  /// No description provided for @clientTripEtaPickupReady.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chega em {minutes} min'**
+  String clientTripEtaPickupReady(Object minutes);
+
+  /// No description provided for @clientTripEtaPickupLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A calcular chegada…'**
+  String get clientTripEtaPickupLoading;
+
+  /// No description provided for @clientTripEtaPickupUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegada indisponível'**
+  String get clientTripEtaPickupUnavailable;
+
+  /// No description provided for @clientTripEtaDestinationReady.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino em {minutes} min'**
+  String clientTripEtaDestinationReady(Object minutes);
+
+  /// No description provided for @clientTripEtaDestinationLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A calcular chegada ao destino…'**
+  String get clientTripEtaDestinationLoading;
+
+  /// No description provided for @clientTripEtaDestinationUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegada ao destino indisponível'**
+  String get clientTripEtaDestinationUnavailable;
+
   /// No description provided for @clientTripCurrentDriverInfoTitle.
   ///
   /// In pt_PT, this message translates to:

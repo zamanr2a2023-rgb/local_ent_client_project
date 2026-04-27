@@ -2218,6 +2218,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripCurrentRouteUnavailable => 'Indisponível';
 
   @override
+  String clientTripEtaPickupReady(Object minutes) {
+    return 'Chega em $minutes min';
+  }
+
+  @override
+  String get clientTripEtaPickupLoading => 'A calcular chegada…';
+
+  @override
+  String get clientTripEtaPickupUnavailable => 'Chegada indisponível';
+
+  @override
+  String clientTripEtaDestinationReady(Object minutes) {
+    return 'Destino em $minutes min';
+  }
+
+  @override
+  String get clientTripEtaDestinationLoading =>
+      'A calcular chegada ao destino…';
+
+  @override
+  String get clientTripEtaDestinationUnavailable =>
+      'Chegada ao destino indisponível';
+
+  @override
   String get clientTripCurrentDriverInfoTitle => 'Motorista e viatura';
 
   @override
@@ -7878,6 +7902,30 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripCurrentRouteUnavailable => 'Indisponível';
+
+  @override
+  String clientTripEtaPickupReady(Object minutes) {
+    return 'Chega em $minutes min';
+  }
+
+  @override
+  String get clientTripEtaPickupLoading => 'A calcular chegada…';
+
+  @override
+  String get clientTripEtaPickupUnavailable => 'Chegada indisponível';
+
+  @override
+  String clientTripEtaDestinationReady(Object minutes) {
+    return 'Destino em $minutes min';
+  }
+
+  @override
+  String get clientTripEtaDestinationLoading =>
+      'A calcular chegada ao destino…';
+
+  @override
+  String get clientTripEtaDestinationUnavailable =>
+      'Chegada ao destino indisponível';
 
   @override
   String get clientTripCurrentDriverInfoTitle => 'Motorista e viatura';

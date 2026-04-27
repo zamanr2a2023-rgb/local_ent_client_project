@@ -34,10 +34,10 @@ import '../../../trips/presentation/providers/critical_trip_action_availability_
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/models/trip_completion_route_args.dart';
 import '../../../trips/presentation/providers/trip_completion_handoff_provider.dart';
-import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
 import '../providers/client_active_trip_provider.dart';
+import '../formatters/client_trip_eta_presenter.dart';
 import '../../../../app/presentation/navigation/app_routes.dart';
 import '../providers/current_trip_action_provider.dart';
 import '../providers/current_trip_driver_location_provider.dart';
@@ -370,7 +370,11 @@ class _TripBody extends ConsumerWidget {
 
     return Column(
       children: [
-        _StatusBanner(statusLabel: statusLabel, trip: trip),
+        _StatusBanner(
+          statusLabel: statusLabel,
+          trip: trip,
+          routeState: routeState,
+        ),
         Expanded(
           child: Stack(
             children: [
@@ -1501,31 +1505,35 @@ class _InfoMetric extends StatelessWidget {
   }
 }
 
-class _StatusBanner extends ConsumerWidget {
-  const _StatusBanner({required this.statusLabel, required this.trip});
+class _StatusBanner extends StatelessWidget {
+  const _StatusBanner({
+    required this.statusLabel,
+    required this.trip,
+    required this.routeState,
+  });
 
   final String statusLabel;
   final Trip trip;
+  final CurrentTripRouteState routeState;
+  static const ClientTripEtaPresenter _etaPresenter = ClientTripEtaPresenter();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    String? timerLabel;
-    if (_supportsTripStatusTimer(trip.state)) {
-      final timerAsync = ref.watch(tripStatusTimerStreamProvider(trip));
-      timerLabel = timerAsync.when(
-        data: (timer) {
-          final totalSeconds = timer.value.inSeconds;
-          final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
-          final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
-          final suffix = timer.mode.name == 'countdown'
-              ? 'restante'
-              : 'decorrido';
-          return '$minutes:$seconds · $suffix';
-        },
-        loading: () => 'A carregar temporizador…',
-        error: (error, stackTrace) => 'Temporizador indisponível.',
-      );
-    }
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final etaLabel = _etaPresenter.present(
+      state: trip.state,
+      hasAssignedDriver: trip.participants.driverId?.isNotEmpty ?? false,
+      routeState: routeState,
+      locale: Localizations.localeOf(context).toString(),
+      copy: ClientTripEtaCopy(
+        pickupReady: l10n.clientTripEtaPickupReady,
+        pickupLoading: l10n.clientTripEtaPickupLoading,
+        pickupUnavailable: l10n.clientTripEtaPickupUnavailable,
+        destinationReady: l10n.clientTripEtaDestinationReady,
+        destinationLoading: l10n.clientTripEtaDestinationLoading,
+        destinationUnavailable: l10n.clientTripEtaDestinationUnavailable,
+      ),
+    );
 
     return Container(
       width: double.infinity,
@@ -1541,35 +1549,13 @@ class _StatusBanner extends ConsumerWidget {
             statusLabel,
             style: AppTypography.title.copyWith(color: AppColors.brand),
           ),
-          if (timerLabel != null) ...[
+          if (etaLabel != null) ...[
             const SizedBox(height: AppSpacing.s4),
-            Text(timerLabel, style: AppTypography.caption),
+            Text(etaLabel, style: AppTypography.caption),
           ],
         ],
       ),
     );
-  }
-
-  bool _supportsTripStatusTimer(TripState state) {
-    switch (state) {
-      case TripState.requested:
-      case TripState.driverAssignedWaitingAcceptance:
-      case TripState.driverAccepted:
-      case TripState.driverEnRoute:
-      case TripState.driverArrived:
-      case TripState.inTrip:
-      case TripState.arrivedDestination:
-      case TripState.extensionWindow:
-        return true;
-      case TripState.driverDeclined:
-      case TripState.noDriversAvailable:
-      case TripState.cancelledByClient:
-      case TripState.cancelledByDriver:
-      case TripState.noShow:
-      case TripState.completed:
-      case TripState.chargeApplied:
-        return false;
-    }
   }
 }
 

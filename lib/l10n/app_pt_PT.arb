@@ -829,6 +829,22 @@
   "clientTripCurrentPickupDistanceLabel": "Distância restante",
   "clientTripCurrentRouteLoading": "A calcular",
   "clientTripCurrentRouteUnavailable": "Indisponível",
+  "clientTripEtaPickupReady": "Chega em {minutes} min",
+  "@clientTripEtaPickupReady": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "clientTripEtaPickupLoading": "A calcular chegada…",
+  "clientTripEtaPickupUnavailable": "Chegada indisponível",
+  "clientTripEtaDestinationReady": "Destino em {minutes} min",
+  "@clientTripEtaDestinationReady": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "clientTripEtaDestinationLoading": "A calcular chegada ao destino…",
+  "clientTripEtaDestinationUnavailable": "Chegada ao destino indisponível",
   "clientTripCurrentDriverInfoTitle": "Motorista e viatura",
   "clientTripCurrentDriverInfoUnavailable": "Por confirmar",
   "clientTripCurrentDriverName": "Motorista: {name}",
