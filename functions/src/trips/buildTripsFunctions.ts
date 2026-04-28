@@ -90,10 +90,11 @@ const POST_CHARGE_EXTENSION_MAX_CYCLES = 6;
 const POST_CHARGE_EXTENSION_DRIVER_PENDING_TIMEOUT_MS = 60 * 1000;
 const POST_CHARGE_EXTENSION_SWEEP_BATCH_SIZE = 100;
 const INTERNAL_STAFF_RESERVATION_SOURCE = "internal_staff";
+const TASK_QUEUE_REGION = "europe-west1";
 const DRIVER_ACCEPTANCE_TIMEOUT_TASK_FUNCTION_NAME =
-  "locations/europe-southwest1/functions/processDriverAcceptanceTimeout";
+  `locations/${TASK_QUEUE_REGION}/functions/processDriverAcceptanceTimeout`;
 const POST_CHARGE_EXTENSION_TASK_FUNCTION_NAME =
-  "locations/europe-southwest1/functions/processPostChargeExtensionNextAction";
+  `locations/${TASK_QUEUE_REGION}/functions/processPostChargeExtensionNextAction`;
 
 const POST_CHARGE_EXTENSION_STATUSES = {
   clientPrompt: "clientPrompt",
@@ -1596,7 +1597,7 @@ export function buildTripsFunctions(params: {
   const processDriverAcceptanceTimeout =
     onTaskDispatched<DriverAcceptanceTimeoutTaskPayload>(
       {
-        region: "europe-southwest1",
+        region: TASK_QUEUE_REGION,
         retryConfig: {
           maxAttempts: 5,
           minBackoffSeconds: 30,
@@ -1617,7 +1618,7 @@ export function buildTripsFunctions(params: {
   const processPostChargeExtensionNextAction =
     onTaskDispatched<PostChargeExtensionTaskPayload>(
       {
-        region: "europe-southwest1",
+        region: TASK_QUEUE_REGION,
         retryConfig: {
           maxAttempts: 5,
           minBackoffSeconds: 30,

@@ -58,12 +58,12 @@ class DriverLocationRepositoryImpl implements DriverLocationRepository {
         _logger.debugSampled(
           'Localização do condutor $driverId está desatualizada '
           '(última: ${lastUpdate.toIso8601String()}, '
-          'agora: ${now.toIso8601String()}).',
+          'agora: ${now.toIso8601String()}). A manter último ponto conhecido '
+          'para acompanhamento visual.',
           sampleKey: 'stale_location:$driverId',
           sampleRate: 0.2,
           driverId: driverId,
         );
-        return null;
       }
       return location;
     });

@@ -100,7 +100,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s24),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text(l10n.welcomeSheetTitle, style: AppTypography.title),
+              const SizedBox(height: AppSpacing.s24),
               Expanded(
                 child: PageView.builder(
                   controller: _pageController,
@@ -122,16 +125,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: TextButton(
-                      onPressed: _currentPage == 0 ? null : _handleBack,
-                      child: Text(
-                        l10n.onboardingBackCta,
-                        style: AppTypography.body.copyWith(
-                          color: _currentPage == 0
-                              ? AppColors.textSecondary
-                              : AppColors.brand,
-                        ),
-                      ),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 150),
+                      child: _currentPage == 0
+                          ? const SizedBox.shrink()
+                          : TextButton(
+                              onPressed: _handleBack,
+                              child: Text(
+                                l10n.onboardingBackCta,
+                                style: AppTypography.body.copyWith(
+                                  color: AppColors.brand,
+                                ),
+                              ),
+                            ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.s12),

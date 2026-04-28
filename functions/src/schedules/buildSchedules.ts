@@ -1,7 +1,7 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { RESERVATION_ACTIVATION_TIMEZONE } from "../shared/constants";
 
-const FIRESTORE_HEAVY_REGION = "europe-southwest1";
+const SCHEDULER_REGION = "europe-west1";
 const RECOVERY_SWEEP_SCHEDULE = "*/15 * * * *";
 
 export type Schedules = {
@@ -43,7 +43,7 @@ export function buildSchedules(params: {
     {
       schedule: "0 5 * * *",
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: FIRESTORE_HEAVY_REGION,
+      region: SCHEDULER_REGION,
       maxInstances: 1,
     },
     activateReservationsForDayJob,
@@ -53,7 +53,7 @@ export function buildSchedules(params: {
     {
       schedule: RECOVERY_SWEEP_SCHEDULE,
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: FIRESTORE_HEAVY_REGION,
+      region: SCHEDULER_REGION,
     },
     sendScheduledEventNotificationsJob,
   );
@@ -62,7 +62,7 @@ export function buildSchedules(params: {
     {
       schedule: RECOVERY_SWEEP_SCHEDULE,
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: FIRESTORE_HEAVY_REGION,
+      region: SCHEDULER_REGION,
       maxInstances: 1,
     },
     activateDueTripPackageBookingsJob,
@@ -72,7 +72,7 @@ export function buildSchedules(params: {
     {
       schedule: "* * * * *",
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: FIRESTORE_HEAVY_REGION,
+      region: SCHEDULER_REGION,
     },
     monitorDriverHeartbeatJob,
   );
@@ -81,7 +81,7 @@ export function buildSchedules(params: {
     {
       schedule: "0 */6 * * *",
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: FIRESTORE_HEAVY_REGION,
+      region: SCHEDULER_REGION,
     },
     pruneStaleFcmTokensJob,
   );
@@ -90,7 +90,7 @@ export function buildSchedules(params: {
     {
       schedule: RECOVERY_SWEEP_SCHEDULE,
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: FIRESTORE_HEAVY_REGION,
+      region: SCHEDULER_REGION,
     },
     sweepDriverAcceptanceTimeoutsJob,
   );
@@ -99,7 +99,7 @@ export function buildSchedules(params: {
     {
       schedule: RECOVERY_SWEEP_SCHEDULE,
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: FIRESTORE_HEAVY_REGION,
+      region: SCHEDULER_REGION,
       maxInstances: 2,
     },
     sweepPostChargeTripExtensionsJob,
@@ -109,7 +109,7 @@ export function buildSchedules(params: {
     {
       schedule: RECOVERY_SWEEP_SCHEDULE,
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: FIRESTORE_HEAVY_REGION,
+      region: SCHEDULER_REGION,
       maxInstances: 1,
     },
     evaluateOperationalMonitoringJob,
@@ -119,7 +119,7 @@ export function buildSchedules(params: {
     {
       schedule: "0 3 * * *",
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: FIRESTORE_HEAVY_REGION,
+      region: SCHEDULER_REGION,
       maxInstances: 1,
     },
     cleanupOperationalMonitoringRetentionJob,

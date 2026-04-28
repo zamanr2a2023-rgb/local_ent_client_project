@@ -191,83 +191,91 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s24),
           child: SingleChildScrollView(
-            child: Form(
-              key: _formKey,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.loginSubtitle, style: AppTypography.body),
-                  const SizedBox(height: AppSpacing.s24),
-                  TextFormField(
-                    key: _emailFieldKey,
-                    controller: _emailController,
-                    focusNode: _emailFocusNode,
-                    decoration: _inputDecoration(l10n.loginEmailLabel),
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    validator: AppValidators.email(
-                      requiredMessage: l10n.loginErrorMissingFields,
-                      invalidMessage: l10n.adminUsersInvalidEmailError,
+            child: AutofillGroup(
+              child: Form(
+                key: _formKey,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.loginSubtitle, style: AppTypography.body),
+                    const SizedBox(height: AppSpacing.s24),
+                    TextFormField(
+                      key: _emailFieldKey,
+                      controller: _emailController,
+                      focusNode: _emailFocusNode,
+                      decoration: _inputDecoration(l10n.loginEmailLabel),
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.username],
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      validator: AppValidators.email(
+                        requiredMessage: l10n.loginErrorMissingFields,
+                        invalidMessage: l10n.adminUsersInvalidEmailError,
+                      ),
+                      onChanged: (_) {
+                        formController.resetError();
+                        setState(() {});
+                      },
                     ),
-                    onChanged: (_) {
-                      formController.resetError();
-                      setState(() {});
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.s16),
-                  TextFormField(
-                    key: _passwordFieldKey,
-                    controller: _passwordController,
-                    focusNode: _passwordFocusNode,
-                    decoration: _inputDecoration(l10n.loginPasswordLabel),
-                    obscureText: true,
-                    textInputAction: TextInputAction.done,
-                    validator: AppValidators.requiredTrimmed(
-                      message: l10n.loginErrorMissingFields,
+                    const SizedBox(height: AppSpacing.s16),
+                    TextFormField(
+                      key: _passwordFieldKey,
+                      controller: _passwordController,
+                      focusNode: _passwordFocusNode,
+                      decoration: _inputDecoration(l10n.loginPasswordLabel),
+                      obscureText: true,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const [AutofillHints.password],
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      validator: AppValidators.requiredTrimmed(
+                        message: l10n.loginErrorMissingFields,
+                      ),
+                      onChanged: (_) {
+                        formController.resetError();
+                        setState(() {});
+                      },
+                      onFieldSubmitted: (_) async {
+                        if (isLoading || !_canSubmit()) {
+                          return;
+                        }
+                        await _handleSubmit(formController);
+                      },
                     ),
-                    onChanged: (_) {
-                      formController.resetError();
-                      setState(() {});
-                    },
-                    onFieldSubmitted: (_) async {
-                      if (isLoading || !_canSubmit()) {
-                        return;
-                      }
-                      await _handleSubmit(formController);
-                    },
-                  ),
-                  if (formState.status == AuthFormStatus.error)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.s16),
+                    if (formState.status == AuthFormStatus.error)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.s16),
+                        child: Text(
+                          _errorMessage(l10n, formState.error),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: AppSpacing.s24),
+                    AbsorbPointer(
+                      absorbing: isLoading,
+                      child: AppPrimaryButton(
+                        label: isLoading ? l10n.loginLoading : l10n.loginSubmit,
+                        onPressed: isLoading || !_canSubmit()
+                            ? null
+                            : () => _handleSubmit(formController),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    TextButton(
+                      onPressed: _navigateToForgotPassword,
                       child: Text(
-                        _errorMessage(l10n, formState.error),
+                        l10n.loginForgotPassword,
                         style: AppTypography.bodySmall.copyWith(
-                          color: Theme.of(context).colorScheme.error,
+                          color: AppColors.brand,
                         ),
                       ),
                     ),
-                  const SizedBox(height: AppSpacing.s24),
-                  AbsorbPointer(
-                    absorbing: isLoading,
-                    child: AppPrimaryButton(
-                      label: isLoading ? l10n.loginLoading : l10n.loginSubmit,
-                      onPressed: isLoading || !_canSubmit()
-                          ? null
-                          : () => _handleSubmit(formController),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.s16),
-                  TextButton(
-                    onPressed: _navigateToForgotPassword,
-                    child: Text(
-                      l10n.loginForgotPassword,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.brand,
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

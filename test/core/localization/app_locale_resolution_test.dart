@@ -18,7 +18,7 @@ void main() {
   });
 
   group('resolveAppLocaleFromDevice', () {
-    test('prefers exact pt-PT when available', () {
+    test('uses pt-PT by default even when exact pt-PT is available', () {
       final resolved = resolveAppLocaleFromDevice(const <Locale>[
         Locale('en', 'US'),
         Locale('pt', 'PT'),
@@ -26,11 +26,11 @@ void main() {
       expect(resolved, SupportedAppLocales.portuguesePortugal);
     });
 
-    test('resolves english when device is en-*', () {
+    test('uses pt-PT by default for english devices', () {
       final resolved = resolveAppLocaleFromDevice(const <Locale>[
         Locale('en', 'US'),
       ]);
-      expect(resolved, SupportedAppLocales.english);
+      expect(resolved, SupportedAppLocales.portuguesePortugal);
     });
 
     test('falls back to pt-PT for unsupported locales', () {

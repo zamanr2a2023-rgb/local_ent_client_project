@@ -17,6 +17,8 @@
    - viagem ativa em background vivo: keepalive económico (`45s`) com o mesmo stream de dispositivo já armado e threshold de movimento `50m`.
 3. App atualiza `driverStatus.lastSeenAt` no Firestore com limitação de frequência (máximo 1 escrita por `120s` por motorista) para controlo de custos.
 4. Cliente consome localização do motorista durante viagem ativa.
+   - A UI mantém o último ponto válido recebido quando a stream fica temporariamente sem localização, incluindo localização stale, para o veículo não desaparecer do mapa.
+   - Quando a localização volta a atualizar depois de uma pausa, o marcador do veículo anima do último ponto apresentado até ao novo ponto em vez de saltar instantaneamente.
 5. Backend usa localização/presença para atribuição, monitorização de heartbeat e avaliação de monitorização operacional.
 6. A atribuição backend aplica pesquisa por raios progressivos (`12km` → `24km` → `40km` → `60km` → `80km` → `100km`) e seleciona o melhor candidato dentro do primeiro raio com elegíveis.
 7. O trigger backend de monitorização operacional consome o RTDB como fonte high-frequency, atualiza `driverOperationalStates/{driverId}` e persiste apenas replay limitado + métricas agregadas, sem arquivo bruto always-on em Firestore.

@@ -999,7 +999,14 @@ class _TripMapViewState extends State<_TripMapView> {
     _driverMarkerAnimationTimer?.cancel();
     _driverMarkerAnimationTimer = null;
     if (nextLocation == null) {
-      _displayDriverLocation = null;
+      if (currentLocation != null) {
+        developer.log(
+          'Localização do motorista indisponível. A manter último marker conhecido para a viagem ${widget.trip.id}.',
+          name: '_TripMapView',
+        );
+        _refreshDriverMarker(currentLocation);
+        return;
+      }
       _refreshDriverMarker(null);
       return;
     }
@@ -1078,7 +1085,7 @@ class _TripMapViewState extends State<_TripMapView> {
       setState(() {
         _driverMarkerIcon = icon;
         _isLoadingDriverIcon = false;
-        _refreshDriverMarker(widget.driverLocation);
+        _refreshDriverMarker(_displayDriverLocation ?? widget.driverLocation);
       });
       developer.log('Driver marker icon loaded.', name: '_TripMapView');
     } catch (error, stackTrace) {
@@ -1240,10 +1247,10 @@ class _TripMapViewState extends State<_TripMapView> {
       for (final route in widget.routeState.routes)
         for (final point in route.polylinePoints)
           LatLng(point.latitude, point.longitude),
-      if (widget.driverLocation != null)
+      if (_displayDriverLocation != null)
         LatLng(
-          widget.driverLocation!.latitude,
-          widget.driverLocation!.longitude,
+          _displayDriverLocation!.latitude,
+          _displayDriverLocation!.longitude,
         ),
     ];
     if (points.isEmpty) {

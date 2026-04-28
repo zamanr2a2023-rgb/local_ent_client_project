@@ -1,10 +1,13 @@
 # ADR 0025: App Language Resolution and User Override
 
 ## Estado
-Aceite
+Atualizado
 
 ## Data
 2026-03-05
+
+## Atualização
+2026-04-28
 
 ## Contexto
 A app estava funcionalmente limitada a português, com locais hardcoded (`pt_PT`/`pt-PT`) em partes da UI e integrações de mapas.
@@ -22,13 +25,13 @@ Adotar um modelo de idioma com três locales suportados:
 - `es`
 
 Regras de resolução:
-- sem preferência guardada: seguir a lista de idiomas do dispositivo;
+- sem preferência guardada: usar `pt_PT` como locale primário do produto;
 - `pt-*` resolve para `pt_PT`;
 - locale não suportado resolve para fallback `pt_PT`.
 
 Preferência do utilizador:
 - override manual persistido apenas localmente (SharedPreferences);
-- ação explícita para repor “idioma do dispositivo” (limpa override);
+- ação explícita para repor o idioma predefinido da app (limpa override);
 - sem persistência em `users/{uid}` nesta fase.
 
 Contratos de apresentação:
@@ -46,6 +49,7 @@ Integrações externas:
 ### Positivas
 - Troca de idioma em runtime sem reinício.
 - Fallback determinístico e previsível para `pt_PT`.
+- O primeiro arranque fica alinhado com o requisito atual de copy pt-PT, independentemente do idioma do dispositivo.
 - Alinhamento entre UI locale e idioma enviado para serviços de mapas.
 - Redução de drift por remoção de hardcodes de locale.
 - Locale reativo em erro/loading/empty states sem precisar de reload de providers.
