@@ -2969,7 +2969,7 @@ function parseTemplateDocument(
     description: requireNonEmptyString(data.description, "description"),
     destination: parseLocationPayload(data.destination, "destination"),
     price: parseMoneyPayload(data.price, "price"),
-    allowedTransportTypes: parseTransportSnapshotList(
+    allowedTransportTypes: parseStoredTransportSnapshotList(
       data.allowedTransportTypes,
       "allowedTransportTypes",
     ),
@@ -3237,6 +3237,41 @@ function parseTransportSnapshotList(
   return value.map((entry, index) =>
     parseTransportSnapshot(entry, `${fieldName}[${index}]`),
   );
+}
+
+function parseStoredTransportSnapshotList(
+  value: unknown,
+  fieldName: string,
+): TransportSnapshotPayload[] {
+  if (!Array.isArray(value)) {
+    throw new HttpsError("invalid-argument", `${fieldName} inválido.`);
+  }
+  return value.map((entry, index) =>
+    parseStoredTransportSnapshot(entry, `${fieldName}[${index}]`),
+  );
+}
+
+function parseStoredTransportSnapshot(
+  value: unknown,
+  fieldName: string,
+): TransportSnapshotPayload {
+  const record = asRecord(value);
+  const packagePriceMultiplierBasisPoints =
+    parseOptionalMultiplierBasisPoints(
+      record.packagePriceMultiplierBasisPoints,
+    ) ?? 10000;
+  if (record.packagePriceMultiplierBasisPoints == null) {
+    logger.warn("Stored trip package transport snapshot missing multiplier.", {
+      fieldName,
+      fallbackPackagePriceMultiplierBasisPoints:
+        packagePriceMultiplierBasisPoints,
+    });
+  }
+  return {
+    id: requireNonEmptyString(record.id, `${fieldName}.id`),
+    name: requireNonEmptyString(record.name, `${fieldName}.name`),
+    packagePriceMultiplierBasisPoints,
+  };
 }
 
 function parseDateLike(value: unknown, fieldName: string): Date {
