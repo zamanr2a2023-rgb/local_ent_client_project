@@ -141,6 +141,8 @@ class _ClientTripPickupScreenState
       onCameraIdle: () => _handleCameraIdle(state),
       onConfirm: () => _handleConfirm(state.selectedPlace!),
       confirmLabel: l10n.clientTripPickupConfirmLabel,
+      currentClientLocation: state.currentClientLocation,
+      currentClientLocationLabel: l10n.clientTripPickupCurrentLocationLabel,
     );
   }
 

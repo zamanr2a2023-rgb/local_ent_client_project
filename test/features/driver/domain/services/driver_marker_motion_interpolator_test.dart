@@ -12,11 +12,21 @@ void main() {
     expect(interpolator.shouldAnimate(from: from, to: to), isTrue);
   });
 
-  test('snaps large jumps instead of animating stale paths', () {
+  test('animates large updates so recovered locations do not jump', () {
     final from = const DriverLocation(latitude: 38.7169, longitude: -9.1399);
     final to = const DriverLocation(latitude: 38.7269, longitude: -9.1299);
 
-    expect(interpolator.shouldAnimate(from: from, to: to), isFalse);
+    expect(interpolator.shouldAnimate(from: from, to: to), isTrue);
+  });
+
+  test('allows callers to cap animated distance when needed', () {
+    const cappedInterpolator = DriverMarkerMotionInterpolator(
+      maxAnimatedDistanceMeters: 220,
+    );
+    final from = const DriverLocation(latitude: 38.7169, longitude: -9.1399);
+    final to = const DriverLocation(latitude: 38.7269, longitude: -9.1299);
+
+    expect(cappedInterpolator.shouldAnimate(from: from, to: to), isFalse);
   });
 
   test('wraps heading across north when interpolating', () {
@@ -48,6 +58,6 @@ void main() {
     final duration = interpolator.recommendDuration(from: from, to: to);
 
     expect(duration, greaterThanOrEqualTo(const Duration(milliseconds: 350)));
-    expect(duration, lessThanOrEqualTo(const Duration(milliseconds: 1400)));
+    expect(duration, lessThanOrEqualTo(const Duration(milliseconds: 2200)));
   });
 }

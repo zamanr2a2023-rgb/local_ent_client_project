@@ -1801,9 +1801,12 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
     _driverMarkerAnimationTimer?.cancel();
     _driverMarkerAnimationTimer = null;
     if (nextLocation == null) {
-      setState(() {
-        _displayDriverLocation = null;
-      });
+      if (currentLocation != null) {
+        developer.log(
+          'Localização do motorista indisponível. A manter último marker conhecido para a viagem ${widget.trip.id}.',
+          name: '_ActiveTripMapView',
+        );
+      }
       return;
     }
     if (currentLocation == null ||

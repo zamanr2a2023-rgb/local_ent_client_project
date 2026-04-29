@@ -62,6 +62,7 @@ class FunctionsService {
     'saveAdminTariff': 'europe-southwest1',
     'resolveAuditAdminEmails': 'europe-southwest1',
     'resolveAuditSubjectIdentities': 'europe-southwest1',
+    'requestSupportTicket': 'europe-southwest1',
     'requestPasswordHelp': 'europe-southwest1',
     'resolvePasswordHelpRequest': 'europe-southwest1',
     'sendSupportChatMessage': 'europe-southwest1',

@@ -118,13 +118,13 @@ Matriz operacional para QA e troubleshooting dos filtros/pesquisa/ordenação na
 
 ## Cliente — Seleção de local (`place_selection_view.dart`)
 - Pesquisa local: não aplicável (autocomplete continua remoto via Places)
-- Chips rápidos: `Recentes`, `Favoritos` (favoritos marcados na sessão)
+- Chips rápidos: `Recentes`, `Favoritos` (favoritos persistidos localmente por cliente)
 - Filtros avançados: não aplicável nesta fase
 - Ordenação: ordem de recentes preservada da origem
 - Persistência: sessão apenas (sem persistência local)
 - Query Firestore:
-  - lista de recentes vinda do fluxo existente de destinos recentes
-  - filtro `favoritos` aplicado localmente no widget
+  - lista local combinada de favoritos, destino falhado mais recente e destinos recentes concluídos
+  - filtro `favoritos` aplicado localmente a partir de `SharedPreferences`
 - Índices necessários: sem novos índices nesta fase
 
 ## Estados UX obrigatórios (todos os ecrãs)

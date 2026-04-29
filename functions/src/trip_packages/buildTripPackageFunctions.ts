@@ -701,8 +701,20 @@ export function buildTripPackageFunctions(params: {
       if (!afterData) {
         return;
       }
+      const previousTripStatus = normalizeTripStatus(beforeData?.status);
+      const nextTripStatus = normalizeTripStatus(afterData.status);
+      const previousBookingId =
+        optionalNonEmptyString(beforeData?.packageBookingId) ?? "";
       const bookingId =
         optionalNonEmptyString(afterData.packageBookingId) ?? "";
+      if (previousTripStatus === nextTripStatus && previousBookingId === bookingId) {
+        logger.info("cost_profile", {
+          functionName: "syncTripPackageTripLifecycle",
+          operation: "trigger_skipped_diff_guard",
+          tripId: event.params.tripId,
+        });
+        return;
+      }
       if (!bookingId) {
         return;
       }
@@ -716,8 +728,6 @@ export function buildTripPackageFunctions(params: {
         return;
       }
       const booking = parseBookingDocument(bookingId, bookingSnapshot.data());
-      const previousTripStatus = normalizeTripStatus(beforeData?.status);
-      const nextTripStatus = normalizeTripStatus(afterData.status);
       const updatePayload: Record<string, unknown> = {
         tripId: event.params.tripId,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -2959,7 +2969,7 @@ function parseTemplateDocument(
     description: requireNonEmptyString(data.description, "description"),
     destination: parseLocationPayload(data.destination, "destination"),
     price: parseMoneyPayload(data.price, "price"),
-    allowedTransportTypes: parseTransportSnapshotList(
+    allowedTransportTypes: parseStoredTransportSnapshotList(
       data.allowedTransportTypes,
       "allowedTransportTypes",
     ),
@@ -3227,6 +3237,41 @@ function parseTransportSnapshotList(
   return value.map((entry, index) =>
     parseTransportSnapshot(entry, `${fieldName}[${index}]`),
   );
+}
+
+function parseStoredTransportSnapshotList(
+  value: unknown,
+  fieldName: string,
+): TransportSnapshotPayload[] {
+  if (!Array.isArray(value)) {
+    throw new HttpsError("invalid-argument", `${fieldName} inválido.`);
+  }
+  return value.map((entry, index) =>
+    parseStoredTransportSnapshot(entry, `${fieldName}[${index}]`),
+  );
+}
+
+function parseStoredTransportSnapshot(
+  value: unknown,
+  fieldName: string,
+): TransportSnapshotPayload {
+  const record = asRecord(value);
+  const packagePriceMultiplierBasisPoints =
+    parseOptionalMultiplierBasisPoints(
+      record.packagePriceMultiplierBasisPoints,
+    ) ?? 10000;
+  if (record.packagePriceMultiplierBasisPoints == null) {
+    logger.warn("Stored trip package transport snapshot missing multiplier.", {
+      fieldName,
+      fallbackPackagePriceMultiplierBasisPoints:
+        packagePriceMultiplierBasisPoints,
+    });
+  }
+  return {
+    id: requireNonEmptyString(record.id, `${fieldName}.id`),
+    name: requireNonEmptyString(record.name, `${fieldName}.name`),
+    packagePriceMultiplierBasisPoints,
+  };
 }
 
 function parseDateLike(value: unknown, fieldName: string): Date {

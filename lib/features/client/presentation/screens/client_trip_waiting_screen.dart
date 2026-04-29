@@ -8,6 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/services/preferences/destination_preference_entry.dart';
+import '../../../../core/services/providers/recent_destinations_preferences_service_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -17,9 +19,10 @@ import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
-import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
 import '../../../support/application/providers/support_domain_providers.dart';
+import '../formatters/client_trip_eta_presenter.dart';
+import '../providers/current_trip_route_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../providers/trip_request_cancellation_provider.dart';
 import '../services/repeat_trip_request_coordinator.dart';
@@ -42,6 +45,7 @@ class ClientTripWaitingScreen extends ConsumerStatefulWidget {
 
 class _ClientTripWaitingScreenState
     extends ConsumerState<ClientTripWaitingScreen> {
+  static const ClientTripEtaPresenter _etaPresenter = ClientTripEtaPresenter();
   StreamSubscription<Trip?>? _tripSubscription;
   Trip? _trip;
   String? _tripId;
@@ -103,7 +107,8 @@ class _ClientTripWaitingScreenState
       trip?.state,
       isAwaitingAssignment,
     );
-    final timerMessage = _timerMessage(trip);
+    final routeState = ref.watch(currentTripRouteProvider);
+    final etaMessage = _etaMessage(trip, routeState);
     final driverContactState = _watchDriverContact(trip);
     final vehicleState = _watchVehicle(trip);
     final driverInfo = _buildDriverInfo(
@@ -140,10 +145,10 @@ class _ClientTripWaitingScreenState
                   child: Text(l10n.tripRequestRepeatAction),
                 ),
               ],
-              if (timerMessage != null) ...[
+              if (etaMessage != null) ...[
                 const SizedBox(height: AppSpacing.s8),
                 Text(
-                  timerMessage,
+                  etaMessage,
                   style: AppTypography.caption,
                   textAlign: TextAlign.center,
                 ),
@@ -197,39 +202,42 @@ class _ClientTripWaitingScreenState
     return l10n.tripRequestWaitingUpdate;
   }
 
-  String? _timerMessage(Trip? trip) {
-    if (trip == null || !_supportsTripStatusTimer(trip.state)) {
+  String? _etaMessage(Trip? trip, CurrentTripRouteState routeState) {
+    if (trip == null) {
       return null;
     }
-    final timerAsync = ref.watch(tripStatusTimerStreamProvider(trip));
-    return timerAsync.when(
-      data: (timer) {
-        final totalSeconds = timer.value.inSeconds;
-        final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
-        final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
-        final suffix = timer.mode.name == 'countdown'
-            ? AppLocalizations.of(context).tripRequestTimerRemainingSuffix
-            : AppLocalizations.of(context).tripRequestTimerElapsedSuffix;
-        return '$minutes:$seconds · $suffix';
-      },
-      loading: () => AppLocalizations.of(context).tripRequestTimerLoading,
-      error: (error, stackTrace) =>
-          AppLocalizations.of(context).tripRequestTimerUnavailable,
+    final l10n = AppLocalizations.of(context);
+    return _etaPresenter.present(
+      state: trip.state,
+      hasAssignedDriver: trip.participants.driverId?.isNotEmpty ?? false,
+      routeState: routeState,
+      locale: Localizations.localeOf(context).toString(),
+      copy: ClientTripEtaCopy(
+        pickupReady: l10n.clientTripEtaPickupReady,
+        pickupLoading: l10n.clientTripEtaPickupLoading,
+        pickupUnavailable: l10n.clientTripEtaPickupUnavailable,
+        destinationReady: l10n.clientTripEtaDestinationReady,
+        destinationLoading: l10n.clientTripEtaDestinationLoading,
+        destinationUnavailable: l10n.clientTripEtaDestinationUnavailable,
+      ),
     );
   }
 
-  bool _supportsTripStatusTimer(TripState state) {
-    switch (state) {
-      case TripState.requested:
+  bool _supportsClientTrackingEta(Trip trip) {
+    if (trip.participants.driverId?.isEmpty ?? true) {
+      return false;
+    }
+    switch (trip.state) {
       case TripState.driverAssignedWaitingAcceptance:
       case TripState.driverAccepted:
       case TripState.driverEnRoute:
-      case TripState.driverArrived:
       case TripState.inTrip:
+        return true;
+      case TripState.requested:
+      case TripState.driverDeclined:
+      case TripState.driverArrived:
       case TripState.arrivedDestination:
       case TripState.extensionWindow:
-        return true;
-      case TripState.driverDeclined:
       case TripState.noDriversAvailable:
       case TripState.cancelledByClient:
       case TripState.cancelledByDriver:
@@ -325,6 +333,7 @@ class _ClientTripWaitingScreenState
     if (trip == null) {
       return;
     }
+    _syncCurrentTripForEta(trip);
     setState(() {
       _trip = trip;
     });
@@ -347,6 +356,17 @@ class _ClientTripWaitingScreenState
     _navigateToCurrentTrip(trip);
   }
 
+  void _syncCurrentTripForEta(Trip trip) {
+    final currentTrip = ref.read(currentTripProvider);
+    if (_supportsClientTrackingEta(trip)) {
+      ref.read(currentTripProvider.notifier).setTrip(trip);
+      return;
+    }
+    if (currentTrip?.id == trip.id) {
+      ref.read(currentTripProvider.notifier).clear();
+    }
+  }
+
   Future<void> _handleNoDriversAvailable(Trip trip) async {
     if (_isHandlingNoDriversAvailable) {
       return;
@@ -358,6 +378,7 @@ class _ClientTripWaitingScreenState
       name: 'ClientTripWaitingScreen',
       level: 1000,
     );
+    await _saveNoDriversDestination(trip);
     final waitingStartedAt = _waitingStartedAt ?? DateTime.now();
     final elapsed = DateTime.now().difference(waitingStartedAt);
     final remainingDelay = const Duration(seconds: 10) - elapsed;
@@ -429,6 +450,36 @@ class _ClientTripWaitingScreenState
         ),
       );
     }
+  }
+
+  Future<void> _saveNoDriversDestination(Trip trip) async {
+    final clientId = trip.participants.clientId.trim();
+    final address = trip.destination.address.trim();
+    if (clientId.isEmpty || address.isEmpty) {
+      developer.log(
+        'Destino sem motoristas não guardado por dados incompletos '
+        '(trip=${trip.id}).',
+        name: 'ClientTripWaitingScreen',
+      );
+      return;
+    }
+    final destination = DestinationPreferenceEntry(
+      latitude: trip.destination.latitude,
+      longitude: trip.destination.longitude,
+      formattedAddress: address,
+    );
+    final preferences = ref.read(recentDestinationsPreferencesServiceProvider);
+    await preferences.writeFailedDestination(
+      clientId: clientId,
+      destination: destination,
+    );
+    developer.log(
+      'CRITICAL: destino falhado guardado para próxima interação '
+      '(trip=${trip.id}, clientId=$clientId, source=noDriversAvailable, '
+      'key=${preferences.destinationKey(destination)}).',
+      name: 'ClientTripWaitingScreen',
+      level: 1000,
+    );
   }
 
   void _confirmCancellation(Trip trip) {

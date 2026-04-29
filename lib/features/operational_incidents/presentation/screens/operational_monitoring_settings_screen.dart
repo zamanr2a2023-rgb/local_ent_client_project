@@ -36,6 +36,7 @@ class _OperationalMonitoringSettingsScreenState
   final Map<String, FocusNode> _focusNodes = <String, FocusNode>{};
   bool _initialized = false;
   bool _isSaving = false;
+  bool _enabled = false;
   String? _errorMessage;
 
   @override
@@ -97,6 +98,7 @@ class _OperationalMonitoringSettingsScreenState
       return;
     }
     _initialized = true;
+    _enabled = config.enabled;
     final values = <String, double>{
       _FieldId.dropoffWaitingRadiusMeters: config.dropoffWaitingRadiusMeters,
       _FieldId.postDropoffGracePeriodMinutes:
@@ -215,6 +217,7 @@ class _OperationalMonitoringSettingsScreenState
       );
       await ref.read(saveOperationalMonitoringConfigProvider)(
         OperationalMonitoringConfigDraft(
+          enabled: _enabled,
           dropoffWaitingRadiusMeters: _readDouble(
             _FieldId.dropoffWaitingRadiusMeters,
           ),

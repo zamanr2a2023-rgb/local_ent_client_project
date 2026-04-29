@@ -10,9 +10,8 @@ import { buildAdminFunctions } from "./admin/buildAdminFunctions";
 import { buildChatFunctions } from "./chat/buildChatFunctions";
 import { buildDriversFunctions } from "./drivers/buildDriversFunctions";
 import { buildNotificationsFunctions } from "./notifications/buildNotificationsFunctions";
-import {
-  buildOperationalMonitoringFunctions,
-} from "./operations/buildOperationalMonitoringFunctions";
+// eslint-disable-next-line max-len
+import { buildOperationalMonitoringFunctions } from "./operations/buildOperationalMonitoringFunctions";
 import { buildReservationsJobs } from "./reservations/buildReservationsJobs";
 import { buildSchedules } from "./schedules/buildSchedules";
 import { buildTripPackageFunctions } from "./trip_packages/buildTripPackageFunctions";
@@ -88,6 +87,10 @@ const schedules = buildSchedules({
 });
 
 export const requestTrip = tripsFunctions.requestTrip;
+export const processDriverAcceptanceTimeout =
+  tripsFunctions.processDriverAcceptanceTimeout;
+export const processPostChargeExtensionNextAction =
+  tripsFunctions.processPostChargeExtensionNextAction;
 export const saveTripPackageTemplate =
   tripPackageFunctions.saveTripPackageTemplate;
 export const archiveTripPackageTemplate =
@@ -117,6 +120,7 @@ export const resolveAuditAdminEmails = adminFunctions.resolveAuditAdminEmails;
 export const resolveAuditSubjectIdentities =
   adminFunctions.resolveAuditSubjectIdentities;
 export const requestPasswordHelp = adminFunctions.requestPasswordHelp;
+export const requestSupportTicket = adminFunctions.requestSupportTicket;
 export const resolvePasswordHelpRequest =
   adminFunctions.resolvePasswordHelpRequest;
 export const sendSupportChatMessage = chatFunctions.sendSupportChatMessage;
@@ -153,6 +157,8 @@ export const syncDriversPublicProfile =
   driversFunctions.syncDriversPublicProfile;
 export const syncDriversPublicVehicle =
   driversFunctions.syncDriversPublicVehicle;
+export const syncNotificationTargetToken =
+  tripsFunctions.syncNotificationTargetToken;
 export const syncOperationalTripContext =
   operationalMonitoringFunctions.syncOperationalTripContext;
 export const syncOperationalLocationState =
@@ -169,4 +175,5 @@ export const evaluateOperationalMonitoring =
   schedules.evaluateOperationalMonitoring;
 export const cleanupOperationalMonitoringRetention =
   schedules.cleanupOperationalMonitoringRetention;
-export const closeTripChatOnTripUpdate = chatFunctions.closeTripChatOnTripUpdate;
+export const closeTripChatOnTripUpdate =
+  chatFunctions.closeTripChatOnTripUpdate;

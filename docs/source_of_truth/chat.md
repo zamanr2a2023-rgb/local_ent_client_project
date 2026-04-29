@@ -1,28 +1,27 @@
 # Source of Truth: Chat
 
 ## Objetivo do domínio
-- Disponibilizar chat operacional simples entre cliente e operações.
 - Disponibilizar chat contextual entre cliente e condutor durante a janela operacional da viagem.
-- Manter o chat como suporte operacional leve, não como sistema de tickets/casos.
+- Encaminhar suporte geral por `supportRequests` como tickets finitos e permitir resposta direta numa conversa `support_client_ops` associada ao cliente.
 
 ## Tipos canónicos de thread
-- `support_client_ops`
-  - uma thread por cliente;
-  - sempre disponível;
-  - participantes com escrita: cliente, `admin`, `manager` com permissão `ch`;
-  - usada para suporte operacional geral.
 - `trip_client_driver`
   - uma thread por viagem;
   - abre em `driverAccepted`;
   - fecha no primeiro estado terminal da viagem;
   - participantes com escrita: cliente e condutor atribuídos;
   - `admin` e `manager` com `ch` têm leitura apenas na v1.
+- `support_client_ops`
+  - uma thread por cliente;
+  - abre lazy na primeira mensagem de suporte do cliente ou da operação;
+  - participantes com escrita: cliente, `admin` e `manager` com `ch`;
+  - tickets `supportRequests` preservam o contexto finito do pedido e podem abrir a conversa do cliente.
 
 ## Modelo de dados canónico
 - `chatThreads/{threadId}`
   - ids determinísticos:
-    - `support_client_{clientId}`
     - `trip_{tripId}`
+    - `support_client_{clientId}`
   - summary leve:
     - `type`
     - `status`
@@ -51,9 +50,6 @@
 - Histórico mantém-se legível após fecho; a v1 não suporta delete cascata.
 
 ## Lifecycle canónico
-- `support_client_ops`
-  - é criada lazy no primeiro envio.
-  - permanece `open` na v1.
 - `trip_client_driver`
   - é criada lazy no primeiro envio elegível.
   - pode receber mensagens apenas em:
@@ -71,13 +67,17 @@
     - `noShow`
     - `noDriversAvailable`
     a thread passa a `closed`.
+- `support_client_ops`
+  - é criada lazy no primeiro envio elegível.
+  - permanece `open` enquanto existir atendimento ativo do cliente.
+  - o ticket pode ser marcado como resolvido sem apagar o histórico da conversa.
 
 ## Regras de leitura e escrita
 - Leitura por SDK Firestore com listeners apenas em ecrãs abertos.
 - Escrita apenas por callable.
 - Callables canónicas:
-  - `sendSupportChatMessage`
   - `sendTripChatMessage`
+  - `sendSupportChatMessage`
 - Idempotência obrigatória:
   - `clientMessageId` por mensagem;
   - duplicados devolvem sucesso idempotente sem regravar payload.
@@ -90,8 +90,9 @@
 - Fonte única: `chatThreads`.
 - Ordenação canónica: `lastMessageAt desc`.
 - Filtros v1:
-  - `type`
   - `needsOpsAttention`
+- A inbox operacional mostra `trip_client_driver` e `support_client_ops`.
+- Tickets de suporte continuam a ser triados em `supportRequests`; o cartão do ticket abre a conversa `support_client_ops` para resposta direta.
 - A v1 não inclui:
   - pesquisa global;
   - unread badges;
@@ -102,13 +103,14 @@
 - Cliente e condutor recebem push direto por tokens do utilizador.
 - Operações recebem push via pool de tokens ativos.
 - Tipos de notificação ativos:
-  - `client.support_chat_message`
   - `client.trip_chat_message`
   - `driver.trip_chat_message`
+  - `client.support_chat_message`
   - `ops.chat_message`
+  - `ops.support_ticket`
 - Falhas de push são best-effort e não bloqueiam a persistência da mensagem.
 
 ## Fora de escopo
 - Anexos, imagens, áudio, editar, apagar, reações e pesquisa global.
 - Collection group queries para mensagens.
-- Escalamento para sistema de casos/tickets.
+- Conversas separadas por ticket; a v1 usa uma thread de suporte por cliente e preserva o contexto do ticket no ecrã de resposta.

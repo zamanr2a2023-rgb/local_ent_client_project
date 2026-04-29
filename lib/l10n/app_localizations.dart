@@ -587,6 +587,12 @@ abstract class AppLocalizations {
   /// **'Confirmar recolha'**
   String get clientTripPickupConfirmLabel;
 
+  /// No description provided for @clientTripPickupCurrentLocationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A sua posição atual'**
+  String get clientTripPickupCurrentLocationLabel;
+
   /// No description provided for @clientTripDestinationTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -602,7 +608,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientTripRecentDestinationsTitle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Destinos recentes'**
+  /// **'Sugestões de destino'**
   String get clientTripRecentDestinationsTitle;
 
   /// No description provided for @clientTripDestinationEmptyMessage.
@@ -4003,6 +4009,42 @@ abstract class AppLocalizations {
   /// **'Indisponível'**
   String get clientTripCurrentRouteUnavailable;
 
+  /// No description provided for @clientTripEtaPickupReady.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chega em {minutes} min'**
+  String clientTripEtaPickupReady(Object minutes);
+
+  /// No description provided for @clientTripEtaPickupLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A calcular chegada…'**
+  String get clientTripEtaPickupLoading;
+
+  /// No description provided for @clientTripEtaPickupUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegada indisponível'**
+  String get clientTripEtaPickupUnavailable;
+
+  /// No description provided for @clientTripEtaDestinationReady.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino em {minutes} min'**
+  String clientTripEtaDestinationReady(Object minutes);
+
+  /// No description provided for @clientTripEtaDestinationLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A calcular chegada ao destino…'**
+  String get clientTripEtaDestinationLoading;
+
+  /// No description provided for @clientTripEtaDestinationUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegada ao destino indisponível'**
+  String get clientTripEtaDestinationUnavailable;
+
   /// No description provided for @clientTripCurrentDriverInfoTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -6267,7 +6309,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeSelectionFavoritesEmptyMessage.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Sem favoritos. Marque destinos com a estrela.'**
+  /// **'Sem favoritos. Toque na estrela para guardar destinos.'**
   String get placeSelectionFavoritesEmptyMessage;
 
   /// No description provided for @placeSelectionFavoriteAddAction.
@@ -6861,13 +6903,13 @@ abstract class AppLocalizations {
   /// No description provided for @adminSupportRequestsTitle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Pedidos de password'**
+  /// **'Tickets de suporte'**
   String get adminSupportRequestsTitle;
 
   /// No description provided for @adminSupportRequestsDescription.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Acompanhar pedidos operacionais de recuperação de acesso.'**
+  /// **'Acompanhar pedidos de suporte abertos pelos utilizadores.'**
   String get adminSupportRequestsDescription;
 
   /// No description provided for @adminSupportSettingsTitle.
@@ -6957,19 +6999,19 @@ abstract class AppLocalizations {
   /// No description provided for @supportRequestsTitle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Pedidos de recuperação de password'**
+  /// **'Tickets de suporte'**
   String get supportRequestsTitle;
 
   /// No description provided for @supportRequestsEmptyState.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Sem pedidos de recuperação pendentes.'**
+  /// **'Sem tickets de suporte pendentes.'**
   String get supportRequestsEmptyState;
 
   /// No description provided for @supportRequestsLoadError.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar os pedidos de recuperação.'**
+  /// **'Não foi possível carregar os tickets de suporte.'**
   String get supportRequestsLoadError;
 
   /// No description provided for @supportRequestsResolveAction.
@@ -7719,13 +7761,13 @@ abstract class AppLocalizations {
   /// No description provided for @managerHomeModuleChatsTitle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Conversas'**
+  /// **'Chats de viagem'**
   String get managerHomeModuleChatsTitle;
 
   /// No description provided for @managerHomeModuleChatsDescription.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Inbox operacional para chats de suporte e de viagens.'**
+  /// **'Inbox operacional para chats de viagens.'**
   String get managerHomeModuleChatsDescription;
 
   /// No description provided for @managerHomeModuleTripsTitle.
@@ -7743,7 +7785,7 @@ abstract class AppLocalizations {
   /// No description provided for @managerHomeModuleSupportRequestsTitle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Pedidos de password'**
+  /// **'Tickets de suporte'**
   String get managerHomeModuleSupportRequestsTitle;
 
   /// No description provided for @managerHomeModuleSupportRequestsDescription.

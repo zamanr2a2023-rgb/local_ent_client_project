@@ -9,6 +9,7 @@ import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/get_recent_client_completed_destinations.dart';
+import '../../../../core/services/preferences/destination_preference_entry.dart';
 import '../../../../core/services/preferences/recent_destinations_preferences_service.dart';
 import '../../../../core/services/providers/recent_destinations_preferences_service_provider.dart';
 import '../../domain/entities/geo_coordinates.dart';
@@ -37,6 +38,8 @@ class DestinationStepState {
     required this.isLoadingRecentDestinations,
     required this.suggestions,
     required this.recentDestinations,
+    required this.removableRecentDestinationKeys,
+    required this.favoriteDestinations,
     required this.selectedPlace,
     required this.failure,
   });
@@ -48,10 +51,15 @@ class DestinationStepState {
   final bool isLoadingRecentDestinations;
   final List<PlaceSuggestion> suggestions;
   final List<PlaceDetails> recentDestinations;
+  final Set<String> removableRecentDestinationKeys;
+  final List<PlaceDetails> favoriteDestinations;
   final PlaceDetails? selectedPlace;
   final DestinationStepFailure? failure;
 
   bool get shouldShowRecentDestinations => query.trim().isEmpty;
+  Set<String> get favoriteDestinationKeys {
+    return favoriteDestinations.map(_destinationKey).toSet();
+  }
 
   DestinationStepState copyWith({
     String? query,
@@ -61,6 +69,8 @@ class DestinationStepState {
     bool? isLoadingRecentDestinations,
     List<PlaceSuggestion>? suggestions,
     List<PlaceDetails>? recentDestinations,
+    Set<String>? removableRecentDestinationKeys,
+    List<PlaceDetails>? favoriteDestinations,
     PlaceDetails? selectedPlace,
     bool clearSelectedPlace = false,
     DestinationStepFailure? failure,
@@ -75,6 +85,9 @@ class DestinationStepState {
           isLoadingRecentDestinations ?? this.isLoadingRecentDestinations,
       suggestions: suggestions ?? this.suggestions,
       recentDestinations: recentDestinations ?? this.recentDestinations,
+      removableRecentDestinationKeys:
+          removableRecentDestinationKeys ?? this.removableRecentDestinationKeys,
+      favoriteDestinations: favoriteDestinations ?? this.favoriteDestinations,
       selectedPlace: clearSelectedPlace
           ? null
           : selectedPlace ?? this.selectedPlace,
@@ -103,6 +116,8 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
           isLoadingRecentDestinations: false,
           suggestions: <PlaceSuggestion>[],
           recentDestinations: <PlaceDetails>[],
+          removableRecentDestinationKeys: <String>{},
+          favoriteDestinations: <PlaceDetails>[],
           selectedPlace: null,
           failure: null,
         ),
@@ -114,7 +129,8 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   final GetCurrentLocationIfAuthorized _getCurrentLocationIfAuthorized;
   final GetCurrentUserId _getCurrentUserId;
   final GetRecentClientCompletedDestinations _getRecentDestinations;
-  final RecentDestinationsPreferencesService _recentDestinationsPreferencesService;
+  final RecentDestinationsPreferencesService
+  _recentDestinationsPreferencesService;
   final PlaceAutocompletePolicy _autocompletePolicy;
   Timer? _suggestionsDebounce;
   int _reverseGeocodeRequestId = 0;
@@ -131,6 +147,8 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       );
       state = state.copyWith(
         recentDestinations: const <PlaceDetails>[],
+        removableRecentDestinationKeys: const <String>{},
+        favoriteDestinations: const <PlaceDetails>[],
         isLoadingRecentDestinations: false,
       );
       return;
@@ -146,6 +164,10 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     try {
       final hiddenKeys = await _recentDestinationsPreferencesService
           .readHiddenKeys(clientId);
+      final favoriteDestinations = await _recentDestinationsPreferencesService
+          .readFavoriteDestinations(clientId);
+      final failedDestination = await _recentDestinationsPreferencesService
+          .readFailedDestination(clientId);
       final recentDestinations = await _getRecentDestinations(
         clientId: clientId,
       );
@@ -161,12 +183,33 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
             (destination) => !hiddenKeys.contains(_destinationKey(destination)),
           )
           .toList(growable: false);
-      state = state.copyWith(
-        isLoadingRecentDestinations: false,
+      final removableRecentDestinationKeys = mapped
+          .map(_destinationKey)
+          .toSet();
+      final mergedDestinations = _mergeLocalDestinations(
+        favoriteDestinations: favoriteDestinations
+            .map(_placeFromEntry)
+            .toList(
+              growable: false,
+            ),
+        failedDestination: failedDestination == null
+            ? null
+            : _placeFromEntry(failedDestination),
         recentDestinations: mapped,
       );
+      state = state.copyWith(
+        isLoadingRecentDestinations: false,
+        recentDestinations: mergedDestinations,
+        removableRecentDestinationKeys: removableRecentDestinationKeys,
+        favoriteDestinations: favoriteDestinations
+            .map(_placeFromEntry)
+            .toList(growable: false),
+      );
       developer.log(
-        'Carregamento de destinos recentes concluído com ${mapped.length} itens.',
+        'Carregamento de destinos locais concluído: '
+        'favoritos=${favoriteDestinations.length}, '
+        'falhado=${failedDestination == null ? 0 : 1}, '
+        'recentes=${mapped.length}, visíveis=${mergedDestinations.length}.',
         name: 'DestinationStepController',
       );
     } catch (error, stackTrace) {
@@ -178,6 +221,8 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       state = state.copyWith(
         isLoadingRecentDestinations: false,
         recentDestinations: const <PlaceDetails>[],
+        removableRecentDestinationKeys: const <String>{},
+        favoriteDestinations: const <PlaceDetails>[],
       );
     }
   }
@@ -199,10 +244,46 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     final updatedDestinations = state.recentDestinations
         .where((item) => _destinationKey(item) != destinationKey)
         .toList(growable: false);
-    state = state.copyWith(recentDestinations: updatedDestinations);
+    final updatedRemovableKeys = Set<String>.from(
+      state.removableRecentDestinationKeys,
+    )..remove(destinationKey);
+    state = state.copyWith(
+      recentDestinations: updatedDestinations,
+      removableRecentDestinationKeys: updatedRemovableKeys,
+    );
     developer.log(
       'Destino recente removido da lista: ${destination.formattedAddress}.',
       name: 'DestinationStepController',
+    );
+  }
+
+  Future<void> toggleFavoriteDestination(PlaceDetails destination) async {
+    final clientId = _getCurrentUserId();
+    if (clientId == null || clientId.isEmpty) {
+      developer.log(
+        'Cliente autenticado indisponível para atualizar favorito.',
+        name: 'DestinationStepController',
+      );
+      return;
+    }
+    final key = _destinationKey(destination);
+    final isFavorite = state.favoriteDestinationKeys.contains(key);
+    if (isFavorite) {
+      await _recentDestinationsPreferencesService.removeFavoriteDestination(
+        clientId: clientId,
+        destinationKey: key,
+      );
+    } else {
+      await _recentDestinationsPreferencesService.saveFavoriteDestination(
+        clientId: clientId,
+        destination: _entryFromPlace(destination),
+      );
+    }
+    await loadRecentDestinations();
+    developer.log(
+      'Favorito de destino atualizado para $clientId ($key).',
+      name: 'DestinationStepController',
+      level: 1000,
     );
   }
 
@@ -445,10 +526,62 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   }
 
   String _destinationKey(PlaceDetails destination) {
-    return '${destination.latitude.toStringAsFixed(5)}|'
-        '${destination.longitude.toStringAsFixed(5)}|'
-        '${destination.formattedAddress.trim().toLowerCase()}';
+    return _recentDestinationsPreferencesService.destinationKey(
+      _entryFromPlace(destination),
+    );
   }
+
+  List<PlaceDetails> _mergeLocalDestinations({
+    required List<PlaceDetails> favoriteDestinations,
+    required PlaceDetails? failedDestination,
+    required List<PlaceDetails> recentDestinations,
+  }) {
+    final merged = <PlaceDetails>[];
+    final keys = <String>{};
+    void add(PlaceDetails destination) {
+      final key = _destinationKey(destination);
+      if (key.trim().isEmpty || !keys.add(key)) {
+        return;
+      }
+      merged.add(destination);
+    }
+
+    for (final destination in favoriteDestinations) {
+      add(destination);
+    }
+    if (failedDestination != null) {
+      add(failedDestination);
+    }
+    for (final destination in recentDestinations) {
+      add(destination);
+    }
+    return merged;
+  }
+
+  DestinationPreferenceEntry _entryFromPlace(PlaceDetails destination) {
+    return DestinationPreferenceEntry(
+      latitude: destination.latitude,
+      longitude: destination.longitude,
+      formattedAddress: destination.formattedAddress,
+    );
+  }
+
+  PlaceDetails _placeFromEntry(DestinationPreferenceEntry entry) {
+    return PlaceDetails(
+      latitude: entry.latitude,
+      longitude: entry.longitude,
+      formattedAddress: entry.formattedAddress,
+    );
+  }
+}
+
+String _destinationKey(PlaceDetails destination) {
+  return '${destination.latitude.toStringAsFixed(5)}|'
+      '${destination.longitude.toStringAsFixed(5)}|'
+      '${destination.formattedAddress.trim().toLowerCase().replaceAll(
+        RegExp(r'\s+'),
+        ' ',
+      )}';
 }
 
 final destinationStepProvider =

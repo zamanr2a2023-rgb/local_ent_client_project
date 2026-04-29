@@ -22,6 +22,7 @@ void main() {
   ) async {
     final repository = _FakeOperationalMonitoringConfigRepository(
       initialConfig: OperationalMonitoringConfig(
+        enabled: false,
         dropoffWaitingRadiusMeters: 250,
         postDropoffGracePeriodMinutes: 8,
         routeDeviationCorridorMeters: 300,
@@ -98,6 +99,7 @@ void main() {
   testWidgets('does not render removed overview section', (tester) async {
     final repository = _FakeOperationalMonitoringConfigRepository(
       initialConfig: OperationalMonitoringConfig(
+        enabled: false,
         dropoffWaitingRadiusMeters: 250,
         postDropoffGracePeriodMinutes: 8,
         routeDeviationCorridorMeters: 300,
@@ -160,6 +162,7 @@ void main() {
   testWidgets('opens field explanation in bottom sheet', (tester) async {
     final repository = _FakeOperationalMonitoringConfigRepository(
       initialConfig: OperationalMonitoringConfig(
+        enabled: false,
         dropoffWaitingRadiusMeters: 250,
         postDropoffGracePeriodMinutes: 8,
         routeDeviationCorridorMeters: 300,
@@ -250,6 +253,7 @@ class _FakeOperationalMonitoringConfigRepository
   Future<void> saveConfig(OperationalMonitoringConfigDraft draft) async {
     lastSavedDraft = draft;
     _config = OperationalMonitoringConfig(
+      enabled: draft.enabled,
       dropoffWaitingRadiusMeters: draft.dropoffWaitingRadiusMeters,
       postDropoffGracePeriodMinutes: draft.postDropoffGracePeriodMinutes,
       routeDeviationCorridorMeters: draft.routeDeviationCorridorMeters,

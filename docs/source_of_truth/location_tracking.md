@@ -17,14 +17,17 @@
    - viagem ativa em background vivo: keepalive económico (`45s`) com o mesmo stream de dispositivo já armado e threshold de movimento `50m`.
 3. App atualiza `driverStatus.lastSeenAt` no Firestore com limitação de frequência (máximo 1 escrita por `120s` por motorista) para controlo de custos.
 4. Cliente consome localização do motorista durante viagem ativa.
+   - A UI mantém o último ponto válido recebido quando a stream fica temporariamente sem localização, incluindo localização stale, para o veículo não desaparecer do mapa.
+   - Quando a localização volta a atualizar depois de uma pausa, o marcador do veículo anima do último ponto apresentado até ao novo ponto em vez de saltar instantaneamente.
 5. Backend usa localização/presença para atribuição, monitorização de heartbeat e avaliação de monitorização operacional.
 6. A atribuição backend aplica pesquisa por raios progressivos (`12km` → `24km` → `40km` → `60km` → `80km` → `100km`) e seleciona o melhor candidato dentro do primeiro raio com elegíveis.
 7. O trigger backend de monitorização operacional consome o RTDB como fonte high-frequency, atualiza `driverOperationalStates/{driverId}` e persiste apenas replay limitado + métricas agregadas, sem arquivo bruto always-on em Firestore.
 8. Se o motorista ativar disponibilidade mas a app não conseguir armar uma sessão RTDB/stream de localização válida, a disponibilidade é revertida para `false` no `driverStatus` para evitar falso positivo de despacho.
 9. Quando uma escrita RTDB de tracking falha com `permission-denied`, a app tenta refrescar o token Firebase uma vez; se a sessão continuar inválida, termina sessão local e exige novo login antes de voltar a prometer disponibilidade operacional.
-10. O backend monitoriza `driverStatus.lastSeenAt` a cada minuto e força `isAvailable=false` quando o heartbeat fica stale ou ausente, para impedir que um motorista continue elegível para despacho com tracking morto.
+10. O backend monitoriza `driverStatus.lastSeenAt` com query direta sobre motoristas ativos/disponíveis e força `isAvailable=false` quando o heartbeat fica stale ou ausente, para impedir que um motorista continue elegível para despacho com tracking morto.
 11. Se a publicação crítica RTDB falhar depois do stream já estar armado, a app trata a sessão de tracking como inválida, pára o stream e persiste imediatamente `isAvailable=false` para não deixar motoristas stale marcados como disponíveis.
 12. Se a localização inicial do dispositivo não puder ser obtida dentro da janela operacional de arranque, a ativação de disponibilidade falha rapidamente e a UI reverte para indisponível em vez de ficar presa em estado intermédio.
+13. No ecrã cliente de seleção de recolha, o mapa distingue o pin editável da recolha da posição real autorizada do cliente. O pin continua a definir a morada/ponto de recolha confirmado; a posição real do cliente é apenas contexto visual para reduzir erros quando o pin é ajustado.
 
 ## Invariantes de negócio
 - Tracking ativo apenas em contexto operacional válido.
@@ -40,6 +43,11 @@
 - O toggle de disponibilidade do motorista só pode permanecer ativo quando a partilha operacional consegue armar presença RTDB e stream de localização compatíveis com despacho.
 - Paths RTDB canónicos (`driverLocations/{driverId}` e `driverPresence/{driverId}`) e contrato de `onDisconnect` mantêm-se.
 - O stream de dispositivo não é reiniciado apenas por transição foreground/background; a mudança de lifecycle altera apenas o perfil de publicação/throttling.
+- A posição real do cliente no mapa de recolha não altera automaticamente o ponto confirmado quando o utilizador move o pin; a confirmação usa sempre o centro/pin escolhido.
+- A UI do cliente usa a rota ativa para mostrar tempo estimado restante, não tempo decorrido:
+  - antes da recolha, em `driverAssignedWaitingAcceptance`, `driverAccepted` e `driverEnRoute`, mostra ETA motorista -> recolha quando a rota `driverToPickup` existe;
+  - depois da recolha, em `inTrip`, mostra ETA motorista -> destino quando a rota `driverToDestination` existe;
+  - quando não há motorista atribuído, rota aplicável ou estado compatível, não deve cair para temporizador de estado "decorrido".
 
 ## Regras de autorização
 - Escrita de localização/presença é ownership-based por `driverId`.

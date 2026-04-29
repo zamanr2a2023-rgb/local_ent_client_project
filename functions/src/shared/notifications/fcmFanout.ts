@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
+import { createHash } from "crypto";
 
 const MAX_FCM_TOKENS_PER_BATCH = 500;
 const INVALID_TOKEN_ERROR_CODES = new Set<string>([
@@ -39,6 +40,18 @@ export async function fetchNotificationTargetsByRoles(params: {
     return [];
   }
 
+  const targetQuery = normalizedRoles.length == 1 ?
+    firestore.collection("notificationTargets").where("role", "==", normalizedRoles[0]) :
+    firestore.collection("notificationTargets").where("role", "in", normalizedRoles);
+  const targetSnapshot = await targetQuery.get();
+  const denormalizedTargets = await fetchNotificationTargetsFromTargetSnapshot({
+    firestore,
+    targetsSnapshot: targetSnapshot,
+  });
+  if (denormalizedTargets.length > 0) {
+    return denormalizedTargets;
+  }
+
   const usersQuery = normalizedRoles.length == 1 ?
     firestore.collection("users").where("role", "==", normalizedRoles[0]) :
     firestore.collection("users").where("role", "in", normalizedRoles);
@@ -70,6 +83,18 @@ export async function fetchNotificationTargetsByUserIds(params: {
   );
   if (normalizedUserIds.length === 0) {
     return [];
+  }
+
+  const denormalizedSnapshots = await Promise.all(
+    normalizedUserIds.map((userId) =>
+      params.firestore.doc(`notificationTargets/${userId}`).get()),
+  );
+  const denormalizedTargets = await fetchNotificationTargetsFromTargetSnapshot({
+    firestore: params.firestore,
+    targetsSnapshot: denormalizedSnapshots,
+  });
+  if (denormalizedTargets.length > 0) {
+    return denormalizedTargets;
   }
 
   const usersSnapshot = await Promise.all(
@@ -166,6 +191,58 @@ async function fetchUserTokens(params: {
   return Array.from(uniqueTokens);
 }
 
+async function fetchNotificationTargetTokens(params: {
+  firestore: admin.firestore.Firestore;
+  userId: string;
+}): Promise<string[]> {
+  const snapshot = await params.firestore
+    .collection(`notificationTargets/${params.userId}/tokens`)
+    .where("enabled", "==", true)
+    .get();
+  if (snapshot.empty) {
+    return [];
+  }
+  const uniqueTokens = new Set<string>();
+  for (const doc of snapshot.docs) {
+    const token = doc.data().token;
+    if (typeof token !== "string") {
+      continue;
+    }
+    const normalized = token.trim();
+    if (normalized.length > 0) {
+      uniqueTokens.add(normalized);
+    }
+  }
+  return Array.from(uniqueTokens);
+}
+
+async function fetchNotificationTargetsFromTargetSnapshot(params: {
+  firestore: admin.firestore.Firestore;
+  targetsSnapshot:
+    | admin.firestore.DocumentSnapshot[]
+    | admin.firestore.QuerySnapshot;
+}): Promise<NotificationTarget[]> {
+  const targetDocs = Array.isArray(params.targetsSnapshot) ?
+    params.targetsSnapshot :
+    params.targetsSnapshot.docs;
+  const targets: NotificationTarget[] = [];
+  for (const targetDoc of targetDocs) {
+    const userId = targetDoc.id.trim();
+    if (!userId || !targetDoc.exists) {
+      continue;
+    }
+    const tokens = await fetchNotificationTargetTokens({
+      firestore: params.firestore,
+      userId,
+    });
+    if (tokens.length === 0) {
+      continue;
+    }
+    targets.push({ userId, tokens });
+  }
+  return targets;
+}
+
 async function fetchNotificationTargetsFromUsersSnapshot(params: {
   firestore: admin.firestore.Firestore;
   usersSnapshot:
@@ -223,6 +300,9 @@ async function cleanupInvalidTokens(params: {
     cleanupTargets.map(async ({ token, response }) => {
       try {
         await firestore.doc(`users/${userId}/fcmTokens/${token}`).delete();
+        await firestore
+          .doc(`notificationTargets/${userId}/tokens/${buildTokenHash(token)}`)
+          .delete();
         logger.info("Removed invalid FCM token after send failure.", {
           context,
           userId,
@@ -240,6 +320,10 @@ async function cleanupInvalidTokens(params: {
     }),
   );
   return cleanupTargets.length;
+}
+
+function buildTokenHash(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
 }
 
 function splitIntoChunks<T>(items: T[], size: number): T[][] {

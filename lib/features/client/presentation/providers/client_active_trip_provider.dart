@@ -15,6 +15,7 @@ import '../../../trips/domain/usecases/derive_trip_phase.dart';
 import '../../../trips/domain/usecases/watch_active_trip_for_client.dart';
 import '../../../trips/domain/usecases/watch_trip_by_id.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
+import '../../../trips/presentation/providers/trip_completion_handoff_provider.dart';
 
 class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
     with WidgetsBindingObserver {
@@ -24,11 +25,14 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
     required GetCurrentUserId getCurrentUserId,
     required CurrentTripController Function() getCurrentTripController,
     required DeriveTripPhase deriveTripPhase,
+    required void Function(Trip trip, {required String source})
+    preserveCompletionHandoff,
   }) : _watchActiveTripForClient = watchActiveTripForClient,
        _watchTripById = watchTripById,
        _getCurrentUserId = getCurrentUserId,
        _getCurrentTripController = getCurrentTripController,
        _deriveTripPhase = deriveTripPhase,
+       _preserveCompletionHandoff = preserveCompletionHandoff,
        super(const AsyncValue.loading()) {
     WidgetsBinding.instance.addObserver(this);
     _subscribe();
@@ -39,6 +43,8 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
   final GetCurrentUserId _getCurrentUserId;
   final CurrentTripController Function() _getCurrentTripController;
   final DeriveTripPhase _deriveTripPhase;
+  final void Function(Trip trip, {required String source})
+  _preserveCompletionHandoff;
 
   StreamSubscription<Trip?>? _activeTripDiscoverySubscription;
   StreamSubscription<Trip?>? _tripDetailsSubscription;
@@ -189,6 +195,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
         'Viagem ${trip.id} já não está ativa. Estado: ${trip.state.name}.',
         name: 'ClientActiveTripController',
       );
+      _preserveCompletionIfEligible(trip, source: 'discovery_finalized');
       _clearTripDetailsSubscription(clearWatchedTripId: true);
       _getCurrentTripController().clear();
       state = const AsyncValue.data(null);
@@ -310,6 +317,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
         name: 'ClientActiveTripController',
         level: 1000,
       );
+      _preserveCompletionIfEligible(trip, source: 'details_finalized');
       _clearTripDetailsSubscription(clearWatchedTripId: true);
       _restartActiveTripDiscovery();
       _getCurrentTripController().clear();
@@ -317,6 +325,14 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
       return;
     }
     _applyTripSnapshot(trip, source: 'details');
+  }
+
+  void _preserveCompletionIfEligible(Trip trip, {required String source}) {
+    if (trip.state != TripState.completed &&
+        trip.state != TripState.chargeApplied) {
+      return;
+    }
+    _preserveCompletionHandoff(trip, source: source);
   }
 
   void _applyTripSnapshot(Trip trip, {required String source}) {
@@ -543,5 +559,8 @@ final clientActiveTripProvider =
         getCurrentUserId: ref.watch(getCurrentUserIdProvider),
         getCurrentTripController: () => ref.read(currentTripProvider.notifier),
         deriveTripPhase: ref.watch(deriveTripPhaseProvider),
+        preserveCompletionHandoff: (trip, {required source}) => ref
+            .read(tripCompletionHandoffProvider.notifier)
+            .preserve(trip, source: source),
       );
     });

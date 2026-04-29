@@ -33,26 +33,29 @@ class OpsChatThreadScreen extends ConsumerWidget {
               ),
             );
           }
-          final canReply = thread.type == ChatThreadType.supportClientOps;
+          final isSupportThread =
+              thread.type == ChatThreadType.supportClientOps;
           return SharedChatThreadScreen(
             threadId: threadId,
-            emptyTitle: 'Conversa operacional',
+            emptyTitle: isSupportThread
+                ? 'Conversa de suporte'
+                : 'Conversa operacional',
             emptyDescription: 'Ainda não existem mensagens.',
-            readOnly: !canReply,
-            onSend: !canReply
-                ? null
-                : (body) async {
+            readOnly: !isSupportThread,
+            onSend: isSupportThread
+                ? (body) async {
                     final clientMessageId = ref
                         .read(firestoreServiceProvider)
                         .generateDocumentId(
                           'chatThreads/$threadId/chatMessages',
                         );
                     await ref.read(sendSupportChatMessageProvider)(
-                      clientId: thread.clientId,
                       body: body,
                       clientMessageId: clientMessageId,
+                      clientId: thread.clientId,
                     );
-                  },
+                  }
+                : null,
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),

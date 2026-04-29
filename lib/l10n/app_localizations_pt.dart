@@ -280,13 +280,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripPickupConfirmLabel => 'Confirmar recolha';
 
   @override
+  String get clientTripPickupCurrentLocationLabel => 'A sua posição atual';
+
+  @override
   String get clientTripDestinationTitle => 'Destino';
 
   @override
   String get clientTripDestinationSearchLabel => 'Para onde vamos?';
 
   @override
-  String get clientTripRecentDestinationsTitle => 'Destinos recentes';
+  String get clientTripRecentDestinationsTitle => 'Sugestões de destino';
 
   @override
   String get clientTripDestinationEmptyMessage =>
@@ -2215,6 +2218,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripCurrentRouteUnavailable => 'Indisponível';
 
   @override
+  String clientTripEtaPickupReady(Object minutes) {
+    return 'Chega em $minutes min';
+  }
+
+  @override
+  String get clientTripEtaPickupLoading => 'A calcular chegada…';
+
+  @override
+  String get clientTripEtaPickupUnavailable => 'Chegada indisponível';
+
+  @override
+  String clientTripEtaDestinationReady(Object minutes) {
+    return 'Destino em $minutes min';
+  }
+
+  @override
+  String get clientTripEtaDestinationLoading =>
+      'A calcular chegada ao destino…';
+
+  @override
+  String get clientTripEtaDestinationUnavailable =>
+      'Chegada ao destino indisponível';
+
+  @override
   String get clientTripCurrentDriverInfoTitle => 'Motorista e viatura';
 
   @override
@@ -3525,7 +3552,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get placeSelectionFavoritesEmptyMessage =>
-      'Sem favoritos. Marque destinos com a estrela.';
+      'Sem favoritos. Toque na estrela para guardar destinos.';
 
   @override
   String get placeSelectionFavoriteAddAction => 'Adicionar aos favoritos';
@@ -3852,11 +3879,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get adminSupportRequestsTitle => 'Pedidos de password';
+  String get adminSupportRequestsTitle => 'Tickets de suporte';
 
   @override
   String get adminSupportRequestsDescription =>
-      'Acompanhar pedidos operacionais de recuperação de acesso.';
+      'Acompanhar pedidos de suporte abertos pelos utilizadores.';
 
   @override
   String get adminSupportSettingsTitle => 'Contacto de suporte';
@@ -3912,15 +3939,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get supportRequestsTitle => 'Pedidos de recuperação de password';
+  String get supportRequestsTitle => 'Tickets de suporte';
 
   @override
-  String get supportRequestsEmptyState =>
-      'Sem pedidos de recuperação pendentes.';
+  String get supportRequestsEmptyState => 'Sem tickets de suporte pendentes.';
 
   @override
   String get supportRequestsLoadError =>
-      'Não foi possível carregar os pedidos de recuperação.';
+      'Não foi possível carregar os tickets de suporte.';
 
   @override
   String get supportRequestsResolveAction => 'Marcar como resolvido';
@@ -4351,11 +4377,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get managerHomeModulesTitle => 'Módulos';
 
   @override
-  String get managerHomeModuleChatsTitle => 'Conversas';
+  String get managerHomeModuleChatsTitle => 'Chats de viagem';
 
   @override
   String get managerHomeModuleChatsDescription =>
-      'Inbox operacional para chats de suporte e de viagens.';
+      'Inbox operacional para chats de viagens.';
 
   @override
   String get managerHomeModuleTripsTitle => 'Viagens Operacionais';
@@ -4365,7 +4391,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Acompanhe viagens e execute ações de suporte.';
 
   @override
-  String get managerHomeModuleSupportRequestsTitle => 'Pedidos de password';
+  String get managerHomeModuleSupportRequestsTitle => 'Tickets de suporte';
 
   @override
   String get managerHomeModuleSupportRequestsDescription =>
@@ -5939,13 +5965,16 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientTripPickupConfirmLabel => 'Confirmar recolha';
 
   @override
+  String get clientTripPickupCurrentLocationLabel => 'A sua posição atual';
+
+  @override
   String get clientTripDestinationTitle => 'Destino';
 
   @override
   String get clientTripDestinationSearchLabel => 'Para onde vamos?';
 
   @override
-  String get clientTripRecentDestinationsTitle => 'Destinos recentes';
+  String get clientTripRecentDestinationsTitle => 'Sugestões de destino';
 
   @override
   String get clientTripDestinationEmptyMessage =>
@@ -7874,6 +7903,30 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientTripCurrentRouteUnavailable => 'Indisponível';
 
   @override
+  String clientTripEtaPickupReady(Object minutes) {
+    return 'Chega em $minutes min';
+  }
+
+  @override
+  String get clientTripEtaPickupLoading => 'A calcular chegada…';
+
+  @override
+  String get clientTripEtaPickupUnavailable => 'Chegada indisponível';
+
+  @override
+  String clientTripEtaDestinationReady(Object minutes) {
+    return 'Destino em $minutes min';
+  }
+
+  @override
+  String get clientTripEtaDestinationLoading =>
+      'A calcular chegada ao destino…';
+
+  @override
+  String get clientTripEtaDestinationUnavailable =>
+      'Chegada ao destino indisponível';
+
+  @override
   String get clientTripCurrentDriverInfoTitle => 'Motorista e viatura';
 
   @override
@@ -9184,7 +9237,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get placeSelectionFavoritesEmptyMessage =>
-      'Sem favoritos. Marque destinos com a estrela.';
+      'Sem favoritos. Toque na estrela para guardar destinos.';
 
   @override
   String get placeSelectionFavoriteAddAction => 'Adicionar aos favoritos';
@@ -9511,11 +9564,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
-  String get adminSupportRequestsTitle => 'Pedidos de password';
+  String get adminSupportRequestsTitle => 'Tickets de suporte';
 
   @override
   String get adminSupportRequestsDescription =>
-      'Acompanhar pedidos operacionais de recuperação de acesso.';
+      'Acompanhar pedidos de suporte abertos pelos utilizadores.';
 
   @override
   String get adminSupportSettingsTitle => 'Contacto de suporte';
@@ -9571,15 +9624,14 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
-  String get supportRequestsTitle => 'Pedidos de recuperação de password';
+  String get supportRequestsTitle => 'Tickets de suporte';
 
   @override
-  String get supportRequestsEmptyState =>
-      'Sem pedidos de recuperação pendentes.';
+  String get supportRequestsEmptyState => 'Sem tickets de suporte pendentes.';
 
   @override
   String get supportRequestsLoadError =>
-      'Não foi possível carregar os pedidos de recuperação.';
+      'Não foi possível carregar os tickets de suporte.';
 
   @override
   String get supportRequestsResolveAction => 'Marcar como resolvido';
@@ -10010,11 +10062,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get managerHomeModulesTitle => 'Módulos';
 
   @override
-  String get managerHomeModuleChatsTitle => 'Conversas';
+  String get managerHomeModuleChatsTitle => 'Chats de viagem';
 
   @override
   String get managerHomeModuleChatsDescription =>
-      'Inbox operacional para chats de suporte e de viagens.';
+      'Inbox operacional para chats de viagens.';
 
   @override
   String get managerHomeModuleTripsTitle => 'Viagens Operacionais';
@@ -10024,7 +10076,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Acompanhe viagens e execute ações de suporte.';
 
   @override
-  String get managerHomeModuleSupportRequestsTitle => 'Pedidos de password';
+  String get managerHomeModuleSupportRequestsTitle => 'Tickets de suporte';
 
   @override
   String get managerHomeModuleSupportRequestsDescription =>

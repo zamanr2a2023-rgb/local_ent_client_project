@@ -19,7 +19,12 @@ class TransportTypeValidator implements FirestoreCollectionValidator {
     );
     builder.requireString(data, 'name');
     builder.requireString(data, 'description');
-    builder.requireInt(data, 'packagePriceMultiplierBasisPoints');
+    builder.optionalInt(data, 'packagePriceMultiplierBasisPoints');
+    if (!data.containsKey('packagePriceMultiplierBasisPoints')) {
+      builder.warn(
+        'packagePriceMultiplierBasisPoints em falta; leitura usa 10000.',
+      );
+    }
     builder.requireTimestamp(data, 'createdAt');
     builder.requireTimestamp(data, 'updatedAt');
     return builder.build();

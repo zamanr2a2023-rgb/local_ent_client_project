@@ -8,11 +8,13 @@ import 'package:local_transport/l10n/app_localizations.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
-import '../../../../app/ui/components/app_button.dart';
 import '../../../auth/domain/entities/manager_permission.dart';
+import '../../../auth/domain/entities/profile_role.dart';
 import '../../../auth/presentation/providers/manager_permissions_provider.dart';
+import '../../../auth/presentation/providers/current_user_profile_provider.dart';
 import '../../../support/application/providers/support_domain_providers.dart';
 import '../../../support/domain/entities/support_request.dart';
+import '../../../support/presentation/screens/support_request_chat_screen.dart';
 
 class SupportRequestsScreen extends ConsumerStatefulWidget {
   const SupportRequestsScreen({super.key});
@@ -29,9 +31,14 @@ class _SupportRequestsScreenState extends ConsumerState<SupportRequestsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final requestsAsync = ref.watch(supportRequestsStreamProvider);
-    final canResolveRequests = ref.watch(
-      managerCanAccessProvider(ManagerPermission.resolvePasswordHelpRequest),
-    );
+    final profileRole = ref.watch(currentUserProfileProvider).valueOrNull?.role;
+    final canResolveRequests =
+        profileRole == ProfileRole.admin ||
+        ref.watch(
+          managerCanAccessProvider(
+            ManagerPermission.resolvePasswordHelpRequest,
+          ),
+        );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -59,6 +66,9 @@ class _SupportRequestsScreenState extends ConsumerState<SupportRequestsScreen> {
                 return _SupportRequestCard(
                   request: request,
                   isResolving: _resolvingRequestIds.contains(request.id),
+                  onOpenChat: request.userId?.trim().isNotEmpty ?? false
+                      ? () => _openSupportChat(request)
+                      : null,
                   onResolve:
                       canResolveRequests &&
                           request.status == SupportRequestStatus.open
@@ -122,17 +132,31 @@ class _SupportRequestsScreenState extends ConsumerState<SupportRequestsScreen> {
       }
     }
   }
+
+  void _openSupportChat(SupportRequest request) {
+    developer.log(
+      'A abrir conversa de suporte para o ticket ${request.id}.',
+      name: 'SupportRequestsScreen',
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SupportRequestChatScreen(request: request),
+      ),
+    );
+  }
 }
 
 class _SupportRequestCard extends StatelessWidget {
   const _SupportRequestCard({
     required this.request,
     required this.isResolving,
+    required this.onOpenChat,
     required this.onResolve,
   });
 
   final SupportRequest request;
   final bool isResolving;
+  final VoidCallback? onOpenChat;
   final VoidCallback? onResolve;
 
   @override
@@ -146,10 +170,10 @@ class _SupportRequestCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
         border: Border.all(color: AppColors.border),
       ),
-      padding: const EdgeInsets.all(AppSpacing.s16),
+      padding: const EdgeInsets.all(AppSpacing.s12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -160,9 +184,37 @@ class _SupportRequestCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(title, style: AppTypography.title),
+                    Text(
+                      title,
+                      style: AppTypography.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     const SizedBox(height: AppSpacing.s4),
-                    Text(subtitle, style: AppTypography.bodySmall),
+                    Text(
+                      subtitle,
+                      style: AppTypography.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (request.subject?.isNotEmpty ?? false) ...<Widget>[
+                      const SizedBox(height: AppSpacing.s8),
+                      Text(
+                        request.subject!,
+                        style: AppTypography.body,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                    if (request.message?.isNotEmpty ?? false) ...<Widget>[
+                      const SizedBox(height: AppSpacing.s4),
+                      Text(
+                        request.message!,
+                        style: AppTypography.bodySmall,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -182,13 +234,35 @@ class _SupportRequestCard extends StatelessWidget {
               ),
             ],
           ),
-          if (onResolve != null) ...<Widget>[
+          if (onOpenChat != null || onResolve != null) ...<Widget>[
             const SizedBox(height: AppSpacing.s12),
-            AppPrimaryButton(
-              label: isResolving
-                  ? l10n.supportRequestsResolving
-                  : l10n.supportRequestsResolveAction,
-              onPressed: isResolving ? null : onResolve,
+            Row(
+              children: [
+                if (onOpenChat != null)
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: onOpenChat,
+                      icon: const Icon(Icons.chat_bubble_outline),
+                      label: const Text('Responder'),
+                    ),
+                  ),
+                if (onResolve != null) ...[
+                  if (onOpenChat != null) const SizedBox(width: AppSpacing.s8),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: isResolving ? null : onResolve,
+                      icon: const Icon(Icons.check_circle_outline),
+                      label: Text(
+                        isResolving
+                            ? l10n.supportRequestsResolving
+                            : l10n.supportRequestsResolveAction,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ],
         ],

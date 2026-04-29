@@ -41,6 +41,7 @@ class OperationalMonitoringConfigValidator
         );
       }
     }
+    builder.optionalBool(data, 'enabled');
     for (final key in <String>[
       'dropoffWaitingRadiusMeters',
       'postDropoffGracePeriodMinutes',
@@ -99,6 +100,7 @@ class OperationalMonitoringConfigValidator
         );
       }
     }
+    builder.optionalBool(data, 'enabled');
     for (final key in <String>[
       'dropoffWaitingRadiusMeters',
       'postDropoffGracePeriodMinutes',

@@ -13,6 +13,9 @@ class SupportRequest {
     this.role,
     this.displayName,
     this.email,
+    this.type,
+    this.subject,
+    this.message,
     this.requestedBy,
     this.resolvedAt,
     this.resolvedBy,
@@ -24,6 +27,9 @@ class SupportRequest {
   final String? role;
   final String? displayName;
   final String? email;
+  final String? type;
+  final String? subject;
+  final String? message;
   final SupportRequestStatus status;
   final DateTime? requestedAt;
   final String? requestedBy;

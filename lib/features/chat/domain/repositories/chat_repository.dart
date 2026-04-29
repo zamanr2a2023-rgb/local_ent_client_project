@@ -15,15 +15,15 @@ abstract class ChatRepository {
     int limit = 50,
   });
 
-  Future<void> sendSupportMessage({
-    String? clientId,
-    required String body,
-    required String clientMessageId,
-  });
-
   Future<void> sendTripMessage({
     required String tripId,
     required String body,
     required String clientMessageId,
+  });
+
+  Future<void> sendSupportMessage({
+    required String body,
+    required String clientMessageId,
+    String? clientId,
   });
 }

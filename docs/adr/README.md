@@ -42,3 +42,4 @@
 - `docs/adr/0040-shared-departure-trip-packages.md` - Modelo histórico por saídas partilhadas; substituído para o produto ativo.
 - `docs/adr/0041-hybrid-test-matrix-with-emulator-e2e.md` - Matriz de testes em quatro lanes com `integration_test/mocked`, Firebase Emulator Suite e smoke suite `dev` mínima.
 - `docs/adr/0042-fixed-commercial-trip-packages.md` - Package comercial fixo com booking, reservation e ativação operacional separadas.
+- `docs/adr/0044-firebase-cost-runtime-controls.md` - Controlos de custo Firebase com Cloud Tasks, runtime pointers, metering subdoc e fanout denormalizado.

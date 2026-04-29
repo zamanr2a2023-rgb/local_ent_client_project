@@ -9,15 +9,21 @@ class NotificationOpenRouteResolver {
     switch (event.type) {
       case NotificationEventType.driverNewTripAssigned:
         return AppRoutes.driverHome;
+      case NotificationEventType.clientSupportChatMessage:
+        return AppRoutes.clientSupportChat;
+      case NotificationEventType.opsChatMessage:
+        final threadId = event.data['threadId']?.toString().trim();
+        if (threadId != null && threadId.isNotEmpty) {
+          return AppRoutes.opsChatDetail(threadId);
+        }
+        return AppRoutes.opsChats;
       case NotificationEventType.driverClientExtensionRequested:
       case NotificationEventType.clientDriverAssigned:
       case NotificationEventType.clientDriverArrived:
       case NotificationEventType.clientTripUnfulfilled:
       case NotificationEventType.clientTripCompletedCharged:
-      case NotificationEventType.clientSupportChatMessage:
       case NotificationEventType.clientTripChatMessage:
       case NotificationEventType.driverTripChatMessage:
-      case NotificationEventType.opsChatMessage:
       case NotificationEventType.clientPackageBookingPendingApproval:
       case NotificationEventType.clientPackageBookingApproved:
       case NotificationEventType.clientPackageBookingCancelled:

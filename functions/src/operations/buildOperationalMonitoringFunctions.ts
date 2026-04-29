@@ -118,8 +118,27 @@ export function buildOperationalMonitoringFunctions(params: {
     },
     async (event) => {
       const tripId = event.params.tripId;
+      const beforeData = event.data?.before.data();
       const afterData = event.data?.after.data();
       if (!afterData) {
+        return;
+      }
+      if (
+        beforeData?.status === afterData.status &&
+        beforeData?.assignedDriverId === afterData.assignedDriverId &&
+        beforeData?.vehicleId === afterData.vehicleId &&
+        beforeData?.startedAt?.isEqual?.(afterData.startedAt) === true &&
+        beforeData?.arrivedDestinationAt?.isEqual?.(
+          afterData.arrivedDestinationAt,
+        ) === true &&
+        JSON.stringify(beforeData?.meteringSnapshot ?? null) ===
+          JSON.stringify(afterData.meteringSnapshot ?? null)
+      ) {
+        logger.info("cost_profile", {
+          functionName: "syncOperationalTripContext",
+          operation: "trigger_skipped_diff_guard",
+          tripId,
+        });
         return;
       }
       const trip = parseTripSnapshot(tripId, afterData);
@@ -127,6 +146,9 @@ export function buildOperationalMonitoringFunctions(params: {
         return;
       }
       const config = await loadOperationalMonitoringConfig({ firestore });
+      if (!config.enabled) {
+        return;
+      }
       const stateRef = firestore.doc(
         `${OPERATIONAL_MONITORING_COLLECTIONS.driverOperationalStates}/${trip.assignedDriverId}`,
       );
@@ -277,7 +299,6 @@ export function buildOperationalMonitoringFunctions(params: {
         });
         return;
       }
-      const config = await loadOperationalMonitoringConfig({ firestore });
       const stateRef = firestore.doc(
         `${OPERATIONAL_MONITORING_COLLECTIONS.driverOperationalStates}/${driverId}`,
       );
@@ -286,6 +307,15 @@ export function buildOperationalMonitoringFunctions(params: {
         !state.operationalWindowId ||
         state.currentState === OPERATIONAL_STATES.offDuty
       ) {
+        logger.info("cost_profile", {
+          functionName: "syncOperationalLocationState",
+          operation: "operational_monitoring_skipped_before_config_load",
+          driverId,
+        });
+        return;
+      }
+      const config = await loadOperationalMonitoringConfig({ firestore });
+      if (!config.enabled) {
         return;
       }
 
@@ -535,20 +565,43 @@ export function buildOperationalMonitoringFunctions(params: {
 
   async function evaluateOperationalMonitoringJob(): Promise<void> {
     const config = await loadOperationalMonitoringConfig({ firestore });
-    const driverStatusSnapshots = await firestore.collection("driverStatus").get();
+    if (!config.enabled) {
+      logger.info("Operational monitoring evaluation skipped; disabled.");
+      return;
+    }
+    const statesSnapshot = await firestore
+      .collection(OPERATIONAL_MONITORING_COLLECTIONS.driverOperationalStates)
+      .where("operationalWindowId", "!=", null)
+      .get();
+    if (statesSnapshot.empty) {
+      logger.info("Operational monitoring evaluation skipped; no active states.");
+      return;
+    }
     const approvalsMap = await loadActiveApprovalsByDriver({ firestore });
 
-    for (const driverDoc of driverStatusSnapshots.docs) {
-      const driverStatus = parseDriverStatusSnapshot(driverDoc.id, driverDoc.data());
+    for (const stateDoc of statesSnapshot.docs) {
       const stateRef = firestore.doc(
-        `${OPERATIONAL_MONITORING_COLLECTIONS.driverOperationalStates}/${driverStatus.driverId}`,
+        `${OPERATIONAL_MONITORING_COLLECTIONS.driverOperationalStates}/${stateDoc.id}`,
       );
-      const state = await readDriverOperationalState(stateRef);
+      const state = parseDriverOperationalState(stateDoc.id, stateDoc.data());
+      if (
+        !state.operationalWindowId ||
+        state.currentState === OPERATIONAL_STATES.offDuty
+      ) {
+        continue;
+      }
+      const driverStatusSnapshot = await firestore
+        .doc(`driverStatus/${state.driverId}`)
+        .get();
+      const driverStatus = parseDriverStatusSnapshot(
+        state.driverId,
+        driverStatusSnapshot.data() ?? {},
+      );
       const latestLocation = await readRealtimeLocation({
         realtimeDb,
         driverId: driverStatus.driverId,
       });
-  const activeApproval = approvalsMap.get(driverStatus.driverId) ?? null;
+      const activeApproval = approvalsMap.get(driverStatus.driverId) ?? null;
       await evaluateDriverOperationalState({
         firestore,
         stateRef,

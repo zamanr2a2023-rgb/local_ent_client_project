@@ -28,7 +28,7 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/adr/README.md`
 
 ### Última decisão arquitetural
-- `docs/adr/0043-operational-chat-on-firestore-with-callable-writes.md`
+- `docs/adr/0044-firebase-cost-runtime-controls.md`
 
 ## Operação (Runbooks)
 - `docs/ops/firestore_query_explain_playbook.md`

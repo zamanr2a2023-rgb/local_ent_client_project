@@ -81,9 +81,14 @@
 - Módulo `Conversas`:
   - disponível para `admin`;
   - disponível para `manager` apenas com permissão `ch`;
-  - inbox baseada em `chatThreads`, com filtros `Suporte` e `Viagem`;
-  - `admin`/`manager` podem responder apenas em `support_client_ops`;
-  - no `trip_client_driver`, operações têm leitura apenas na v1.
+  - inbox baseada em `chatThreads` para `trip_client_driver` e `support_client_ops`;
+  - operações têm leitura em chats de viagem e escrita em conversas de suporte.
+- Módulo `Tickets de suporte`:
+  - disponível para `admin`;
+  - disponível para `manager` com permissão `vs`;
+  - suporte geral aberto por cliente fica em `supportRequests/{id}` com `requestedBy=client_support_ticket`;
+  - tickets com `userId` podem abrir a conversa `support_client_ops` do cliente para resposta direta com o contexto do pedido visível;
+  - pedidos de recuperação de password continuam na mesma coleção com `requestedBy=forgot_password`.
 - Consulta de avaliações de motorista com contexto operacional:
   - header com avatar/foto do motorista;
   - linhas com cliente legível, data+hora e feedback quando existir;

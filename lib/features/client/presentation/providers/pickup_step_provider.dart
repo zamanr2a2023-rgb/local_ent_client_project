@@ -35,6 +35,7 @@ class PickupStepState {
     required this.isLoadingReverseGeocode,
     required this.suggestions,
     required this.selectedPlace,
+    required this.currentClientLocation,
     required this.failure,
     required this.isPermissionDenied,
     required this.isManualEntry,
@@ -47,6 +48,7 @@ class PickupStepState {
   final bool isLoadingReverseGeocode;
   final List<PlaceSuggestion> suggestions;
   final PlaceDetails? selectedPlace;
+  final GeoCoordinates? currentClientLocation;
   final PickupStepFailure? failure;
   final bool isPermissionDenied;
   final bool isManualEntry;
@@ -59,6 +61,8 @@ class PickupStepState {
     bool? isLoadingReverseGeocode,
     List<PlaceSuggestion>? suggestions,
     PlaceDetails? selectedPlace,
+    GeoCoordinates? currentClientLocation,
+    bool clearCurrentClientLocation = false,
     bool clearSelectedPlace = false,
     PickupStepFailure? failure,
     bool? isPermissionDenied,
@@ -76,6 +80,9 @@ class PickupStepState {
       selectedPlace: clearSelectedPlace
           ? null
           : selectedPlace ?? this.selectedPlace,
+      currentClientLocation: clearCurrentClientLocation
+          ? null
+          : currentClientLocation ?? this.currentClientLocation,
       failure: failure,
       isPermissionDenied: isPermissionDenied ?? this.isPermissionDenied,
       isManualEntry: isManualEntry ?? this.isManualEntry,
@@ -101,6 +108,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
           isLoadingReverseGeocode: false,
           suggestions: <PlaceSuggestion>[],
           selectedPlace: null,
+          currentClientLocation: null,
           failure: null,
           isPermissionDenied: false,
           isManualEntry: false,
@@ -133,6 +141,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     );
     try {
       final place = await _getCurrentLocationPlace();
+      final currentClientLocation = await _resolveCurrentClientLocation(place);
       if (state.isManualEntry) {
         developer.log(
           'Localização atual ignorada por entrada manual ativa.',
@@ -144,8 +153,13 @@ class PickupStepController extends StateNotifier<PickupStepState> {
       state = state.copyWith(
         isLoadingCurrentLocation: false,
         selectedPlace: place,
+        currentClientLocation: currentClientLocation,
         query: place.formattedAddress,
         isPermissionDenied: false,
+      );
+      developer.log(
+        'Posição real do cliente disponível para o mapa de recolha.',
+        name: 'PickupStepController',
       );
     } on LocationPermissionDeniedException catch (error) {
       developer.log(
@@ -422,6 +436,28 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     _didAttemptAuthorizedLocationBias = true;
     final coordinates = await _getCurrentLocationIfAuthorized();
     _cachedAuthorizedLocationBias = coordinates;
+    if (coordinates != null) {
+      state = state.copyWith(currentClientLocation: coordinates);
+      developer.log(
+        'Posição real do cliente atualizada a partir da localização autorizada.',
+        name: 'PickupStepController',
+      );
+    }
+    return coordinates;
+  }
+
+  Future<GeoCoordinates> _resolveCurrentClientLocation(
+    PlaceDetails fallbackPlace,
+  ) async {
+    final authorizedCoordinates = await _getCurrentLocationIfAuthorized();
+    final coordinates =
+        authorizedCoordinates ??
+        GeoCoordinates(
+          latitude: fallbackPlace.latitude,
+          longitude: fallbackPlace.longitude,
+        );
+    _cachedAuthorizedLocationBias = coordinates;
+    _didAttemptAuthorizedLocationBias = true;
     return coordinates;
   }
 
