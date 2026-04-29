@@ -32,6 +32,23 @@ class SupportRequestRepositoryImpl implements SupportRequestRepository {
   }
 
   @override
+  Stream<List<SupportRequest>> watchClientRequests(String clientId) {
+    final normalizedClientId = clientId.trim();
+    developer.log(
+      'A subscrever tickets de suporte do cliente $normalizedClientId.',
+      name: 'SupportRequestRepositoryImpl',
+    );
+    return _firestoreService.streamCollection(
+      path: 'supportRequests',
+      queryBuilder: (collection) => collection
+          .where('userId', isEqualTo: normalizedClientId)
+          .orderBy('requestedAt', descending: true)
+          .limit(50),
+      fromFirestore: _mapper.fromJson,
+    );
+  }
+
+  @override
   Future<void> requestTicket({
     required String subject,
     required String message,

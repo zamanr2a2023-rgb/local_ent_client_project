@@ -101,6 +101,30 @@ class ChatRepositoryImpl implements ChatRepository {
     );
   }
 
+  @override
+  Future<void> sendSupportMessage({
+    required String body,
+    required String clientMessageId,
+    String? clientId,
+  }) async {
+    final normalizedClientId = clientId?.trim();
+    developer.log(
+      normalizedClientId == null || normalizedClientId.isEmpty
+          ? 'A enviar mensagem de suporte do cliente autenticado.'
+          : 'A enviar mensagem de suporte para cliente $normalizedClientId.',
+      name: 'ChatRepositoryImpl',
+    );
+    await _functionsService.call<void>(
+      name: 'sendSupportChatMessage',
+      parameters: <String, dynamic>{
+        'body': body.trim(),
+        'clientMessageId': clientMessageId.trim(),
+        if (normalizedClientId != null && normalizedClientId.isNotEmpty)
+          'clientId': normalizedClientId,
+      },
+    );
+  }
+
   String _threadTypeValue(ChatThreadType type) {
     switch (type) {
       case ChatThreadType.supportClientOps:

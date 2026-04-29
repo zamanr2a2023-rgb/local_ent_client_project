@@ -8,6 +8,7 @@ import '../../domain/usecases/resolve_support_request.dart';
 import '../../domain/usecases/request_support_ticket.dart';
 import '../../domain/usecases/save_support_contact_config.dart';
 import '../../domain/usecases/watch_support_contact_config.dart';
+import '../../domain/usecases/watch_client_support_requests.dart';
 import '../../domain/usecases/watch_support_requests.dart';
 
 final supportConfigRepositoryProvider = Provider<SupportConfigRepository>((
@@ -38,6 +39,14 @@ final watchSupportRequestsProvider = Provider<WatchSupportRequests>((ref) {
   return WatchSupportRequests(ref.watch(supportRequestRepositoryProvider));
 });
 
+final watchClientSupportRequestsProvider = Provider<WatchClientSupportRequests>(
+  (ref) {
+    return WatchClientSupportRequests(
+      ref.watch(supportRequestRepositoryProvider),
+    );
+  },
+);
+
 final resolveSupportRequestProvider = Provider<ResolveSupportRequest>((ref) {
   return ResolveSupportRequest(ref.watch(supportRequestRepositoryProvider));
 });
@@ -58,3 +67,8 @@ final supportRequestsStreamProvider = StreamProvider<List<SupportRequest>>((
 ) {
   return ref.watch(watchSupportRequestsProvider)();
 });
+
+final clientSupportRequestsStreamProvider =
+    StreamProvider.family<List<SupportRequest>, String>((ref, clientId) {
+      return ref.watch(watchClientSupportRequestsProvider)(clientId);
+    });

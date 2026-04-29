@@ -23,13 +23,12 @@ class _OpsChatsScreenState extends ConsumerState<OpsChatsScreen> {
   @override
   Widget build(BuildContext context) {
     final filter = ChatOpsThreadFilter(
-      type: ChatThreadType.tripClientDriver,
       onlyNeedsAttention: _onlyNeedsAttention,
     );
     final threadsAsync = ref.watch(opsChatThreadsProvider(filter));
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Chats de viagem')),
+      appBar: AppBar(title: const Text('Conversas')),
       body: SafeArea(
         child: Column(
           children: [

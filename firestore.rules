@@ -810,7 +810,9 @@ service cloud.firestore {
     }
 
     match /supportRequests/{requestId} {
-      allow read: if isAdmin() || managerCanVs();
+      allow read: if isAdmin()
+        || managerCanVs()
+        || (isClient() && resource.data.userId == request.auth.uid);
       allow write: if false;
     }
 

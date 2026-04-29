@@ -342,13 +342,18 @@ export function buildChatFunctions(params: {
 function parseMessagePayload(data: unknown): {
   body: string;
   clientMessageId: string;
+  clientId?: string;
 } {
   const record = toRecord(data);
   const body = requireMessageBody(record?.body);
   const clientMessageId = requireClientMessageId(record?.clientMessageId);
+  const clientId = typeof record?.clientId === "string" && record.clientId.trim() ?
+    record.clientId.trim() :
+    undefined;
   return {
     body,
     clientMessageId,
+    clientId,
   };
 }
 

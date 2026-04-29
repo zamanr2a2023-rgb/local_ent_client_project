@@ -20,4 +20,10 @@ abstract class ChatRepository {
     required String body,
     required String clientMessageId,
   });
+
+  Future<void> sendSupportMessage({
+    required String body,
+    required String clientMessageId,
+    String? clientId,
+  });
 }

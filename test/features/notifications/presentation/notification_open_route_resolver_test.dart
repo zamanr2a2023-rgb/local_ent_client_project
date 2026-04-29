@@ -25,5 +25,26 @@ void main() {
 
       expect(resolver.resolve(event), isNull);
     });
+
+    test('abre suporte do cliente para mensagem de suporte', () {
+      const event = NotificationEvent(
+        type: NotificationEventType.clientSupportChatMessage,
+        data: <String, String>{'threadId': 'support_client_client-1'},
+      );
+
+      expect(resolver.resolve(event), AppRoutes.clientSupportChat);
+    });
+
+    test('abre conversa operacional quando push inclui thread', () {
+      const event = NotificationEvent(
+        type: NotificationEventType.opsChatMessage,
+        data: <String, String>{'threadId': 'support_client_client-1'},
+      );
+
+      expect(
+        resolver.resolve(event),
+        AppRoutes.opsChatDetail('support_client_client-1'),
+      );
+    });
   });
 }

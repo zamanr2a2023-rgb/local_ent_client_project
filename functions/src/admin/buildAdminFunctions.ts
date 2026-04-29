@@ -841,8 +841,6 @@ export function buildAdminFunctions(params: {
         status: "open",
         requestedAt: admin.firestore.FieldValue.serverTimestamp(),
         requestedBy: "client_support_ticket",
-        resolvedAt: admin.firestore.FieldValue.delete(),
-        resolvedBy: admin.firestore.FieldValue.delete(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
 
