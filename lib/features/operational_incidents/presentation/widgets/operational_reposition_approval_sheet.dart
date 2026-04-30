@@ -137,11 +137,11 @@ class _OperationalRepositionApprovalSheetState
                 const SizedBox(height: AppSpacing.s16),
                 DropdownButtonFormField<int>(
                   initialValue: _selectedDurationMinutes,
-                  items: const <int>[15, 30, 60, 120, 240]
+                  items: <int>[15, 30, 60, 120, 240]
                       .map(
                         (value) => DropdownMenuItem<int>(
                           value: value,
-                          child: Text('$value min'),
+                          child: Text(l10n.durationMinutesShort(value)),
                         ),
                       )
                       .toList(growable: false),

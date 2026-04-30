@@ -181,7 +181,7 @@ class _ClientTripCurrentScreenState
           ? _EmptyState(
               title: l10n.clientTripCurrentEmptyTitle,
               description: l10n.clientTripCurrentEmptyDescription,
-              actionLabel: 'Voltar ao início',
+              actionLabel: l10n.clientTripCurrentBackHomeAction,
               onAction: () => _handleNavigateToDashboard(context),
             )
           : _TripBody(
@@ -1489,6 +1489,7 @@ class _StatusBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     String? timerLabel;
     if (_supportsTripStatusTimer(trip.state)) {
       final timerAsync = ref.watch(tripStatusTimerStreamProvider(trip));
@@ -1498,12 +1499,12 @@ class _StatusBanner extends ConsumerWidget {
           final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
           final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
           final suffix = timer.mode.name == 'countdown'
-              ? 'restante'
-              : 'decorrido';
+              ? l10n.tripRequestTimerRemainingSuffix
+              : l10n.tripRequestTimerElapsedSuffix;
           return '$minutes:$seconds · $suffix';
         },
-        loading: () => 'A carregar temporizador…',
-        error: (error, stackTrace) => 'Temporizador indisponível.',
+        loading: () => l10n.tripRequestTimerLoading,
+        error: (error, stackTrace) => l10n.tripRequestTimerUnavailable,
       );
     }
 

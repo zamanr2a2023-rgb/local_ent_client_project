@@ -234,8 +234,9 @@ class _MessageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final timestamp = message.createdAt == null
-        ? 'Agora'
+        ? l10n.chatMessageTimestampNow
         : DateFormat('dd/MM HH:mm').format(message.createdAt!.toLocal());
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s12),
@@ -248,7 +249,7 @@ class _MessageCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${_roleLabel(message.senderRole)} · ${message.senderDisplayName}',
+            '${_roleLabel(l10n, message.senderRole)} · ${message.senderDisplayName}',
             style: AppTypography.caption,
           ),
           const SizedBox(height: AppSpacing.s8),
@@ -260,22 +261,22 @@ class _MessageCard extends StatelessWidget {
     );
   }
 
-  String _roleLabel(ChatSenderRole role) {
+  String _roleLabel(AppLocalizations l10n, ChatSenderRole role) {
     switch (role) {
       case ChatSenderRole.client:
-        return 'Cliente';
+        return l10n.chatSenderRoleClient;
       case ChatSenderRole.driver:
-        return 'Condutor';
+        return l10n.chatSenderRoleDriver;
       case ChatSenderRole.admin:
-        return 'Admin';
+        return l10n.chatSenderRoleAdmin;
       case ChatSenderRole.manager:
-        return 'Gestor';
+        return l10n.chatSenderRoleManager;
       case ChatSenderRole.ops:
-        return 'Operação';
+        return l10n.chatSenderRoleOps;
       case ChatSenderRole.system:
-        return 'Sistema';
+        return l10n.chatSenderRoleSystem;
       case ChatSenderRole.unknown:
-        return 'Desconhecido';
+        return l10n.chatSenderRoleUnknown;
     }
   }
 }

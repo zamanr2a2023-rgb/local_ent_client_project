@@ -86,7 +86,9 @@ class _ClientTripPackageBookingDetailScreenState
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).clientTripPackageBookingCancelSuccess),
+          content: Text(
+            AppLocalizations.of(context).clientTripPackageBookingCancelSuccess,
+          ),
         ),
       );
     } catch (error, stackTrace) {
@@ -100,7 +102,11 @@ class _ClientTripPackageBookingDetailScreenState
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível cancelar a compra.')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).clientTripPackageBookingCancelError,
+          ),
+        ),
       );
     } finally {
       if (mounted) {
@@ -126,6 +132,7 @@ class _BookingDetailContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
+    final l10n = AppLocalizations.of(context);
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.s24),
       children: <Widget>[
@@ -142,109 +149,115 @@ class _BookingDetailContent extends StatelessWidget {
           style: AppTypography.label,
         ),
         const SizedBox(height: AppSpacing.s24),
-        Text('Estado comercial', style: AppTypography.title),
+        Text(
+          l10n.clientTripPackageBookingCommercialSectionTitle,
+          style: AppTypography.title,
+        ),
         const SizedBox(height: AppSpacing.s12),
         _BookingInfoRow(
-          label: 'Estado do booking',
+          label: l10n.clientTripPackageBookingStatusLabel,
           value: tripPackageBookingStatusLabel(booking.status),
         ),
         _BookingInfoRow(
-          label: 'Horário',
+          label: l10n.clientTripPackageBookingScheduleLabel,
           value: _formatLisbonDateTime(booking.scheduledAt),
         ),
         _BookingInfoRow(
-          label: 'Recolha',
+          label: l10n.clientTripPackageBookingPickupLabel,
           value: booking.pickup.address,
         ),
         _BookingInfoRow(
-          label: 'Destino',
+          label: l10n.clientTripPackageBookingDestinationLabel,
           value: booking.destinationSnapshot.address,
         ),
         _BookingInfoRow(
-          label: 'Transporte',
+          label: l10n.clientTripPackageBookingTransportLabel,
           value: booking.transportType.name,
         ),
         _BookingInfoRow(
-          label: 'Preço',
+          label: l10n.clientTripPackageBookingPriceLabel,
           value: euroCurrencyFormatter.formatMoney(
             booking.price,
             locale: locale,
           ),
         ),
         _BookingInfoRow(
-          label: 'Total cobrado',
+          label: l10n.clientTripPackageBookingTotalChargedLabel,
           value: euroCurrencyFormatter.formatMoney(
             booking.chargedAmount,
             locale: locale,
           ),
         ),
         _BookingInfoRow(
-          label: 'Total reembolsado',
+          label: l10n.clientTripPackageBookingTotalRefundedLabel,
           value: euroCurrencyFormatter.formatMoney(
             booking.refundedAmount,
             locale: locale,
           ),
         ),
         _BookingInfoRow(
-          label: 'Cancelamento até',
+          label: l10n.clientTripPackageBookingCancellationUntilLabel,
           value: _formatLisbonDateTime(booking.clientCancellationClosesAt),
         ),
         _BookingInfoRow(
-          label: 'Decisão da equipa',
+          label: l10n.clientTripPackageBookingTeamDecisionLabel,
           value: tripPackageApprovalDecisionLabel(booking.approval.decision),
         ),
         if (booking.approval.requestedAt != null)
           _BookingInfoRow(
-            label: 'Pedido de aprovação',
+            label: l10n.clientTripPackageBookingApprovalRequestLabel,
             value: _formatLisbonDateTime(booking.approval.requestedAt!),
           ),
         if (booking.approval.decidedAt != null)
           _BookingInfoRow(
-            label: 'Decisão tomada em',
+            label: l10n.clientTripPackageBookingDecisionDateLabel,
             value: _formatLisbonDateTime(booking.approval.decidedAt!),
           ),
         if (booking.approval.reason?.trim().isNotEmpty ?? false)
           _BookingInfoRow(
-            label: 'Motivo da decisão',
+            label: l10n.clientTripPackageBookingDecisionReasonLabel,
             value: booking.approval.reason!.trim(),
           ),
         if (booking.cancellation != null)
           _BookingInfoRow(
-            label: 'Motivo do cancelamento',
+            label: l10n.clientTripPackageBookingCancellationReasonLabel,
             value: _cancellationLabel(booking.cancellation!),
           ),
         const SizedBox(height: AppSpacing.s24),
-        Text('Estado operacional', style: AppTypography.title),
+        Text(
+          l10n.clientTripPackageBookingOperationalSectionTitle,
+          style: AppTypography.title,
+        ),
         const SizedBox(height: AppSpacing.s12),
         _BookingInfoRow(
-          label: 'Reservation',
+          label: l10n.clientTripPackageBookingReservationLabel,
           value: booking.reservationId,
         ),
         _BookingInfoRow(
-          label: 'Trip',
-          value: booking.tripId ?? 'Ainda não criado',
+          label: l10n.clientTripPackageBookingTripLabel,
+          value: booking.tripId ?? l10n.clientTripPackageBookingTripNotCreated,
         ),
         _BookingInfoRow(
-          label: 'Estado operacional',
+          label: l10n.clientTripPackageBookingOperationalStateLabel,
           value: tripPackageOperationalStatusLabel(booking),
         ),
         _BookingInfoRow(
-          label: 'Fila operacional',
+          label: l10n.clientTripPackageBookingOpsQueueLabel,
           value: tripPackageOpsQueueBucketLabel(booking.opsQueueBucket),
         ),
         _BookingInfoRow(
-          label: 'Incidente operacional',
+          label: l10n.clientTripPackageBookingOpsIncidentLabel,
           value: tripPackageOpsIssueCodeLabel(booking.opsLastIssueCode),
         ),
         const SizedBox(height: AppSpacing.s16),
         if (onCancel != null)
           AppPrimaryButton(
-            label: 'Cancelar compra',
+            label: l10n.clientTripPackageBookingCancelAction,
             onPressed: isSubmitting ? null : onCancel,
           )
         else
-          const Text(
-            'Este booking já não pode ser cancelado pelo cliente.',
+          Text(
+            l10n.clientTripPackageBookingCancelUnavailable,
             style: AppTypography.bodySmall,
           ),
       ],

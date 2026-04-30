@@ -210,13 +210,19 @@ class _DriverActiveTripScreenState
 
 String? _cancellationFeedbackMessage(AppLocalizations l10n, TripState state) {
   if (state == TripState.cancelledByClient) {
-    return 'Viagem ${l10n.driverActiveTripStatusCancelledByClient}.';
+    return l10n.driverActiveTripTerminalFeedback(
+      l10n.driverActiveTripStatusCancelledByClient,
+    );
   }
   if (state == TripState.cancelledByDriver) {
-    return 'Viagem ${l10n.driverActiveTripStatusCancelledByDriver}.';
+    return l10n.driverActiveTripTerminalFeedback(
+      l10n.driverActiveTripStatusCancelledByDriver,
+    );
   }
   if (state == TripState.noShow) {
-    return 'Viagem ${l10n.driverActiveTripStatusNoShow}.';
+    return l10n.driverActiveTripTerminalFeedback(
+      l10n.driverActiveTripStatusNoShow,
+    );
   }
   return null;
 }
@@ -231,7 +237,7 @@ class _DriverTripRedirectLoading extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: ContextualStateView(
         title: l10n.driverActiveTripOpeningDialog,
-        message: 'A sincronizar o estado atual da viagem do motorista.',
+        message: l10n.driverActiveTripSyncingCurrentState,
         showLoader: true,
       ),
     );
@@ -318,7 +324,7 @@ void _handleDriverCancelTrip(
                       ),
                       AppValidators.maxLength(
                         max: 240,
-                        message: 'Introduza no máximo 240 caracteres.',
+                        message: l10n.validationMaxLength240,
                       ),
                     ]),
                     onChanged: (_) {
@@ -481,7 +487,7 @@ void _handleDriverSurcharge(
                       ),
                       AppValidators.maxLength(
                         max: 240,
-                        message: 'Introduza no máximo 240 caracteres.',
+                        message: l10n.validationMaxLength240,
                       ),
                     ]),
                     onChanged: (_) {

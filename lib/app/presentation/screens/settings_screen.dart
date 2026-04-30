@@ -366,7 +366,7 @@ class SettingsScreen extends ConsumerWidget {
             if (showClientSupportChat) ...[
               const SizedBox(height: AppSpacing.s12),
               AppPrimaryButton(
-                label: 'Falar com o suporte',
+                label: l10n.settingsSupportChatAction,
                 onPressed: () => Navigator.of(
                   context,
                 ).pushNamed(AppRoutes.clientSupportChat),

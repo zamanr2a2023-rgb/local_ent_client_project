@@ -2787,6 +2787,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get driverTripsStatusCancelled => 'Cancelada';
 
   @override
+  String get driverTripsLoadingMessage =>
+      'A reunir as viagens do período selecionado.';
+
+  @override
+  String get driverTripsViewAvailableRequestsAction =>
+      'Ver pedidos disponíveis';
+
+  @override
+  String get driverTripsLoadingMore => 'A carregar mais viagens...';
+
+  @override
+  String get driverTripsFilterAll => 'Todas';
+
+  @override
+  String get driverTripsFilterCompleted => 'Finalizadas';
+
+  @override
+  String get driverTripsFilterCancelled => 'Canceladas';
+
+  @override
   String get driverTripDetailTitle => 'Detalhe da viagem';
 
   @override
@@ -4571,7 +4591,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tripPackageManagementCreateAction => 'Crear paquete';
 
   @override
-  String get tripPackageManagementEditAction => 'Editar paquete';
+  String get tripPackageManagementEditAction => 'Editar pacote';
 
   @override
   String get tripPackageManagementPhotoAction => 'Elegir foto';
@@ -5664,6 +5684,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tripPackageManagementPermissionError =>
       'Sin permiso para gestionar paquetes. Actualiza la sesión y confirma el permiso de catálogo.';
+
   @override
   String get confirmActionLabel => 'Confirmar';
 
@@ -5674,10 +5695,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatSupportEmptyTitle => 'Suporte operacional';
 
   @override
-  String get chatSupportEmptyDescription => 'Escreva uma mensagem para falar com a equipa operacional.';
+  String get chatSupportEmptyDescription =>
+      'Escreva uma mensagem para falar com a equipa operacional.';
 
   @override
-  String get chatUnavailableError => 'Não foi possível abrir o chat neste momento.';
+  String get chatUnavailableError =>
+      'Não foi possível abrir o chat neste momento.';
 
   @override
   String get chatTripChatTitle => 'Chat da viagem';
@@ -5686,7 +5709,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatTripChatEmptyTitle => 'Chat da viagem';
 
   @override
-  String get chatTripChatEmptyDescription => 'Ainda não existem mensagens nesta viagem.';
+  String get chatTripChatEmptyDescription =>
+      'Ainda não existem mensagens nesta viagem.';
 
   @override
   String get chatNoActiveTrip => 'Sem viagem ativa para conversar.';
@@ -5701,10 +5725,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatOpsConversationEmptyTitle => 'Conversa operacional';
 
   @override
-  String get chatOpsConversationEmptyDescription => 'Ainda não existem mensagens.';
+  String get chatOpsConversationEmptyDescription =>
+      'Ainda não existem mensagens.';
 
   @override
-  String get chatOpsConversationLoadError => 'Não foi possível carregar a conversa.';
+  String get chatOpsConversationLoadError =>
+      'Não foi possível carregar a conversa.';
 
   @override
   String get chatOpsListTitle => 'Conversas';
@@ -5750,13 +5776,48 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatSendAction => 'Enviar';
 
   @override
-  String get chatClosedNotice => 'Esta conversa está fechada para novas mensagens.';
+  String get chatClosedNotice =>
+      'Esta conversa está fechada para novas mensagens.';
+
+  @override
+  String get chatMessageTimestampNow => 'Agora';
+
+  @override
+  String get chatSenderRoleClient => 'Cliente';
+
+  @override
+  String get chatSenderRoleDriver => 'Condutor';
+
+  @override
+  String get chatSenderRoleAdmin => 'Admin';
+
+  @override
+  String get chatSenderRoleManager => 'Gestor';
+
+  @override
+  String get chatSenderRoleOps => 'Operação';
+
+  @override
+  String get chatSenderRoleSystem => 'Sistema';
+
+  @override
+  String get chatSenderRoleUnknown => 'Desconhecido';
+
+  @override
+  String get settingsSupportChatAction => 'Falar com o suporte';
+
+  @override
+  String get clientDashboardSupportCta => 'Suporte';
+
+  @override
+  String get clientTripCurrentBackHomeAction => 'Voltar ao início';
 
   @override
   String get clientDashboardViewTripAction => 'Ver viagem';
 
   @override
-  String get clientTripReuseRouteError => 'Não foi possível reutilizar o percurso da viagem.';
+  String get clientTripReuseRouteError =>
+      'Não foi possível reutilizar o percurso da viagem.';
 
   @override
   String get clientTripCancelAndRepeatAction => 'Cancelar e pedir novamente';
@@ -5769,6 +5830,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get driverTripsLoadingDialog => 'A carregar viagens';
+
+  @override
+  String driverActiveTripTerminalFeedback(Object status) {
+    return 'Viagem $status.';
+  }
+
+  @override
+  String get driverActiveTripSyncingCurrentState =>
+      'A sincronizar o estado atual da viagem do motorista.';
+
+  @override
+  String get validationMaxLength240 => 'Introduza no máximo 240 caracteres.';
+
+  @override
+  String get driverHomeViewTripHistoryAction => 'Ver histórico de viagens';
 
   @override
   String get managerTripSupportSectionTitle => 'Suporte';
@@ -5795,16 +5871,62 @@ class AppLocalizationsEs extends AppLocalizations {
   String get managerTripSupportSavedSuccess => 'Suporte atualizado.';
 
   @override
-  String get managerTripNoDriverRefusals => 'Recusas de motorista: sem registos.';
+  String get managerTripNoDriverRefusals =>
+      'Recusas de motorista: sem registos.';
 
   @override
-  String get clientTripPackageBookingCancelSuccess => 'Compra cancelada com sucesso.';
+  String get managerTripInternalNoteLabel => 'Nota interna';
 
   @override
-  String get clientTripPackageBookingCancelError => 'Não foi possível cancelar a compra.';
+  String get validationMaxLength500 => 'Introduza no máximo 500 caracteres.';
 
   @override
-  String get clientTripPackageBookingCommercialSectionTitle => 'Estado comercial';
+  String get validationMinLength3 => 'Introduza pelo menos 3 caracteres.';
+
+  @override
+  String managerTripLastUpdatedLabel(Object value) {
+    return 'Última atualização: $value';
+  }
+
+  @override
+  String managerTripUpdatedByLabel(Object value) {
+    return 'Atualizado por: $value';
+  }
+
+  @override
+  String get managerTripDetailLoadError => 'Falha ao carregar a viagem.';
+
+  @override
+  String get authInvalidSessionReauthenticate =>
+      'Sessão inválida. Reautentique-se.';
+
+  @override
+  String get managerTripSupportSaveError => 'Falha ao guardar suporte.';
+
+  @override
+  String get managerTripCancelReasonLabel => 'Motivo obrigatório';
+
+  @override
+  String get managerTripCancelReasonRequired =>
+      'Introduza o motivo do cancelamento.';
+
+  @override
+  String get managerTripCancelSuccess => 'Cancelamento enviado com sucesso.';
+
+  @override
+  String get managerTripCancelError => 'Falha ao cancelar viagem.';
+
+  @override
+  String get clientTripPackageBookingCancelSuccess =>
+      'Compra cancelada com sucesso.';
+
+  @override
+  String get clientTripPackageBookingCancelError =>
+      'Não foi possível cancelar a compra.';
+
+  @override
+  String get clientTripPackageBookingCommercialSectionTitle =>
+      'Estado comercial';
 
   @override
   String get clientTripPackageBookingStatusLabel => 'Estado do booking';
@@ -5831,13 +5953,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientTripPackageBookingTotalRefundedLabel => 'Total reembolsado';
 
   @override
-  String get clientTripPackageBookingCancellationUntilLabel => 'Cancelamento até';
+  String get clientTripPackageBookingCancellationUntilLabel =>
+      'Cancelamento até';
 
   @override
   String get clientTripPackageBookingTeamDecisionLabel => 'Decisão da equipa';
 
   @override
-  String get clientTripPackageBookingApprovalRequestLabel => 'Pedido de aprovação';
+  String get clientTripPackageBookingApprovalRequestLabel =>
+      'Pedido de aprovação';
 
   @override
   String get clientTripPackageBookingDecisionDateLabel => 'Decisão tomada em';
@@ -5846,25 +5970,36 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientTripPackageBookingDecisionReasonLabel => 'Motivo da decisão';
 
   @override
-  String get clientTripPackageBookingCancellationReasonLabel => 'Motivo do cancelamento';
+  String get clientTripPackageBookingCancellationReasonLabel =>
+      'Motivo do cancelamento';
 
   @override
-  String get clientTripPackageBookingOperationalSectionTitle => 'Estado operacional';
+  String get clientTripPackageBookingOperationalSectionTitle =>
+      'Estado operacional';
 
   @override
-  String get clientTripPackageBookingOperationalStateLabel => 'Estado operacional';
+  String get clientTripPackageBookingReservationLabel => 'Reserva';
+
+  @override
+  String get clientTripPackageBookingTripLabel => 'Viagem';
+
+  @override
+  String get clientTripPackageBookingOperationalStateLabel =>
+      'Estado operacional';
 
   @override
   String get clientTripPackageBookingOpsQueueLabel => 'Fila operacional';
 
   @override
-  String get clientTripPackageBookingOpsIncidentLabel => 'Incidente operacional';
+  String get clientTripPackageBookingOpsIncidentLabel =>
+      'Incidente operacional';
 
   @override
   String get clientTripPackageBookingCancelAction => 'Cancelar compra';
 
   @override
-  String get clientTripPackageBookingCancelUnavailable => 'Este booking já não pode ser cancelado pelo cliente.';
+  String get clientTripPackageBookingCancelUnavailable =>
+      'Este booking já não pode ser cancelado pelo cliente.';
 
   @override
   String get clientTripPackageBookingTripNotCreated => 'Ainda não criado';
@@ -5894,7 +6029,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientTripPackageSelectPickupTitle => 'Selecionar recolha';
 
   @override
-  String get clientTripPackagesFlexChip => 'Recolha, data e hora escolhidas por si';
+  String get clientTripPackagesFlexChip =>
+      'Recolha, data e hora escolhidas por si';
 
   @override
   String get tripPackageOpsTitle => 'Operação dos packages';
@@ -5903,10 +6039,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tripPackageOpsQueueSectionTitle => 'Fila operacional';
 
   @override
-  String get tripPackageOpsBookingApprovedSuccess => 'Booking aprovado com sucesso.';
+  String get tripPackageOpsBookingApprovedSuccess =>
+      'Booking aprovado com sucesso.';
 
   @override
-  String get tripPackageOpsBookingApproveError => 'Não foi possível aprovar o booking.';
+  String get tripPackageOpsBookingApproveError =>
+      'Não foi possível aprovar o booking.';
 
   @override
   String get tripPackageOpsRejectDialogTitle => 'Rejeitar booking';
@@ -5915,10 +6053,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tripPackageOpsRejectAction => 'Rejeitar';
 
   @override
-  String get tripPackageOpsBookingRejectedSuccess => 'Booking rejeitado com sucesso.';
+  String get tripPackageOpsBookingRejectedSuccess =>
+      'Booking rejeitado com sucesso.';
 
   @override
-  String get tripPackageOpsBookingRejectError => 'Não foi possível rejeitar o booking.';
+  String get tripPackageOpsBookingRejectError =>
+      'Não foi possível rejeitar o booking.';
 
   @override
   String tripPackageOpsBookingIdLabel(Object bookingId) {
@@ -5983,7 +6123,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminStatementNoClientFound => 'Nenhum cliente encontrado.';
 
   @override
-  String get adminStatementClientLoadError => 'Não foi possível carregar clientes.';
+  String get adminStatementClientLoadError =>
+      'Não foi possível carregar clientes.';
 
   @override
   String get adminClientStatementTitle => 'Extrato do Cliente';
@@ -6022,10 +6163,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminDriverStatementDebtColumn => 'Dívida';
 
   @override
-  String get adminDriverStatementNoDriverFound => 'Nenhum motorista encontrado.';
+  String get adminDriverStatementNoDriverFound =>
+      'Nenhum motorista encontrado.';
 
   @override
-  String get adminDriverStatementDriverLoadError => 'Não foi possível carregar motoristas.';
+  String get adminDriverStatementDriverLoadError =>
+      'Não foi possível carregar motoristas.';
 
   @override
   String get adminDriverStatementTitle => 'Extrato do Motorista';
@@ -6034,13 +6177,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminDriverStatementSearchHint => 'Pesquisar motorista';
 
   @override
-  String get adminDriverStatementTotalTripsTooltip => 'Total de viagens atribuídas aos motoristas neste extrato.';
+  String get adminDriverStatementTotalTripsTooltip =>
+      'Total de viagens atribuídas aos motoristas neste extrato.';
 
   @override
-  String get adminDriverStatementCompletedTripsTooltip => 'Viagens deste extrato que chegaram ao estado concluído.';
+  String get adminDriverStatementCompletedTripsTooltip =>
+      'Viagens deste extrato que chegaram ao estado concluído.';
 
   @override
-  String get adminDriverStatementTotalDurationTooltip => 'Tempo total acumulado das viagens incluídas neste extrato.';
+  String get adminDriverStatementTotalDurationTooltip =>
+      'Tempo total acumulado das viagens incluídas neste extrato.';
+
+  @override
+  String get adminHomeSupportConversationsTitle => 'Conversas';
+
+  @override
+  String get adminHomeSupportConversationsDescription =>
+      'Acompanhar chats de suporte e de viagens em tempo real.';
 
   @override
   String get adminOpsFilterWithDebt => 'Com dívida';
@@ -6106,6 +6259,160 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminOpsPanoramaVehicleHint => 'Matrícula ou identificação útil';
+
+  @override
+  String get commonProcessingLabel => 'A processar...';
+
+  @override
+  String durationMinutesShort(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get tripPackageManagementDeactivateSalesAction => 'Desativar vendas';
+
+  @override
+  String get tripPackageManagementActivateSalesAction => 'Ativar vendas';
+
+  @override
+  String get tripPackageManagementArchivedChip => 'Arquivado';
+
+  @override
+  String get tripPackageManagementSalesBlockedChip => 'Vendas bloqueadas';
+
+  @override
+  String tripPackageManagementTransportTypesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tipos de transporte',
+      one: '1 tipo de transporte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripPackageOpsQueueDescription =>
+      'Acompanhar aprovação, janela operacional, aceitação do motorista e incidentes dos packages.';
+
+  @override
+  String get tripPackageOpsQueueEmpty =>
+      'Não existem bookings de package na fila operacional.';
+
+  @override
+  String get tripPackageOpsRejectReasonLabel => 'Motivo da rejeição';
+
+  @override
+  String tripPackageOpsDepartureLabel(Object value) {
+    return 'Saída: $value';
+  }
+
+  @override
+  String tripPackageOpsPickupLabel(Object value) {
+    return 'Recolha: $value';
+  }
+
+  @override
+  String tripPackageOpsNextActionLabel(Object value) {
+    return 'Próxima ação: $value';
+  }
+
+  @override
+  String tripPackageOpsIncidentLabel(Object value) {
+    return 'Incidente: $value';
+  }
+
+  @override
+  String tripPackageOpsReasonLabel(Object value) {
+    return 'Motivo: $value';
+  }
+
+  @override
+  String get tripPackageOpsApproveAction => 'Aprovar';
+
+  @override
+  String get tripPackageOpsNoDateDefined => 'Sem data definida';
+
+  @override
+  String get tripPackageOpsQueueLoadError =>
+      'Não foi possível carregar a fila operacional dos packages.';
+
+  @override
+  String get clientTripPackagePurchaseDescription =>
+      'Escolha a recolha, o dia, a hora e o transporte. A escolha do transporte é sua e deve ser adequada ao grupo que pretende levar.';
+
+  @override
+  String get clientTripPackagePickupLabel => 'Recolha';
+
+  @override
+  String get clientTripPackageSelectPickupHint => 'Selecionar recolha';
+
+  @override
+  String get clientTripPackageDateLabel => 'Data';
+
+  @override
+  String get clientTripPackageSelectDateHint => 'Selecionar data';
+
+  @override
+  String get clientTripPackageTimeLabel => 'Hora';
+
+  @override
+  String get clientTripPackageSelectTimeHint => 'Selecionar hora';
+
+  @override
+  String get clientTripPackageScheduleTimezoneError =>
+      'Não foi possível interpretar a data e hora escolhidas no timezone operacional.';
+
+  @override
+  String get clientTripPackagePortugalScheduleLabel => 'Horário em Portugal';
+
+  @override
+  String get clientTripPackageBasePriceLabel => 'Preço base';
+
+  @override
+  String get clientTripPackageAdjustmentLabel => 'Ajuste';
+
+  @override
+  String get clientTripPackageTotalChargeLabel => 'Total a cobrar';
+
+  @override
+  String get clientTripPackageLateCancellationWarning =>
+      'Compra permitida, mas já não poderá cancelar este package pela app.';
+
+  @override
+  String get clientTripPackageAboutTransportBody =>
+      'Não recolhemos número de pessoas. Escolha um transporte adequado ao grupo que pretende levar.';
+
+  @override
+  String get clientTripPackageCancellationBody =>
+      'Pode cancelar até 1 hora antes do horário marcado. Dentro da última hora o cancelamento pelo cliente fica indisponível.';
+
+  @override
+  String get clientTripPackagePickupRequiredError => 'Selecione a recolha.';
+
+  @override
+  String get clientTripPackageScheduleRequiredError =>
+      'Selecione uma data e hora válidas.';
+
+  @override
+  String get clientTripPackagesPurchaseDescription =>
+      'Escolha um package, defina recolha, data, hora e o transporte adequado ao seu grupo.';
+
+  @override
+  String clientTripPackageTransportOptionsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opções de transporte',
+      one: '1 opção de transporte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientTripPackageCommercialStatusLabel(Object status) {
+    return 'Estado comercial: $status';
+  }
 
   @override
   String get reportExportCsv => 'Exportar CSV';

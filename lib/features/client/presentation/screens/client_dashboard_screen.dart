@@ -271,7 +271,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                     _QuickActions(
                       tripsLabel: l10n.clientDashboardTripsCta,
                       tripPackagesLabel: l10n.clientDashboardTripPackagesTitle,
-                      supportLabel: 'Suporte',
+                      supportLabel: l10n.clientDashboardSupportCta,
                       onTrips: () {
                         developer.log(
                           'Aceder às viagens do cliente.',
@@ -583,12 +583,12 @@ class _CurrentTripCard extends ConsumerWidget {
         final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
         final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
         final suffix = timer.mode.name == 'countdown'
-            ? 'restante'
-            : 'decorrido';
+            ? l10n.tripRequestTimerRemainingSuffix
+            : l10n.tripRequestTimerElapsedSuffix;
         return '$minutes:$seconds · $suffix';
       },
-      loading: () => 'A carregar temporizador…',
-      error: (error, stackTrace) => 'Temporizador indisponível.',
+      loading: () => l10n.tripRequestTimerLoading,
+      error: (error, stackTrace) => l10n.tripRequestTimerUnavailable,
     );
 
     return Card(

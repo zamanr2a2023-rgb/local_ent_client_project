@@ -1037,6 +1037,12 @@
   "driverTripsStatusCompleted": "Completada",
   "driverTripsStatusChargeApplied": "Cobro aplicado",
   "driverTripsStatusCancelled": "Cancelada",
+  "driverTripsLoadingMessage": "A reunir as viagens do período selecionado.",
+  "driverTripsViewAvailableRequestsAction": "Ver pedidos disponíveis",
+  "driverTripsLoadingMore": "A carregar mais viagens...",
+  "driverTripsFilterAll": "Todas",
+  "driverTripsFilterCompleted": "Finalizadas",
+  "driverTripsFilterCancelled": "Canceladas",
   "driverTripDetailTitle": "Detalhe da viagem",
   "driverTripDetailLoadError": "Não foi possível carregar o detalhe da viagem.",
   "driverTripDetailMissingTitle": "Viagem indisponível",
@@ -2123,12 +2129,32 @@
   "chatComposerHint": "Escrever mensagem",
   "chatSendAction": "Enviar",
   "chatClosedNotice": "Esta conversa está fechada para novas mensagens.",
+  "chatMessageTimestampNow": "Agora",
+  "chatSenderRoleClient": "Cliente",
+  "chatSenderRoleDriver": "Condutor",
+  "chatSenderRoleAdmin": "Admin",
+  "chatSenderRoleManager": "Gestor",
+  "chatSenderRoleOps": "Operação",
+  "chatSenderRoleSystem": "Sistema",
+  "chatSenderRoleUnknown": "Desconhecido",
+  "settingsSupportChatAction": "Falar com o suporte",
+  "clientDashboardSupportCta": "Suporte",
+  "clientTripCurrentBackHomeAction": "Voltar ao início",
   "clientDashboardViewTripAction": "Ver viagem",
   "clientTripReuseRouteError": "Não foi possível reutilizar o percurso da viagem.",
   "clientTripCancelAndRepeatAction": "Cancelar e pedir novamente",
   "driverActiveTripChatTooltip": "Abrir chat da viagem",
   "driverActiveTripOpeningDialog": "A abrir viagem ativa",
   "driverTripsLoadingDialog": "A carregar viagens",
+  "driverActiveTripTerminalFeedback": "Viagem {status}.",
+  "@driverActiveTripTerminalFeedback": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "driverActiveTripSyncingCurrentState": "A sincronizar o estado atual da viagem do motorista.",
+  "validationMaxLength240": "Introduza no máximo 240 caracteres.",
+  "driverHomeViewTripHistoryAction": "Ver histórico de viagens",
   "managerTripSupportSectionTitle": "Suporte",
   "managerTripOpenChatAction": "Abrir chat da viagem",
   "managerTripSaveSupportAction": "Guardar suporte",
@@ -2138,6 +2164,28 @@
   "managerTripDriverRefusalsSectionTitle": "Recusas de motorista",
   "managerTripSupportSavedSuccess": "Suporte atualizado.",
   "managerTripNoDriverRefusals": "Recusas de motorista: sem registos.",
+  "managerTripInternalNoteLabel": "Nota interna",
+  "validationMaxLength500": "Introduza no máximo 500 caracteres.",
+  "validationMinLength3": "Introduza pelo menos 3 caracteres.",
+  "managerTripLastUpdatedLabel": "Última atualização: {value}",
+  "@managerTripLastUpdatedLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "managerTripUpdatedByLabel": "Atualizado por: {value}",
+  "@managerTripUpdatedByLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "managerTripDetailLoadError": "Falha ao carregar a viagem.",
+  "authInvalidSessionReauthenticate": "Sessão inválida. Reautentique-se.",
+  "managerTripSupportSaveError": "Falha ao guardar suporte.",
+  "managerTripCancelReasonLabel": "Motivo obrigatório",
+  "managerTripCancelReasonRequired": "Introduza o motivo do cancelamento.",
+  "managerTripCancelSuccess": "Cancelamento enviado com sucesso.",
+  "managerTripCancelError": "Falha ao cancelar viagem.",
   "clientTripPackageBookingCancelSuccess": "Compra cancelada com sucesso.",
   "clientTripPackageBookingCancelError": "Não foi possível cancelar a compra.",
   "clientTripPackageBookingCommercialSectionTitle": "Estado comercial",
@@ -2156,6 +2204,8 @@
   "clientTripPackageBookingDecisionReasonLabel": "Motivo da decisão",
   "clientTripPackageBookingCancellationReasonLabel": "Motivo do cancelamento",
   "clientTripPackageBookingOperationalSectionTitle": "Estado operacional",
+  "clientTripPackageBookingReservationLabel": "Reserva",
+  "clientTripPackageBookingTripLabel": "Viagem",
   "clientTripPackageBookingOperationalStateLabel": "Estado operacional",
   "clientTripPackageBookingOpsQueueLabel": "Fila operacional",
   "clientTripPackageBookingOpsIncidentLabel": "Incidente operacional",
@@ -2225,6 +2275,8 @@
   "adminDriverStatementTotalTripsTooltip": "Total de viagens atribuídas aos motoristas neste extrato.",
   "adminDriverStatementCompletedTripsTooltip": "Viagens deste extrato que chegaram ao estado concluído.",
   "adminDriverStatementTotalDurationTooltip": "Tempo total acumulado das viagens incluídas neste extrato.",
+  "adminHomeSupportConversationsTitle": "Conversas",
+  "adminHomeSupportConversationsDescription": "Acompanhar chats de suporte e de viagens em tempo real.",
   "adminOpsFilterWithDebt": "Com dívida",
   "adminOpsFilterWithoutDebt": "Sem dívida",
   "adminOpsPanoramaTitle": "Panorama Operacional",
@@ -2251,6 +2303,89 @@
   "adminOpsPanoramaRequestColumn": "Pedido",
   "adminOpsPanoramaDriverNameHint": "Nome ou referência legível",
   "adminOpsPanoramaVehicleHint": "Matrícula ou identificação útil",
+  "commonProcessingLabel": "A processar...",
+  "durationMinutesShort": "{minutes} min",
+  "@durationMinutesShort": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "tripPackageManagementDeactivateSalesAction": "Desativar vendas",
+  "tripPackageManagementActivateSalesAction": "Ativar vendas",
+  "tripPackageManagementArchivedChip": "Arquivado",
+  "tripPackageManagementSalesBlockedChip": "Vendas bloqueadas",
+  "tripPackageManagementTransportTypesCount": "{count, plural, =1{1 tipo de transporte} other{{count} tipos de transporte}}",
+  "@tripPackageManagementTransportTypesCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "tripPackageOpsQueueDescription": "Acompanhar aprovação, janela operacional, aceitação do motorista e incidentes dos packages.",
+  "tripPackageOpsQueueEmpty": "Não existem bookings de package na fila operacional.",
+  "tripPackageOpsRejectReasonLabel": "Motivo da rejeição",
+  "tripPackageOpsDepartureLabel": "Saída: {value}",
+  "@tripPackageOpsDepartureLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "tripPackageOpsPickupLabel": "Recolha: {value}",
+  "@tripPackageOpsPickupLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "tripPackageOpsNextActionLabel": "Próxima ação: {value}",
+  "@tripPackageOpsNextActionLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "tripPackageOpsIncidentLabel": "Incidente: {value}",
+  "@tripPackageOpsIncidentLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "tripPackageOpsReasonLabel": "Motivo: {value}",
+  "@tripPackageOpsReasonLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "tripPackageOpsApproveAction": "Aprovar",
+  "tripPackageOpsNoDateDefined": "Sem data definida",
+  "tripPackageOpsQueueLoadError": "Não foi possível carregar a fila operacional dos packages.",
+  "clientTripPackagePurchaseDescription": "Escolha a recolha, o dia, a hora e o transporte. A escolha do transporte é sua e deve ser adequada ao grupo que pretende levar.",
+  "clientTripPackagePickupLabel": "Recolha",
+  "clientTripPackageSelectPickupHint": "Selecionar recolha",
+  "clientTripPackageDateLabel": "Data",
+  "clientTripPackageSelectDateHint": "Selecionar data",
+  "clientTripPackageTimeLabel": "Hora",
+  "clientTripPackageSelectTimeHint": "Selecionar hora",
+  "clientTripPackageScheduleTimezoneError": "Não foi possível interpretar a data e hora escolhidas no timezone operacional.",
+  "clientTripPackagePortugalScheduleLabel": "Horário em Portugal",
+  "clientTripPackageBasePriceLabel": "Preço base",
+  "clientTripPackageAdjustmentLabel": "Ajuste",
+  "clientTripPackageTotalChargeLabel": "Total a cobrar",
+  "clientTripPackageLateCancellationWarning": "Compra permitida, mas já não poderá cancelar este package pela app.",
+  "clientTripPackageAboutTransportBody": "Não recolhemos número de pessoas. Escolha um transporte adequado ao grupo que pretende levar.",
+  "clientTripPackageCancellationBody": "Pode cancelar até 1 hora antes do horário marcado. Dentro da última hora o cancelamento pelo cliente fica indisponível.",
+  "clientTripPackagePickupRequiredError": "Selecione a recolha.",
+  "clientTripPackageScheduleRequiredError": "Selecione uma data e hora válidas.",
+  "clientTripPackagesPurchaseDescription": "Escolha um package, defina recolha, data, hora e o transporte adequado ao seu grupo.",
+  "clientTripPackageTransportOptionsCount": "{count, plural, =1{1 opção de transporte} other{{count} opções de transporte}}",
+  "@clientTripPackageTransportOptionsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "clientTripPackageCommercialStatusLabel": "Estado comercial: {status}",
+  "@clientTripPackageCommercialStatusLabel": {
+    "placeholders": {
+      "status": {}
+    }
+  },
   "reportExportCsv": "Exportar CSV",
   "reportExportXlsx": "Exportar XLSX"
 }

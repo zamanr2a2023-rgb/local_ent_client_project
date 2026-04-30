@@ -77,7 +77,10 @@ class _TripPackageOpsQueueScreenState
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.s24),
       children: <Widget>[
-        Text(l10n.tripPackageOpsQueueSectionTitle, style: AppTypography.headline),
+        Text(
+          l10n.tripPackageOpsQueueSectionTitle,
+          style: AppTypography.headline,
+        ),
         const SizedBox(height: AppSpacing.s8),
         Text(
           l10n.tripPackageOpsQueueDescription,
@@ -137,7 +140,9 @@ class _TripPackageOpsQueueScreenState
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).tripPackageOpsBookingApprovedSuccess),
+          content: Text(
+            AppLocalizations.of(context).tripPackageOpsBookingApprovedSuccess,
+          ),
         ),
       );
     } catch (error, stackTrace) {
@@ -152,7 +157,9 @@ class _TripPackageOpsQueueScreenState
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).tripPackageOpsBookingApproveError),
+          content: Text(
+            AppLocalizations.of(context).tripPackageOpsBookingApproveError,
+          ),
         ),
       );
     } finally {
@@ -184,7 +191,7 @@ class _TripPackageOpsQueueScreenState
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.cancelAction),
+              child: Text(l10n.commonCancelAction),
             ),
             FilledButton(
               onPressed: () =>
@@ -310,7 +317,7 @@ class _TripPackageOpsQueueCard extends StatelessWidget {
                   Expanded(
                     child: AppPrimaryButton(
                       label: isProcessing
-                          ? l10n.processingLabel
+                          ? l10n.commonProcessingLabel
                           : l10n.tripPackageOpsApproveAction,
                       onPressed: isProcessing ? null : onApprove,
                     ),
