@@ -5872,35 +5872,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get driverHomeViewTripHistoryAction => 'Ver histórico de viagens';
 
   @override
-  String get managerTripSupportSectionTitle => 'Suporte';
+  String get managerTripSupportSectionTitle => 'Soporte';
 
   @override
-  String get managerTripOpenChatAction => 'Abrir chat da viagem';
+  String get managerTripOpenChatAction => 'Abrir chat del viaje';
 
   @override
-  String get managerTripSaveSupportAction => 'Guardar suporte';
+  String get managerTripSaveSupportAction => 'Guardar soporte';
 
   @override
-  String get managerTripCancelSupportAction => 'Cancelar viagem (suporte)';
+  String get managerTripCancelSupportAction => 'Cancelar viaje (soporte)';
 
   @override
-  String get managerTripCancelDialogTitle => 'Cancelar viagem';
+  String get managerTripCancelDialogTitle => 'Cancelar viaje';
 
   @override
-  String get managerTripOperationalStateSectionTitle => 'Estado operacional';
+  String get managerTripOperationalStateSectionTitle => 'Estado operativo';
 
   @override
-  String get managerTripDriverRefusalsSectionTitle => 'Recusas de motorista';
+  String get managerTripDriverRefusalsSectionTitle => 'Rechazos de conductores';
 
   @override
-  String get managerTripSupportSavedSuccess => 'Suporte atualizado.';
+  String get managerTripSupportSavedSuccess => 'Soporte actualizado.';
 
   @override
   String get managerTripNoDriverRefusals =>
-      'Recusas de motorista: sem registos.';
+      'Rechazos de conductores: sin registros.';
 
   @override
-  String get managerTripInternalNoteLabel => 'Nota interna';
+  String get managerTripInternalNoteLabel => 'Nota interna del equipo';
 
   @override
   String get validationMaxLength500 => 'Introduza no máximo 500 caracteres.';
@@ -5910,36 +5910,36 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String managerTripLastUpdatedLabel(Object value) {
-    return 'Última atualização: $value';
+    return 'Última actualización: $value';
   }
 
   @override
   String managerTripUpdatedByLabel(Object value) {
-    return 'Atualizado por: $value';
+    return 'Actualizado por: $value';
   }
 
   @override
-  String get managerTripDetailLoadError => 'Falha ao carregar a viagem.';
+  String get managerTripDetailLoadError => 'No se pudo cargar el viaje.';
 
   @override
   String get authInvalidSessionReauthenticate =>
       'Sessão inválida. Reautentique-se.';
 
   @override
-  String get managerTripSupportSaveError => 'Falha ao guardar suporte.';
+  String get managerTripSupportSaveError => 'No se pudo guardar el soporte.';
 
   @override
-  String get managerTripCancelReasonLabel => 'Motivo obrigatório';
+  String get managerTripCancelReasonLabel => 'Motivo obligatorio';
 
   @override
   String get managerTripCancelReasonRequired =>
-      'Introduza o motivo do cancelamento.';
+      'Introduce el motivo de la cancelación.';
 
   @override
-  String get managerTripCancelSuccess => 'Cancelamento enviado com sucesso.';
+  String get managerTripCancelSuccess => 'Cancelación enviada correctamente.';
 
   @override
-  String get managerTripCancelError => 'Falha ao cancelar viagem.';
+  String get managerTripCancelError => 'No se pudo cancelar el viaje.';
 
   @override
   String get clientTripPackageBookingCancelSuccess =>
