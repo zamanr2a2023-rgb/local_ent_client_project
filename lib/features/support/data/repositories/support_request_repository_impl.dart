@@ -18,6 +18,19 @@ class SupportRequestRepositoryImpl implements SupportRequestRepository {
   final SupportRequestFirestoreMapper _mapper;
 
   @override
+  Stream<SupportRequest?> watchRequest(String requestId) {
+    final normalizedRequestId = requestId.trim();
+    developer.log(
+      'A subscrever ticket de suporte $normalizedRequestId.',
+      name: 'SupportRequestRepositoryImpl',
+    );
+    return _firestoreService.streamDocument(
+      path: 'supportRequests/$normalizedRequestId',
+      fromFirestore: (json) => _mapper.fromJson(json, normalizedRequestId),
+    );
+  }
+
+  @override
   Stream<List<SupportRequest>> watchRequests() {
     developer.log(
       'A subscrever pedidos de suporte de password.',

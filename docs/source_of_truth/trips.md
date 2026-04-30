@@ -59,6 +59,12 @@
 - No motorista, o ecrã final deve comunicar disponibilidade operacional e manter
   o prolongamento visível se o cliente pedir tempo extra. Sair para dashboard não
   cancela nem oculta o pedido ativo.
+- Se o handoff preservado falhar, o motorista continua a abrir o ecrã final para
+  `completed`/`chargeApplied` usando o último snapshot local da viagem; dashboard
+  direto fica reservado para cancelamentos, no-show ou ausência real de viagem.
+- O ecrã final do motorista apresenta recolha, destino, cliente quando conhecido,
+  estado de cobrança e o estado do `postChargeExtension` (`clientPrompt`,
+  `driverPending`, `active`, `chargeApplying`, `closed`) enquanto observar a viagem.
 - Android back / iOS swipe back no ecrã final não deve voltar ao ecrã de viagem
   ativa; deve levar para dashboard/home do papel.
 - Chat de viagem:

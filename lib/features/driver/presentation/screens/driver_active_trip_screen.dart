@@ -93,7 +93,18 @@ class _DriverActiveTripScreenState
       final completionSnapshot = ref.read(
         tripCompletionHandoffProvider.select((state) => state[previousTrip.id]),
       );
-      if (completionSnapshot != null) {
+      if (previousTrip.state == TripState.completed ||
+          previousTrip.state == TripState.chargeApplied) {
+        final snapshot = completionSnapshot ?? previousTrip;
+        if (completionSnapshot == null) {
+          developer.log(
+            'CRITICAL: handoff de conclusão do motorista sem snapshot '
+            'preservado. A usar previousTrip (trip=${previousTrip.id}, '
+            'state=${previousTrip.state.name}).',
+            name: 'DriverActiveTripScreen',
+            level: 1000,
+          );
+        }
         developer.log(
           'CRITICAL: Viagem terminou. A navegar para conclusão do motorista '
           '(trip=${previousTrip.id}).',
@@ -104,7 +115,7 @@ class _DriverActiveTripScreenState
           AppRoutes.driverTripCompletion,
           arguments: TripCompletionRouteArgs(
             tripId: previousTrip.id,
-            snapshot: completionSnapshot,
+            snapshot: snapshot,
           ),
         );
         return;

@@ -108,8 +108,11 @@ class _NotificationOpenListenerState
 
   String _messageKey(RemoteMessage message, NotificationEvent event) {
     final tripId = event.data['tripId']?.toString();
+    final requestId = event.data['requestId']?.toString();
+    final threadId = event.data['threadId']?.toString();
     return message.messageId ??
-        '${event.type.name}|${tripId ?? 'sem-trip'}|'
+        '${event.type.name}|${threadId ?? 'sem-thread'}|'
+            '${requestId ?? 'sem-ticket'}|${tripId ?? 'sem-trip'}|'
             '${message.sentTime?.millisecondsSinceEpoch ?? 0}';
   }
 

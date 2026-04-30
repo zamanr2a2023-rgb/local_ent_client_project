@@ -1,6 +1,8 @@
 import '../entities/support_request.dart';
 
 abstract class SupportRequestRepository {
+  Stream<SupportRequest?> watchRequest(String requestId);
+
   Stream<List<SupportRequest>> watchRequests();
 
   Stream<List<SupportRequest>> watchClientRequests(String clientId);

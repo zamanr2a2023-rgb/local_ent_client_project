@@ -124,6 +124,8 @@ export const requestSupportTicket = adminFunctions.requestSupportTicket;
 export const resolvePasswordHelpRequest =
   adminFunctions.resolvePasswordHelpRequest;
 export const sendSupportChatMessage = chatFunctions.sendSupportChatMessage;
+export const sendSupportTicketMessage =
+  chatFunctions.sendSupportTicketMessage;
 export const sendTripChatMessage = chatFunctions.sendTripChatMessage;
 export const syncPublicTariffFromAdmin =
   adminFunctions.syncPublicTariffFromAdmin;

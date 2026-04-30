@@ -24,8 +24,11 @@ class SupportRequestValidator implements FirestoreCollectionValidator {
     builder.optionalNonEmptyString(data, 'displayName');
     builder.optionalNonEmptyString(data, 'email');
     builder.optionalNonEmptyString(data, 'type');
+    builder.optionalNonEmptyString(data, 'sourceType');
     builder.optionalNonEmptyString(data, 'subject');
     builder.optionalNonEmptyString(data, 'message');
+    builder.optionalNonEmptyString(data, 'tripId');
+    builder.optionalNonEmptyString(data, 'chatThreadId');
     builder.optionalNonEmptyString(data, 'status');
     builder.optionalTimestamp(data, 'requestedAt');
     builder.optionalNonEmptyString(data, 'requestedBy');
@@ -64,8 +67,11 @@ class SupportRequestValidator implements FirestoreCollectionValidator {
     builder.optionalNonEmptyString(data, 'displayName');
     builder.optionalNonEmptyString(data, 'email');
     builder.optionalNonEmptyString(data, 'type');
+    builder.optionalNonEmptyString(data, 'sourceType');
     builder.optionalNonEmptyString(data, 'subject');
     builder.optionalNonEmptyString(data, 'message');
+    builder.optionalNonEmptyString(data, 'tripId');
+    builder.optionalNonEmptyString(data, 'chatThreadId');
     builder.optionalNonEmptyString(data, 'status');
     builder.optionalTimestamp(data, 'requestedAt');
     builder.optionalNonEmptyString(data, 'requestedBy');

@@ -183,9 +183,22 @@ class _ClientTripCurrentScreenState
             IconButton(
               onPressed: () =>
                   Navigator.of(context).pushNamed(AppRoutes.clientTripChat),
+              tooltip: 'Contactar motorista',
               padding: const EdgeInsets.all(AppSpacing.s8),
               icon: const Icon(
                 Icons.chat_bubble_outline,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          if (canOpenTripChat)
+            IconButton(
+              onPressed: () => Navigator.of(context).pushNamed(
+                AppRoutes.clientTripSupportChat,
+              ),
+              tooltip: 'Contactar suporte',
+              padding: const EdgeInsets.all(AppSpacing.s8),
+              icon: const Icon(
+                Icons.support_agent_outlined,
                 color: AppColors.textSecondary,
               ),
             ),

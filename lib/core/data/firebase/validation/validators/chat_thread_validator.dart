@@ -73,6 +73,7 @@ class ChatThreadValidator implements FirestoreCollectionValidator {
     builder.optionalNonEmptyString(data, 'clientId');
     builder.optionalNonEmptyString(data, 'tripId');
     builder.optionalNonEmptyString(data, 'driverId');
+    builder.optionalNonEmptyString(data, 'supportRequestId');
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     builder.optionalTimestamp(data, 'lastMessageAt');
