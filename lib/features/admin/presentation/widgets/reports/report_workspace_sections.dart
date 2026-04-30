@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_spacing.dart';
 import '../../../../../app/theme/app_typography.dart';
+import '../../../../../l10n/app_localizations.dart';
 
 class ReportContextCard extends StatelessWidget {
   const ReportContextCard({
@@ -226,6 +227,7 @@ class ReportExportActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Wrap(
       spacing: AppSpacing.s8,
       runSpacing: AppSpacing.s8,
@@ -233,12 +235,12 @@ class ReportExportActions extends StatelessWidget {
         FilledButton.icon(
           onPressed: isExporting ? null : onExportCsv,
           icon: const Icon(Icons.description_outlined),
-          label: const Text('Exportar CSV'),
+          label: Text(l10n.reportExportCsv),
         ),
         OutlinedButton.icon(
           onPressed: isExporting ? null : onExportXlsx,
           icon: const Icon(Icons.table_view_outlined),
-          label: const Text('Exportar XLSX'),
+          label: Text(l10n.reportExportXlsx),
         ),
       ],
     );

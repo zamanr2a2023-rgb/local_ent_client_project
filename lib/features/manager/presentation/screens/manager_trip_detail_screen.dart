@@ -165,7 +165,10 @@ class _ManagerTripDetailScreenState
                   supportUpdatedByLabel: supportUpdatedByLabel,
                 ),
                 const SizedBox(height: AppSpacing.s24),
-                const Text('Suporte', style: AppTypography.title),
+                Text(
+                  l10n.managerTripSupportSectionTitle,
+                  style: AppTypography.title,
+                ),
                 if (canOpenTripChat) ...[
                   const SizedBox(height: AppSpacing.s12),
                   Align(
@@ -179,7 +182,7 @@ class _ManagerTripDetailScreenState
                         ),
                       ),
                       icon: const Icon(Icons.chat_bubble_outline),
-                      label: const Text('Abrir chat da viagem'),
+                      label: Text(l10n.managerTripOpenChatAction),
                     ),
                   ),
                 ],
@@ -237,13 +240,13 @@ class _ManagerTripDetailScreenState
                         focusNode: _supportNoteFocusNode,
                         controller: _supportNoteController,
                         maxLines: 4,
-                        decoration: const InputDecoration(
-                          labelText: 'Nota interna',
+                        decoration: InputDecoration(
+                          labelText: l10n.managerTripInternalNoteLabel,
                           border: OutlineInputBorder(),
                         ),
                         validator: AppValidators.maxLength(
                           max: 500,
-                          message: 'Introduza no máximo 500 caracteres.',
+                          message: l10n.validationMaxLength500,
                         ),
                         onChanged: (_) => setState(() {}),
                       ),
@@ -253,12 +256,14 @@ class _ManagerTripDetailScreenState
                 const SizedBox(height: AppSpacing.s12),
                 if (trip.supportUpdatedAt != null)
                   Text(
-                    'Última atualização: ${trip.supportUpdatedAt}',
+                    l10n.managerTripLastUpdatedLabel(
+                      trip.supportUpdatedAt.toString(),
+                    ),
                     style: AppTypography.bodySmall,
                   ),
                 if ((supportUpdatedByLabel ?? '').isNotEmpty)
                   Text(
-                    'Atualizado por: $supportUpdatedByLabel',
+                    l10n.managerTripUpdatedByLabel(supportUpdatedByLabel!),
                     style: AppTypography.bodySmall,
                   ),
                 const SizedBox(height: AppSpacing.s16),
@@ -275,7 +280,7 @@ class _ManagerTripDetailScreenState
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Guardar suporte'),
+                      : Text(l10n.managerTripSaveSupportAction),
                 ),
                 const SizedBox(height: AppSpacing.s12),
                 OutlinedButton.icon(
@@ -289,7 +294,7 @@ class _ManagerTripDetailScreenState
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Cancelar viagem (suporte)'),
+                      : Text(l10n.managerTripCancelSupportAction),
                 ),
                 if (!canCancelBySupport) ...[
                   const SizedBox(height: AppSpacing.s8),
@@ -313,9 +318,9 @@ class _ManagerTripDetailScreenState
               error: error,
               stackTrace: stackTrace,
             );
-            return const Center(
+            return Center(
               child: Text(
-                'Falha ao carregar a viagem.',
+                AppLocalizations.of(context).managerTripDetailLoadError,
                 style: AppTypography.body,
               ),
             );
@@ -326,6 +331,7 @@ class _ManagerTripDetailScreenState
   }
 
   Future<void> _saveSupportUpdate(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     final canUpdateSupport = ref.read(
       managerCanAccessProvider(ManagerPermission.updateTripSupport),
     );
@@ -358,7 +364,10 @@ class _ManagerTripDetailScreenState
     final getCurrentUserEmail = ref.read(getCurrentUserEmailProvider);
     final managerId = getCurrentUserId();
     if (managerId == null || managerId.trim().isEmpty) {
-      _showSnackBar('Sessão inválida. Reautentique-se.', isError: true);
+      _showSnackBar(
+        l10n.authInvalidSessionReauthenticate,
+        isError: true,
+      );
       return;
     }
     final managerEmail = getCurrentUserEmail()?.trim();
@@ -378,7 +387,10 @@ class _ManagerTripDetailScreenState
       }
       ref.invalidate(managerOperationalTripsProvider);
       ref.invalidate(managerTripByIdProvider(widget.tripId));
-      _showSnackBar('Suporte atualizado.', isError: false);
+      _showSnackBar(
+        l10n.managerTripSupportSavedSuccess,
+        isError: false,
+      );
     } catch (error, stackTrace) {
       developer.log(
         'Falha ao atualizar suporte da viagem.',
@@ -387,7 +399,10 @@ class _ManagerTripDetailScreenState
         stackTrace: stackTrace,
       );
       if (mounted) {
-        _showSnackBar('Falha ao guardar suporte.', isError: true);
+        _showSnackBar(
+          l10n.managerTripSupportSaveError,
+          isError: true,
+        );
       }
     } finally {
       if (mounted) {
@@ -436,7 +451,9 @@ class _ManagerTripDetailScreenState
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: const Text('Cancelar viagem'),
+              title: Text(
+                AppLocalizations.of(context).managerTripCancelDialogTitle,
+              ),
               content: Form(
                 key: formKey,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -445,20 +462,28 @@ class _ManagerTripDetailScreenState
                   focusNode: reasonFocusNode,
                   controller: reasonController,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Motivo obrigatório',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(
+                      context,
+                    ).managerTripCancelReasonLabel,
                   ),
                   validator: AppValidators.compose([
                     AppValidators.requiredTrimmed(
-                      message: 'Introduza o motivo do cancelamento.',
+                      message: AppLocalizations.of(
+                        context,
+                      ).managerTripCancelReasonRequired,
                     ),
                     AppValidators.minLength(
                       min: 3,
-                      message: 'Introduza pelo menos 3 caracteres.',
+                      message: AppLocalizations.of(
+                        context,
+                      ).validationMinLength3,
                     ),
                     AppValidators.maxLength(
                       max: 240,
-                      message: 'Introduza no máximo 240 caracteres.',
+                      message: AppLocalizations.of(
+                        context,
+                      ).validationMaxLength240,
                     ),
                   ]),
                   onChanged: (_) {
@@ -471,7 +496,9 @@ class _ManagerTripDetailScreenState
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Fechar'),
+                  child: Text(
+                    AppLocalizations.of(context).closeActionLabel,
+                  ),
                 ),
                 TextButton(
                   onPressed: !canSubmit
@@ -498,7 +525,9 @@ class _ManagerTripDetailScreenState
                             context,
                           ).pop(reasonController.text.trim());
                         },
-                  child: const Text('Confirmar'),
+                  child: Text(
+                    AppLocalizations.of(context).confirmActionLabel,
+                  ),
                 ),
               ],
             );
@@ -527,7 +556,10 @@ class _ManagerTripDetailScreenState
       }
       ref.invalidate(managerOperationalTripsProvider);
       ref.invalidate(managerTripByIdProvider(widget.tripId));
-      _showSnackBar('Cancelamento enviado com sucesso.', isError: false);
+      _showSnackBar(
+        AppLocalizations.of(context).managerTripCancelSuccess,
+        isError: false,
+      );
     } catch (error, stackTrace) {
       developer.log(
         'Falha no cancelamento por suporte.',
@@ -544,7 +576,10 @@ class _ManagerTripDetailScreenState
             isError: true,
           );
         } else {
-          _showSnackBar('Falha ao cancelar viagem.', isError: true);
+          _showSnackBar(
+            AppLocalizations.of(context).managerTripCancelError,
+            isError: true,
+          );
         }
       }
     } finally {
@@ -612,7 +647,10 @@ class _OperationalStatusSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Estado operacional', style: AppTypography.title),
+          Text(
+            l10n.managerTripOperationalStateSectionTitle,
+            style: AppTypography.title,
+          ),
           const SizedBox(height: AppSpacing.s12),
           _OperationalStatusPill(
             presentation: statusPresentation,
@@ -832,9 +870,9 @@ class _DriverDeclinesSection extends StatelessWidget {
     return state.when(
       data: (entries) {
         if (entries.isEmpty) {
-          return const _ManagerDetailSectionContainer(
+          return _ManagerDetailSectionContainer(
             child: Text(
-              'Recusas de motorista: sem registos.',
+              l10n.managerTripNoDriverRefusals,
               style: AppTypography.bodySmall,
             ),
           );
@@ -845,7 +883,10 @@ class _DriverDeclinesSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Recusas de motorista', style: AppTypography.title),
+              Text(
+                l10n.managerTripDriverRefusalsSectionTitle,
+                style: AppTypography.title,
+              ),
               const SizedBox(height: AppSpacing.s12),
               ...entries.map((entry) {
                 final occurredAtLabel = entry.occurredAt == null

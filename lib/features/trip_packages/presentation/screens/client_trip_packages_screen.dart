@@ -47,7 +47,7 @@ class ClientTripPackagesScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.s8),
               Text(
-                'Escolha um package, defina recolha, data, hora e o transporte adequado ao seu grupo.',
+                l10n.clientTripPackagesPurchaseDescription,
                 style: AppTypography.body,
               ),
               const SizedBox(height: AppSpacing.s24),
@@ -132,6 +132,7 @@ class _TripPackageCatalogCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: InkWell(
         onTap: () {
@@ -175,12 +176,14 @@ class _TripPackageCatalogCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Chip(
-                    label: Text('Recolha, data e hora escolhidas por si'),
+                  Chip(
+                    label: Text(l10n.clientTripPackagesFlexChip),
                   ),
                   Chip(
                     label: Text(
-                      '${package.allowedTransportTypes.length} opções de transporte',
+                      l10n.clientTripPackageTransportOptionsCount(
+                        package.allowedTransportTypes.length,
+                      ),
                     ),
                   ),
                 ],
@@ -200,6 +203,7 @@ class _TripPackageBookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.all(AppSpacing.s16),
@@ -214,7 +218,9 @@ class _TripPackageBookingCard extends StatelessWidget {
               Text(booking.pickup.address),
               const SizedBox(height: AppSpacing.s4),
               Text(
-                'Estado comercial: ${_bookingStatusLabel(booking.status)}',
+                l10n.clientTripPackageCommercialStatusLabel(
+                  _bookingStatusLabel(booking.status),
+                ),
               ),
             ],
           ),

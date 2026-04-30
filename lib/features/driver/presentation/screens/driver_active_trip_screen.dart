@@ -165,7 +165,7 @@ class _DriverActiveTripScreenState
           actions: [
             if (canOpenTripChat)
               IconButton(
-                tooltip: 'Abrir chat da viagem',
+                tooltip: l10n.driverActiveTripChatTooltip,
                 icon: const Icon(Icons.chat_bubble_outline),
                 onPressed: () {
                   Navigator.of(context).pushNamed(AppRoutes.driverTripChat);
@@ -246,13 +246,19 @@ class _DriverActiveTripScreenState
 
 String? _cancellationFeedbackMessage(AppLocalizations l10n, TripState state) {
   if (state == TripState.cancelledByClient) {
-    return 'Viagem ${l10n.driverActiveTripStatusCancelledByClient}.';
+    return l10n.driverActiveTripTerminalFeedback(
+      l10n.driverActiveTripStatusCancelledByClient,
+    );
   }
   if (state == TripState.cancelledByDriver) {
-    return 'Viagem ${l10n.driverActiveTripStatusCancelledByDriver}.';
+    return l10n.driverActiveTripTerminalFeedback(
+      l10n.driverActiveTripStatusCancelledByDriver,
+    );
   }
   if (state == TripState.noShow) {
-    return 'Viagem ${l10n.driverActiveTripStatusNoShow}.';
+    return l10n.driverActiveTripTerminalFeedback(
+      l10n.driverActiveTripStatusNoShow,
+    );
   }
   return null;
 }
@@ -262,11 +268,12 @@ class _DriverTripRedirectLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: ContextualStateView(
-        title: 'A abrir viagem ativa',
-        message: 'A sincronizar o estado atual da viagem do motorista.',
+        title: l10n.driverActiveTripOpeningDialog,
+        message: l10n.driverActiveTripSyncingCurrentState,
         showLoader: true,
       ),
     );
@@ -353,7 +360,7 @@ void _handleDriverCancelTrip(
                       ),
                       AppValidators.maxLength(
                         max: 240,
-                        message: 'Introduza no máximo 240 caracteres.',
+                        message: l10n.validationMaxLength240,
                       ),
                     ]),
                     onChanged: (_) {
@@ -516,7 +523,7 @@ void _handleDriverSurcharge(
                       ),
                       AppValidators.maxLength(
                         max: 240,
-                        message: 'Introduza no máximo 240 caracteres.',
+                        message: l10n.validationMaxLength240,
                       ),
                     ]),
                     onChanged: (_) {

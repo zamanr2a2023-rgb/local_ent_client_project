@@ -97,42 +97,50 @@ class _ClientTripPackageDetailScreenState
                         ),
                       ),
                     ),
-                    const Chip(label: Text('Destino fixo')),
-                    const Chip(label: Text('Sem lugares mínimos')),
+                    Chip(
+                      label: Text(l10n.clientTripPackageFixedDestinationChip),
+                    ),
+                    Chip(label: Text(l10n.clientTripPackageNoMinSeatsChip)),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.s24),
-                Text('Comprar package', style: AppTypography.title),
+                Text(
+                  l10n.clientTripPackageBuySectionTitle,
+                  style: AppTypography.title,
+                ),
                 const SizedBox(height: AppSpacing.s8),
-                const Text(
-                  'Escolha a recolha, o dia, a hora e o transporte. A escolha do transporte é sua e deve ser adequada ao grupo que pretende levar.',
+                Text(
+                  l10n.clientTripPackagePurchaseDescription,
                   style: AppTypography.bodySmall,
                 ),
                 const SizedBox(height: AppSpacing.s16),
                 _PurchaseFieldTile(
-                  label: 'Recolha',
+                  label: l10n.clientTripPackagePickupLabel,
                   value: _pickup?.address,
-                  hint: 'Selecionar recolha',
+                  hint: l10n.clientTripPackageSelectPickupHint,
                   onTap: _isSubmitting ? null : _pickPickup,
                 ),
                 const SizedBox(height: AppSpacing.s12),
                 _PurchaseFieldTile(
-                  label: 'Data',
+                  label: l10n.clientTripPackageDateLabel,
                   value: _selectedDate == null
                       ? null
                       : _formatDateOnly(_selectedDate!),
-                  hint: 'Selecionar data',
+                  hint: l10n.clientTripPackageSelectDateHint,
                   onTap: _isSubmitting ? null : _pickDate,
                 ),
                 const SizedBox(height: AppSpacing.s12),
                 _PurchaseFieldTile(
-                  label: 'Hora',
+                  label: l10n.clientTripPackageTimeLabel,
                   value: _selectedTime?.format(context),
-                  hint: 'Selecionar hora',
+                  hint: l10n.clientTripPackageSelectTimeHint,
                   onTap: _isSubmitting ? null : _pickTime,
                 ),
                 const SizedBox(height: AppSpacing.s16),
-                Text('Transporte', style: AppTypography.label),
+                Text(
+                  l10n.clientTripPackageTransportLabel,
+                  style: AppTypography.label,
+                ),
                 const SizedBox(height: AppSpacing.s8),
                 Wrap(
                   spacing: AppSpacing.s8,
@@ -159,18 +167,18 @@ class _ClientTripPackageDetailScreenState
                 ),
                 const SizedBox(height: AppSpacing.s16),
                 if (_scheduledAtError != null)
-                  const Text(
-                    'Não foi possível interpretar a data e hora escolhidas no timezone operacional.',
+                  Text(
+                    l10n.clientTripPackageScheduleTimezoneError,
                     style: AppTypography.bodySmall,
                   )
                 else if (_scheduledAt != null) ...<Widget>[
                   _PurchaseSummaryRow(
-                    label: 'Horário em Portugal',
+                    label: l10n.clientTripPackagePortugalScheduleLabel,
                     value: _formatLisbonDateTime(_scheduledAt!),
                   ),
                   const SizedBox(height: AppSpacing.s8),
                   _PurchaseSummaryRow(
-                    label: 'Preço base',
+                    label: l10n.clientTripPackageBasePriceLabel,
                     value: euroCurrencyFormatter.formatMoney(
                       package.price,
                       locale: Localizations.localeOf(context).toString(),
@@ -179,7 +187,7 @@ class _ClientTripPackageDetailScreenState
                   if (selectedTransportType != null) ...<Widget>[
                     const SizedBox(height: AppSpacing.s8),
                     _PurchaseSummaryRow(
-                      label: 'Transporte',
+                      label: l10n.clientTripPackageTransportLabel,
                       value:
                           '${selectedTransportType.name} · '
                           '${_formatPackageMultiplier(selectedTransportType)}',
@@ -188,13 +196,13 @@ class _ClientTripPackageDetailScreenState
                   if (priceAdjustmentMinor != 0) ...<Widget>[
                     const SizedBox(height: AppSpacing.s8),
                     _PurchaseSummaryRow(
-                      label: 'Ajuste',
+                      label: l10n.clientTripPackageAdjustmentLabel,
                       value: _formatAdjustmentAmount(priceAdjustmentMinor),
                     ),
                   ],
                   const SizedBox(height: AppSpacing.s8),
                   _PurchaseSummaryRow(
-                    label: 'Total a cobrar',
+                    label: l10n.clientTripPackageTotalChargeLabel,
                     value: euroCurrencyFormatter.formatMoney(
                       adjustedTotal,
                       locale: Localizations.localeOf(context).toString(),
@@ -202,23 +210,21 @@ class _ClientTripPackageDetailScreenState
                   ),
                   if (_showLateCancellationWarning(_scheduledAt!)) ...<Widget>[
                     const SizedBox(height: AppSpacing.s8),
-                    const Text(
-                      'Compra permitida, mas já não poderá cancelar este package pela app.',
+                    Text(
+                      l10n.clientTripPackageLateCancellationWarning,
                       style: AppTypography.bodySmall,
                     ),
                   ],
                 ],
                 const SizedBox(height: AppSpacing.s16),
-                const _CopyBox(
-                  title: 'Sobre o transporte',
-                  body:
-                      'Não recolhemos número de pessoas. Escolha um transporte adequado ao grupo que pretende levar.',
+                _CopyBox(
+                  title: l10n.clientTripPackageAboutTransportTitle,
+                  body: l10n.clientTripPackageAboutTransportBody,
                 ),
                 const SizedBox(height: AppSpacing.s12),
-                const _CopyBox(
-                  title: 'Cancelamento',
-                  body:
-                      'Pode cancelar até 1 hora antes do horário marcado. Dentro da última hora o cancelamento pelo cliente fica indisponível.',
+                _CopyBox(
+                  title: l10n.clientTripPackageCancellationTitle,
+                  body: l10n.clientTripPackageCancellationBody,
                 ),
                 const SizedBox(height: AppSpacing.s24),
                 FilledButton(
@@ -229,7 +235,7 @@ class _ClientTripPackageDetailScreenState
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Confirmar compra'),
+                      : Text(l10n.clientTripPackageConfirmPurchaseAction),
                 ),
               ],
             ),
@@ -267,14 +273,15 @@ class _ClientTripPackageDetailScreenState
   }
 
   Future<void> _pickPickup() async {
+    final l10n = AppLocalizations.of(context);
     final pickup = await showModalBottomSheet<TripLocation>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
-      builder: (_) => const TripPackageLocationPickerSheet(
-        title: 'Selecionar recolha',
-        searchLabel: 'Recolha',
-        searchHint: 'Procurar recolha',
+      builder: (_) => TripPackageLocationPickerSheet(
+        title: l10n.clientTripPackageSelectPickupTitle,
+        searchLabel: l10n.clientTripPackagePickupLabel,
+        searchHint: l10n.clientTripPackageSelectPickupHint,
       ),
     );
     if (pickup == null || !mounted) {
@@ -320,11 +327,11 @@ class _ClientTripPackageDetailScreenState
     final pickup = _pickup;
     final scheduledAt = _scheduledAt;
     if (pickup == null) {
-      _showMessage('Selecione a recolha.');
+      _showMessage(l10n.clientTripPackagePickupRequiredError);
       return;
     }
     if (scheduledAt == null || _scheduledAtError != null) {
-      _showMessage('Selecione uma data e hora válidas.');
+      _showMessage(l10n.clientTripPackageScheduleRequiredError);
       return;
     }
     final transportType = package.allowedTransportTypes.firstWhere(

@@ -112,6 +112,8 @@ Do not leave the repo in a state where code and docs disagree.
 ## Localization (Required)
 
 - Primary language: **Portuguese (Portugal)**
+- ❌ Never hardcode user-facing strings in UI code. All screen/component copy, labels, hints, tooltips, semantic labels, SnackBars, dialogs, empty/loading/error states, and button text MUST come from `AppLocalizations`/ARB entries.
+- User-authored or backend-authored content may be displayed as stored, but app-owned copy must always be localized.
 - Layouts must tolerate text expansion
 - Dates, times, distances, and prices must be locale-aware
 - For now, keep all texts in pt-PT (no translations yet)

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../core/services/currency_formatter.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/trip_package.dart';
 import 'trip_package_cover_image.dart';
 import 'trip_package_info_tag.dart';
@@ -34,6 +35,7 @@ class TripPackageManagementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s16),
@@ -67,17 +69,19 @@ class TripPackageManagementCard extends StatelessWidget {
                             value: TripPackageManagementAction.toggleActive,
                             child: Text(
                               package.isActive
-                                  ? 'Desativar vendas'
-                                  : 'Ativar vendas',
+                                  ? l10n.tripPackageManagementDeactivateSalesAction
+                                  : l10n.tripPackageManagementActivateSalesAction,
                             ),
                           ),
-                          const PopupMenuItem<TripPackageManagementAction>(
+                          PopupMenuItem<TripPackageManagementAction>(
                             value: TripPackageManagementAction.archive,
-                            child: Text('Arquivar'),
+                            child: Text(
+                              l10n.tripPackageManagementArchiveAction,
+                            ),
                           ),
-                          const PopupMenuItem<TripPackageManagementAction>(
+                          PopupMenuItem<TripPackageManagementAction>(
                             value: TripPackageManagementAction.delete,
-                            child: Text('Eliminar'),
+                            child: Text(l10n.tripPackageManagementDeleteAction),
                           ),
                         ],
                   ),
@@ -108,14 +112,15 @@ class TripPackageManagementCard extends StatelessWidget {
                 ),
                 TripPackageInfoTag(
                   label: package.isArchived
-                      ? 'Arquivado'
+                      ? l10n.tripPackageManagementArchivedChip
                       : package.isActive
-                      ? 'Vendas ativas'
-                      : 'Vendas bloqueadas',
+                      ? l10n.tripPackageManagementSalesActiveLabel
+                      : l10n.tripPackageManagementSalesBlockedChip,
                 ),
                 TripPackageInfoTag(
-                  label:
-                      '${package.allowedTransportTypes.length} tipos de transporte',
+                  label: l10n.tripPackageManagementTransportTypesCount(
+                    package.allowedTransportTypes.length,
+                  ),
                 ),
               ],
             ),
@@ -130,7 +135,7 @@ class TripPackageManagementCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.s16),
             FilledButton(
               onPressed: isSubmitting ? null : onEdit,
-              child: const Text('Editar pacote'),
+              child: Text(l10n.tripPackageManagementEditAction),
             ),
           ],
         ),

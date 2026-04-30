@@ -86,10 +86,10 @@ class _SharedChatThreadScreenState
               emptyDescription: widget.emptyDescription,
             ),
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stackTrace) => const Center(
+            error: (error, stackTrace) => Center(
               child: Padding(
-                padding: EdgeInsets.all(AppSpacing.s24),
-                child: Text('Não foi possível carregar as mensagens.'),
+                padding: const EdgeInsets.all(AppSpacing.s24),
+                child: Text(AppLocalizations.of(context).chatMessagesLoadError),
               ),
             ),
           ),
@@ -261,8 +261,9 @@ class _MessageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final timestamp = message.createdAt == null
-        ? 'Agora'
+        ? l10n.chatMessageTimestampNow
         : DateFormat('dd/MM HH:mm').format(message.createdAt!.toLocal());
     final isClient = message.senderRole == ChatSenderRole.client;
     final isDriver = message.senderRole == ChatSenderRole.driver;
@@ -278,7 +279,7 @@ class _MessageCard extends StatelessWidget {
         ? AppColors.warning.withValues(alpha: 0.35)
         : AppColors.border;
     final displayName = message.senderDisplayName.trim().isEmpty
-        ? _roleLabel(message.senderRole)
+        ? _roleLabel(l10n, message.senderRole)
         : message.senderDisplayName.trim();
     return Align(
       alignment: alignment,
@@ -304,7 +305,7 @@ class _MessageCard extends StatelessWidget {
                 runSpacing: AppSpacing.s4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  _RolePill(role: message.senderRole),
+                  _RolePill(role: message.senderRole, l10n: l10n),
                   Text(displayName, style: AppTypography.caption),
                 ],
               ),
@@ -322,30 +323,31 @@ class _MessageCard extends StatelessWidget {
     );
   }
 
-  String _roleLabel(ChatSenderRole role) {
+  String _roleLabel(AppLocalizations l10n, ChatSenderRole role) {
     switch (role) {
       case ChatSenderRole.client:
-        return 'Cliente';
+        return l10n.chatSenderRoleClient;
       case ChatSenderRole.driver:
-        return 'Condutor';
+        return l10n.chatSenderRoleDriver;
       case ChatSenderRole.admin:
-        return 'Admin';
+        return l10n.chatSenderRoleAdmin;
       case ChatSenderRole.manager:
-        return 'Gestor';
+        return l10n.chatSenderRoleManager;
       case ChatSenderRole.ops:
-        return 'Operação';
+        return l10n.chatSenderRoleOps;
       case ChatSenderRole.system:
-        return 'Sistema';
+        return l10n.chatSenderRoleSystem;
       case ChatSenderRole.unknown:
-        return 'Desconhecido';
+        return l10n.chatSenderRoleUnknown;
     }
   }
 }
 
 class _RolePill extends StatelessWidget {
-  const _RolePill({required this.role});
+  const _RolePill({required this.role, required this.l10n});
 
   final ChatSenderRole role;
+  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
@@ -359,13 +361,13 @@ class _RolePill extends StatelessWidget {
       ChatSenderRole.unknown => AppColors.textSecondary,
     };
     final label = switch (role) {
-      ChatSenderRole.client => 'Cliente',
-      ChatSenderRole.driver => 'Motorista',
-      ChatSenderRole.admin => 'Admin',
-      ChatSenderRole.manager => 'Gestor',
-      ChatSenderRole.ops => 'Suporte',
-      ChatSenderRole.system => 'Sistema',
-      ChatSenderRole.unknown => 'Desconhecido',
+      ChatSenderRole.client => l10n.chatSenderRoleClient,
+      ChatSenderRole.driver => l10n.chatSenderRoleDriver,
+      ChatSenderRole.admin => l10n.chatSenderRoleAdmin,
+      ChatSenderRole.manager => l10n.chatSenderRoleManager,
+      ChatSenderRole.ops => l10n.chatSenderRoleOps,
+      ChatSenderRole.system => l10n.chatSenderRoleSystem,
+      ChatSenderRole.unknown => l10n.chatSenderRoleUnknown,
     };
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -410,12 +412,12 @@ class _Composer extends StatelessWidget {
         child: Column(
           children: [
             if (readOnly)
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
-                  padding: EdgeInsets.only(bottom: AppSpacing.s8),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.s8),
                   child: Text(
-                    'Esta conversa está fechada para novas mensagens.',
+                    AppLocalizations.of(context).chatClosedNotice,
                     style: AppTypography.caption,
                   ),
                 ),
@@ -427,9 +429,9 @@ class _Composer extends StatelessWidget {
                     controller: controller,
                     enabled: !readOnly && !isSending,
                     maxLength: 1000,
-                    decoration: const InputDecoration(
-                      hintText: 'Escrever mensagem',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      hintText: AppLocalizations.of(context).chatComposerHint,
+                      border: const OutlineInputBorder(),
                       counterText: '',
                     ),
                     minLines: 1,
@@ -445,7 +447,7 @@ class _Composer extends StatelessWidget {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Enviar'),
+                      : Text(AppLocalizations.of(context).chatSendAction),
                 ),
               ],
             ),

@@ -54,7 +54,7 @@ class _TripPackageOpsQueueScreenState
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Operação dos packages'),
+        title: Text(l10n.tripPackageOpsTitle),
         actions: widget.showSettingsAction
             ? <Widget>[
                 SettingsActionButton(tooltip: l10n.settingsAction),
@@ -66,6 +66,7 @@ class _TripPackageOpsQueueScreenState
   }
 
   Widget _buildContent(List<TripPackageBooking> bookings) {
+    final l10n = AppLocalizations.of(context);
     final sections = <TripPackageOpsQueueBucket, List<TripPackageBooking>>{
       for (final bucket in TripPackageOpsQueueBucket.values)
         bucket: bookings
@@ -76,16 +77,19 @@ class _TripPackageOpsQueueScreenState
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.s24),
       children: <Widget>[
-        Text('Fila operacional', style: AppTypography.headline),
+        Text(
+          l10n.tripPackageOpsQueueSectionTitle,
+          style: AppTypography.headline,
+        ),
         const SizedBox(height: AppSpacing.s8),
         Text(
-          'Acompanhar aprovação, janela operacional, aceitação do motorista e incidentes dos packages.',
+          l10n.tripPackageOpsQueueDescription,
           style: AppTypography.body,
         ),
         const SizedBox(height: AppSpacing.s24),
         if (bookings.isEmpty)
-          const Text(
-            'Não existem bookings de package na fila operacional.',
+          Text(
+            l10n.tripPackageOpsQueueEmpty,
             style: AppTypography.body,
           ),
         for (final bucket in TripPackageOpsQueueBucket.values)
@@ -135,7 +139,11 @@ class _TripPackageOpsQueueScreenState
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Booking aprovado com sucesso.')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).tripPackageOpsBookingApprovedSuccess,
+          ),
+        ),
       );
     } catch (error, stackTrace) {
       developer.log(
@@ -148,7 +156,11 @@ class _TripPackageOpsQueueScreenState
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível aprovar o booking.')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).tripPackageOpsBookingApproveError,
+          ),
+        ),
       );
     } finally {
       if (mounted) {
@@ -161,29 +173,30 @@ class _TripPackageOpsQueueScreenState
 
   Future<void> _rejectBooking(String bookingId) async {
     final controller = TextEditingController();
+    final l10n = AppLocalizations.of(context);
     try {
       final reason = await showDialog<String>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Rejeitar booking'),
+          title: Text(l10n.tripPackageOpsRejectDialogTitle),
           content: TextField(
             controller: controller,
             minLines: 2,
             maxLines: 4,
             autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Motivo da rejeição',
+            decoration: InputDecoration(
+              labelText: l10n.tripPackageOpsRejectReasonLabel,
             ),
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancelar'),
+              child: Text(l10n.commonCancelAction),
             ),
             FilledButton(
               onPressed: () =>
                   Navigator.of(context).pop(controller.text.trim()),
-              child: const Text('Rejeitar'),
+              child: Text(l10n.tripPackageOpsRejectAction),
             ),
           ],
         ),
@@ -209,7 +222,7 @@ class _TripPackageOpsQueueScreenState
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Booking rejeitado com sucesso.')),
+        SnackBar(content: Text(l10n.tripPackageOpsBookingRejectedSuccess)),
       );
     } catch (error, stackTrace) {
       developer.log(
@@ -222,7 +235,7 @@ class _TripPackageOpsQueueScreenState
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível rejeitar o booking.')),
+        SnackBar(content: Text(l10n.tripPackageOpsBookingRejectError)),
       );
     } finally {
       controller.dispose();
@@ -250,6 +263,7 @@ class _TripPackageOpsQueueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s16),
@@ -263,26 +277,37 @@ class _TripPackageOpsQueueCard extends StatelessWidget {
               style: AppTypography.label,
             ),
             const SizedBox(height: AppSpacing.s8),
-            Text('Booking: ${booking.id}', style: AppTypography.bodySmall),
             Text(
-              'Saída: ${_formatLisbonDateTime(booking.scheduledAt)}',
+              l10n.tripPackageOpsBookingIdLabel(booking.id),
               style: AppTypography.bodySmall,
             ),
             Text(
-              'Recolha: ${booking.pickup.address}',
+              l10n.tripPackageOpsDepartureLabel(
+                _formatLisbonDateTime(booking.scheduledAt),
+              ),
               style: AppTypography.bodySmall,
             ),
             Text(
-              'Próxima ação: ${_buildNextActionLabel(booking)}',
+              l10n.tripPackageOpsPickupLabel(booking.pickup.address),
               style: AppTypography.bodySmall,
             ),
             Text(
-              'Incidente: ${tripPackageOpsIssueCodeLabel(booking.opsLastIssueCode)}',
+              l10n.tripPackageOpsNextActionLabel(
+                _buildNextActionLabel(l10n, booking),
+              ),
+              style: AppTypography.bodySmall,
+            ),
+            Text(
+              l10n.tripPackageOpsIncidentLabel(
+                tripPackageOpsIssueCodeLabel(booking.opsLastIssueCode),
+              ),
               style: AppTypography.bodySmall,
             ),
             if (booking.approval.reason?.trim().isNotEmpty ?? false)
               Text(
-                'Motivo: ${booking.approval.reason!.trim()}',
+                l10n.tripPackageOpsReasonLabel(
+                  booking.approval.reason!.trim(),
+                ),
                 style: AppTypography.bodySmall,
               ),
             if (onApprove != null || onReject != null) ...<Widget>[
@@ -291,7 +316,9 @@ class _TripPackageOpsQueueCard extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: AppPrimaryButton(
-                      label: isProcessing ? 'A processar...' : 'Aprovar',
+                      label: isProcessing
+                          ? l10n.commonProcessingLabel
+                          : l10n.tripPackageOpsApproveAction,
                       onPressed: isProcessing ? null : onApprove,
                     ),
                   ),
@@ -299,7 +326,7 @@ class _TripPackageOpsQueueCard extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: isProcessing ? null : onReject,
-                      child: const Text('Rejeitar'),
+                      child: Text(l10n.tripPackageOpsRejectAction),
                     ),
                   ),
                 ],
@@ -311,9 +338,12 @@ class _TripPackageOpsQueueCard extends StatelessWidget {
     );
   }
 
-  String _buildNextActionLabel(TripPackageBooking booking) {
+  String _buildNextActionLabel(
+    AppLocalizations l10n,
+    TripPackageBooking booking,
+  ) {
     if (booking.opsNextActionAt == null) {
-      return 'Sem data definida';
+      return l10n.tripPackageOpsNoDateDefined;
     }
     return _formatLisbonDateTime(booking.opsNextActionAt!);
   }
@@ -326,20 +356,21 @@ class _TripPackageOpsQueueErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Text(
-              'Não foi possível carregar a fila operacional dos packages.',
+            Text(
+              l10n.tripPackageOpsQueueLoadError,
               style: AppTypography.body,
             ),
             const SizedBox(height: AppSpacing.s12),
             OutlinedButton(
               onPressed: onRetry,
-              child: const Text('Tentar novamente'),
+              child: Text(l10n.retryAction),
             ),
           ],
         ),
