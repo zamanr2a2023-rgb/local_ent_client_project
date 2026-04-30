@@ -82,6 +82,7 @@ export type ExpectedRoute = {
 };
 
 export type OperationalMonitoringConfig = {
+  enabled: boolean;
   baseGeofence: CircularGeofence | null;
   serviceGeofences: CircularGeofence[];
   dropoffWaitingRadiusMeters: number;

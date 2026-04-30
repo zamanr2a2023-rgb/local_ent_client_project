@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../../app/ui/components/technical_details/technical_details_section.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -19,6 +18,7 @@ import '../../../auth/domain/entities/manager_permission.dart';
 import '../../../auth/presentation/providers/manager_permissions_provider.dart';
 import '../../../chat/domain/services/chat_thread_id_codec.dart';
 import '../../../chat/domain/services/trip_chat_availability.dart';
+import '../../../chat/presentation/screens/trip_chat_read_only_screen.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_state.dart';
@@ -174,9 +174,11 @@ class _ManagerTripDetailScreenState
                   Align(
                     alignment: Alignment.centerLeft,
                     child: OutlinedButton.icon(
-                      onPressed: () => Navigator.of(context).pushNamed(
-                        AppRoutes.opsChatDetail(
-                          _chatThreadIdCodec.tripThreadId(trip.id),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => TripChatReadOnlyScreen(
+                            threadId: _chatThreadIdCodec.tripThreadId(trip.id),
+                          ),
                         ),
                       ),
                       icon: const Icon(Icons.chat_bubble_outline),

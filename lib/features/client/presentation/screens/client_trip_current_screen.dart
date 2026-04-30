@@ -32,10 +32,12 @@ import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
-import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
+import '../../../trips/presentation/models/trip_completion_route_args.dart';
+import '../../../trips/presentation/providers/trip_completion_handoff_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
 import '../providers/client_active_trip_provider.dart';
+import '../formatters/client_trip_eta_presenter.dart';
 import '../../../../app/presentation/navigation/app_routes.dart';
 import '../providers/current_trip_action_provider.dart';
 import '../providers/current_trip_driver_location_provider.dart';
@@ -133,6 +135,26 @@ class _ClientTripCurrentScreenState
             _skipAutoDashboardRedirectOnce = false;
             return;
           }
+          final completionSnapshot = ref.read(
+            tripCompletionHandoffProvider.select((state) => state[previous.id]),
+          );
+          if (completionSnapshot != null) {
+            developer.log(
+              'CRITICAL: Viagem finalizada. A navegar para conclusão do cliente '
+              '(trip=${previous.id}).',
+              name: 'ClientTripCurrentScreen',
+              level: 1000,
+            );
+            Navigator.of(context).pushNamedAndRemoveUntil(
+              AppRoutes.clientTripCompletion,
+              (route) => false,
+              arguments: TripCompletionRouteArgs(
+                tripId: previous.id,
+                snapshot: completionSnapshot,
+              ),
+            );
+            return;
+          }
           Navigator.of(context).pushNamedAndRemoveUntil(
             AppRoutes.clientDashboard,
             (route) => false,
@@ -161,9 +183,22 @@ class _ClientTripCurrentScreenState
             IconButton(
               onPressed: () =>
                   Navigator.of(context).pushNamed(AppRoutes.clientTripChat),
+              tooltip: 'Contactar motorista',
               padding: const EdgeInsets.all(AppSpacing.s8),
               icon: const Icon(
                 Icons.chat_bubble_outline,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          if (canOpenTripChat)
+            IconButton(
+              onPressed: () => Navigator.of(context).pushNamed(
+                AppRoutes.clientTripSupportChat,
+              ),
+              tooltip: 'Contactar suporte',
+              padding: const EdgeInsets.all(AppSpacing.s8),
+              icon: const Icon(
+                Icons.support_agent_outlined,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -350,7 +385,11 @@ class _TripBody extends ConsumerWidget {
 
     return Column(
       children: [
-        _StatusBanner(statusLabel: statusLabel, trip: trip),
+        _StatusBanner(
+          statusLabel: statusLabel,
+          trip: trip,
+          routeState: routeState,
+        ),
         Expanded(
           child: Stack(
             children: [
@@ -975,7 +1014,14 @@ class _TripMapViewState extends State<_TripMapView> {
     _driverMarkerAnimationTimer?.cancel();
     _driverMarkerAnimationTimer = null;
     if (nextLocation == null) {
-      _displayDriverLocation = null;
+      if (currentLocation != null) {
+        developer.log(
+          'Localização do motorista indisponível. A manter último marker conhecido para a viagem ${widget.trip.id}.',
+          name: '_TripMapView',
+        );
+        _refreshDriverMarker(currentLocation);
+        return;
+      }
       _refreshDriverMarker(null);
       return;
     }
@@ -1054,7 +1100,7 @@ class _TripMapViewState extends State<_TripMapView> {
       setState(() {
         _driverMarkerIcon = icon;
         _isLoadingDriverIcon = false;
-        _refreshDriverMarker(widget.driverLocation);
+        _refreshDriverMarker(_displayDriverLocation ?? widget.driverLocation);
       });
       developer.log('Driver marker icon loaded.', name: '_TripMapView');
     } catch (error, stackTrace) {
@@ -1216,10 +1262,10 @@ class _TripMapViewState extends State<_TripMapView> {
       for (final route in widget.routeState.routes)
         for (final point in route.polylinePoints)
           LatLng(point.latitude, point.longitude),
-      if (widget.driverLocation != null)
+      if (_displayDriverLocation != null)
         LatLng(
-          widget.driverLocation!.latitude,
-          widget.driverLocation!.longitude,
+          _displayDriverLocation!.latitude,
+          _displayDriverLocation!.longitude,
         ),
     ];
     if (points.isEmpty) {
@@ -1481,32 +1527,35 @@ class _InfoMetric extends StatelessWidget {
   }
 }
 
-class _StatusBanner extends ConsumerWidget {
-  const _StatusBanner({required this.statusLabel, required this.trip});
+class _StatusBanner extends StatelessWidget {
+  const _StatusBanner({
+    required this.statusLabel,
+    required this.trip,
+    required this.routeState,
+  });
 
   final String statusLabel;
   final Trip trip;
+  final CurrentTripRouteState routeState;
+  static const ClientTripEtaPresenter _etaPresenter = ClientTripEtaPresenter();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    String? timerLabel;
-    if (_supportsTripStatusTimer(trip.state)) {
-      final timerAsync = ref.watch(tripStatusTimerStreamProvider(trip));
-      timerLabel = timerAsync.when(
-        data: (timer) {
-          final totalSeconds = timer.value.inSeconds;
-          final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
-          final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
-          final suffix = timer.mode.name == 'countdown'
-              ? l10n.tripRequestTimerRemainingSuffix
-              : l10n.tripRequestTimerElapsedSuffix;
-          return '$minutes:$seconds · $suffix';
-        },
-        loading: () => l10n.tripRequestTimerLoading,
-        error: (error, stackTrace) => l10n.tripRequestTimerUnavailable,
-      );
-    }
+    final etaLabel = _etaPresenter.present(
+      state: trip.state,
+      hasAssignedDriver: trip.participants.driverId?.isNotEmpty ?? false,
+      routeState: routeState,
+      locale: Localizations.localeOf(context).toString(),
+      copy: ClientTripEtaCopy(
+        pickupReady: l10n.clientTripEtaPickupReady,
+        pickupLoading: l10n.clientTripEtaPickupLoading,
+        pickupUnavailable: l10n.clientTripEtaPickupUnavailable,
+        destinationReady: l10n.clientTripEtaDestinationReady,
+        destinationLoading: l10n.clientTripEtaDestinationLoading,
+        destinationUnavailable: l10n.clientTripEtaDestinationUnavailable,
+      ),
+    );
 
     return Container(
       width: double.infinity,
@@ -1522,35 +1571,13 @@ class _StatusBanner extends ConsumerWidget {
             statusLabel,
             style: AppTypography.title.copyWith(color: AppColors.brand),
           ),
-          if (timerLabel != null) ...[
+          if (etaLabel != null) ...[
             const SizedBox(height: AppSpacing.s4),
-            Text(timerLabel, style: AppTypography.caption),
+            Text(etaLabel, style: AppTypography.caption),
           ],
         ],
       ),
     );
-  }
-
-  bool _supportsTripStatusTimer(TripState state) {
-    switch (state) {
-      case TripState.requested:
-      case TripState.driverAssignedWaitingAcceptance:
-      case TripState.driverAccepted:
-      case TripState.driverEnRoute:
-      case TripState.driverArrived:
-      case TripState.inTrip:
-      case TripState.arrivedDestination:
-      case TripState.extensionWindow:
-        return true;
-      case TripState.driverDeclined:
-      case TripState.noDriversAvailable:
-      case TripState.cancelledByClient:
-      case TripState.cancelledByDriver:
-      case TripState.noShow:
-      case TripState.completed:
-      case TripState.chargeApplied:
-        return false;
-    }
   }
 }
 

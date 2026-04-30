@@ -86,9 +86,10 @@
   "clientTripPickupEmptyMessage": "Introduz a recolha para começar.",
   "clientTripLocationPermissionDenied": "Permissão de localização negada.",
   "clientTripPickupConfirmLabel": "Confirmar recolha",
+  "clientTripPickupCurrentLocationLabel": "A sua posição atual",
   "clientTripDestinationTitle": "Destino",
   "clientTripDestinationSearchLabel": "Para onde vamos?",
-  "clientTripRecentDestinationsTitle": "Destinos recentes",
+  "clientTripRecentDestinationsTitle": "Sugestões de destino",
   "clientTripDestinationEmptyMessage": "Introduz um destino para começar.",
   "clientTripDestinationConfirmLabel": "Confirmar destino",
   "clientTripTransportTitle": "Tipo de transporte",
@@ -878,6 +879,22 @@
   "clientTripCurrentPickupDistanceLabel": "Distância restante",
   "clientTripCurrentRouteLoading": "A calcular",
   "clientTripCurrentRouteUnavailable": "Indisponível",
+  "clientTripEtaPickupReady": "Chega em {minutes} min",
+  "@clientTripEtaPickupReady": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "clientTripEtaPickupLoading": "A calcular chegada…",
+  "clientTripEtaPickupUnavailable": "Chegada indisponível",
+  "clientTripEtaDestinationReady": "Destino em {minutes} min",
+  "@clientTripEtaDestinationReady": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "clientTripEtaDestinationLoading": "A calcular chegada ao destino…",
+  "clientTripEtaDestinationUnavailable": "Chegada ao destino indisponível",
   "clientTripCurrentDriverInfoTitle": "Motorista e viatura",
   "clientTripCurrentDriverInfoUnavailable": "Por confirmar",
   "clientTripCurrentDriverName": "Motorista: {name}",
@@ -1346,7 +1363,7 @@
   "driverPostChargeExtensionRefreshDriverStatusAction": "Atualizar estado",
   "placeSelectionRecentFilter": "Recentes",
   "placeSelectionFavoritesFilter": "Favoritos",
-  "placeSelectionFavoritesEmptyMessage": "Sem favoritos. Marque destinos com a estrela.",
+  "placeSelectionFavoritesEmptyMessage": "Sem favoritos. Toque na estrela para guardar destinos.",
   "placeSelectionFavoriteAddAction": "Adicionar aos favoritos",
   "placeSelectionFavoriteRemoveAction": "Remover dos favoritos",
   "listFiltersMoreAction": "Mais filtros",
@@ -1467,8 +1484,8 @@
       "supportPhone": {}
     }
   },
-  "adminSupportRequestsTitle": "Pedidos de password",
-  "adminSupportRequestsDescription": "Acompanhar pedidos operacionais de recuperação de acesso.",
+  "adminSupportRequestsTitle": "Tickets de suporte",
+  "adminSupportRequestsDescription": "Acompanhar pedidos de suporte abertos pelos utilizadores.",
   "adminSupportSettingsTitle": "Contacto de suporte",
   "adminSupportSettingsDescription": "Definir o número oficial de contacto usado no fluxo de recuperação de palavra-passe.",
   "adminSupportSettingsHeadline": "Configuração de contacto de suporte",
@@ -1489,9 +1506,9 @@
       "updatedBy": {}
     }
   },
-  "supportRequestsTitle": "Pedidos de recuperação de password",
-  "supportRequestsEmptyState": "Sem pedidos de recuperação pendentes.",
-  "supportRequestsLoadError": "Não foi possível carregar os pedidos de recuperação.",
+  "supportRequestsTitle": "Tickets de suporte",
+  "supportRequestsEmptyState": "Sem tickets de suporte pendentes.",
+  "supportRequestsLoadError": "Não foi possível carregar os tickets de suporte.",
   "supportRequestsResolveAction": "Marcar como resolvido",
   "supportRequestsResolving": "A resolver…",
   "supportRequestsResolveSuccess": "Pedido marcado como resolvido.",
@@ -1638,11 +1655,11 @@
   "managerHomeHeadline": "Centro Operacional",
   "managerHomeDescription": "Acesso rápido a suporte de viagens e gestão operacional de motoristas.",
   "managerHomeModulesTitle": "Módulos",
-  "managerHomeModuleChatsTitle": "Conversas",
-  "managerHomeModuleChatsDescription": "Inbox operacional para chats de suporte e de viagens.",
+  "managerHomeModuleChatsTitle": "Chats de viagem",
+  "managerHomeModuleChatsDescription": "Inbox operacional para chats de viagens.",
   "managerHomeModuleTripsTitle": "Viagens Operacionais",
   "managerHomeModuleTripsDescription": "Acompanhe viagens e execute ações de suporte.",
-  "managerHomeModuleSupportRequestsTitle": "Pedidos de password",
+  "managerHomeModuleSupportRequestsTitle": "Tickets de suporte",
   "managerHomeModuleSupportRequestsDescription": "Resolva pedidos operacionais de recuperação de acesso.",
   "managerHomeModuleDriversTitle": "Motoristas",
   "managerHomeModuleDriversDescription": "Gerir estado operacional e atribuições de viaturas.",

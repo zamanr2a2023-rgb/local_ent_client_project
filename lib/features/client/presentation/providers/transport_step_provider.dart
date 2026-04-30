@@ -73,18 +73,19 @@ class TransportStepController extends StateNotifier<TransportStepState> {
     );
     final defaultType = await _getDefaultTransportType();
     try {
-      final types = await _getTransportTypes();
+      final loadedTypes = await _getTransportTypes();
+      final types = _ensureVisibleDefaultType(loadedTypes, defaultType);
       final selection = _resolveSelection(types, currentSelection, defaultType);
-      final shouldApplyFallback = types.isEmpty;
       state = state.copyWith(
         isLoading: false,
         types: types,
         selectedType: selection,
-        fallbackType: shouldApplyFallback ? defaultType : null,
-        shouldApplyFallback: shouldApplyFallback,
+        fallbackType: loadedTypes.isEmpty ? defaultType : null,
+        shouldApplyFallback: false,
       );
       developer.log(
-        'Tipos de transporte carregados (${types.length}).',
+        'Tipos de transporte carregados (${loadedTypes.length}); '
+        'opções visíveis=${types.length}; selecionado=${selection?.id}.',
         name: 'TransportStepController',
       );
     } catch (error) {
@@ -94,10 +95,10 @@ class TransportStepController extends StateNotifier<TransportStepState> {
       );
       state = state.copyWith(
         isLoading: false,
-        types: <TransportType>[],
-        selectedType: null,
+        types: <TransportType>[defaultType],
+        selectedType: defaultType,
         fallbackType: defaultType,
-        shouldApplyFallback: true,
+        shouldApplyFallback: false,
         failure: TransportStepFailure.loadFailed,
       );
     }
@@ -134,6 +135,21 @@ class TransportStepController extends StateNotifier<TransportStepState> {
       return types.firstWhere((type) => type.id == defaultType.id);
     }
     return types.first;
+  }
+
+  List<TransportType> _ensureVisibleDefaultType(
+    List<TransportType> types,
+    TransportType defaultType,
+  ) {
+    if (types.isNotEmpty) {
+      return types;
+    }
+    developer.log(
+      'Nenhum tipo de transporte remoto disponível; '
+      'a expor ${defaultType.id} como opção standard.',
+      name: 'TransportStepController',
+    );
+    return <TransportType>[defaultType];
   }
 }
 

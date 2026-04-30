@@ -1,6 +1,9 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { RESERVATION_ACTIVATION_TIMEZONE } from "../shared/constants";
 
+const SCHEDULER_REGION = "europe-west1";
+const RECOVERY_SWEEP_SCHEDULE = "*/15 * * * *";
+
 export type Schedules = {
   activateReservationsForDay: ReturnType<typeof onSchedule>;
   sendScheduledEventNotifications: ReturnType<typeof onSchedule>;
@@ -40,7 +43,7 @@ export function buildSchedules(params: {
     {
       schedule: "0 5 * * *",
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: "europe-west1",
+      region: SCHEDULER_REGION,
       maxInstances: 1,
     },
     activateReservationsForDayJob,
@@ -48,18 +51,18 @@ export function buildSchedules(params: {
 
   const sendScheduledEventNotifications = onSchedule(
     {
-      schedule: "* * * * *",
+      schedule: RECOVERY_SWEEP_SCHEDULE,
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: "europe-west1",
+      region: SCHEDULER_REGION,
     },
     sendScheduledEventNotificationsJob,
   );
 
   const activateDueTripPackageBookings = onSchedule(
     {
-      schedule: "* * * * *",
+      schedule: RECOVERY_SWEEP_SCHEDULE,
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: "europe-west1",
+      region: SCHEDULER_REGION,
       maxInstances: 1,
     },
     activateDueTripPackageBookingsJob,
@@ -69,7 +72,7 @@ export function buildSchedules(params: {
     {
       schedule: "* * * * *",
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: "europe-west1",
+      region: SCHEDULER_REGION,
     },
     monitorDriverHeartbeatJob,
   );
@@ -78,25 +81,25 @@ export function buildSchedules(params: {
     {
       schedule: "0 */6 * * *",
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: "europe-west1",
+      region: SCHEDULER_REGION,
     },
     pruneStaleFcmTokensJob,
   );
 
   const sweepDriverAcceptanceTimeouts = onSchedule(
     {
-      schedule: "* * * * *",
+      schedule: RECOVERY_SWEEP_SCHEDULE,
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: "europe-west1",
+      region: SCHEDULER_REGION,
     },
     sweepDriverAcceptanceTimeoutsJob,
   );
 
   const sweepPostChargeTripExtensions = onSchedule(
     {
-      schedule: "* * * * *",
+      schedule: RECOVERY_SWEEP_SCHEDULE,
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: "europe-west1",
+      region: SCHEDULER_REGION,
       maxInstances: 2,
     },
     sweepPostChargeTripExtensionsJob,
@@ -104,9 +107,9 @@ export function buildSchedules(params: {
 
   const evaluateOperationalMonitoring = onSchedule(
     {
-      schedule: "* * * * *",
+      schedule: RECOVERY_SWEEP_SCHEDULE,
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: "europe-west1",
+      region: SCHEDULER_REGION,
       maxInstances: 1,
     },
     evaluateOperationalMonitoringJob,
@@ -116,7 +119,7 @@ export function buildSchedules(params: {
     {
       schedule: "0 3 * * *",
       timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-      region: "europe-west1",
+      region: SCHEDULER_REGION,
       maxInstances: 1,
     },
     cleanupOperationalMonitoringRetentionJob,

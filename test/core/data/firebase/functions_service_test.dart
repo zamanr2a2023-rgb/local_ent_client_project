@@ -121,7 +121,7 @@ void main() {
         );
 
         await expectLater(
-          service.call<void>(name: 'sendSupportChatMessage'),
+          service.call<void>(name: 'requestSupportTicket'),
           throwsA(isA<FirebaseFunctionsException>()),
         );
         expect(logoutCount, 1);
@@ -165,7 +165,7 @@ void main() {
         );
 
         await expectLater(
-          service.call<void>(name: 'sendSupportChatMessage'),
+          service.call<void>(name: 'requestSupportTicket'),
           throwsA(isA<FirebaseFunctionsException>()),
         );
         expect(logoutCount, 0);

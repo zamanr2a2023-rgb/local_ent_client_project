@@ -14,6 +14,7 @@ import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/chat_sender_role.dart';
 import '../../domain/entities/chat_thread.dart';
 import '../../domain/entities/chat_thread_status.dart';
+import '../providers/active_chat_thread_provider.dart';
 import '../providers/chat_thread_provider.dart';
 
 class SharedChatThreadScreen extends ConsumerStatefulWidget {
@@ -45,8 +46,27 @@ class _SharedChatThreadScreenState
 
   @override
   void dispose() {
+    _clearActiveThread();
     _messageController.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(activeChatThreadProvider.notifier).state = widget.threadId;
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant SharedChatThreadScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.threadId != widget.threadId) {
+      ref.read(activeChatThreadProvider.notifier).state = widget.threadId;
+    }
   }
 
   @override
@@ -178,6 +198,13 @@ class _SharedChatThreadScreenState
       reason: 'chat_$source',
     );
   }
+
+  void _clearActiveThread() {
+    final activeThread = ref.read(activeChatThreadProvider);
+    if (activeThread == widget.threadId) {
+      ref.read(activeChatThreadProvider.notifier).state = null;
+    }
+  }
 }
 
 class _MessagesBody extends StatelessWidget {
@@ -238,25 +265,60 @@ class _MessageCard extends StatelessWidget {
     final timestamp = message.createdAt == null
         ? l10n.chatMessageTimestampNow
         : DateFormat('dd/MM HH:mm').format(message.createdAt!.toLocal());
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.s12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.s12),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${_roleLabel(l10n, message.senderRole)} · ${message.senderDisplayName}',
-            style: AppTypography.caption,
+    final isClient = message.senderRole == ChatSenderRole.client;
+    final isDriver = message.senderRole == ChatSenderRole.driver;
+    final alignment = isClient ? Alignment.centerRight : Alignment.centerLeft;
+    final bubbleColor = isClient
+        ? AppColors.brand.withValues(alpha: 0.12)
+        : isDriver
+        ? AppColors.warning.withValues(alpha: 0.12)
+        : AppColors.surface;
+    final borderColor = isClient
+        ? AppColors.brand.withValues(alpha: 0.35)
+        : isDriver
+        ? AppColors.warning.withValues(alpha: 0.35)
+        : AppColors.border;
+    final displayName = message.senderDisplayName.trim().isEmpty
+        ? _roleLabel(l10n, message.senderRole)
+        : message.senderDisplayName.trim();
+    return Align(
+      alignment: alignment,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.s12),
+          decoration: BoxDecoration(
+            color: bubbleColor,
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(AppSpacing.s12),
+              topRight: const Radius.circular(AppSpacing.s12),
+              bottomLeft: Radius.circular(isClient ? AppSpacing.s12 : 4),
+              bottomRight: Radius.circular(isClient ? 4 : AppSpacing.s12),
+            ),
+            border: Border.all(color: borderColor),
           ),
-          const SizedBox(height: AppSpacing.s8),
-          Text(message.body, style: AppTypography.body),
-          const SizedBox(height: AppSpacing.s8),
-          Text(timestamp, style: AppTypography.caption),
-        ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: AppSpacing.s6,
+                runSpacing: AppSpacing.s4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  _RolePill(role: message.senderRole, l10n: l10n),
+                  Text(displayName, style: AppTypography.caption),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.s8),
+              Text(message.body, style: AppTypography.body),
+              const SizedBox(height: AppSpacing.s8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(timestamp, style: AppTypography.caption),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -278,6 +340,49 @@ class _MessageCard extends StatelessWidget {
       case ChatSenderRole.unknown:
         return l10n.chatSenderRoleUnknown;
     }
+  }
+}
+
+class _RolePill extends StatelessWidget {
+  const _RolePill({required this.role, required this.l10n});
+
+  final ChatSenderRole role;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (role) {
+      ChatSenderRole.client => AppColors.brand,
+      ChatSenderRole.driver => AppColors.warning,
+      ChatSenderRole.admin ||
+      ChatSenderRole.manager ||
+      ChatSenderRole.ops => AppColors.success,
+      ChatSenderRole.system => AppColors.warning,
+      ChatSenderRole.unknown => AppColors.textSecondary,
+    };
+    final label = switch (role) {
+      ChatSenderRole.client => l10n.chatSenderRoleClient,
+      ChatSenderRole.driver => l10n.chatSenderRoleDriver,
+      ChatSenderRole.admin => l10n.chatSenderRoleAdmin,
+      ChatSenderRole.manager => l10n.chatSenderRoleManager,
+      ChatSenderRole.ops => l10n.chatSenderRoleOps,
+      ChatSenderRole.system => l10n.chatSenderRoleSystem,
+      ChatSenderRole.unknown => l10n.chatSenderRoleUnknown,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s8,
+        vertical: AppSpacing.s4,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
+      ),
+      child: Text(
+        label,
+        style: AppTypography.caption.copyWith(color: color),
+      ),
+    );
   }
 }
 

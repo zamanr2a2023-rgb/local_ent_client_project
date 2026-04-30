@@ -29,6 +29,7 @@ export type AdminFunctions = {
   saveAdminTariff: ReturnType<typeof onCall>;
   resolveAuditAdminEmails: ReturnType<typeof onCall>;
   resolveAuditSubjectIdentities: ReturnType<typeof onCall>;
+  requestSupportTicket: ReturnType<typeof onCall>;
   requestPasswordHelp: ReturnType<typeof onCall>;
   resolvePasswordHelpRequest: ReturnType<typeof onCall>;
   syncPublicTariffFromAdmin: ReturnType<typeof onDocumentWritten>;
@@ -120,9 +121,9 @@ export function buildAdminFunctions(params: {
       const userId =
         typeof payload?.userId === "string" ? payload.userId.trim() : "";
       const newPassword =
-        typeof payload?.newPassword === "string" ?
-          payload.newPassword.trim() :
-          "";
+        typeof payload?.newPassword === "string"
+          ? payload.newPassword.trim()
+          : "";
 
       if (!userId) {
         throw new HttpsError("invalid-argument", "Utilizador inválido.");
@@ -310,7 +311,10 @@ export function buildAdminFunctions(params: {
         );
         const existingBaseByTransportType =
           existingTariff != null && isRecord(existingTariff.baseByTransportType)
-            ? (existingTariff.baseByTransportType as Record<string, MoneyPayload>)
+            ? (existingTariff.baseByTransportType as Record<
+                string,
+                MoneyPayload
+              >)
             : {};
         const nextBaseByTransportType = {
           ...existingBaseByTransportType,
@@ -406,7 +410,10 @@ export function buildAdminFunctions(params: {
         );
         const existingBaseByTransportType =
           existingTariff != null && isRecord(existingTariff.baseByTransportType)
-            ? (existingTariff.baseByTransportType as Record<string, MoneyPayload>)
+            ? (existingTariff.baseByTransportType as Record<
+                string,
+                MoneyPayload
+              >)
             : {};
         const nextBaseByTransportType = {
           ...existingBaseByTransportType,
@@ -535,8 +542,7 @@ export function buildAdminFunctions(params: {
         requesterId,
         actorRole: callerRole,
         transportTypeCount: transportTypeIds.length,
-        changed:
-          stableSerialize(beforeValues) !== stableSerialize(afterValues),
+        changed: stableSerialize(beforeValues) !== stableSerialize(afterValues),
       });
       return { ok: true };
     },
@@ -642,10 +648,7 @@ export function buildAdminFunctions(params: {
 
       const rawIds = (request.data as Record<string, unknown> | null)?.userIds;
       if (!Array.isArray(rawIds)) {
-        throw new HttpsError(
-          "invalid-argument",
-          "Lista de alvos inválida.",
-        );
+        throw new HttpsError("invalid-argument", "Lista de alvos inválida.");
       }
       const userIds = Array.from(
         new Set(
@@ -787,6 +790,88 @@ export function buildAdminFunctions(params: {
     },
   );
 
+  const requestSupportTicket = onCall(
+    {
+      region: "europe-southwest1",
+    },
+    async (request) => {
+      const requesterId = requireAuthenticatedUid(request.auth);
+      const callerRole = await resolveCallerRole({
+        firestore,
+        auth: request.auth,
+      });
+      if (callerRole !== "client") {
+        throw new HttpsError(
+          "permission-denied",
+          "Só clientes podem abrir pedidos de suporte.",
+        );
+      }
+
+      const payload = request.data as Record<string, unknown> | null;
+      const subject = normalizeSupportTicketText(payload?.subject, 120);
+      const message = normalizeSupportTicketText(payload?.message, 1000);
+      if (!message) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Descreva o pedido de suporte.",
+        );
+      }
+
+      const userSnapshot = await firestore.doc(`users/${requesterId}`).get();
+      const userData = userSnapshot.data() ?? {};
+      const displayName = resolveDisplayName({
+        fromUserDoc: userData.name,
+        fallbackDisplayName: null,
+      });
+      const email = resolveEmail({
+        fromUserDoc: userData.email,
+        fallbackEmail: null,
+      });
+      const role =
+        typeof userData.role === "string" ? userData.role.trim() : "client";
+      const supportRequestRef = firestore.collection("supportRequests").doc();
+      const sanitizedRequestId = supportRequestRef.id.replace(
+        /[^a-zA-Z0-9:_-]/g,
+        "_",
+      );
+      const chatThreadId = `support_request_${sanitizedRequestId}`;
+      await supportRequestRef.set({
+        type: "general",
+        sourceType: "general",
+        subject: subject || null,
+        message,
+        userId: requesterId,
+        role,
+        displayName,
+        email,
+        chatThreadId,
+        status: "open",
+        requestedAt: admin.firestore.FieldValue.serverTimestamp(),
+        requestedBy: "client_support_ticket",
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+
+      logger.info("Support ticket created.", {
+        requestId: supportRequestRef.id,
+        requesterId,
+        appCheckValidated: request.app != null,
+      });
+      await notifyOpsSupportTicket({
+        firestore,
+        messaging,
+        requestId: supportRequestRef.id,
+        threadId: chatThreadId,
+        displayName,
+        email,
+      });
+
+      return {
+        ok: true,
+        requestId: supportRequestRef.id,
+      };
+    },
+  );
+
   const resolvePasswordHelpRequest = onCall(
     {
       region: "europe-southwest1",
@@ -817,8 +902,13 @@ export function buildAdminFunctions(params: {
       if (!snapshot.exists) {
         throw new HttpsError("not-found", "Pedido de suporte não encontrado.");
       }
-      const userIdRaw = snapshot.data()?.userId;
+      const requestData = snapshot.data() ?? {};
+      const userIdRaw = requestData.userId;
       const userId = typeof userIdRaw === "string" ? userIdRaw.trim() : "";
+      const requestedBy =
+        typeof requestData.requestedBy === "string"
+          ? requestData.requestedBy.trim()
+          : "";
 
       await supportRequestRef.set(
         {
@@ -830,7 +920,7 @@ export function buildAdminFunctions(params: {
         { merge: true },
       );
 
-      if (userId) {
+      if (userId && requestedBy === "forgot_password") {
         const userRef = firestore.doc(`users/${userId}`);
         const userSnapshot = await userRef.get();
         if (userSnapshot.exists) {
@@ -850,11 +940,12 @@ export function buildAdminFunctions(params: {
         }
       }
 
-      logger.info("Password help request resolved.", {
+      logger.info("Support request resolved.", {
         requestId,
         requesterId,
         resolveActor: callerRole,
         userId: userId || null,
+        requestedBy: requestedBy || null,
       });
       return {
         ok: true,
@@ -877,7 +968,9 @@ export function buildAdminFunctions(params: {
         );
         return;
       }
-      const adminTariffSnapshot = await firestore.doc("tariffs/admin_default").get();
+      const adminTariffSnapshot = await firestore
+        .doc("tariffs/admin_default")
+        .get();
       if (!adminTariffSnapshot.exists) {
         logger.error(
           "Admin tariff ausente após trigger; sync de public_default cancelado.",
@@ -931,6 +1024,7 @@ export function buildAdminFunctions(params: {
     saveAdminTariff,
     resolveAuditAdminEmails,
     resolveAuditSubjectIdentities,
+    requestSupportTicket,
     requestPasswordHelp,
     resolvePasswordHelpRequest,
     syncPublicTariffFromAdmin,
@@ -1020,6 +1114,13 @@ function normalizeEmailOrLogin(value: unknown): string {
     return "";
   }
   return value.trim().toLowerCase();
+}
+
+function normalizeSupportTicketText(value: unknown, maxLength: number): string {
+  if (typeof value !== "string") {
+    return "";
+  }
+  return value.trim().replace(/\s+/g, " ").slice(0, maxLength);
 }
 
 function hashIdentifier(value: string): string {
@@ -1227,6 +1328,78 @@ async function notifyOpsPasswordHelpRequest(params: {
   });
 }
 
+async function notifyOpsSupportTicket(params: {
+  firestore: admin.firestore.Firestore;
+  messaging: admin.messaging.Messaging;
+  requestId: string;
+  threadId: string;
+  tripId?: string;
+  displayName: string | null;
+  email: string | null;
+}): Promise<void> {
+  const { firestore, messaging, requestId, threadId, tripId, displayName, email } =
+    params;
+  const baseTargets = await fetchNotificationTargetsByRoles({
+    firestore,
+    roles: ["admin", "manager"],
+  });
+  const snapshots = await Promise.all(
+    baseTargets.map((target) => firestore.doc(`users/${target.userId}`).get()),
+  );
+  const targets = baseTargets.filter((target, index) => {
+    const data = snapshots[index].data() ?? {};
+    const role = typeof data.role === "string" ?
+      data.role.trim().toLowerCase() :
+      "";
+    if (role === "admin") {
+      return true;
+    }
+    const managerPermissions = data.managerPermissions;
+    if (!managerPermissions || typeof managerPermissions !== "object") {
+      return false;
+    }
+    return (managerPermissions as Record<string, unknown>).vs === true;
+  });
+  if (targets.length === 0) {
+    logger.warn("Support ticket notification skipped: no ops targets.", {
+      requestId,
+      threadId,
+      tripId: tripId ?? null,
+    });
+    return;
+  }
+
+  const label = displayName ?? email ?? "Cliente";
+  const dispatchStats = await dispatchNotificationToTargets({
+    firestore,
+    messaging,
+    targets,
+    message: {
+      notification: {
+        title: "Novo ticket de suporte",
+        body: `${label} abriu um pedido de suporte.`,
+      },
+      data: {
+        type: "ops.support_ticket",
+        requestId,
+        threadId,
+        ...(tripId ? { tripId } : {}),
+      },
+    },
+    context: "support_ticket",
+  });
+  logger.info("Support ticket notification dispatched.", {
+    requestId,
+    threadId,
+    tripId: tripId ?? null,
+    notificationTargets: dispatchStats.targetUsers,
+    tokenCount: dispatchStats.tokenCount,
+    successCount: dispatchStats.successCount,
+    failureCount: dispatchStats.failureCount,
+    invalidTokenRemovals: dispatchStats.invalidTokenRemovals,
+  });
+}
+
 function resolveDisplayName(params: {
   fromUserDoc: unknown;
   fallbackDisplayName: string | null;
@@ -1293,7 +1466,10 @@ type NormalizedTariffPayload = {
   multiplierRules: NormalizedTariffMultiplierRule[];
 };
 
-function parseEuroMoneyPayload(value: unknown, fieldPath: string): MoneyPayload {
+function parseEuroMoneyPayload(
+  value: unknown,
+  fieldPath: string,
+): MoneyPayload {
   if (!isRecord(value)) {
     throw new HttpsError("invalid-argument", `${fieldPath} inválido.`);
   }
@@ -1463,7 +1639,10 @@ function parseDistanceTiers(value: unknown): NormalizedTariffDistanceTier[] {
         `distanceTiers[${index}].endMetersExclusive`,
         1,
       ),
-      perKm: parseEuroMoneyPayload(entry.perKm, `distanceTiers[${index}].perKm`),
+      perKm: parseEuroMoneyPayload(
+        entry.perKm,
+        `distanceTiers[${index}].perKm`,
+      ),
     };
   });
 
@@ -1516,7 +1695,9 @@ function parsePenaltyFees(value: unknown): {
   };
 }
 
-function parseMultiplierRules(value: unknown): NormalizedTariffMultiplierRule[] {
+function parseMultiplierRules(
+  value: unknown,
+): NormalizedTariffMultiplierRule[] {
   if (value == null) {
     return [];
   }
@@ -1525,80 +1706,87 @@ function parseMultiplierRules(value: unknown): NormalizedTariffMultiplierRule[] 
   }
   const parsed: NormalizedTariffMultiplierRule[] = value.map(
     (entry, index): NormalizedTariffMultiplierRule => {
-    if (!isRecord(entry)) {
-      throw new HttpsError(
-        "invalid-argument",
-        `multiplierRules[${index}] inválido.`,
-      );
-    }
-    const type = typeof entry.type === "string" ? entry.type : "";
-    const id =
-      typeof entry.id === "string" && entry.id.trim().length > 0
-        ? entry.id.trim()
-        : `rule_${index + 1}`;
-    const multiplier = parseMultiplierValue(
-      entry.multiplier,
-      `multiplierRules[${index}].multiplier`,
-    );
-    if (type === "time_range") {
-      if (!isRecord(entry.timeRange)) {
+      if (!isRecord(entry)) {
         throw new HttpsError(
           "invalid-argument",
-          `multiplierRules[${index}].timeRange inválido.`,
+          `multiplierRules[${index}] inválido.`,
         );
       }
-      const startMinutes = parseRequiredInteger(
-        entry.timeRange.startMinutes,
-        `multiplierRules[${index}].timeRange.startMinutes`,
+      const type = typeof entry.type === "string" ? entry.type : "";
+      const id =
+        typeof entry.id === "string" && entry.id.trim().length > 0
+          ? entry.id.trim()
+          : `rule_${index + 1}`;
+      const multiplier = parseMultiplierValue(
+        entry.multiplier,
+        `multiplierRules[${index}].multiplier`,
       );
-      const endMinutes = parseRequiredInteger(
-        entry.timeRange.endMinutes,
-        `multiplierRules[${index}].timeRange.endMinutes`,
-      );
-      if (startMinutes >= 1440 || endMinutes >= 1440 || startMinutes === endMinutes) {
-        throw new HttpsError(
-          "invalid-argument",
-          `multiplierRules[${index}].timeRange inválido.`,
+      if (type === "time_range") {
+        if (!isRecord(entry.timeRange)) {
+          throw new HttpsError(
+            "invalid-argument",
+            `multiplierRules[${index}].timeRange inválido.`,
+          );
+        }
+        const startMinutes = parseRequiredInteger(
+          entry.timeRange.startMinutes,
+          `multiplierRules[${index}].timeRange.startMinutes`,
         );
-      }
-      return {
-        id,
-        type: "time_range",
-        multiplier,
-        timeRange: {
-          startMinutes,
-          endMinutes,
-        },
-      };
-    }
-    if (type === "holiday") {
-      if (!Array.isArray(entry.holidayDates) || entry.holidayDates.length === 0) {
-        throw new HttpsError(
-          "invalid-argument",
-          `multiplierRules[${index}].holidayDates inválido.`,
+        const endMinutes = parseRequiredInteger(
+          entry.timeRange.endMinutes,
+          `multiplierRules[${index}].timeRange.endMinutes`,
         );
+        if (
+          startMinutes >= 1440 ||
+          endMinutes >= 1440 ||
+          startMinutes === endMinutes
+        ) {
+          throw new HttpsError(
+            "invalid-argument",
+            `multiplierRules[${index}].timeRange inválido.`,
+          );
+        }
+        return {
+          id,
+          type: "time_range",
+          multiplier,
+          timeRange: {
+            startMinutes,
+            endMinutes,
+          },
+        };
       }
-      const holidayDates = Array.from(
-        new Set(
-          entry.holidayDates.map((holidayDate, holidayIndex) =>
-            normalizeHolidayDate(
-              holidayDate,
-              `multiplierRules[${index}].holidayDates[${holidayIndex}]`,
+      if (type === "holiday") {
+        if (
+          !Array.isArray(entry.holidayDates) ||
+          entry.holidayDates.length === 0
+        ) {
+          throw new HttpsError(
+            "invalid-argument",
+            `multiplierRules[${index}].holidayDates inválido.`,
+          );
+        }
+        const holidayDates = Array.from(
+          new Set(
+            entry.holidayDates.map((holidayDate, holidayIndex) =>
+              normalizeHolidayDate(
+                holidayDate,
+                `multiplierRules[${index}].holidayDates[${holidayIndex}]`,
+              ),
             ),
           ),
-        ),
-      ).sort();
-      return {
-        id,
-        type: "holiday",
-        multiplier,
-        holidayDates,
-      };
-    }
-    throw new HttpsError(
-      "invalid-argument",
-      `multiplierRules[${index}].type inválido.`,
-    );
+        ).sort();
+        return {
+          id,
+          type: "holiday",
+          multiplier,
+          holidayDates,
+        };
+      }
+      throw new HttpsError(
+        "invalid-argument",
+        `multiplierRules[${index}].type inválido.`,
+      );
     },
   );
   const timeRangeRules = parsed.filter((entry) => entry.type === "time_range");
@@ -1614,13 +1802,14 @@ function parseMultiplierRules(value: unknown): NormalizedTariffMultiplierRule[] 
       return typeComparison;
     }
     if (left.type === "time_range" && right.type === "time_range") {
-      const startComparison = (left.timeRange?.startMinutes ?? 0) -
+      const startComparison =
+        (left.timeRange?.startMinutes ?? 0) -
         (right.timeRange?.startMinutes ?? 0);
       if (startComparison !== 0) {
         return startComparison;
       }
-      const endComparison = (left.timeRange?.endMinutes ?? 0) -
-        (right.timeRange?.endMinutes ?? 0);
+      const endComparison =
+        (left.timeRange?.endMinutes ?? 0) - (right.timeRange?.endMinutes ?? 0);
       if (endComparison !== 0) {
         return endComparison;
       }
@@ -1707,7 +1896,9 @@ async function allocateTransportTypeId(params: {
   const baseId = slugifyTransportTypeId(name);
   for (let suffix = 0; suffix < 1000; suffix += 1) {
     const candidate =
-      suffix == 0 ? baseId : `${truncateTransportTypeId(baseId, suffix)}_${suffix}`;
+      suffix == 0
+        ? baseId
+        : `${truncateTransportTypeId(baseId, suffix)}_${suffix}`;
     const snapshot = await transaction.get(
       firestore.doc(`transport_types/${candidate}`),
     );

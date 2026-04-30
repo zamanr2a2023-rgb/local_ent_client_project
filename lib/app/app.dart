@@ -16,6 +16,7 @@ import '../features/auth/presentation/screens/welcome_screen.dart';
 import '../features/client/presentation/screens/client_dashboard_screen.dart';
 import '../features/client/presentation/screens/client_trip_destination_screen.dart';
 import '../features/client/presentation/screens/client_trip_detail_screen.dart';
+import '../features/client/presentation/screens/client_trip_completion_screen.dart';
 import '../features/client/presentation/screens/client_trip_current_screen.dart';
 import '../features/client/presentation/screens/client_trip_next_step_screen.dart';
 import '../features/client/presentation/screens/client_trip_pickup_screen.dart';
@@ -30,6 +31,7 @@ import '../features/trip_packages/presentation/screens/trip_package_workspace_sc
 import '../features/driver/presentation/screens/driver_home_screen.dart';
 import '../features/driver/presentation/screens/driver_active_trip_screen.dart';
 import '../features/driver/presentation/screens/driver_daily_events_screen.dart';
+import '../features/driver/presentation/screens/driver_trip_completion_screen.dart';
 import '../features/driver/presentation/screens/driver_trip_detail_screen.dart';
 import '../features/driver/presentation/screens/driver_trips_screen.dart';
 import '../features/driver/presentation/widgets/driver_background_tracking_runtime_binder.dart';
@@ -48,11 +50,11 @@ import '../features/admin/presentation/screens/admin_tariffs_screen.dart';
 import '../features/admin/presentation/screens/admin_transport_types_screen.dart';
 import '../features/admin/presentation/screens/admin_users_screen.dart';
 import '../features/admin/presentation/screens/support_requests_screen.dart';
-import '../features/chat/presentation/screens/client_support_chat_screen.dart';
 import '../features/chat/presentation/screens/client_trip_chat_screen.dart';
 import '../features/chat/presentation/screens/driver_trip_chat_screen.dart';
-import '../features/chat/presentation/screens/ops_chat_thread_screen.dart';
-import '../features/chat/presentation/screens/ops_chats_screen.dart';
+import '../features/support/presentation/screens/client_support_ticket_screen.dart';
+import '../features/support/presentation/screens/client_trip_support_chat_screen.dart';
+import '../features/support/presentation/screens/support_request_chat_screen.dart';
 import '../features/manager/presentation/screens/manager_home_shell.dart';
 import '../features/manager/presentation/screens/manager_trip_detail_screen.dart';
 import '../features/manager/presentation/screens/manager_trips_screen.dart';
@@ -62,6 +64,7 @@ import '../features/notifications/presentation/widgets/notification_open_listene
 import '../features/operational_incidents/presentation/screens/operational_incident_detail_screen.dart';
 import '../features/operational_incidents/presentation/screens/operational_incidents_screen.dart';
 import '../features/operational_incidents/presentation/screens/operational_monitoring_settings_screen.dart';
+import '../features/trips/presentation/models/trip_completion_route_args.dart';
 import 'presentation/navigation/app_analytics_route_observer_provider.dart';
 import 'presentation/navigation/initial_route_override_provider.dart';
 import 'presentation/navigation/app_navigator_key.dart';
@@ -152,6 +155,48 @@ class LocalTransportApp extends ConsumerWidget {
           );
         }
 
+        if (settings.name == AppRoutes.clientTripCompletion) {
+          final args = settings.arguments;
+          if (args is TripCompletionRouteArgs) {
+            return MaterialPageRoute(
+              builder: (_) => ClientTripCompletionScreen(args: args),
+              settings: settings,
+            );
+          }
+          developer.log(
+            'Rota de conclusão do cliente sem argumentos válidos.',
+            name: 'LocalTransportApp',
+            level: 1000,
+          );
+          return MaterialPageRoute(
+            builder: (_) => const ClientTripCompletionScreen(
+              args: TripCompletionRouteArgs(tripId: ''),
+            ),
+            settings: settings,
+          );
+        }
+
+        if (settings.name == AppRoutes.driverTripCompletion) {
+          final args = settings.arguments;
+          if (args is TripCompletionRouteArgs) {
+            return MaterialPageRoute(
+              builder: (_) => DriverTripCompletionScreen(args: args),
+              settings: settings,
+            );
+          }
+          developer.log(
+            'Rota de conclusão do motorista sem argumentos válidos.',
+            name: 'LocalTransportApp',
+            level: 1000,
+          );
+          return MaterialPageRoute(
+            builder: (_) => const DriverTripCompletionScreen(
+              args: TripCompletionRouteArgs(tripId: ''),
+            ),
+            settings: settings,
+          );
+        }
+
         final driverTripId = AppRoutes.parseDriverTripDetail(settings.name);
         if (driverTripId != null) {
           return MaterialPageRoute(
@@ -196,14 +241,19 @@ class LocalTransportApp extends ConsumerWidget {
           );
         }
 
-        final opsChatThreadId = AppRoutes.parseOpsChatDetail(settings.name);
-        if (opsChatThreadId != null) {
+        final supportRequestId = AppRoutes.parseSupportRequestChat(
+          settings.name,
+        );
+        if (supportRequestId != null) {
           return MaterialPageRoute(
             builder: (_) => RoleRouteGuard(
-              allowedRoles: const {ProfileRole.admin, ProfileRole.manager},
-              child: ManagerPermissionRouteGuard(
-                permission: ManagerPermission.manageClientChats,
-                child: OpsChatThreadScreen(threadId: opsChatThreadId),
+              allowedRoles: const {
+                ProfileRole.admin,
+                ProfileRole.manager,
+                ProfileRole.client,
+              },
+              child: SupportRequestChatRouteScreen(
+                requestId: supportRequestId,
               ),
             ),
             settings: settings,
@@ -322,11 +372,15 @@ class LocalTransportApp extends ConsumerWidget {
         AppRoutes.clientDashboard: (_) => const ClientDashboardScreen(),
         AppRoutes.clientSupportChat: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.client},
-          child: ClientSupportChatScreen(),
+          child: ClientSupportTicketScreen(),
         ),
         AppRoutes.clientTripChat: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.client},
           child: ClientTripChatScreen(),
+        ),
+        AppRoutes.clientTripSupportChat: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.client},
+          child: ClientTripSupportChatScreen(),
         ),
         AppRoutes.clientTripPackages: (_) => const ClientTripPackagesScreen(),
         AppRoutes.clientTrips: (_) => const ClientTripsScreen(),
@@ -442,13 +496,6 @@ class LocalTransportApp extends ConsumerWidget {
             const _OperationalReservationsGuard(
               child: OperationalReservationFormScreen(),
             ),
-        AppRoutes.opsChats: (_) => const RoleRouteGuard(
-          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
-          child: ManagerPermissionRouteGuard(
-            permission: ManagerPermission.manageClientChats,
-            child: OpsChatsScreen(),
-          ),
-        ),
         AppRoutes.settings: (_) => const SettingsScreen(),
         AppRoutes.roleRouter: (_) => const RoleBasedHomeShell(),
       },

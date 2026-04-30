@@ -59,6 +59,10 @@
 - `allowedTransportTypes` é obrigatório e não pode estar vazio.
 - `packagePriceMultiplierBasisPoints` é obrigatório em cada transporte permitido.
 - `packagePriceMultiplierBasisPoints` usa semântica `10000 = 1.0000x`, com intervalo canónico `5000..30000`.
+- Leituras de templates/tipos de transporte legados sem `packagePriceMultiplierBasisPoints`
+  são toleradas para não bloquear o backoffice: a app e as Functions usam `10000`
+  como multiplicador neutro e registam aviso. Escritas novas continuam obrigadas a
+  persistir o campo.
 
 ## Workflow canónico
 1. `admin` ou `manager(tp)` cria/edita um template comercial simples em `tripPackages`.

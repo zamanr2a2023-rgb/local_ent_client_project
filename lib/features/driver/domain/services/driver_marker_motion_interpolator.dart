@@ -5,9 +5,9 @@ import '../entities/driver_location.dart';
 class DriverMarkerMotionInterpolator {
   const DriverMarkerMotionInterpolator({
     this.minAnimationDuration = const Duration(milliseconds: 350),
-    this.maxAnimationDuration = const Duration(milliseconds: 1400),
+    this.maxAnimationDuration = const Duration(milliseconds: 2200),
     this.nominalSpeedMetersPerSecond = 12,
-    this.maxAnimatedDistanceMeters = 220,
+    this.maxAnimatedDistanceMeters = double.infinity,
   });
 
   final Duration minAnimationDuration;

@@ -6,14 +6,14 @@ class SendSupportChatMessage {
   final ChatRepository _repository;
 
   Future<void> call({
-    String? clientId,
     required String body,
     required String clientMessageId,
+    String? clientId,
   }) {
     return _repository.sendSupportMessage(
-      clientId: clientId,
       body: body,
       clientMessageId: clientMessageId,
+      clientId: clientId,
     );
   }
 }

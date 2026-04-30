@@ -432,7 +432,11 @@ service cloud.firestore {
           (isClient() && data.clientId == request.auth.uid)
           || (isDriver() && data.driverId == request.auth.uid)
           || isAdmin()
-          || (isManager() && managerCanCh())
+          || (isManager()
+            && (
+              (data.type == 'support_client_ops' && managerCanVs())
+              || (data.type == 'trip_client_driver' && managerCanCh())
+            ))
         );
     }
 
@@ -601,6 +605,22 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    match /userRuntime/{uid} {
+      allow read: if (isSignedIn() && request.auth.uid == uid)
+        || isAdmin()
+        || managerCanVt()
+        || managerCanCh();
+      allow create, update, delete: if false;
+    }
+
+    match /notificationTargets/{uid} {
+      allow read, write: if false;
+    }
+
+    match /notificationTargets/{uid}/tokens/{tokenId} {
+      allow read, write: if false;
+    }
+
     match /driverVehicleAssignments/{driverId} {
       allow read: if (isManager() && managerCanVd())
         || (!isManager() && isSignedIn());
@@ -642,6 +662,16 @@ service cloud.firestore {
         || (isSignedIn()
           && tripDriverId(get(/databases/$(database)/documents/trips/$(tripId)).data)
             == request.auth.uid);
+    }
+
+    match /trips/{tripId}/metering/{meteringId} {
+      allow read: if meteringId == 'current'
+        && (isAdmin() || managerCanVt() || isTripParticipant(tripId));
+      allow create, update: if meteringId == 'current'
+        && isSignedIn()
+        && tripDriverId(get(/databases/$(database)/documents/trips/$(tripId)).data)
+          == request.auth.uid;
+      allow delete: if false;
     }
 
     match /tripOperationalMetrics/{tripId} {
@@ -784,7 +814,9 @@ service cloud.firestore {
     }
 
     match /supportRequests/{requestId} {
-      allow read: if isAdmin() || managerCanVs();
+      allow read: if isAdmin()
+        || managerCanVs()
+        || (isClient() && resource.data.userId == request.auth.uid);
       allow write: if false;
     }
 

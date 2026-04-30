@@ -17,13 +17,12 @@ class AppRoutes {
   static const String adminTripPackages = '/admin/trip-packages';
   static const String adminTransportTypes = '/admin/transport-types';
   static const String adminUsers = '/admin/users';
-  static const String opsChats = '/ops/chats';
-
   static const String clientDashboard = '/client/dashboard';
   static const String clientTripPackages = '/client/trip-packages';
 
   static const String clientTrips = '/client/trips';
   static const String clientTripCurrent = '/client/trip/current';
+  static const String clientTripCompletion = '/client/trip/completion';
   static const String clientTripDestination = '/client/trip/destination';
   static const String clientTripPickup = '/client/trip/pickup';
   static const String clientTripTransport = '/client/trip/transport';
@@ -32,10 +31,12 @@ class AppRoutes {
   static const String clientTripWaiting = '/client/trip/waiting';
   static const String clientSupportChat = '/client/support/chat';
   static const String clientTripChat = '/client/trip/chat';
+  static const String clientTripSupportChat = '/client/trip/support';
 
   static const String driverDailyEvents = '/driver/daily-events';
   static const String driverHome = '/driver/home';
   static const String driverTripCurrent = '/driver/trip/current';
+  static const String driverTripCompletion = '/driver/trip/completion';
   static const String driverTrips = '/driver/trips';
   static const String driverTripChat = '/driver/trip/chat';
 
@@ -76,7 +77,7 @@ class AppRoutes {
   static const String _managerTripDetailPrefix = '/manager/trips/';
   static const String _managerOperationalIncidentDetailPrefix =
       '/manager/operational-incidents/';
-  static const String _opsChatDetailPrefix = '/ops/chats/';
+  static const String _supportRequestChatPrefix = '/ops/support-requests/';
 
   static String clientTripDetail(String tripId) =>
       '$_clientTripDetailPrefix$tripId';
@@ -99,8 +100,8 @@ class AppRoutes {
   static String managerOperationalIncidentDetail(String incidentId) =>
       '$_managerOperationalIncidentDetailPrefix$incidentId';
 
-  static String opsChatDetail(String threadId) =>
-      '$_opsChatDetailPrefix$threadId';
+  static String supportRequestChat(String requestId) =>
+      '$_supportRequestChatPrefix$requestId';
 
   static String? parseClientTripDetail(String? routeName) =>
       _parseTripId(routeName, _clientTripDetailPrefix);
@@ -123,8 +124,8 @@ class AppRoutes {
   static String? parseManagerOperationalIncidentDetail(String? routeName) =>
       _parseTripId(routeName, _managerOperationalIncidentDetailPrefix);
 
-  static String? parseOpsChatDetail(String? routeName) =>
-      _parseTripId(routeName, _opsChatDetailPrefix);
+  static String? parseSupportRequestChat(String? routeName) =>
+      _parseTripId(routeName, _supportRequestChatPrefix);
 
   static String? _parseTripId(String? routeName, String routePrefix) {
     if (routeName == null || !routeName.startsWith(routePrefix)) {

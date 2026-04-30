@@ -90,6 +90,11 @@ const POST_CHARGE_EXTENSION_MAX_CYCLES = 6;
 const POST_CHARGE_EXTENSION_DRIVER_PENDING_TIMEOUT_MS = 60 * 1000;
 const POST_CHARGE_EXTENSION_SWEEP_BATCH_SIZE = 100;
 const INTERNAL_STAFF_RESERVATION_SOURCE = "internal_staff";
+const TASK_QUEUE_REGION = "europe-west1";
+const DRIVER_ACCEPTANCE_TIMEOUT_TASK_FUNCTION_NAME =
+  `locations/${TASK_QUEUE_REGION}/functions/processDriverAcceptanceTimeout`;
+const POST_CHARGE_EXTENSION_TASK_FUNCTION_NAME =
+  `locations/${TASK_QUEUE_REGION}/functions/processPostChargeExtensionNextAction`;
 
 const POST_CHARGE_EXTENSION_STATUSES = {
   clientPrompt: "clientPrompt",
@@ -163,6 +168,26 @@ type PostChargeExtensionFlow = {
   createdAt?: Date;
   updatedAt?: Date;
 };
+
+type DriverAcceptanceTimeoutTaskPayload = {
+  operation: "driver_acceptance_timeout";
+  operationKey: string;
+  tripId: string;
+  assignedDriverId: string;
+  assignmentAttempt: number;
+  driverAssignedAtMillis: number;
+};
+
+type PostChargeExtensionTaskPayload = {
+  operation: "post_charge_extension_next_action";
+  operationKey: string;
+  tripId: string;
+  status: typeof POST_CHARGE_EXTENSION_STATUSES.active |
+    typeof POST_CHARGE_EXTENSION_STATUSES.driverPending;
+  cycleIndex: number;
+  nextActionAtMillis: number;
+};
+
 const DRIVER_LOCATION_PATH = "driverLocations";
 const DRIVER_LOCATION_GEOHASH_FIELD = "g";
 const DRIVER_LOCATION_COORDS_FIELD = "l";
@@ -1219,6 +1244,8 @@ export type TripsFunctions = {
   cancelTripPackageBooking: ReturnType<typeof onCall>;
   cancelTripPackageReturnLeg: ReturnType<typeof onCall>;
   activateTripPackageLeg: ReturnType<typeof onTaskDispatched>;
+  processDriverAcceptanceTimeout: ReturnType<typeof onTaskDispatched>;
+  processPostChargeExtensionNextAction: ReturnType<typeof onTaskDispatched>;
   createPackageCoveredTripFromReservation: (params: {
     reservationId: string;
     clientId: string;
@@ -1248,6 +1275,7 @@ export type TripsFunctions = {
   notifyDriverOnAdminEventCreation: ReturnType<typeof onDocumentCreated>;
   syncDriversPublicProfile: ReturnType<typeof onDocumentWritten>;
   syncDriversPublicVehicle: ReturnType<typeof onDocumentWritten>;
+  syncNotificationTargetToken: ReturnType<typeof onDocumentWritten>;
   activateReservationsForDayJob: () => Promise<void>;
   sendScheduledEventNotificationsJob: () => Promise<void>;
   monitorDriverHeartbeatJob: () => Promise<void>;
@@ -1356,6 +1384,11 @@ export function buildTripsFunctions(params: {
 
       await firestore.runTransaction(async (transaction) => {
         const tripRef = firestore.doc(`trips/${tripId}`);
+        const eventRef = firestore
+          .collection("tripEvents")
+          .doc(tripId)
+          .collection("events")
+          .doc("requested");
         const existing = await transaction.get(tripRef);
         if (existing.exists) {
           logger.warn("Trip request rejected: trip already exists.", {
@@ -1364,7 +1397,18 @@ export function buildTripsFunctions(params: {
           });
           throw new HttpsError("already-exists", "Viagem já existe.");
         }
+        const eventPayload = buildTripStateTransitionEventPayload({
+          fromStatus: "REQUESTED",
+          toStatus: "REQUESTED",
+          actorId: clientId,
+          metadata: { source: "requestTrip" },
+        });
+        enforceTripEventPayload({
+          payload: eventPayload,
+          context: "requestTrip.initialEvent",
+        });
         transaction.set(tripRef, tripPayload);
+        transaction.set(eventRef, eventPayload);
       });
 
       logger.info("Trip request created.", {
@@ -1550,6 +1594,48 @@ export function buildTripsFunctions(params: {
     },
   );
 
+  const processDriverAcceptanceTimeout =
+    onTaskDispatched<DriverAcceptanceTimeoutTaskPayload>(
+      {
+        region: TASK_QUEUE_REGION,
+        retryConfig: {
+          maxAttempts: 5,
+          minBackoffSeconds: 30,
+          maxBackoffSeconds: 300,
+          maxRetrySeconds: 1800,
+          maxDoublings: 5,
+        },
+        rateLimits: {
+          maxConcurrentDispatches: 20,
+          maxDispatchesPerSecond: 20,
+        },
+      },
+      async (request) => {
+        await handleDriverAcceptanceTimeoutTask(request.data);
+      },
+    );
+
+  const processPostChargeExtensionNextAction =
+    onTaskDispatched<PostChargeExtensionTaskPayload>(
+      {
+        region: TASK_QUEUE_REGION,
+        retryConfig: {
+          maxAttempts: 5,
+          minBackoffSeconds: 30,
+          maxBackoffSeconds: 300,
+          maxRetrySeconds: 1800,
+          maxDoublings: 5,
+        },
+        rateLimits: {
+          maxConcurrentDispatches: 20,
+          maxDispatchesPerSecond: 20,
+        },
+      },
+      async (request) => {
+        await handlePostChargeExtensionTask(request.data);
+      },
+    );
+
   const assignDriverOnTripCreation = onDocumentCreated(
     {
       document: "trips/{tripId}",
@@ -1703,15 +1789,17 @@ export function buildTripsFunctions(params: {
             });
             return;
           }
+          const assignedAt = new Date();
           const tripUpdatePayload = {
             assignedDriverId: assignedCandidate.id,
             vehicleId: assignedCandidate.vehicleId,
             ...(driverSummary ? { driverSummary } : {}),
             ...(vehicleSummary ? { vehicleSummary } : {}),
             status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
-            statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
+            statusEnteredAt: admin.firestore.Timestamp.fromDate(assignedAt),
             updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-            driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
+            driverAssignedAt: admin.firestore.Timestamp.fromDate(assignedAt),
+            assignmentAttempts: 1,
           };
           enforceTripUpdatePayload({
             payload: tripUpdatePayload,
@@ -1991,6 +2079,21 @@ export function buildTripsFunctions(params: {
       const assignedDriverId = afterData.assignedDriverId?.toString();
       const previousDriverId = beforeData?.assignedDriverId?.toString();
       const vehicleId = afterData.vehicleId?.toString();
+      await syncUserRuntimeForTripStatus({
+        tripId,
+        beforeStatus,
+        afterStatus,
+        clientId,
+        assignedDriverId,
+        previousDriverId,
+      });
+      if (
+        afterStatus === "ARRIVED_DESTINATION" ||
+        afterStatus === "COMPLETED" ||
+        afterStatus === "CHARGE_APPLIED"
+      ) {
+        await syncFinalMeteringSnapshotToTrip({ tripId });
+      }
 
       if (shouldBeActive && assignedDriverId) {
         await syncTripDriverContactSnapshot({
@@ -2030,6 +2133,33 @@ export function buildTripsFunctions(params: {
 
       if (afterStatus === "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
         logger.info("Trip assigned to driver, notifying.", { tripId });
+        const driverAssignedAt = parseTimestampToDate(
+          afterData.driverAssignedAt,
+        );
+        if (assignedDriverId && driverAssignedAt) {
+          try {
+            await enqueueDriverAcceptanceTimeoutTask({
+              tripId,
+              assignedDriverId,
+              assignmentAttempt: normalizeAssignmentAttempt(
+                afterData.assignmentAttempts,
+              ),
+              driverAssignedAt,
+            });
+          } catch (error) {
+            logger.error("Failed to enqueue driver acceptance timeout task.", {
+              tripId,
+              assignedDriverId,
+              error,
+            });
+          }
+        } else {
+          logger.warn("Driver acceptance timeout task skipped.", {
+            tripId,
+            assignedDriverId,
+            hasDriverAssignedAt: driverAssignedAt != null,
+          });
+        }
         await notifyAssignedDriverForTrip({ tripId, tripData: afterData });
         return;
       }
@@ -2241,6 +2371,193 @@ export function buildTripsFunctions(params: {
       throw new HttpsError("invalid-argument", "Viagem inválida.");
     }
     return tripId;
+  }
+
+  function buildUniformTaskId(operationKey: string): string {
+    return createHash("sha256").update(operationKey).digest("hex").slice(0, 32);
+  }
+
+  function isAlreadyExistsTaskError(error: unknown): boolean {
+    const record = error as { code?: unknown; message?: unknown };
+    return record.code === 6 ||
+      record.code === "already-exists" ||
+      record.code === "ALREADY_EXISTS" ||
+      record.message?.toString().includes("ALREADY_EXISTS") === true;
+  }
+
+  function normalizeAssignmentAttempt(value: unknown): number {
+    return typeof value === "number" && Number.isFinite(value) && value > 0 ?
+      Math.floor(value) :
+      1;
+  }
+
+  function buildDriverAcceptanceTimeoutOperationKey(params: {
+    tripId: string;
+    assignmentAttempt: number;
+    driverAssignedAtMillis: number;
+  }): string {
+    return [
+      "driver_acceptance_timeout",
+      params.tripId,
+      params.assignmentAttempt.toString(),
+      params.driverAssignedAtMillis.toString(),
+    ].join(":");
+  }
+
+  async function enqueueDriverAcceptanceTimeoutTask(params: {
+    tripId: string;
+    assignedDriverId: string;
+    assignmentAttempt: number;
+    driverAssignedAt: Date;
+  }): Promise<void> {
+    const driverAssignedAtMillis = params.driverAssignedAt.getTime();
+    const operationKey = buildDriverAcceptanceTimeoutOperationKey({
+      tripId: params.tripId,
+      assignmentAttempt: params.assignmentAttempt,
+      driverAssignedAtMillis,
+    });
+    const payload: DriverAcceptanceTimeoutTaskPayload = {
+      operation: "driver_acceptance_timeout",
+      operationKey,
+      tripId: params.tripId,
+      assignedDriverId: params.assignedDriverId,
+      assignmentAttempt: params.assignmentAttempt,
+      driverAssignedAtMillis,
+    };
+    const timeoutAt = new Date(driverAssignedAtMillis + ASSIGNMENT_TIMEOUT_MS);
+    const tripRef = firestore.doc(`trips/${params.tripId}`);
+    await tripRef.set(
+      {
+        pendingTasks: {
+          driverAcceptanceTimeoutKey: operationKey,
+          driverAcceptanceTimeoutAt:
+            admin.firestore.Timestamp.fromDate(timeoutAt),
+        },
+      },
+      { merge: true },
+    );
+    const taskId = buildUniformTaskId(operationKey);
+    const queue = getFunctions().taskQueue<DriverAcceptanceTimeoutTaskPayload>(
+      DRIVER_ACCEPTANCE_TIMEOUT_TASK_FUNCTION_NAME,
+    );
+    try {
+      await queue.enqueue(payload, { id: taskId, scheduleTime: timeoutAt });
+      logger.info("cost_profile", {
+        functionName: "enqueueDriverAcceptanceTimeoutTask",
+        operation: "task_enqueued",
+        taskId,
+        operationKey,
+        tripId: params.tripId,
+        scheduleTime: timeoutAt.toISOString(),
+      });
+    } catch (error) {
+      if (isAlreadyExistsTaskError(error)) {
+        const snapshot = await tripRef.get();
+        const currentKey = snapshot.data()?.pendingTasks &&
+          typeof snapshot.data()?.pendingTasks === "object" ?
+          (snapshot.data()?.pendingTasks as Record<string, unknown>)
+            .driverAcceptanceTimeoutKey :
+          null;
+        if (currentKey === operationKey) {
+          logger.info("Driver acceptance timeout task already exists.", {
+            taskId,
+            operationKey,
+            tripId: params.tripId,
+          });
+          return;
+        }
+      }
+      throw error;
+    }
+  }
+
+  function buildPostChargeExtensionOperationKey(params: {
+    tripId: string;
+    status: typeof POST_CHARGE_EXTENSION_STATUSES.active |
+      typeof POST_CHARGE_EXTENSION_STATUSES.driverPending;
+    cycleIndex: number;
+    nextActionAtMillis: number;
+  }): string {
+    return [
+      "post_charge_extension",
+      params.tripId,
+      params.cycleIndex.toString(),
+      params.status,
+      params.nextActionAtMillis.toString(),
+    ].join(":");
+  }
+
+  async function enqueuePostChargeExtensionTask(params: {
+    tripId: string;
+    status: typeof POST_CHARGE_EXTENSION_STATUSES.active |
+      typeof POST_CHARGE_EXTENSION_STATUSES.driverPending;
+    cycleIndex: number;
+    nextActionAt: Date;
+  }): Promise<void> {
+    const nextActionAtMillis = params.nextActionAt.getTime();
+    const operationKey = buildPostChargeExtensionOperationKey({
+      tripId: params.tripId,
+      status: params.status,
+      cycleIndex: params.cycleIndex,
+      nextActionAtMillis,
+    });
+    const payload: PostChargeExtensionTaskPayload = {
+      operation: "post_charge_extension_next_action",
+      operationKey,
+      tripId: params.tripId,
+      status: params.status,
+      cycleIndex: params.cycleIndex,
+      nextActionAtMillis,
+    };
+    const tripRef = firestore.doc(`trips/${params.tripId}`);
+    await tripRef.set(
+      {
+        postChargeExtension: {
+          pendingTaskKey: operationKey,
+          pendingTaskAt: admin.firestore.Timestamp.fromDate(
+            params.nextActionAt,
+          ),
+        },
+      },
+      { merge: true },
+    );
+    const taskId = buildUniformTaskId(operationKey);
+    const queue = getFunctions().taskQueue<PostChargeExtensionTaskPayload>(
+      POST_CHARGE_EXTENSION_TASK_FUNCTION_NAME,
+    );
+    try {
+      await queue.enqueue(payload, {
+        id: taskId,
+        scheduleTime: params.nextActionAt,
+      });
+      logger.info("cost_profile", {
+        functionName: "enqueuePostChargeExtensionTask",
+        operation: "task_enqueued",
+        taskId,
+        operationKey,
+        tripId: params.tripId,
+        status: params.status,
+        cycleIndex: params.cycleIndex,
+        scheduleTime: params.nextActionAt.toISOString(),
+      });
+    } catch (error) {
+      if (isAlreadyExistsTaskError(error)) {
+        const snapshot = await tripRef.get();
+        const flow = snapshot.data()?.postChargeExtension;
+        const currentKey = flow && typeof flow === "object" ?
+          (flow as Record<string, unknown>).pendingTaskKey :
+          null;
+        if (currentKey === operationKey) {
+          logger.info("Post-charge extension task already exists.", {
+            taskId,
+            operationKey,
+            tripId: params.tripId,
+          });
+          return;
+        }
+      }
+      throw error;
+    }
   }
 
   function assertCallableRole(
@@ -2722,6 +3039,127 @@ export function buildTripsFunctions(params: {
     });
   }
 
+  async function handleDriverAcceptanceTimeoutTask(
+    payload: DriverAcceptanceTimeoutTaskPayload,
+  ): Promise<void> {
+    if (
+      payload.operation !== "driver_acceptance_timeout" ||
+      !payload.tripId ||
+      !payload.assignedDriverId ||
+      !Number.isFinite(payload.assignmentAttempt) ||
+      !Number.isFinite(payload.driverAssignedAtMillis)
+    ) {
+      logger.error("Invalid driver acceptance timeout task payload.", {
+        payload,
+      });
+      return;
+    }
+    logger.info("cost_profile", {
+      functionName: "processDriverAcceptanceTimeout",
+      operation: "task_executed",
+      tripId: payload.tripId,
+      operationKey: payload.operationKey,
+    });
+    const timeoutAt = new Date(
+      payload.driverAssignedAtMillis + ASSIGNMENT_TIMEOUT_MS,
+    );
+    if (timeoutAt.getTime() > Date.now()) {
+      logger.info("cost_profile", {
+        functionName: "processDriverAcceptanceTimeout",
+        operation: "task_noop_stale",
+        reason: "not_due",
+        tripId: payload.tripId,
+        operationKey: payload.operationKey,
+      });
+      return;
+    }
+    const tripSnapshot = await firestore.doc(`trips/${payload.tripId}`).get();
+    const tripData = tripSnapshot.data();
+    const clientId = tripData?.clientId?.toString();
+    const didUpdate = await markTripNoDriversAvailableWithEvent({
+      tripId: payload.tripId,
+      reason: "driver_timeout",
+      expectedFromStatuses: ["DRIVER_ASSIGNED_WAITING_ACCEPTANCE"],
+      driverAssignedAtMillis: payload.driverAssignedAtMillis,
+      expectedAssignedDriverId: payload.assignedDriverId,
+      expectedAssignmentAttempt: payload.assignmentAttempt,
+    });
+    if (!didUpdate) {
+      logger.info("cost_profile", {
+        functionName: "processDriverAcceptanceTimeout",
+        operation: "task_noop_stale",
+        reason: "state_mismatch",
+        tripId: payload.tripId,
+        operationKey: payload.operationKey,
+      });
+      return;
+    }
+    logger.warn("Trip marked as no drivers available by timeout task.", {
+      tripId: payload.tripId,
+      assignedDriverId: payload.assignedDriverId,
+      assignmentAttempt: payload.assignmentAttempt,
+    });
+    if (clientId) {
+      await notifyClientUnfulfilled(clientId, payload.tripId, "driver_timeout");
+    }
+  }
+
+  async function handlePostChargeExtensionTask(
+    payload: PostChargeExtensionTaskPayload,
+  ): Promise<void> {
+    if (
+      payload.operation !== "post_charge_extension_next_action" ||
+      !payload.tripId ||
+      !Number.isFinite(payload.cycleIndex) ||
+      !Number.isFinite(payload.nextActionAtMillis) ||
+      (payload.status !== POST_CHARGE_EXTENSION_STATUSES.active &&
+        payload.status !== POST_CHARGE_EXTENSION_STATUSES.driverPending)
+    ) {
+      logger.error("Invalid post-charge extension task payload.", { payload });
+      return;
+    }
+    logger.info("cost_profile", {
+      functionName: "processPostChargeExtensionNextAction",
+      operation: "task_executed",
+      tripId: payload.tripId,
+      operationKey: payload.operationKey,
+      status: payload.status,
+      cycleIndex: payload.cycleIndex,
+    });
+    const tripSnapshot = await firestore.doc(`trips/${payload.tripId}`).get();
+    const tripData = tripSnapshot.data();
+    const flow = parsePostChargeExtensionFlow(tripData?.postChargeExtension);
+    const currentNextActionAtMillis = flow?.nextActionAt?.getTime();
+    if (
+      normalizeTripStatus(tripData?.status) !== "CHARGE_APPLIED" ||
+      !flow ||
+      !flow.isActive ||
+      flow.status !== payload.status ||
+      flow.currentCycle?.cycleIndex !== payload.cycleIndex ||
+      currentNextActionAtMillis !== payload.nextActionAtMillis ||
+      payload.nextActionAtMillis > Date.now()
+    ) {
+      logger.info("cost_profile", {
+        functionName: "processPostChargeExtensionNextAction",
+        operation: "task_noop_stale",
+        tripId: payload.tripId,
+        operationKey: payload.operationKey,
+        status: payload.status,
+        cycleIndex: payload.cycleIndex,
+      });
+      return;
+    }
+    if (payload.status === POST_CHARGE_EXTENSION_STATUSES.active) {
+      await processPostChargeExtensionActiveTimeout({
+        tripId: payload.tripId,
+      });
+      return;
+    }
+    await processPostChargeExtensionDriverPendingTimeout({
+      tripId: payload.tripId,
+    });
+  }
+
   void legacyRequestTripExtension;
   void legacyRespondTripExtension;
 
@@ -2742,7 +3180,7 @@ export function buildTripsFunctions(params: {
       const durationMinutes = parsePostChargeExtensionDurationMinutes(data);
       const tripRef = firestore.doc(`trips/${tripId}`);
 
-      return firestore.runTransaction(async (transaction) => {
+      const result = await firestore.runTransaction(async (transaction) => {
         const tripSnapshot = await transaction.get(tripRef);
         const tripData = tripSnapshot.data();
         if (!tripData) {
@@ -2872,8 +3310,26 @@ export function buildTripsFunctions(params: {
           cycleIndex,
           durationMinutes,
         });
-        return { tripId, status: "driverPending", cycleIndex, durationMinutes };
+        return {
+          tripId,
+          status: "driverPending",
+          cycleIndex,
+          durationMinutes,
+          nextActionAtMillis: timeoutAt.getTime(),
+        };
       });
+      if (
+        result.status === "driverPending" &&
+        typeof result.nextActionAtMillis === "number"
+      ) {
+        await enqueuePostChargeExtensionTask({
+          tripId,
+          status: POST_CHARGE_EXTENSION_STATUSES.driverPending,
+          cycleIndex: result.cycleIndex,
+          nextActionAt: new Date(result.nextActionAtMillis),
+        });
+      }
+      return result;
     },
   );
 
@@ -2894,7 +3350,7 @@ export function buildTripsFunctions(params: {
       const isAccepted = data?.isAccepted === true;
       const tripRef = firestore.doc(`trips/${tripId}`);
 
-      return firestore.runTransaction(async (transaction) => {
+      const result = await firestore.runTransaction(async (transaction) => {
         const tripSnapshot = await transaction.get(tripRef);
         const tripData = tripSnapshot.data();
         if (!tripData) {
@@ -3030,8 +3486,21 @@ export function buildTripsFunctions(params: {
           tripId,
           status: "active",
           cycleIndex: flow.currentCycle.cycleIndex,
+          nextActionAtMillis: endsAt.getTime(),
         };
       });
+      if (
+        result.status === "active" &&
+        typeof result.nextActionAtMillis === "number"
+      ) {
+        await enqueuePostChargeExtensionTask({
+          tripId,
+          status: POST_CHARGE_EXTENSION_STATUSES.active,
+          cycleIndex: result.cycleIndex,
+          nextActionAt: new Date(result.nextActionAtMillis),
+        });
+      }
+      return result;
     },
   );
 
@@ -3135,6 +3604,7 @@ export function buildTripsFunctions(params: {
     ] as const;
 
     for (const status of dueQueries) {
+      let recoveredCount = 0;
       const snapshot = await firestore
         .collection("trips")
         .where("postChargeExtension.status", "==", status)
@@ -3161,6 +3631,7 @@ export function buildTripsFunctions(params: {
               tripId: doc.id,
             });
           }
+          recoveredCount += 1;
         } catch (error) {
           logger.error("Failed processing post-charge extension sweep item.", {
             tripId: doc.id,
@@ -3169,6 +3640,13 @@ export function buildTripsFunctions(params: {
           });
         }
       }
+      logger.info("cost_profile", {
+        functionName: "sweepPostChargeTripExtensions",
+        operation: "fallback_sweep_recovered",
+        recoveredCount,
+        scannedCount: snapshot.size,
+        status,
+      });
     }
   };
 
@@ -3180,12 +3658,29 @@ export function buildTripsFunctions(params: {
       region: "europe-southwest1",
     },
     async (event) => {
+      const beforeData = event.data?.before.data();
       const afterData = event.data?.after.data();
       if (!afterData) {
         return;
       }
 
+      const beforeStatus = normalizeTripStatus(beforeData?.status);
       const afterStatus = normalizeTripStatus(afterData.status);
+      const beforeExtensionWindowAt =
+        beforeData?.extensionWindowAt?.toMillis?.() ?? null;
+      const afterExtensionWindowAt =
+        afterData.extensionWindowAt?.toMillis?.() ?? null;
+      if (
+        beforeStatus === afterStatus &&
+        beforeExtensionWindowAt === afterExtensionWindowAt
+      ) {
+        logger.info("cost_profile", {
+          functionName: "autoCompleteTripExtensionWindow",
+          operation: "trigger_skipped_diff_guard",
+          tripId: event.params.tripId,
+        });
+        return;
+      }
       if (afterStatus !== "EXTENSION_WINDOW") {
         return;
       }
@@ -3794,25 +4289,15 @@ export function buildTripsFunctions(params: {
       cutoff: cutoff.toISOString(),
     });
 
-    const eligibleDriverIds = await fetchEligibleDriverIds();
-    if (eligibleDriverIds.length === 0) {
-      logger.info("No eligible drivers found for heartbeat monitoring.");
-      return;
-    }
-
-    const snapshots = await fetchDriverStatusSnapshots({
-      driverIds: eligibleDriverIds,
-      queryBuilder: (collection) =>
-        collection
-          .where("isAvailable", "==", true)
-          .where(
-            "lastSeenAt",
-            "<",
-            admin.firestore.Timestamp.fromDate(cutoff),
-          ),
-    });
-
-    const staleDrivers = snapshots.flatMap((snapshot) => snapshot.docs);
+    const snapshot = await firestore
+      .collection(DRIVER_STATUS_COLLECTION)
+      .where("isActive", "==", true)
+      .where("availabilityEnabled", "==", true)
+      .where("isAvailable", "==", true)
+      .where("lastSeenAt", "<=", admin.firestore.Timestamp.fromDate(cutoff))
+      .limit(100)
+      .get();
+    const staleDrivers = snapshot.docs;
     if (staleDrivers.length === 0) {
       logger.info("No available drivers found for heartbeat monitoring.");
       return;
@@ -3870,12 +4355,6 @@ export function buildTripsFunctions(params: {
     });
 
     let deletedCount = 0;
-    const usersSnapshot = await firestore.collection("users").get();
-    if (usersSnapshot.empty) {
-      logger.info("FCM token cleanup finished.", { deletedCount });
-      return;
-    }
-
     let pendingBatch = firestore.batch();
     let pendingDeletes = 0;
 
@@ -3893,15 +4372,25 @@ export function buildTripsFunctions(params: {
       pendingDeletes = 0;
     };
 
-    for (const userDoc of usersSnapshot.docs) {
-      const expiredTokensSnapshot = await userDoc.ref
-        .collection("fcmTokens")
+    let lastTokenDoc: admin.firestore.QueryDocumentSnapshot | null = null;
+    let hasMore = true;
+
+    while (hasMore) {
+      let expiredTokensQuery = firestore
+        .collectionGroup("fcmTokens")
         .where("tokenExpiresAt", "<=", now)
-        .limit(FCM_TOKEN_CLEANUP_BATCH_SIZE)
-        .get();
+        .orderBy("tokenExpiresAt")
+        .orderBy(admin.firestore.FieldPath.documentId())
+        .limit(FCM_TOKEN_CLEANUP_BATCH_SIZE);
+
+      if (lastTokenDoc !== null) {
+        expiredTokensQuery = expiredTokensQuery.startAfter(lastTokenDoc);
+      }
+
+      const expiredTokensSnapshot = await expiredTokensQuery.get();
 
       if (expiredTokensSnapshot.empty) {
-        continue;
+        break;
       }
 
       for (const tokenDoc of expiredTokensSnapshot.docs) {
@@ -3910,6 +4399,13 @@ export function buildTripsFunctions(params: {
         if (pendingDeletes >= FCM_TOKEN_CLEANUP_BATCH_SIZE) {
           await commitBatch();
         }
+      }
+
+      if (expiredTokensSnapshot.size < FCM_TOKEN_CLEANUP_BATCH_SIZE) {
+        hasMore = false;
+      } else {
+        lastTokenDoc =
+          expiredTokensSnapshot.docs[expiredTokensSnapshot.docs.length - 1];
       }
     }
 
@@ -3969,43 +4465,6 @@ export function buildTripsFunctions(params: {
       staleCutoff: staleCutoff.toISOString(),
     });
     return drivers;
-  }
-
-  async function fetchEligibleDriverIds(): Promise<string[]> {
-    const snapshot = await firestore
-      .collection(DRIVER_STATUS_COLLECTION)
-      .where("isActive", "==", true)
-      .where("availabilityEnabled", "==", true)
-      .get();
-
-    if (snapshot.empty) {
-      logger.info("No active drivers with availability enabled.");
-      return [];
-    }
-
-    const driverIds = snapshot.docs.map((doc) => doc.id);
-    logger.info("Eligible drivers fetched.", { count: driverIds.length });
-    return driverIds;
-  }
-
-  async function fetchDriverStatusSnapshots(params: {
-    driverIds: string[];
-    queryBuilder: (
-      collection: FirebaseFirestore.CollectionReference,
-    ) => FirebaseFirestore.Query;
-  }): Promise<FirebaseFirestore.QuerySnapshot[]> {
-    const { driverIds, queryBuilder } = params;
-    const chunks = splitIntoChunks(driverIds, 10);
-    const snapshots: FirebaseFirestore.QuerySnapshot[] = [];
-    for (const chunk of chunks) {
-      const snapshot = await queryBuilder(
-        firestore.collection(DRIVER_STATUS_COLLECTION),
-      )
-        .where(admin.firestore.FieldPath.documentId(), "in", chunk)
-        .get();
-      snapshots.push(snapshot);
-    }
-    return snapshots;
   }
 
   function splitIntoChunks<T>(items: T[], size: number): T[][] {
@@ -4771,6 +5230,117 @@ export function buildTripsFunctions(params: {
 
   function isTripActiveStatus(status: string): boolean {
     return status.length > 0 && !INACTIVE_TRIP_STATUSES.has(status);
+  }
+
+  async function syncFinalMeteringSnapshotToTrip(params: {
+    tripId: string;
+  }): Promise<void> {
+    const meteringSnapshot = await firestore
+      .doc(`trips/${params.tripId}/metering/current`)
+      .get();
+    if (!meteringSnapshot.exists) {
+      return;
+    }
+    const metering = parseMeteringSnapshot(meteringSnapshot.data());
+    if (!metering) {
+      logger.warn("Final metering sync skipped due to invalid subdocument.", {
+        tripId: params.tripId,
+      });
+      return;
+    }
+    const updatePayload = {
+      meteringSnapshot: metering,
+    };
+    enforceTripUpdatePayload({
+      payload: updatePayload,
+      context: "syncFinalMeteringSnapshotToTrip",
+    });
+    await firestore.doc(`trips/${params.tripId}`).set(updatePayload, {
+      merge: true,
+    });
+    logger.info("Final metering snapshot synced to trip.", {
+      tripId: params.tripId,
+    });
+  }
+
+  async function syncUserRuntimeForTripStatus(params: {
+    tripId: string;
+    beforeStatus: string;
+    afterStatus: string;
+    clientId?: string;
+    assignedDriverId?: string;
+    previousDriverId?: string;
+  }): Promise<void> {
+    const batch = firestore.batch();
+    const clientActive = isTripActiveStatus(params.afterStatus);
+    const driverActive =
+      clientActive && params.afterStatus !== "REQUESTED" &&
+      params.afterStatus !== "DRIVER_DECLINED" &&
+      params.afterStatus !== "NO_DRIVERS_AVAILABLE";
+    if (params.clientId) {
+      batch.set(
+        firestore.doc(`userRuntime/${params.clientId}`),
+        clientActive
+          ? {
+              role: "client",
+              activeClientTripId: params.tripId,
+              activeClientTripStatus: params.afterStatus,
+              activePostChargeExtensionTripId:
+                params.afterStatus === "CHARGE_APPLIED"
+                  ? params.tripId
+                  : admin.firestore.FieldValue.delete(),
+              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            }
+          : {
+              role: "client",
+              activeClientTripId: admin.firestore.FieldValue.delete(),
+              activeClientTripStatus: admin.firestore.FieldValue.delete(),
+              activePostChargeExtensionTripId:
+                admin.firestore.FieldValue.delete(),
+              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            },
+        { merge: true },
+      );
+    }
+    const driverIds = new Set<string>();
+    if (params.assignedDriverId) {
+      driverIds.add(params.assignedDriverId);
+    }
+    if (
+      params.previousDriverId &&
+      params.previousDriverId !== params.assignedDriverId
+    ) {
+      driverIds.add(params.previousDriverId);
+    }
+    for (const driverId of driverIds) {
+      const isCurrentDriver = driverId === params.assignedDriverId;
+      batch.set(
+        firestore.doc(`userRuntime/${driverId}`),
+        driverActive && isCurrentDriver
+          ? {
+              role: "driver",
+              activeDriverTripId: params.tripId,
+              activeDriverTripStatus: params.afterStatus,
+              activeDriverAssignmentTripId:
+                params.afterStatus === "DRIVER_ASSIGNED_WAITING_ACCEPTANCE"
+                  ? params.tripId
+                  : admin.firestore.FieldValue.delete(),
+              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            }
+          : {
+              role: "driver",
+              activeDriverTripId: admin.firestore.FieldValue.delete(),
+              activeDriverTripStatus: admin.firestore.FieldValue.delete(),
+              activeDriverAssignmentTripId:
+                admin.firestore.FieldValue.delete(),
+              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            },
+        { merge: true },
+      );
+    }
+    if (params.beforeStatus !== params.afterStatus) {
+      await batch.commit();
+    }
   }
 
   type TripCreatePayloadParams = {
@@ -6487,6 +7057,7 @@ export function buildTripsFunctions(params: {
       fetchDriverContactSnapshot(assignedDriverId),
     ]);
 
+    const assignedAt = new Date();
     const tripPayload = buildTripCreatePayload({
       clientId,
       pickup,
@@ -6507,7 +7078,8 @@ export function buildTripsFunctions(params: {
         reservationId,
         ...(driverSummary ? { driverSummary } : {}),
         ...(vehicleSummary ? { vehicleSummary } : {}),
-        driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
+        driverAssignedAt: admin.firestore.Timestamp.fromDate(assignedAt),
+        assignmentAttempts: 1,
         ...(extraTripFields ?? {}),
       },
     });
@@ -8841,6 +9413,81 @@ export function buildTripsFunctions(params: {
     },
   );
 
+  const syncNotificationTargetToken = onDocumentWritten(
+    {
+      document: "users/{uid}/fcmTokens/{tokenId}",
+      region: "europe-southwest1",
+    },
+    async (event) => {
+      const userId = event.params.uid;
+      const afterData = event.data?.after.data() as
+        | Record<string, unknown>
+        | undefined;
+      const tokenValue = afterData?.token?.toString().trim() ?? "";
+      const tokenHash = tokenValue
+        ? createHash("sha256").update(tokenValue).digest("hex")
+        : createHash("sha256").update(event.params.tokenId).digest("hex");
+      const targetRef = firestore.doc(`notificationTargets/${userId}`);
+      const targetTokenRef = targetRef.collection("tokens").doc(tokenHash);
+
+      if (!afterData || afterData.enabled !== true || !tokenValue) {
+        await targetTokenRef.delete();
+        await refreshNotificationTargetSummary(userId);
+        return;
+      }
+
+      const userSnapshot = await firestore.doc(`users/${userId}`).get();
+      const userData = userSnapshot.data() ?? {};
+      const role = userData.role?.toString().trim().toLowerCase() ?? "";
+      const managerPermissions = userData.managerPermissions ?? null;
+      await targetRef.set(
+        {
+          role,
+          ...(managerPermissions == null ? {} : { managerPermissions }),
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+      await targetTokenRef.set(
+        {
+          token: tokenValue,
+          platform: afterData.platform ?? null,
+          enabled: true,
+          tokenExpiresAt: afterData.tokenExpiresAt ?? null,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+      await refreshNotificationTargetSummary(userId);
+      logger.info("Notification target token synced.", { userId, tokenHash });
+    },
+  );
+
+  async function refreshNotificationTargetSummary(userId: string): Promise<void> {
+    const targetRef = firestore.doc(`notificationTargets/${userId}`);
+    const snapshot = await targetRef
+      .collection("tokens")
+      .where("enabled", "==", true)
+      .get();
+    if (snapshot.empty) {
+      await targetRef.set(
+        {
+          enabledTokenCount: 0,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+      return;
+    }
+    await targetRef.set(
+      {
+        enabledTokenCount: snapshot.size,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+  }
+
   async function fetchUserName(userId: string): Promise<string | null> {
     const snapshot = await firestore.doc(`users/${userId}`).get();
     const data = snapshot.data();
@@ -9334,16 +9981,21 @@ export function buildTripsFunctions(params: {
         });
         return false;
       }
+      const previousAttempts =
+        typeof snapshot.data()?.assignmentAttempts === "number" ?
+          Number(snapshot.data()?.assignmentAttempts) :
+          0;
+      const assignedAt = new Date();
       const tripUpdatePayload = {
         assignedDriverId: assignment.id,
         vehicleId: assignment.vehicleId,
         ...(driverSummary ? { driverSummary } : {}),
         ...(vehicleSummary ? { vehicleSummary } : {}),
         status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
-        statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
+        statusEnteredAt: admin.firestore.Timestamp.fromDate(assignedAt),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
-        assignmentAttempts: admin.firestore.FieldValue.increment(1),
+        driverAssignedAt: admin.firestore.Timestamp.fromDate(assignedAt),
+        assignmentAttempts: previousAttempts + 1,
       };
       enforceTripUpdatePayload({
         payload: tripUpdatePayload,
@@ -9370,8 +10022,8 @@ export function buildTripsFunctions(params: {
   }
 
   const sweepDriverAcceptanceTimeoutsJob = async (): Promise<void> => {
-    const cutoff = new Date(Date.now() - ASSIGNMENT_TIMEOUT_MS);
-    const cutoffMinuteKey = Math.floor(cutoff.getTime() / 60000).toString();
+    const now = new Date();
+    const cutoffMinuteKey = Math.floor(now.getTime() / 60000).toString();
     const operationId = `sweep_driver_acceptance_timeouts_${cutoffMinuteKey}`;
     const lockClaimed = await acquireOperationLock({
       operationId,
@@ -9381,7 +10033,7 @@ export function buildTripsFunctions(params: {
       return;
     }
     logger.info("Sweeping driver acceptance timeouts.", {
-      cutoff: cutoff.toISOString(),
+      now: now.toISOString(),
       operationId,
     });
 
@@ -9389,9 +10041,9 @@ export function buildTripsFunctions(params: {
       .collection("trips")
       .where("status", "==", "DRIVER_ASSIGNED_WAITING_ACCEPTANCE")
       .where(
-        "driverAssignedAt",
+        "pendingTasks.driverAcceptanceTimeoutAt",
         "<=",
-        admin.firestore.Timestamp.fromDate(cutoff),
+        admin.firestore.Timestamp.fromDate(now),
       )
       .limit(50)
       .get();
@@ -9403,22 +10055,32 @@ export function buildTripsFunctions(params: {
     }
 
     let operationError: Error | null = null;
+    let recoveredCount = 0;
     try {
       for (const doc of snapshot.docs) {
         const tripId = doc.id;
         const tripData = doc.data() ?? {};
         const clientId = tripData.clientId?.toString();
+        const assignedAt = parseTimestampToDate(tripData.driverAssignedAt);
 
         const didUpdate = await markTripNoDriversAvailableWithEvent({
           tripId,
           reason: "driver_timeout",
           expectedFromStatuses: ["DRIVER_ASSIGNED_WAITING_ACCEPTANCE"],
-          driverAssignedAtNotAfter: cutoff,
+          driverAssignedAtNotAfter: now,
+          expectedAssignedDriverId: tripData.assignedDriverId?.toString(),
+          expectedAssignmentAttempt: normalizeAssignmentAttempt(
+            tripData.assignmentAttempts,
+          ),
+          ...(assignedAt == null
+            ? {}
+            : { driverAssignedAtMillis: assignedAt.getTime() }),
         });
 
         if (!didUpdate) {
           continue;
         }
+        recoveredCount += 1;
 
         logger.warn("Trip marked as no drivers available due to timeout.", {
           tripId,
@@ -9427,6 +10089,13 @@ export function buildTripsFunctions(params: {
           await notifyClientUnfulfilled(clientId, tripId, "driver_timeout");
         }
       }
+      logger.info("cost_profile", {
+        functionName: "sweepDriverAcceptanceTimeouts",
+        operation: "fallback_sweep_recovered",
+        recoveredCount,
+        scannedCount: snapshot.size,
+        operationId,
+      });
     } catch (error) {
       operationError =
         error instanceof Error ? error : new Error("sweep_failed");
@@ -9453,9 +10122,19 @@ export function buildTripsFunctions(params: {
     reason: string;
     expectedFromStatuses?: string[];
     driverAssignedAtNotAfter?: Date;
+    driverAssignedAtMillis?: number;
+    expectedAssignedDriverId?: string;
+    expectedAssignmentAttempt?: number;
   }): Promise<boolean> {
-    const { tripId, reason, expectedFromStatuses, driverAssignedAtNotAfter } =
-      params;
+    const {
+      tripId,
+      reason,
+      expectedFromStatuses,
+      driverAssignedAtNotAfter,
+      driverAssignedAtMillis,
+      expectedAssignedDriverId,
+      expectedAssignmentAttempt,
+    } = params;
     const tripRef = firestore.doc(`trips/${tripId}`);
     const eventRef = firestore
       .collection("tripEvents")
@@ -9508,12 +10187,55 @@ export function buildTripsFunctions(params: {
           return false;
         }
       }
+      if (driverAssignedAtMillis != null) {
+        const assignedAt = parseTimestampToDate(tripData.driverAssignedAt);
+        if (!assignedAt || assignedAt.getTime() !== driverAssignedAtMillis) {
+          logger.info("Trip exact assignment timestamp guard blocked transition.", {
+            tripId,
+            reason,
+            assignedAt: assignedAt?.toISOString() ?? null,
+            expectedMillis: driverAssignedAtMillis,
+          });
+          return false;
+        }
+      }
+      if (
+        expectedAssignedDriverId &&
+        tripData.assignedDriverId?.toString() !== expectedAssignedDriverId
+      ) {
+        logger.info("Trip assigned driver guard blocked transition.", {
+          tripId,
+          reason,
+          assignedDriverId: tripData.assignedDriverId?.toString() ?? null,
+          expectedAssignedDriverId,
+        });
+        return false;
+      }
+      if (
+        expectedAssignmentAttempt != null &&
+        normalizeAssignmentAttempt(tripData.assignmentAttempts) !==
+          expectedAssignmentAttempt
+      ) {
+        logger.info("Trip assignment attempt guard blocked transition.", {
+          tripId,
+          reason,
+          assignmentAttempt: normalizeAssignmentAttempt(
+            tripData.assignmentAttempts,
+          ),
+          expectedAssignmentAttempt,
+        });
+        return false;
+      }
       const tripUpdatePayload = {
         status: "NO_DRIVERS_AVAILABLE",
         statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
         unfulfilledReason: reason,
+        "pendingTasks.driverAcceptanceTimeoutKey":
+          admin.firestore.FieldValue.delete(),
+        "pendingTasks.driverAcceptanceTimeoutAt":
+          admin.firestore.FieldValue.delete(),
       };
       enforceTripUpdatePayload({
         payload: tripUpdatePayload,
@@ -9560,6 +10282,8 @@ export function buildTripsFunctions(params: {
     cancelTripPackageBooking,
     cancelTripPackageReturnLeg,
     activateTripPackageLeg,
+    processDriverAcceptanceTimeout,
+    processPostChargeExtensionNextAction,
     createPackageCoveredTripFromReservation,
     assignDriverOnTripCreation,
     syncDriverVehicleAssignment,
@@ -9577,6 +10301,7 @@ export function buildTripsFunctions(params: {
     notifyDriverOnAdminEventCreation,
     syncDriversPublicProfile,
     syncDriversPublicVehicle,
+    syncNotificationTargetToken,
     activateReservationsForDayJob,
     sendScheduledEventNotificationsJob,
     monitorDriverHeartbeatJob,

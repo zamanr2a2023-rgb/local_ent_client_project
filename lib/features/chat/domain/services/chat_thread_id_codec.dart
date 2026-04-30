@@ -5,6 +5,10 @@ class ChatThreadIdCodec {
     return 'support_client_${_sanitize(clientId)}';
   }
 
+  String supportRequestThreadId(String requestId) {
+    return 'support_request_${_sanitize(requestId)}';
+  }
+
   String tripThreadId(String tripId) {
     return 'trip_${_sanitize(tripId)}';
   }

@@ -125,7 +125,16 @@ void validateTripPackageTransportSnapshots(
     if (requireFields) {
       builder.requireNonEmptyString(map, 'id');
       builder.requireNonEmptyString(map, 'name');
-      builder.requireInt(map, 'packagePriceMultiplierBasisPoints');
+      if (builder.mode == FirestoreValidationMode.read) {
+        builder.optionalInt(map, 'packagePriceMultiplierBasisPoints');
+        if (!map.containsKey('packagePriceMultiplierBasisPoints')) {
+          builder.warn(
+            'packagePriceMultiplierBasisPoints em falta; leitura usa 10000.',
+          );
+        }
+      } else {
+        builder.requireInt(map, 'packagePriceMultiplierBasisPoints');
+      }
     } else {
       builder.optionalNonEmptyString(map, 'id');
       builder.optionalNonEmptyString(map, 'name');

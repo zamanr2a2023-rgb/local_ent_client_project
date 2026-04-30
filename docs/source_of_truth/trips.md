@@ -30,6 +30,43 @@
 ## Regra de viagem ativa por papel
 - Cliente: viagem ativa enquanto fase != `finalized`.
 - Motorista (ecrã de viagem ativa): apenas fases `inProgress` e `postTripPendingPayment`.
+- Quando uma viagem de cliente ou motorista entra em `completed` ou `chargeApplied`,
+  a UI não deve redirecionar bruscamente para dashboard. Deve preservar o último
+  snapshot conhecido e abrir um ecrã full-screen de fim de viagem.
+- O ecrã de fim de viagem é orientado por estado de apresentação:
+  - `loadingSnapshot`
+  - `chargingPending`
+  - `chargedExtensionEligible`
+  - `clientPrompt`
+  - `driverPending`
+  - `extensionActive`
+  - `extensionChargeApplying`
+  - `extensionClosed`
+  - `ratingAvailable`
+  - `ratingSubmitted`
+  - `errorMissingTrip`
+  - `errorTripNotFound`
+- No cliente, a prioridade visual do ecrã final é:
+  1. estado da cobrança;
+  2. decisão de prolongamento pós-cobrança;
+  3. resumo compacto da cobrança aplicada ao saldo;
+  4. avaliação opcional;
+  5. saída explícita para início ou detalhe da viagem.
+- Enquanto a viagem está em `completed` sem `chargeApplied`, a UI mostra
+  “A finalizar a viagem”, não mostra rating e não oferece prolongamento.
+- Em `chargeApplied`, a copy deve usar “cobrança aplicada ao saldo”, evitando
+  “pagamento” quando a operação representa débito no saldo interno.
+- No motorista, o ecrã final deve comunicar disponibilidade operacional e manter
+  o prolongamento visível se o cliente pedir tempo extra. Sair para dashboard não
+  cancela nem oculta o pedido ativo.
+- Se o handoff preservado falhar, o motorista continua a abrir o ecrã final para
+  `completed`/`chargeApplied` usando o último snapshot local da viagem; dashboard
+  direto fica reservado para cancelamentos, no-show ou ausência real de viagem.
+- O ecrã final do motorista apresenta recolha, destino, cliente quando conhecido,
+  estado de cobrança e o estado do `postChargeExtension` (`clientPrompt`,
+  `driverPending`, `active`, `chargeApplying`, `closed`) enquanto observar a viagem.
+- Android back / iOS swipe back no ecrã final não deve voltar ao ecrã de viagem
+  ativa; deve levar para dashboard/home do papel.
 - Chat de viagem:
   - disponível para cliente e motorista em `driverAccepted`, `driverEnRoute`, `driverArrived`, `inTrip`, `arrivedDestination` e `extensionWindow`;
   - fechado quando a viagem entra em qualquer estado terminal;
@@ -61,9 +98,19 @@
   - `status`, `statusEnteredAt`, timestamps de transição (`acceptedAt`, `arrivedAt`, `startedAt`, `completedAt`, etc.).
   - `cancellation`, `manualSurcharge`, `extensionRequest*`, `payment*`, `receipt`.
 - Campos operacionais de alta frequência:
-  - `meteringSnapshot` é persistido com throttling temporal e por mudança relevante.
-  - Atualizações de `meteringSnapshot` não atualizam `updatedAt` para evitar churn de ordering/listeners.
+  - metering vivo é persistido em `trips/{tripId}/metering/current`.
+  - consumidores leem `metering/current` primeiro e fazem fallback temporário para `trips/{tripId}.meteringSnapshot` durante a migração.
+  - o backend escreve o snapshot final em `trips/{tripId}.meteringSnapshot` apenas em transições canónicas relevantes (`ARRIVED_DESTINATION`, `COMPLETED`, `CHARGE_APPLIED`).
 - Objetivo: reduzir frequência de updates no doc principal durante viagem ativa sem alterar transições canónicas.
+
+## Runtime por utilizador
+- `userRuntime/{uid}` é um read model backend-owned para reduzir queries de descoberta em sessão.
+- Campos canónicos:
+  - `role`, `activeClientTripId`, `activeClientTripStatus`
+  - `activeDriverAssignmentTripId`, `activeDriverTripId`, `activeDriverTripStatus`
+  - `activePostChargeExtensionTripId`, `currentReservationId`
+  - `unreadSupportChatCount`, `unreadTripChatCount`, `updatedAt`
+- A app observa `userRuntime/{uid}` e, quando existe ponteiro, observa a viagem por path direto. Durante rollout mantém fallback para as queries antigas.
 
 ## Política de paginação de listas de viagens
 - Queries de histórico (`cliente`, `motorista`, `operacional`) usam cursor sem offsets.
@@ -91,19 +138,20 @@
     - empty state expõe `Repor filtros` e `Ajustar filtros`.
 
 ## Sugestões de destino no pedido imediato
-- Antes de o cliente escrever no campo de destino, a UI pode sugerir até `3` destinos recentes.
+- Antes de o cliente escrever no campo de destino, a UI pode sugerir destinos locais do cliente, combinando favoritos persistidos, o destino mais recente de uma viagem não concretizada e até `3` destinos recentes concluídos.
 - Fonte de dados: viagens do cliente em `TripState.completed` e `TripState.chargeApplied`, ordenadas por `createdAt desc`.
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
 - O cliente pode remover explicitamente um destino recente da lista local de sugestões; esta ação apenas oculta a sugestão no dispositivo atual e não altera o histórico canónico da viagem.
+- Quando um pedido não se concretiza antes da criação da viagem ou termina em `noDriversAvailable`, o destino é guardado localmente por cliente para aparecer na próxima interação de escolha de destino.
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
 - O autocomplete textual de moradas usa o endpoint legacy de Places Autocomplete.
 - Em `prod`, restringe a pesquisa a `Cabo Verde`.
 - Em builds `debug` e no flavor `dev`, restringe a pesquisa a `Cabo Verde` e `Portugal` e, quando a app já tem localização autorizada/disponível, aplica as coordenadas como bias de ranking.
 - Em `prod`, quando a app já tem localização autorizada/disponível, as sugestões usam essas coordenadas apenas como bias de ranking dentro dos países permitidos no ambiente ativo.
 - O fluxo de autocomplete do destino não pede nova permissão de localização; sem localização disponível, continua apenas com a restrição por país do ambiente ativo.
-- O painel de seleção inclui filtro leve em sessão:
-  - `Recentes` (lista original);
-  - `Favoritos` (destinos recentes marcados com estrela pelo utilizador, apenas na sessão atual).
+- O painel de seleção inclui filtro local por cliente:
+  - `Recentes` (sugestões locais combinadas);
+  - `Favoritos` (destinos guardados com estrela, persistidos no dispositivo atual).
 
 ## Trip Preview do pedido imediato
 - O ecrã de pré-visualização mostra sempre, sem expansão:
@@ -130,11 +178,14 @@
 - Ao fim desses `10` segundos, a UI apresenta um diálogo explícito com orientação de suporte; se `config/support.supportPhone` existir, a ação principal permite iniciar chamada telefónica direta.
 - Em ambos os casos, o fluxo rápido reaproveita `pickup` e `destination` da viagem anterior no `tripDraft`.
 - O tipo de transporte é selecionado no passo de transporte para garantir tarifa base e pricing consistentes com o catálogo ativo.
+- Se o catálogo remoto de tipos de transporte estiver vazio ou indisponível no passo cliente, o fluxo expõe `Standard` como opção visível e selecionada, permitindo continuar sem mostrar um estado vazio.
 
 ## Contratos críticos (callables)
 - `requestTrip`:
   - exige `tripData.pricingSnapshot.estimatedTotal: Money`.
   - aceita `tripData.pricingSnapshot.distanceTiers` (faixas em metros) e persiste no snapshot da viagem.
+  - cria `trips/{tripId}` e o evento inicial `tripEvents/{tripId}/events/requested` na mesma transação backend.
+  - o cliente não escreve evento inicial após o callable; falhas de timeline não podem marcar um pedido já criado como falhado.
 - `cancelTrip`:
   - exige `fee: Money`.
   - `feeMinor` é rejeitado.
@@ -252,7 +303,8 @@
   - `updatedAt` da viagem e do sub-workflow é sempre escrito pelo backend;
   - idempotência é obrigatória (callables + scheduler assumem `at least once`);
   - lock lógico de cobrança: `active -> chargeApplying` em transaction; concorrência secundária vira no-op;
-  - scheduler (`1/min`) processa timeouts por query:
+  - Cloud Tasks são o mecanismo primário para timeouts `driverPending`/`active`;
+  - scheduler de recuperação (`*/15min`) processa apenas itens vencidos por query:
     - `postChargeExtension.status == X`
     - `postChargeExtension.nextActionAt <= now`
     - `orderBy(postChargeExtension.nextActionAt)`.

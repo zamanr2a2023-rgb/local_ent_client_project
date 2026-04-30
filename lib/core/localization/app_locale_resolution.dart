@@ -19,27 +19,8 @@ Locale resolveSupportedAppLocale(Locale locale) {
 }
 
 Locale resolveAppLocaleFromDevice(List<Locale>? deviceLocales) {
-  final locales = deviceLocales ?? const <Locale>[];
-  for (final locale in locales) {
-    if (locale.languageCode.toLowerCase() == 'pt' &&
-        locale.countryCode?.toUpperCase() == 'PT') {
-      return SupportedAppLocales.portuguesePortugal;
-    }
-  }
-  for (final locale in locales) {
-    final languageCode = locale.languageCode.toLowerCase();
-    if (languageCode == 'pt') {
-      return SupportedAppLocales.portuguesePortugal;
-    }
-    if (languageCode == 'en') {
-      return SupportedAppLocales.english;
-    }
-    if (languageCode == 'es') {
-      return SupportedAppLocales.spanish;
-    }
-  }
   developer.log(
-    'Sem locale suportado no dispositivo. A usar fallback pt_PT.',
+    'Sem override de idioma. A usar pt_PT como locale primário.',
     name: 'AppLocaleResolution',
   );
   return SupportedAppLocales.portuguesePortugal;

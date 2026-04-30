@@ -10,6 +10,9 @@ import '../../../trips/domain/usecases/can_execute_critical_trip_action.dart';
 import '../../../trips/domain/usecases/request_trip.dart';
 import '../../../trips/domain/exceptions/trip_request_exceptions.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
+import '../../../../core/services/preferences/destination_preference_entry.dart';
+import '../../../../core/services/preferences/recent_destinations_preferences_service.dart';
+import '../../../../core/services/providers/recent_destinations_preferences_service_provider.dart';
 import '../../application/providers/client_domain_providers.dart';
 import '../../domain/entities/trip_draft.dart';
 import '../../domain/usecases/validate_trip_eligibility.dart';
@@ -62,12 +65,16 @@ class TripRequestController extends StateNotifier<TripRequestState> {
     required PrecheckTripEligibility precheckTripEligibility,
     required CheckDriverAvailability checkDriverAvailability,
     required CanExecuteCriticalTripAction canExecuteCriticalTripAction,
+    required RecentDestinationsPreferencesService
+    recentDestinationsPreferencesService,
   }) : _requestTrip = requestTrip,
        _getCurrentUserId = getCurrentUserId,
        _buildTripRequest = buildTripRequest,
        _precheckTripEligibility = precheckTripEligibility,
        _checkDriverAvailability = checkDriverAvailability,
        _canExecuteCriticalTripAction = canExecuteCriticalTripAction,
+       _recentDestinationsPreferencesService =
+           recentDestinationsPreferencesService,
        super(const TripRequestState());
 
   final RequestTrip _requestTrip;
@@ -76,6 +83,8 @@ class TripRequestController extends StateNotifier<TripRequestState> {
   final PrecheckTripEligibility _precheckTripEligibility;
   final CheckDriverAvailability _checkDriverAvailability;
   final CanExecuteCriticalTripAction _canExecuteCriticalTripAction;
+  final RecentDestinationsPreferencesService
+  _recentDestinationsPreferencesService;
 
   Future<void> submit({
     required TripDraft? draft,
@@ -96,18 +105,6 @@ class TripRequestController extends StateNotifier<TripRequestState> {
       );
       return;
     }
-    if (!_canExecuteCriticalTripAction()) {
-      developer.log(
-        'Pedido de viagem bloqueado por falta de internet.',
-        name: 'TripRequestController',
-        level: 1000,
-      );
-      state = state.copyWith(
-        failure: TripRequestFailure.offline,
-        clearLimitExceededDetails: true,
-      );
-      return;
-    }
     final clientId = _getCurrentUserId();
     if (clientId == null || clientId.isEmpty) {
       developer.log(
@@ -116,6 +113,23 @@ class TripRequestController extends StateNotifier<TripRequestState> {
       );
       state = state.copyWith(
         failure: TripRequestFailure.missingData,
+        clearLimitExceededDetails: true,
+      );
+      return;
+    }
+    if (!_canExecuteCriticalTripAction()) {
+      developer.log(
+        'Pedido de viagem bloqueado por falta de internet.',
+        name: 'TripRequestController',
+        level: 1000,
+      );
+      await _saveFailedDestinationFromDraft(
+        clientId: clientId,
+        draft: draft,
+        source: 'offline',
+      );
+      state = state.copyWith(
+        failure: TripRequestFailure.offline,
         clearLimitExceededDetails: true,
       );
       return;
@@ -182,6 +196,11 @@ class TripRequestController extends StateNotifier<TripRequestState> {
         clearLimitExceededDetails: true,
       );
     } on TripRequestLimitExceededException catch (error, stackTrace) {
+      await _saveFailedDestinationFromDraft(
+        clientId: clientId,
+        draft: draft,
+        source: 'limitExceeded',
+      );
       developer.log(
         'Pedido rejeitado por limite no backend: ${error.details.operation}',
         name: 'TripRequestController',
@@ -193,6 +212,11 @@ class TripRequestController extends StateNotifier<TripRequestState> {
         limitExceededDetails: error.details,
       );
     } catch (error, stackTrace) {
+      await _saveFailedDestinationFromDraft(
+        clientId: clientId,
+        draft: draft,
+        source: 'requestFailed',
+      );
       developer.log(
         'Erro ao criar pedido de viagem: $error',
         name: 'TripRequestController',
@@ -204,6 +228,43 @@ class TripRequestController extends StateNotifier<TripRequestState> {
         clearLimitExceededDetails: true,
       );
     }
+  }
+
+  Future<void> _saveFailedDestinationFromDraft({
+    required String clientId,
+    required TripDraft? draft,
+    required String source,
+  }) async {
+    final destination = _destinationFromDraft(draft);
+    if (destination == null) {
+      developer.log(
+        'Sem destino válido para guardar após falha do pedido ($source).',
+        name: 'TripRequestController',
+      );
+      return;
+    }
+    await _recentDestinationsPreferencesService.writeFailedDestination(
+      clientId: clientId,
+      destination: destination,
+    );
+    developer.log(
+      'CRITICAL: destino falhado guardado após falha do pedido '
+      '(clientId=$clientId, source=$source, '
+      'key=${_recentDestinationsPreferencesService.destinationKey(destination)}).',
+      name: 'TripRequestController',
+      level: 1000,
+    );
+  }
+
+  DestinationPreferenceEntry? _destinationFromDraft(TripDraft? draft) {
+    if (draft == null || draft.destinationAddress.trim().isEmpty) {
+      return null;
+    }
+    return DestinationPreferenceEntry(
+      latitude: draft.destinationLatitude,
+      longitude: draft.destinationLongitude,
+      formattedAddress: draft.destinationAddress.trim(),
+    );
   }
 }
 
@@ -219,6 +280,9 @@ final tripRequestProvider =
         checkDriverAvailability: ref.watch(checkDriverAvailabilityProvider),
         canExecuteCriticalTripAction: ref.watch(
           canExecuteCriticalTripActionProvider,
+        ),
+        recentDestinationsPreferencesService: ref.watch(
+          recentDestinationsPreferencesServiceProvider,
         ),
       );
     });

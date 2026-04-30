@@ -119,20 +119,24 @@ class TripRepositoryImpl implements TripRepository {
       'A observar viagem ativa do motorista $driverId.',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService
-        .streamCollection<Trip>(
-          path: 'trips',
-          queryBuilder: (collection) => collection
-              .where('assignedDriverId', isEqualTo: driverId)
-              .where(
-                'status',
-                whereIn: TripActiveStatusQuery.driverStatuses,
-              )
-              .orderBy('updatedAt', descending: true)
-              .limit(1),
-          fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
-        )
-        .map((trips) => _resolveDriverActiveTrip(trips));
+    return _watchRuntimeTripPointer(
+      userId: driverId,
+      pointerField: 'activeDriverTripId',
+      fallback: () => _firestoreService
+          .streamCollection<Trip>(
+            path: 'trips',
+            queryBuilder: (collection) => collection
+                .where('assignedDriverId', isEqualTo: driverId)
+                .where(
+                  'status',
+                  whereIn: TripActiveStatusQuery.driverStatuses,
+                )
+                .orderBy('updatedAt', descending: true)
+                .limit(1),
+            fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+          )
+          .map((trips) => _resolveDriverActiveTrip(trips)),
+    );
   }
 
   @override
@@ -141,20 +145,24 @@ class TripRepositoryImpl implements TripRepository {
       'A observar viagem ativa do cliente $clientId.',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService
-        .streamCollection<Trip>(
-          path: 'trips',
-          queryBuilder: (collection) => collection
-              .where('clientId', isEqualTo: clientId)
-              .where(
-                'status',
-                whereIn: TripActiveStatusQuery.clientStatuses,
-              )
-              .orderBy('updatedAt', descending: true)
-              .limit(1),
-          fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
-        )
-        .map((trips) => _resolveClientActiveTrip(trips));
+    return _watchRuntimeTripPointer(
+      userId: clientId,
+      pointerField: 'activeClientTripId',
+      fallback: () => _firestoreService
+          .streamCollection<Trip>(
+            path: 'trips',
+            queryBuilder: (collection) => collection
+                .where('clientId', isEqualTo: clientId)
+                .where(
+                  'status',
+                  whereIn: TripActiveStatusQuery.clientStatuses,
+                )
+                .orderBy('updatedAt', descending: true)
+                .limit(1),
+            fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+          )
+          .map((trips) => _resolveClientActiveTrip(trips)),
+    );
   }
 
   @override
@@ -163,17 +171,21 @@ class TripRepositoryImpl implements TripRepository {
       'A observar extensão pós-cobrança ativa do cliente $clientId.',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService
-        .streamCollection<Trip>(
-          path: 'trips',
-          queryBuilder: (collection) => collection
-              .where('clientId', isEqualTo: clientId)
-              .where('postChargeExtension.isActive', isEqualTo: true)
-              .orderBy('updatedAt', descending: true)
-              .limit(1),
-          fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
-        )
-        .map((trips) => trips.isEmpty ? null : trips.first);
+    return _watchRuntimeTripPointer(
+      userId: clientId,
+      pointerField: 'activePostChargeExtensionTripId',
+      fallback: () => _firestoreService
+          .streamCollection<Trip>(
+            path: 'trips',
+            queryBuilder: (collection) => collection
+                .where('clientId', isEqualTo: clientId)
+                .where('postChargeExtension.isActive', isEqualTo: true)
+                .orderBy('updatedAt', descending: true)
+                .limit(1),
+            fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+          )
+          .map((trips) => trips.isEmpty ? null : trips.first),
+    );
   }
 
   @override
@@ -182,17 +194,40 @@ class TripRepositoryImpl implements TripRepository {
       'A observar extensão pós-cobrança ativa do motorista $driverId.',
       name: 'TripRepositoryImpl',
     );
+    return _watchRuntimeTripPointer(
+      userId: driverId,
+      pointerField: 'activePostChargeExtensionTripId',
+      fallback: () => _firestoreService
+          .streamCollection<Trip>(
+            path: 'trips',
+            queryBuilder: (collection) => collection
+                .where('assignedDriverId', isEqualTo: driverId)
+                .where('postChargeExtension.isActive', isEqualTo: true)
+                .orderBy('updatedAt', descending: true)
+                .limit(1),
+            fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+          )
+          .map((trips) => trips.isEmpty ? null : trips.first),
+    );
+  }
+
+  Stream<Trip?> _watchRuntimeTripPointer({
+    required String userId,
+    required String pointerField,
+    required Stream<Trip?> Function() fallback,
+  }) {
     return _firestoreService
-        .streamCollection<Trip>(
-          path: 'trips',
-          queryBuilder: (collection) => collection
-              .where('assignedDriverId', isEqualTo: driverId)
-              .where('postChargeExtension.isActive', isEqualTo: true)
-              .orderBy('updatedAt', descending: true)
-              .limit(1),
-          fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+        .streamDocument<Map<String, dynamic>>(
+          path: 'userRuntime/$userId',
+          fromFirestore: (json) => json,
         )
-        .map((trips) => trips.isEmpty ? null : trips.first);
+        .asyncExpand((runtime) {
+          final tripId = runtime?[pointerField]?.toString().trim() ?? '';
+          if (tripId.isEmpty) {
+            return fallback();
+          }
+          return watchTripById(tripId);
+        });
   }
 
   Trip? _resolveClientActiveTrip(List<Trip> trips) {
@@ -279,16 +314,16 @@ class TripRepositoryImpl implements TripRepository {
     required String tripId,
     required TripMeteringSnapshot snapshot,
   }) {
-    final path = _tripPath(tripId);
+    final path = '${_tripPath(tripId)}/metering/current';
     developer.log(
       'A atualizar metering da viagem em $path.',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService.updateDocument(
+    return _firestoreService.setDocument<Map<String, dynamic>>(
       path: path,
-      data: {
-        'meteringSnapshot': _mapper.toMeteringSnapshotJson(snapshot),
-      },
+      value: _mapper.toMeteringSnapshotJson(snapshot),
+      toFirestore: (value) => value,
+      options: SetOptions(merge: true),
     );
   }
 

@@ -8,6 +8,7 @@ class OperationalMonitoringConfigFirestoreMapper {
   OperationalMonitoringConfig fromJson(Map<String, dynamic> json) {
     final serviceGeofences = json['serviceGeofences'];
     return OperationalMonitoringConfig(
+      enabled: json['enabled'] == true,
       dropoffWaitingRadiusMeters: _readNumber(
         json['dropoffWaitingRadiusMeters'],
       ),
@@ -70,6 +71,7 @@ class OperationalMonitoringConfigFirestoreMapper {
 
   Map<String, dynamic> toCreateJson(OperationalMonitoringConfigDraft draft) {
     return <String, dynamic>{
+      'enabled': draft.enabled,
       'dropoffWaitingRadiusMeters': draft.dropoffWaitingRadiusMeters,
       'postDropoffGracePeriodMinutes': draft.postDropoffGracePeriodMinutes,
       'routeDeviationCorridorMeters': draft.routeDeviationCorridorMeters,

@@ -112,6 +112,7 @@ class TripPackageFirestoreMapper {
       json,
       'packagePriceMultiplierBasisPoints',
       fieldName: '$fieldName.packagePriceMultiplierBasisPoints',
+      fallback: 10000,
     );
     return TripPackageTransportSnapshot(
       id: id,
@@ -261,6 +262,7 @@ class TripPackageFirestoreMapper {
     Map<String, dynamic> json,
     String key, {
     required String fieldName,
+    int? fallback,
   }) {
     final value = json[key];
     if (value is int) {
@@ -268,6 +270,9 @@ class TripPackageFirestoreMapper {
     }
     if (value is num) {
       return value.toInt();
+    }
+    if (fallback != null) {
+      return fallback;
     }
     throw StateError('$fieldName inválido.');
   }

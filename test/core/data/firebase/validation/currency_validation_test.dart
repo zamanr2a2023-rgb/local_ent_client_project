@@ -5,6 +5,8 @@ import 'package:local_transport/core/data/firebase/validation/validators/cancell
 import 'package:local_transport/core/data/firebase/validation/validators/event_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/reservation_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/tariff_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/transport_type_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/trip_package_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/trip_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/user_validator.dart';
 
@@ -361,6 +363,101 @@ void main() {
         ),
         isTrue,
       );
+    });
+  });
+
+  group('Trip package legacy multiplier reads', () {
+    test('TripPackageValidator warns instead of failing legacy templates', () {
+      final validator = TripPackageValidator();
+      final result = validator.validateRead(
+        'tripPackages/package_legacy',
+        {
+          'name': 'Tarrafal',
+          'photoUrl': 'https://example.com/tarrafal.jpg',
+          'description': 'Praia e passeio.',
+          'destination': {
+            'latitude': 15.2788,
+            'longitude': -23.7519,
+            'address': 'Tarrafal',
+          },
+          'price': {
+            'amountMinor': 2500,
+            'currency': 'EUR',
+          },
+          'allowedTransportTypes': const [
+            {
+              'id': 'standard',
+              'name': 'Standard',
+            },
+          ],
+          'isActive': true,
+          'snapshotVersion': 1,
+          'createdAt': DateTime(2026, 3, 5),
+          'updatedAt': DateTime(2026, 3, 5),
+        },
+      );
+
+      expect(result.isValid, isTrue);
+      expect(result.hasWarnings, isTrue);
+    });
+
+    test(
+      'TripPackageValidator still rejects new templates without multiplier',
+      () {
+        final validator = TripPackageValidator();
+        final result = validator.validateWrite(
+          'tripPackages/package_new',
+          {
+            'name': 'Tarrafal',
+            'photoUrl': 'https://example.com/tarrafal.jpg',
+            'description': 'Praia e passeio.',
+            'destination': {
+              'latitude': 15.2788,
+              'longitude': -23.7519,
+              'address': 'Tarrafal',
+            },
+            'price': {
+              'amountMinor': 2500,
+              'currency': 'EUR',
+            },
+            'allowedTransportTypes': const [
+              {
+                'id': 'standard',
+                'name': 'Standard',
+              },
+            ],
+            'isActive': true,
+            'snapshotVersion': 1,
+            'createdAt': DateTime(2026, 3, 5),
+            'updatedAt': DateTime(2026, 3, 5),
+          },
+          FirestoreWriteAction.create,
+        );
+
+        expect(result.isValid, isFalse);
+        expect(
+          result.criticalIssues.any(
+            (issue) => issue.contains('packagePriceMultiplierBasisPoints'),
+          ),
+          isTrue,
+        );
+      },
+    );
+
+    test('TransportTypeValidator warns instead of failing legacy types', () {
+      final validator = TransportTypeValidator();
+      final result = validator.validateRead(
+        'transport_types/standard',
+        {
+          'name': 'Standard',
+          'description': '',
+          'createdAt': DateTime(2026, 3, 5),
+          'updatedAt': DateTime(2026, 3, 5),
+        },
+      );
+
+      expect(result.isValid, isTrue);
+      expect(result.hasWarnings, isTrue);
     });
   });
 }

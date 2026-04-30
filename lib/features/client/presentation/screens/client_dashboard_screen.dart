@@ -32,12 +32,13 @@ import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/mappers/post_charge_extension_feedback_ui_mapper.dart';
 import '../../../trips/presentation/models/post_charge_extension_feedback_ui_model.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
-import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../../../trips/presentation/widgets/post_charge_extension_countdown_text.dart';
+import '../formatters/client_trip_eta_presenter.dart';
 import '../providers/client_active_trip_provider.dart';
 import '../providers/client_balance_provider.dart';
 import '../providers/client_post_charge_extension_action_controller.dart';
 import '../providers/client_post_charge_extension_trip_provider.dart';
+import '../providers/current_trip_route_provider.dart';
 
 final _clientPostChargeFeedbackDedupKeyProvider = StateProvider<String?>(
   (ref) => null,
@@ -286,7 +287,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                       },
                       onSupport: () {
                         developer.log(
-                          'Aceder ao chat de suporte do cliente.',
+                          'Aceder ao pedido de suporte do cliente.',
                           name: 'ClientDashboardScreen',
                         );
                         Navigator.of(
@@ -572,23 +573,25 @@ class _CurrentTripCard extends ConsumerWidget {
   final Trip trip;
   final String statusLabel;
   final VoidCallback onViewTrip;
+  static const ClientTripEtaPresenter _etaPresenter = ClientTripEtaPresenter();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final timerAsync = ref.watch(tripStatusTimerStreamProvider(trip));
-    final timerText = timerAsync.when(
-      data: (timer) {
-        final totalSeconds = timer.value.inSeconds;
-        final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
-        final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
-        final suffix = timer.mode.name == 'countdown'
-            ? l10n.tripRequestTimerRemainingSuffix
-            : l10n.tripRequestTimerElapsedSuffix;
-        return '$minutes:$seconds · $suffix';
-      },
-      loading: () => l10n.tripRequestTimerLoading,
-      error: (error, stackTrace) => l10n.tripRequestTimerUnavailable,
+    final routeState = ref.watch(currentTripRouteProvider);
+    final etaText = _etaPresenter.present(
+      state: trip.state,
+      hasAssignedDriver: trip.participants.driverId?.isNotEmpty ?? false,
+      routeState: routeState,
+      locale: Localizations.localeOf(context).toString(),
+      copy: ClientTripEtaCopy(
+        pickupReady: l10n.clientTripEtaPickupReady,
+        pickupLoading: l10n.clientTripEtaPickupLoading,
+        pickupUnavailable: l10n.clientTripEtaPickupUnavailable,
+        destinationReady: l10n.clientTripEtaDestinationReady,
+        destinationLoading: l10n.clientTripEtaDestinationLoading,
+        destinationUnavailable: l10n.clientTripEtaDestinationUnavailable,
+      ),
     );
 
     return Card(
@@ -624,8 +627,10 @@ class _CurrentTripCard extends ConsumerWidget {
               address: trip.destination.address,
               icon: Icons.location_on_outlined,
             ),
-            const SizedBox(height: AppSpacing.s12),
-            Text(timerText, style: AppTypography.caption),
+            if (etaText != null) ...[
+              const SizedBox(height: AppSpacing.s12),
+              Text(etaText, style: AppTypography.caption),
+            ],
             const SizedBox(height: AppSpacing.s8),
             Align(
               alignment: Alignment.centerRight,
