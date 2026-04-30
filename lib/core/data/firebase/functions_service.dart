@@ -66,6 +66,7 @@ class FunctionsService {
     'requestPasswordHelp': 'europe-southwest1',
     'resolvePasswordHelpRequest': 'europe-southwest1',
     'sendSupportChatMessage': 'europe-southwest1',
+    'sendSupportTicketMessage': 'europe-southwest1',
     'sendTripChatMessage': 'europe-southwest1',
     'retryTripPayment': 'europe-southwest1',
     'saveTripPackageTemplate': 'europe-southwest1',

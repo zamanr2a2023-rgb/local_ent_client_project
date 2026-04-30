@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
@@ -14,7 +15,6 @@ import '../../../auth/presentation/providers/manager_permissions_provider.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
 import '../../../support/application/providers/support_domain_providers.dart';
 import '../../../support/domain/entities/support_request.dart';
-import '../../../support/presentation/screens/support_request_chat_screen.dart';
 
 class SupportRequestsScreen extends ConsumerStatefulWidget {
   const SupportRequestsScreen({super.key});
@@ -138,11 +138,7 @@ class _SupportRequestsScreenState extends ConsumerState<SupportRequestsScreen> {
       'A abrir conversa de suporte para o ticket ${request.id}.',
       name: 'SupportRequestsScreen',
     );
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SupportRequestChatScreen(request: request),
-      ),
-    );
+    Navigator.of(context).pushNamed(AppRoutes.supportRequestChat(request.id));
   }
 }
 

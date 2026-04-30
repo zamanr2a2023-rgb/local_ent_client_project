@@ -183,9 +183,22 @@ class _ClientTripCurrentScreenState
             IconButton(
               onPressed: () =>
                   Navigator.of(context).pushNamed(AppRoutes.clientTripChat),
+              tooltip: 'Contactar motorista',
               padding: const EdgeInsets.all(AppSpacing.s8),
               icon: const Icon(
                 Icons.chat_bubble_outline,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          if (canOpenTripChat)
+            IconButton(
+              onPressed: () => Navigator.of(context).pushNamed(
+                AppRoutes.clientTripSupportChat,
+              ),
+              tooltip: 'Contactar suporte',
+              padding: const EdgeInsets.all(AppSpacing.s8),
+              icon: const Icon(
+                Icons.support_agent_outlined,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -203,7 +216,7 @@ class _ClientTripCurrentScreenState
           ? _EmptyState(
               title: l10n.clientTripCurrentEmptyTitle,
               description: l10n.clientTripCurrentEmptyDescription,
-              actionLabel: 'Voltar ao início',
+              actionLabel: l10n.clientTripCurrentBackHomeAction,
               onAction: () => _handleNavigateToDashboard(context),
             )
           : _TripBody(
@@ -233,8 +246,10 @@ class _ClientTripCurrentScreenState
     ).prepareDraftFromTripRoute(trip: trip, source: source);
     if (!prepared) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Não foi possível reutilizar o percurso da viagem.'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).clientTripReuseRouteError,
+          ),
         ),
       );
       return;
@@ -779,7 +794,7 @@ class _TripBody extends ConsumerWidget {
                               );
                         }
                       : null,
-                  child: const Text('Cancelar e pedir novamente'),
+                  child: Text(l10n.clientTripCancelAndRepeatAction),
                 ),
                 TextButton(
                   onPressed: isReady

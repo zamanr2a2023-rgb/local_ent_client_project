@@ -10,6 +10,8 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_post_charge_extension_closed_reason.dart';
+import '../../../trips/domain/entities/trip_post_charge_extension_error_code.dart';
 import '../../../trips/domain/entities/trip_post_charge_extension_status.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/presentation/models/trip_completion_route_args.dart';
@@ -149,10 +151,13 @@ class _DriverCompletionBody extends StatelessWidget {
         const SizedBox(height: AppSpacing.s16),
         _DriverTripSummaryCard(trip: trip, locale: locale),
         const SizedBox(height: AppSpacing.s16),
-        if (trip.state == TripState.completed)
-          const _DriverChargingPendingCard()
-        else
+        _DriverChargeStatusCard(trip: trip, uiState: uiState),
+        if (trip.state != TripState.completed &&
+            (trip.postChargeExtension.exists ||
+                trip.postChargeExtension.isActive)) ...[
+          const SizedBox(height: AppSpacing.s16),
           _DriverExtensionStatusCard(trip: trip),
+        ],
         const SizedBox(height: AppSpacing.s16),
         OutlinedButton.icon(
           onPressed: () => Navigator.of(
@@ -182,24 +187,32 @@ class _DriverHeader extends StatelessWidget {
     final title = switch (uiState) {
       TripCompletionUiState.chargingPending => 'A finalizar cobrança',
       TripCompletionUiState.driverPending => 'Pedido de prolongamento recebido',
+      TripCompletionUiState.clientPrompt => 'Cliente a decidir tempo extra',
       TripCompletionUiState.extensionActive => 'Tempo extra ativo',
       TripCompletionUiState.extensionChargeApplying =>
         'Cobrança do prolongamento em curso',
+      TripCompletionUiState.extensionClosed => 'Cobrança aplicada',
       _ => 'Viagem concluída',
     };
     final message = switch (uiState) {
       TripCompletionUiState.chargingPending =>
         'Estamos a fechar a cobrança da viagem.',
+      TripCompletionUiState.clientPrompt =>
+        'O cliente ainda pode pedir tempo extra. Se o pedido chegar, aparece aqui.',
       TripCompletionUiState.driverPending => _driverPendingMessage(trip),
       TripCompletionUiState.extensionActive => 'O cliente está em tempo extra.',
       TripCompletionUiState.extensionChargeApplying =>
         'Estamos a fechar a cobrança do tempo extra.',
+      TripCompletionUiState.extensionClosed =>
+        'A cobrança da viagem foi aplicada. Pode voltar ao início quando quiser.',
       _ =>
         'Pode voltar ao início. Se o cliente pedir tempo extra, o pedido continuará visível.',
     };
     return _DriverHeroPanel(
       icon: uiState == TripCompletionUiState.chargingPending
           ? Icons.sync
+          : uiState == TripCompletionUiState.driverPending
+          ? Icons.timer_outlined
           : Icons.check_circle_outline,
       title: title,
       message: message,
@@ -280,7 +293,10 @@ class _DriverExtensionStatusCard extends ConsumerWidget {
               ),
             ],
             TripPostChargeExtensionStatus.active => [
-              Text('Tempo extra ativo.', style: AppTypography.body),
+              Text(
+                'O pedido foi aceite e o cliente está a usar tempo extra.',
+                style: AppTypography.body,
+              ),
               const SizedBox(height: AppSpacing.s8),
               _DriverTimestampCountdown(
                 targetAt: flow.currentCycle?.endsAt ?? flow.nextActionAt,
@@ -294,12 +310,23 @@ class _DriverExtensionStatusCard extends ConsumerWidget {
             ],
             TripPostChargeExtensionStatus.clientPrompt => [
               Text(
-                'A aguardar decisão do cliente sobre tempo extra.',
+                'A viagem terminou e o cliente ainda pode pedir tempo extra.',
                 style: AppTypography.body,
               ),
+              if (flow.nextActionAt != null) ...[
+                const SizedBox(height: AppSpacing.s8),
+                PostChargeExtensionCountdownText(
+                  targetAt: flow.nextActionAt,
+                  prefix: 'Janela do cliente:',
+                  expiredText: 'Janela a terminar...',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.brand,
+                  ),
+                ),
+              ],
             ],
             TripPostChargeExtensionStatus.closed => [
-              Text('Fluxo encerrado.', style: AppTypography.body),
+              Text(_closedDescription(trip), style: AppTypography.body),
             ],
           },
           if (actionState.isSubmitting) ...[
@@ -336,6 +363,65 @@ class _DriverExtensionStatusCard extends ConsumerWidget {
       return 'O cliente pediu tempo extra.';
     }
     return 'O cliente pediu mais $minutes minutos.';
+  }
+
+  String _closedDescription(Trip trip) {
+    final flow = trip.postChargeExtension;
+    if (flow.lastErrorCode != null) {
+      return 'O prolongamento terminou com erro: '
+          '${_errorLabel(flow.lastErrorCode!)}.';
+    }
+    if (flow.completedCyclesCount > 0 || flow.history.isNotEmpty) {
+      return 'Tempo extra encerrado. Ciclos concluídos: '
+          '${flow.completedCyclesCount}.';
+    }
+    final reason = flow.closedReason;
+    if (reason == null) {
+      return 'Sem tempo extra ativo neste momento.';
+    }
+    return _closedReasonLabel(reason);
+  }
+
+  String _closedReasonLabel(TripPostChargeExtensionClosedReason reason) {
+    switch (reason) {
+      case TripPostChargeExtensionClosedReason.clientClosed:
+        return 'O cliente fechou o tempo extra.';
+      case TripPostChargeExtensionClosedReason.declinedByDriver:
+        return 'O motorista recusou o pedido de tempo extra.';
+      case TripPostChargeExtensionClosedReason.driverUnavailable:
+        return 'O motorista ficou indisponível para tempo extra.';
+      case TripPostChargeExtensionClosedReason.driverNoResponseTimeout:
+        return 'O pedido expirou sem resposta do motorista.';
+      case TripPostChargeExtensionClosedReason.chargeFailed:
+        return 'A cobrança do tempo extra falhou.';
+      case TripPostChargeExtensionClosedReason.maxCycles:
+        return 'O limite de ciclos de tempo extra foi atingido.';
+    }
+  }
+
+  String _errorLabel(TripPostChargeExtensionErrorCode code) {
+    switch (code) {
+      case TripPostChargeExtensionErrorCode.creditLimit:
+        return 'limite de crédito';
+      case TripPostChargeExtensionErrorCode.invalidState:
+        return 'estado inválido';
+      case TripPostChargeExtensionErrorCode.notOwner:
+        return 'utilizador inválido';
+      case TripPostChargeExtensionErrorCode.roleMismatch:
+        return 'perfil inválido';
+      case TripPostChargeExtensionErrorCode.alreadyProcessed:
+        return 'pedido já processado';
+      case TripPostChargeExtensionErrorCode.durationOutOfRange:
+        return 'duração inválida';
+      case TripPostChargeExtensionErrorCode.driverUnavailable:
+        return 'motorista indisponível';
+      case TripPostChargeExtensionErrorCode.driverNoResponseTimeout:
+        return 'resposta expirada';
+      case TripPostChargeExtensionErrorCode.paymentInternal:
+        return 'erro de cobrança';
+      case TripPostChargeExtensionErrorCode.validationFailed:
+        return 'validação falhada';
+    }
   }
 }
 
@@ -531,6 +617,7 @@ class _DriverTripSummaryCard extends StatelessWidget {
         children: [
           if (clientName != null && clientName.isNotEmpty)
             _DriverInfoRow(label: 'Cliente', value: clientName),
+          _DriverInfoRow(label: 'Recolha', value: trip.pickup.address),
           _DriverInfoRow(label: 'Destino', value: trip.destination.address),
           _DriverInfoRow(
             label: 'Data',
@@ -546,22 +633,36 @@ class _DriverTripSummaryCard extends StatelessWidget {
   }
 }
 
-class _DriverChargingPendingCard extends StatelessWidget {
-  const _DriverChargingPendingCard();
+class _DriverChargeStatusCard extends StatelessWidget {
+  const _DriverChargeStatusCard({
+    required this.trip,
+    required this.uiState,
+  });
+
+  final Trip trip;
+  final TripCompletionUiState uiState;
 
   @override
   Widget build(BuildContext context) {
+    final isCharging =
+        trip.state == TripState.completed ||
+        uiState == TripCompletionUiState.extensionChargeApplying;
+    final title = isCharging ? 'Cobrança em curso' : 'Cobrança aplicada';
+    final message = trip.state == TripState.completed
+        ? 'A app está a confirmar o fecho financeiro da viagem.'
+        : uiState == TripCompletionUiState.extensionChargeApplying
+        ? 'A app está a confirmar a cobrança do tempo extra.'
+        : 'A cobrança principal da viagem foi aplicada ao cliente.';
     return _DriverSectionCard(
-      title: 'Cobrança em curso',
+      title: title,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'A app está a confirmar o fecho financeiro da viagem.',
-            style: AppTypography.body,
-          ),
-          const SizedBox(height: AppSpacing.s12),
-          const LinearProgressIndicator(),
+          Text(message, style: AppTypography.body),
+          if (isCharging) ...[
+            const SizedBox(height: AppSpacing.s12),
+            const LinearProgressIndicator(),
+          ],
         ],
       ),
     );

@@ -37,6 +37,20 @@ void main() {
       );
     });
 
+    test('maps support ticket ops event from the new contract', () {
+      final event = mapper.fromRemoteMessage(
+        RemoteMessage.fromMap(<String, dynamic>{
+          'data': <String, dynamic>{
+            'type': 'ops.support_ticket',
+            'requestId': 'request-1',
+          },
+        }),
+      );
+
+      expect(event.type, NotificationEventType.opsSupportTicket);
+      expect(event.data['requestId'], 'request-1');
+    });
+
     test('maps package driver events from the new contract', () {
       final event = mapper.fromRemoteMessage(
         RemoteMessage.fromMap(<String, dynamic>{

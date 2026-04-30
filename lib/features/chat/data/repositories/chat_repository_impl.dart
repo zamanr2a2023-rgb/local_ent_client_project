@@ -8,6 +8,7 @@ import '../../domain/entities/chat_ops_thread_filter.dart';
 import '../../domain/entities/chat_thread.dart';
 import '../../domain/entities/chat_thread_type.dart';
 import '../../domain/repositories/chat_repository.dart';
+import '../../domain/entities/support_ticket_message_result.dart';
 import '../mappers/chat_message_firestore_mapper.dart';
 import '../mappers/chat_thread_firestore_mapper.dart';
 import '../../domain/entities/chat_message.dart';
@@ -122,6 +123,41 @@ class ChatRepositoryImpl implements ChatRepository {
         if (normalizedClientId != null && normalizedClientId.isNotEmpty)
           'clientId': normalizedClientId,
       },
+    );
+  }
+
+  @override
+  Future<SupportTicketMessageResult> sendSupportTicketMessage({
+    required String body,
+    required String clientMessageId,
+    String? requestId,
+    String? tripId,
+  }) async {
+    final normalizedRequestId = requestId?.trim();
+    final normalizedTripId = tripId?.trim();
+    developer.log(
+      'A enviar mensagem de ticket de suporte. '
+      'requestId=${normalizedRequestId ?? 'novo'} '
+      'tripId=${normalizedTripId ?? 'sem viagem'}.',
+      name: 'ChatRepositoryImpl',
+    );
+    final response = await _functionsService.call<Map<String, dynamic>>(
+      name: 'sendSupportTicketMessage',
+      parameters: <String, dynamic>{
+        'body': body.trim(),
+        'clientMessageId': clientMessageId.trim(),
+        if (normalizedRequestId != null && normalizedRequestId.isNotEmpty)
+          'requestId': normalizedRequestId,
+        if (normalizedTripId != null && normalizedTripId.isNotEmpty)
+          'tripId': normalizedTripId,
+      },
+    );
+    final payload = response ?? <String, dynamic>{};
+    return SupportTicketMessageResult(
+      requestId: (payload['requestId'] as String?)?.trim() ?? '',
+      threadId: (payload['threadId'] as String?)?.trim() ?? '',
+      messageId: (payload['messageId'] as String?)?.trim() ?? '',
+      duplicated: payload['duplicated'] == true,
     );
   }
 

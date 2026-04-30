@@ -17,34 +17,70 @@ void main() {
       expect(resolver.resolve(event), AppRoutes.driverHome);
     });
 
-    test('ignora eventos sem política de navegação automática', () {
+    test('abre chat da viagem do cliente para mensagem do motorista', () {
       const event = NotificationEvent(
         type: NotificationEventType.clientTripChatMessage,
         data: <String, String>{'tripId': 'trip-1'},
       );
 
-      expect(resolver.resolve(event), isNull);
+      expect(resolver.resolve(event), AppRoutes.clientTripChat);
     });
 
     test('abre suporte do cliente para mensagem de suporte', () {
       const event = NotificationEvent(
         type: NotificationEventType.clientSupportChatMessage,
-        data: <String, String>{'threadId': 'support_client_client-1'},
-      );
-
-      expect(resolver.resolve(event), AppRoutes.clientSupportChat);
-    });
-
-    test('abre conversa operacional quando push inclui thread', () {
-      const event = NotificationEvent(
-        type: NotificationEventType.opsChatMessage,
-        data: <String, String>{'threadId': 'support_client_client-1'},
+        data: <String, String>{
+          'threadId': 'support_request_request-1',
+          'requestId': 'request-1',
+        },
       );
 
       expect(
         resolver.resolve(event),
-        AppRoutes.opsChatDetail('support_client_client-1'),
+        AppRoutes.supportRequestChat('request-1'),
       );
     });
+
+    test('abre ticket de suporte operacional quando push inclui requestId', () {
+      const event = NotificationEvent(
+        type: NotificationEventType.opsChatMessage,
+        data: <String, String>{
+          'threadId': 'support_request_request-1',
+          'requestId': 'request-1',
+        },
+      );
+
+      expect(
+        resolver.resolve(event),
+        AppRoutes.supportRequestChat('request-1'),
+      );
+    });
+
+    test('abre ticket quando push de novo ticket inclui requestId', () {
+      const event = NotificationEvent(
+        type: NotificationEventType.opsSupportTicket,
+        data: <String, String>{
+          'threadId': 'support_request_request-1',
+          'requestId': 'request-1',
+        },
+      );
+
+      expect(
+        resolver.resolve(event),
+        AppRoutes.supportRequestChat('request-1'),
+      );
+    });
+
+    test(
+      'abre lista de tickets quando push de novo ticket não inclui requestId',
+      () {
+        const event = NotificationEvent(
+          type: NotificationEventType.opsSupportTicket,
+          data: <String, String>{},
+        );
+
+        expect(resolver.resolve(event), AppRoutes.supportRequests);
+      },
+    );
   });
 }

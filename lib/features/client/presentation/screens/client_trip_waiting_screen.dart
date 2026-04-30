@@ -292,8 +292,10 @@ class _ClientTripWaitingScreenState
         );
     if (!prepared) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Não foi possível reutilizar o percurso da viagem.'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).clientTripReuseRouteError,
+          ),
         ),
       );
       return;

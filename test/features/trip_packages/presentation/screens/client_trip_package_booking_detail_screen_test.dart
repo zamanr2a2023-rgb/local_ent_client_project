@@ -66,12 +66,12 @@ void main() {
             findsOneWidget,
           );
           await tester.scrollUntilVisible(
-            find.text('Reservation'),
+            find.text('Reserva'),
             200,
             scrollable: find.byType(Scrollable).first,
           );
-          expect(find.text('Reservation', skipOffstage: false), findsOneWidget);
-          expect(find.text('Trip', skipOffstage: false), findsOneWidget);
+          expect(find.text('Reserva', skipOffstage: false), findsOneWidget);
+          expect(find.text('Viagem', skipOffstage: false), findsOneWidget);
           expect(
             find.text('Decisão da equipa', skipOffstage: false),
             findsOneWidget,

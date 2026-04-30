@@ -54,6 +54,8 @@
 4. Jobs e handlers mantêm idempotência para evitar duplicados em retries.
 5. Tokens inválidos/stale são limpos por rotina agendada.
 6. Quando o utilizador abre a app a partir de uma push, a navegação usa o contrato `type` do payload; para `driver.new_trip_assigned`, o motorista é levado ao dashboard do motorista, onde o pedido atribuído fica visível para aceitar/recusar.
+7. `ops.support_ticket` é emitida uma vez por ticket recém-criado e deve incluir `requestId`; quando existir conversa ligada, inclui também `threadId`; quando vier de suporte em viagem ativa, inclui `tripId`.
+8. `ops.support_ticket` abre o chat do ticket quando `requestId` existe; sem `requestId`, abre a lista de tickets de suporte.
 
 ## Packages governados
 - Checkout:

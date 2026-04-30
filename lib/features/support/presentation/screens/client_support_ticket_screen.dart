@@ -4,15 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
-import '../../../../core/data/firebase/providers/firestore_service_provider.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
-import '../../../chat/application/providers/chat_domain_providers.dart';
-import '../../../chat/domain/services/chat_thread_id_codec.dart';
-import '../../../chat/presentation/screens/shared_chat_thread_screen.dart';
 import '../../application/providers/support_domain_providers.dart';
 import '../../domain/entities/support_request.dart';
 
@@ -29,7 +26,6 @@ class _ClientSupportTicketScreenState
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _subjectController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
-  static const ChatThreadIdCodec _threadIdCodec = ChatThreadIdCodec();
   bool _isSubmitting = false;
 
   @override
@@ -42,11 +38,8 @@ class _ClientSupportTicketScreenState
   @override
   Widget build(BuildContext context) {
     final userId = ref.watch(currentUserProfileProvider).valueOrNull?.uid;
-    final threadId = userId == null
-        ? null
-        : _threadIdCodec.supportThreadId(userId);
     return DefaultTabController(
-      length: 3,
+      length: 2,
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
@@ -55,7 +48,6 @@ class _ClientSupportTicketScreenState
             tabs: [
               Tab(text: 'Novo ticket'),
               Tab(text: 'Tickets'),
-              Tab(text: 'Conversa'),
             ],
           ),
         ),
@@ -70,7 +62,6 @@ class _ClientSupportTicketScreenState
                 onSubmit: _submitTicket,
               ),
               _buildTicketsTab(userId),
-              _buildConversationTab(threadId),
             ],
           ),
         ),
@@ -85,27 +76,6 @@ class _ClientSupportTicketScreenState
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.s24),
       child: _ClientTicketsList(clientId: userId),
-    );
-  }
-
-  Widget _buildConversationTab(String? threadId) {
-    if (threadId == null) {
-      return const _UnavailableSupportState();
-    }
-    return SharedChatThreadScreen(
-      threadId: threadId,
-      emptyTitle: 'Conversa de suporte',
-      emptyDescription: 'As respostas da equipa aparecem aqui.',
-      readOnly: false,
-      onSend: (body) async {
-        final clientMessageId = ref
-            .read(firestoreServiceProvider)
-            .generateDocumentId('chatThreads/$threadId/chatMessages');
-        await ref.read(sendSupportChatMessageProvider)(
-          body: body,
-          clientMessageId: clientMessageId,
-        );
-      },
     );
   }
 
@@ -287,7 +257,12 @@ class _ClientTicketsList extends ConsumerWidget {
           child: Column(
             children: [
               for (var index = 0; index < tickets.length; index++) ...[
-                _ClientTicketTile(ticket: tickets[index]),
+                _ClientTicketTile(
+                  ticket: tickets[index],
+                  onTap: () => Navigator.of(context).pushNamed(
+                    AppRoutes.supportRequestChat(tickets[index].id),
+                  ),
+                ),
                 if (index < tickets.length - 1)
                   const SizedBox(height: AppSpacing.s8),
               ],
@@ -341,9 +316,13 @@ class _SupportSection extends StatelessWidget {
 }
 
 class _ClientTicketTile extends StatelessWidget {
-  const _ClientTicketTile({required this.ticket});
+  const _ClientTicketTile({
+    required this.ticket,
+    required this.onTap,
+  });
 
   final SupportRequest ticket;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -351,43 +330,49 @@ class _ClientTicketTile extends StatelessWidget {
     final dateLabel = requestedAt == null
         ? 'Data indisponível'
         : DateFormat('dd/MM/yyyy HH:mm').format(requestedAt.toLocal());
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.s12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.s8),
-        border: Border.all(color: AppColors.border),
+        side: const BorderSide(color: AppColors.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s12),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  ticket.subject?.trim().isNotEmpty ?? false
-                      ? ticket.subject!
-                      : 'Ticket de suporte',
-                  style: AppTypography.body,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      ticket.subject?.trim().isNotEmpty ?? false
+                          ? ticket.subject!
+                          : 'Ticket de suporte',
+                      style: AppTypography.body,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.s8),
+                  _TicketStatusPill(status: ticket.status),
+                ],
               ),
-              const SizedBox(width: AppSpacing.s8),
-              _TicketStatusPill(status: ticket.status),
+              const SizedBox(height: AppSpacing.s8),
+              Text(dateLabel, style: AppTypography.caption),
+              if (ticket.message?.trim().isNotEmpty ?? false) ...[
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  ticket.message!,
+                  style: AppTypography.bodySmall,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: AppSpacing.s8),
-          Text(dateLabel, style: AppTypography.caption),
-          if (ticket.message?.trim().isNotEmpty ?? false) ...[
-            const SizedBox(height: AppSpacing.s8),
-            Text(
-              ticket.message!,
-              style: AppTypography.bodySmall,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

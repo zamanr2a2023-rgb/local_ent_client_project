@@ -55,6 +55,9 @@ class NotificationEventMapper {
       case 'ops.chat_message':
       case 'ops_chat_message':
         return NotificationEventType.opsChatMessage;
+      case 'ops.support_ticket':
+      case 'ops_support_ticket':
+        return NotificationEventType.opsSupportTicket;
       case 'client.package_booking_pending_approval':
       case 'client_package_booking_pending_approval':
         return NotificationEventType.clientPackageBookingPendingApproval;

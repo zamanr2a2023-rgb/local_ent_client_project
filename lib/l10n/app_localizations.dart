@@ -5083,6 +5083,42 @@ abstract class AppLocalizations {
   /// **'Cancelada'**
   String get driverTripsStatusCancelled;
 
+  /// No description provided for @driverTripsLoadingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A reunir as viagens do período selecionado.'**
+  String get driverTripsLoadingMessage;
+
+  /// No description provided for @driverTripsViewAvailableRequestsAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver pedidos disponíveis'**
+  String get driverTripsViewAvailableRequestsAction;
+
+  /// No description provided for @driverTripsLoadingMore.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar mais viagens...'**
+  String get driverTripsLoadingMore;
+
+  /// No description provided for @driverTripsFilterAll.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todas'**
+  String get driverTripsFilterAll;
+
+  /// No description provided for @driverTripsFilterCompleted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Finalizadas'**
+  String get driverTripsFilterCompleted;
+
+  /// No description provided for @driverTripsFilterCancelled.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Canceladas'**
+  String get driverTripsFilterCancelled;
+
   /// No description provided for @driverTripDetailTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -9956,6 +9992,1302 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Sem permissão para gerir pacotes. Atualize a sessão e confirme a permissão de catálogo.'**
   String get tripPackageManagementPermissionError;
+
+  /// No description provided for @confirmActionLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar'**
+  String get confirmActionLabel;
+
+  /// No description provided for @chatSupportTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Suporte'**
+  String get chatSupportTitle;
+
+  /// No description provided for @chatSupportEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Suporte operacional'**
+  String get chatSupportEmptyTitle;
+
+  /// No description provided for @chatSupportEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escreva uma mensagem para falar com a equipa operacional.'**
+  String get chatSupportEmptyDescription;
+
+  /// No description provided for @chatUnavailableError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível abrir o chat neste momento.'**
+  String get chatUnavailableError;
+
+  /// No description provided for @chatTripChatTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chat da viagem'**
+  String get chatTripChatTitle;
+
+  /// No description provided for @chatTripChatEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chat da viagem'**
+  String get chatTripChatEmptyTitle;
+
+  /// No description provided for @chatTripChatEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não existem mensagens nesta viagem.'**
+  String get chatTripChatEmptyDescription;
+
+  /// No description provided for @chatNoActiveTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagem ativa para conversar.'**
+  String get chatNoActiveTrip;
+
+  /// No description provided for @chatOpsConversationTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Conversa'**
+  String get chatOpsConversationTitle;
+
+  /// No description provided for @chatOpsConversationNotFound.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Conversa não encontrada.'**
+  String get chatOpsConversationNotFound;
+
+  /// No description provided for @chatOpsConversationEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Conversa operacional'**
+  String get chatOpsConversationEmptyTitle;
+
+  /// No description provided for @chatOpsConversationEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não existem mensagens.'**
+  String get chatOpsConversationEmptyDescription;
+
+  /// No description provided for @chatOpsConversationLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a conversa.'**
+  String get chatOpsConversationLoadError;
+
+  /// No description provided for @chatOpsListTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Conversas'**
+  String get chatOpsListTitle;
+
+  /// No description provided for @chatOpsFilterAll.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todas'**
+  String get chatOpsFilterAll;
+
+  /// No description provided for @chatOpsFilterSupport.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Suporte'**
+  String get chatOpsFilterSupport;
+
+  /// No description provided for @chatOpsFilterTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem'**
+  String get chatOpsFilterTrip;
+
+  /// No description provided for @chatOpsFilterNeedsAttention.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Precisa atenção'**
+  String get chatOpsFilterNeedsAttention;
+
+  /// No description provided for @chatOpsEmptyState.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem conversas para mostrar.'**
+  String get chatOpsEmptyState;
+
+  /// No description provided for @chatOpsNoMessages.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem mensagens ainda.'**
+  String get chatOpsNoMessages;
+
+  /// No description provided for @chatOpsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar as conversas.'**
+  String get chatOpsLoadError;
+
+  /// No description provided for @chatOpsSupportThreadTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Suporte · {clientId}'**
+  String chatOpsSupportThreadTitle(Object clientId);
+
+  /// No description provided for @chatOpsTripThreadTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem · {tripId}'**
+  String chatOpsTripThreadTitle(Object tripId);
+
+  /// No description provided for @chatMessagesLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar as mensagens.'**
+  String get chatMessagesLoadError;
+
+  /// No description provided for @chatComposerHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escrever mensagem'**
+  String get chatComposerHint;
+
+  /// No description provided for @chatSendAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Enviar'**
+  String get chatSendAction;
+
+  /// No description provided for @chatClosedNotice.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Esta conversa está fechada para novas mensagens.'**
+  String get chatClosedNotice;
+
+  /// No description provided for @chatMessageTimestampNow.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Agora'**
+  String get chatMessageTimestampNow;
+
+  /// No description provided for @chatSenderRoleClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get chatSenderRoleClient;
+
+  /// No description provided for @chatSenderRoleDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Condutor'**
+  String get chatSenderRoleDriver;
+
+  /// No description provided for @chatSenderRoleAdmin.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Admin'**
+  String get chatSenderRoleAdmin;
+
+  /// No description provided for @chatSenderRoleManager.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Gestor'**
+  String get chatSenderRoleManager;
+
+  /// No description provided for @chatSenderRoleOps.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Operação'**
+  String get chatSenderRoleOps;
+
+  /// No description provided for @chatSenderRoleSystem.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sistema'**
+  String get chatSenderRoleSystem;
+
+  /// No description provided for @chatSenderRoleUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Desconhecido'**
+  String get chatSenderRoleUnknown;
+
+  /// No description provided for @settingsSupportChatAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Falar com o suporte'**
+  String get settingsSupportChatAction;
+
+  /// No description provided for @clientDashboardSupportCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Suporte'**
+  String get clientDashboardSupportCta;
+
+  /// No description provided for @clientTripCurrentBackHomeAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Voltar ao início'**
+  String get clientTripCurrentBackHomeAction;
+
+  /// No description provided for @clientDashboardViewTripAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver viagem'**
+  String get clientDashboardViewTripAction;
+
+  /// No description provided for @clientTripReuseRouteError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível reutilizar o percurso da viagem.'**
+  String get clientTripReuseRouteError;
+
+  /// No description provided for @clientTripCancelAndRepeatAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar e pedir novamente'**
+  String get clientTripCancelAndRepeatAction;
+
+  /// No description provided for @driverActiveTripChatTooltip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Abrir chat da viagem'**
+  String get driverActiveTripChatTooltip;
+
+  /// No description provided for @driverActiveTripOpeningDialog.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A abrir viagem ativa'**
+  String get driverActiveTripOpeningDialog;
+
+  /// No description provided for @driverTripsLoadingDialog.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar viagens'**
+  String get driverTripsLoadingDialog;
+
+  /// No description provided for @driverActiveTripTerminalFeedback.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem {status}.'**
+  String driverActiveTripTerminalFeedback(Object status);
+
+  /// No description provided for @driverActiveTripSyncingCurrentState.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A sincronizar o estado atual da viagem do motorista.'**
+  String get driverActiveTripSyncingCurrentState;
+
+  /// No description provided for @validationMaxLength240.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza no máximo 240 caracteres.'**
+  String get validationMaxLength240;
+
+  /// No description provided for @driverHomeViewTripHistoryAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver histórico de viagens'**
+  String get driverHomeViewTripHistoryAction;
+
+  /// No description provided for @managerTripSupportSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Suporte'**
+  String get managerTripSupportSectionTitle;
+
+  /// No description provided for @managerTripOpenChatAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Abrir chat da viagem'**
+  String get managerTripOpenChatAction;
+
+  /// No description provided for @managerTripSaveSupportAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar suporte'**
+  String get managerTripSaveSupportAction;
+
+  /// No description provided for @managerTripCancelSupportAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem (suporte)'**
+  String get managerTripCancelSupportAction;
+
+  /// No description provided for @managerTripCancelDialogTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem'**
+  String get managerTripCancelDialogTitle;
+
+  /// No description provided for @managerTripOperationalStateSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado operacional'**
+  String get managerTripOperationalStateSectionTitle;
+
+  /// No description provided for @managerTripDriverRefusalsSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recusas de motorista'**
+  String get managerTripDriverRefusalsSectionTitle;
+
+  /// No description provided for @managerTripSupportSavedSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Suporte atualizado.'**
+  String get managerTripSupportSavedSuccess;
+
+  /// No description provided for @managerTripNoDriverRefusals.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recusas de motorista: sem registos.'**
+  String get managerTripNoDriverRefusals;
+
+  /// No description provided for @managerTripInternalNoteLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nota interna'**
+  String get managerTripInternalNoteLabel;
+
+  /// No description provided for @validationMaxLength500.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza no máximo 500 caracteres.'**
+  String get validationMaxLength500;
+
+  /// No description provided for @validationMinLength3.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza pelo menos 3 caracteres.'**
+  String get validationMinLength3;
+
+  /// No description provided for @managerTripLastUpdatedLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última atualização: {value}'**
+  String managerTripLastUpdatedLabel(Object value);
+
+  /// No description provided for @managerTripUpdatedByLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualizado por: {value}'**
+  String managerTripUpdatedByLabel(Object value);
+
+  /// No description provided for @managerTripDetailLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Falha ao carregar a viagem.'**
+  String get managerTripDetailLoadError;
+
+  /// No description provided for @authInvalidSessionReauthenticate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sessão inválida. Reautentique-se.'**
+  String get authInvalidSessionReauthenticate;
+
+  /// No description provided for @managerTripSupportSaveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Falha ao guardar suporte.'**
+  String get managerTripSupportSaveError;
+
+  /// No description provided for @managerTripCancelReasonLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo obrigatório'**
+  String get managerTripCancelReasonLabel;
+
+  /// No description provided for @managerTripCancelReasonRequired.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza o motivo do cancelamento.'**
+  String get managerTripCancelReasonRequired;
+
+  /// No description provided for @managerTripCancelSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento enviado com sucesso.'**
+  String get managerTripCancelSuccess;
+
+  /// No description provided for @managerTripCancelError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Falha ao cancelar viagem.'**
+  String get managerTripCancelError;
+
+  /// No description provided for @clientTripPackageBookingCancelSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Compra cancelada com sucesso.'**
+  String get clientTripPackageBookingCancelSuccess;
+
+  /// No description provided for @clientTripPackageBookingCancelError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível cancelar a compra.'**
+  String get clientTripPackageBookingCancelError;
+
+  /// No description provided for @clientTripPackageBookingCommercialSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado comercial'**
+  String get clientTripPackageBookingCommercialSectionTitle;
+
+  /// No description provided for @clientTripPackageBookingStatusLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado do booking'**
+  String get clientTripPackageBookingStatusLabel;
+
+  /// No description provided for @clientTripPackageBookingScheduleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Horário'**
+  String get clientTripPackageBookingScheduleLabel;
+
+  /// No description provided for @clientTripPackageBookingPickupLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha'**
+  String get clientTripPackageBookingPickupLabel;
+
+  /// No description provided for @clientTripPackageBookingDestinationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino'**
+  String get clientTripPackageBookingDestinationLabel;
+
+  /// No description provided for @clientTripPackageBookingTransportLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Transporte'**
+  String get clientTripPackageBookingTransportLabel;
+
+  /// No description provided for @clientTripPackageBookingPriceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço'**
+  String get clientTripPackageBookingPriceLabel;
+
+  /// No description provided for @clientTripPackageBookingTotalChargedLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Total cobrado'**
+  String get clientTripPackageBookingTotalChargedLabel;
+
+  /// No description provided for @clientTripPackageBookingTotalRefundedLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Total reembolsado'**
+  String get clientTripPackageBookingTotalRefundedLabel;
+
+  /// No description provided for @clientTripPackageBookingCancellationUntilLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento até'**
+  String get clientTripPackageBookingCancellationUntilLabel;
+
+  /// No description provided for @clientTripPackageBookingTeamDecisionLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Decisão da equipa'**
+  String get clientTripPackageBookingTeamDecisionLabel;
+
+  /// No description provided for @clientTripPackageBookingApprovalRequestLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de aprovação'**
+  String get clientTripPackageBookingApprovalRequestLabel;
+
+  /// No description provided for @clientTripPackageBookingDecisionDateLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Decisão tomada em'**
+  String get clientTripPackageBookingDecisionDateLabel;
+
+  /// No description provided for @clientTripPackageBookingDecisionReasonLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo da decisão'**
+  String get clientTripPackageBookingDecisionReasonLabel;
+
+  /// No description provided for @clientTripPackageBookingCancellationReasonLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo do cancelamento'**
+  String get clientTripPackageBookingCancellationReasonLabel;
+
+  /// No description provided for @clientTripPackageBookingOperationalSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado operacional'**
+  String get clientTripPackageBookingOperationalSectionTitle;
+
+  /// No description provided for @clientTripPackageBookingReservationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Reserva'**
+  String get clientTripPackageBookingReservationLabel;
+
+  /// No description provided for @clientTripPackageBookingTripLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem'**
+  String get clientTripPackageBookingTripLabel;
+
+  /// No description provided for @clientTripPackageBookingOperationalStateLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado operacional'**
+  String get clientTripPackageBookingOperationalStateLabel;
+
+  /// No description provided for @clientTripPackageBookingOpsQueueLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fila operacional'**
+  String get clientTripPackageBookingOpsQueueLabel;
+
+  /// No description provided for @clientTripPackageBookingOpsIncidentLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Incidente operacional'**
+  String get clientTripPackageBookingOpsIncidentLabel;
+
+  /// No description provided for @clientTripPackageBookingCancelAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar compra'**
+  String get clientTripPackageBookingCancelAction;
+
+  /// No description provided for @clientTripPackageBookingCancelUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Este booking já não pode ser cancelado pelo cliente.'**
+  String get clientTripPackageBookingCancelUnavailable;
+
+  /// No description provided for @clientTripPackageBookingTripNotCreated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não criado'**
+  String get clientTripPackageBookingTripNotCreated;
+
+  /// No description provided for @clientTripPackageFixedDestinationChip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino fixo'**
+  String get clientTripPackageFixedDestinationChip;
+
+  /// No description provided for @clientTripPackageNoMinSeatsChip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem lugares mínimos'**
+  String get clientTripPackageNoMinSeatsChip;
+
+  /// No description provided for @clientTripPackageBuySectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Comprar package'**
+  String get clientTripPackageBuySectionTitle;
+
+  /// No description provided for @clientTripPackageTransportLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Transporte'**
+  String get clientTripPackageTransportLabel;
+
+  /// No description provided for @clientTripPackageConfirmPurchaseAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar compra'**
+  String get clientTripPackageConfirmPurchaseAction;
+
+  /// No description provided for @clientTripPackageAboutTransportTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sobre o transporte'**
+  String get clientTripPackageAboutTransportTitle;
+
+  /// No description provided for @clientTripPackageCancellationTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento'**
+  String get clientTripPackageCancellationTitle;
+
+  /// No description provided for @clientTripPackageSelectPickupTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar recolha'**
+  String get clientTripPackageSelectPickupTitle;
+
+  /// No description provided for @clientTripPackagesFlexChip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha, data e hora escolhidas por si'**
+  String get clientTripPackagesFlexChip;
+
+  /// No description provided for @tripPackageOpsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Operação dos packages'**
+  String get tripPackageOpsTitle;
+
+  /// No description provided for @tripPackageOpsQueueSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fila operacional'**
+  String get tripPackageOpsQueueSectionTitle;
+
+  /// No description provided for @tripPackageOpsBookingApprovedSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Booking aprovado com sucesso.'**
+  String get tripPackageOpsBookingApprovedSuccess;
+
+  /// No description provided for @tripPackageOpsBookingApproveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível aprovar o booking.'**
+  String get tripPackageOpsBookingApproveError;
+
+  /// No description provided for @tripPackageOpsRejectDialogTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rejeitar booking'**
+  String get tripPackageOpsRejectDialogTitle;
+
+  /// No description provided for @tripPackageOpsRejectAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rejeitar'**
+  String get tripPackageOpsRejectAction;
+
+  /// No description provided for @tripPackageOpsBookingRejectedSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Booking rejeitado com sucesso.'**
+  String get tripPackageOpsBookingRejectedSuccess;
+
+  /// No description provided for @tripPackageOpsBookingRejectError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível rejeitar o booking.'**
+  String get tripPackageOpsBookingRejectError;
+
+  /// No description provided for @tripPackageOpsBookingIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Booking: {bookingId}'**
+  String tripPackageOpsBookingIdLabel(Object bookingId);
+
+  /// No description provided for @tripPackageManagementArchiveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Arquivar'**
+  String get tripPackageManagementArchiveAction;
+
+  /// No description provided for @adminStatementStructuredFiltersTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtros estruturados'**
+  String get adminStatementStructuredFiltersTitle;
+
+  /// No description provided for @adminStatementScopeTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Âmbito do extrato'**
+  String get adminStatementScopeTitle;
+
+  /// No description provided for @adminStatementFilterClientButton.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtrar cliente'**
+  String get adminStatementFilterClientButton;
+
+  /// No description provided for @adminStatementAllClientsButton.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todos os clientes'**
+  String get adminStatementAllClientsButton;
+
+  /// No description provided for @adminStatementFiltersPresetsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtros e presets'**
+  String get adminStatementFiltersPresetsTitle;
+
+  /// No description provided for @adminStatementManualChip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Manual'**
+  String get adminStatementManualChip;
+
+  /// No description provided for @adminStatementHeaderTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Extrato'**
+  String get adminStatementHeaderTitle;
+
+  /// No description provided for @adminStatementDateColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Data'**
+  String get adminStatementDateColumn;
+
+  /// No description provided for @adminStatementMovementColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Movimento'**
+  String get adminStatementMovementColumn;
+
+  /// No description provided for @adminStatementClientColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get adminStatementClientColumn;
+
+  /// No description provided for @adminStatementTypeColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo'**
+  String get adminStatementTypeColumn;
+
+  /// No description provided for @adminStatementReasonColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo'**
+  String get adminStatementReasonColumn;
+
+  /// No description provided for @adminStatementDeltaColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Delta'**
+  String get adminStatementDeltaColumn;
+
+  /// No description provided for @adminStatementBalanceAfterColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo após'**
+  String get adminStatementBalanceAfterColumn;
+
+  /// No description provided for @adminStatementTripColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem'**
+  String get adminStatementTripColumn;
+
+  /// No description provided for @adminStatementDriverColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get adminStatementDriverColumn;
+
+  /// No description provided for @adminStatementVehicleColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viatura'**
+  String get adminStatementVehicleColumn;
+
+  /// No description provided for @adminStatementNoClientFound.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nenhum cliente encontrado.'**
+  String get adminStatementNoClientFound;
+
+  /// No description provided for @adminStatementClientLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar clientes.'**
+  String get adminStatementClientLoadError;
+
+  /// No description provided for @adminClientStatementTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Extrato do Cliente'**
+  String get adminClientStatementTitle;
+
+  /// No description provided for @adminClientStatementSearchHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar cliente'**
+  String get adminClientStatementSearchHint;
+
+  /// No description provided for @adminDriverStatementFilterDriverButton.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtrar motorista'**
+  String get adminDriverStatementFilterDriverButton;
+
+  /// No description provided for @adminDriverStatementAllDriversButton.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todos os motoristas'**
+  String get adminDriverStatementAllDriversButton;
+
+  /// No description provided for @adminDriverStatementHeaderTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Extrato do motorista'**
+  String get adminDriverStatementHeaderTitle;
+
+  /// No description provided for @adminDriverStatementReferenceColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Referência'**
+  String get adminDriverStatementReferenceColumn;
+
+  /// No description provided for @adminDriverStatementRequestColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido'**
+  String get adminDriverStatementRequestColumn;
+
+  /// No description provided for @adminDriverStatementStatusColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado'**
+  String get adminDriverStatementStatusColumn;
+
+  /// No description provided for @adminDriverStatementKmColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Km'**
+  String get adminDriverStatementKmColumn;
+
+  /// No description provided for @adminDriverStatementDurationColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Duração'**
+  String get adminDriverStatementDurationColumn;
+
+  /// No description provided for @adminDriverStatementGrossColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Bruto'**
+  String get adminDriverStatementGrossColumn;
+
+  /// No description provided for @adminDriverStatementDebtColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dívida'**
+  String get adminDriverStatementDebtColumn;
+
+  /// No description provided for @adminDriverStatementNoDriverFound.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nenhum motorista encontrado.'**
+  String get adminDriverStatementNoDriverFound;
+
+  /// No description provided for @adminDriverStatementDriverLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar motoristas.'**
+  String get adminDriverStatementDriverLoadError;
+
+  /// No description provided for @adminDriverStatementTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Extrato do Motorista'**
+  String get adminDriverStatementTitle;
+
+  /// No description provided for @adminDriverStatementSearchHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar motorista'**
+  String get adminDriverStatementSearchHint;
+
+  /// No description provided for @adminDriverStatementTotalTripsTooltip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Total de viagens atribuídas aos motoristas neste extrato.'**
+  String get adminDriverStatementTotalTripsTooltip;
+
+  /// No description provided for @adminDriverStatementCompletedTripsTooltip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagens deste extrato que chegaram ao estado concluído.'**
+  String get adminDriverStatementCompletedTripsTooltip;
+
+  /// No description provided for @adminDriverStatementTotalDurationTooltip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo total acumulado das viagens incluídas neste extrato.'**
+  String get adminDriverStatementTotalDurationTooltip;
+
+  /// No description provided for @adminHomeSupportConversationsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Conversas'**
+  String get adminHomeSupportConversationsTitle;
+
+  /// No description provided for @adminHomeSupportConversationsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Acompanhar chats de suporte e de viagens em tempo real.'**
+  String get adminHomeSupportConversationsDescription;
+
+  /// No description provided for @adminOpsFilterWithDebt.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Com dívida'**
+  String get adminOpsFilterWithDebt;
+
+  /// No description provided for @adminOpsFilterWithoutDebt.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem dívida'**
+  String get adminOpsFilterWithoutDebt;
+
+  /// No description provided for @adminOpsPanoramaTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Panorama Operacional'**
+  String get adminOpsPanoramaTitle;
+
+  /// No description provided for @adminOpsPanoramaTripsHeader.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagens'**
+  String get adminOpsPanoramaTripsHeader;
+
+  /// No description provided for @adminOpsPanoramaGroupingLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Agrupamento {mode}'**
+  String adminOpsPanoramaGroupingLabel(Object mode);
+
+  /// No description provided for @adminOpsPanoramaGroupColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Grupo'**
+  String get adminOpsPanoramaGroupColumn;
+
+  /// No description provided for @adminOpsPanoramaRequestsColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedidos'**
+  String get adminOpsPanoramaRequestsColumn;
+
+  /// No description provided for @adminOpsPanoramaCompletedColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Concluídas'**
+  String get adminOpsPanoramaCompletedColumn;
+
+  /// No description provided for @adminOpsPanoramaCancelledColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Canceladas'**
+  String get adminOpsPanoramaCancelledColumn;
+
+  /// No description provided for @adminOpsPanoramaNoShowColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'No-show'**
+  String get adminOpsPanoramaNoShowColumn;
+
+  /// No description provided for @adminOpsPanoramaKmColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Km'**
+  String get adminOpsPanoramaKmColumn;
+
+  /// No description provided for @adminOpsPanoramaDurationColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Duração'**
+  String get adminOpsPanoramaDurationColumn;
+
+  /// No description provided for @adminOpsPanoramaGrossColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Bruto'**
+  String get adminOpsPanoramaGrossColumn;
+
+  /// No description provided for @adminOpsPanoramaDebtColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dívida'**
+  String get adminOpsPanoramaDebtColumn;
+
+  /// No description provided for @adminOpsPanoramaReferenceColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Referência'**
+  String get adminOpsPanoramaReferenceColumn;
+
+  /// No description provided for @adminOpsPanoramaClientColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get adminOpsPanoramaClientColumn;
+
+  /// No description provided for @adminOpsPanoramaEndColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fim'**
+  String get adminOpsPanoramaEndColumn;
+
+  /// No description provided for @adminOpsPanoramaTotalColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Total'**
+  String get adminOpsPanoramaTotalColumn;
+
+  /// No description provided for @adminOpsPanoramaRequestColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido'**
+  String get adminOpsPanoramaRequestColumn;
+
+  /// No description provided for @adminOpsPanoramaDriverNameHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nome ou referência legível'**
+  String get adminOpsPanoramaDriverNameHint;
+
+  /// No description provided for @adminOpsPanoramaVehicleHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Matrícula ou identificação útil'**
+  String get adminOpsPanoramaVehicleHint;
+
+  /// No description provided for @commonProcessingLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A processar...'**
+  String get commonProcessingLabel;
+
+  /// No description provided for @durationMinutesShort.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{minutes} min'**
+  String durationMinutesShort(Object minutes);
+
+  /// No description provided for @tripPackageManagementDeactivateSalesAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Desativar vendas'**
+  String get tripPackageManagementDeactivateSalesAction;
+
+  /// No description provided for @tripPackageManagementActivateSalesAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ativar vendas'**
+  String get tripPackageManagementActivateSalesAction;
+
+  /// No description provided for @tripPackageManagementArchivedChip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Arquivado'**
+  String get tripPackageManagementArchivedChip;
+
+  /// No description provided for @tripPackageManagementSalesBlockedChip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Vendas bloqueadas'**
+  String get tripPackageManagementSalesBlockedChip;
+
+  /// No description provided for @tripPackageManagementTransportTypesCount.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{count, plural, =1{1 tipo de transporte} other{{count} tipos de transporte}}'**
+  String tripPackageManagementTransportTypesCount(num count);
+
+  /// No description provided for @tripPackageOpsQueueDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Acompanhar aprovação, janela operacional, aceitação do motorista e incidentes dos packages.'**
+  String get tripPackageOpsQueueDescription;
+
+  /// No description provided for @tripPackageOpsQueueEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não existem bookings de package na fila operacional.'**
+  String get tripPackageOpsQueueEmpty;
+
+  /// No description provided for @tripPackageOpsRejectReasonLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo da rejeição'**
+  String get tripPackageOpsRejectReasonLabel;
+
+  /// No description provided for @tripPackageOpsDepartureLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saída: {value}'**
+  String tripPackageOpsDepartureLabel(Object value);
+
+  /// No description provided for @tripPackageOpsPickupLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha: {value}'**
+  String tripPackageOpsPickupLabel(Object value);
+
+  /// No description provided for @tripPackageOpsNextActionLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Próxima ação: {value}'**
+  String tripPackageOpsNextActionLabel(Object value);
+
+  /// No description provided for @tripPackageOpsIncidentLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Incidente: {value}'**
+  String tripPackageOpsIncidentLabel(Object value);
+
+  /// No description provided for @tripPackageOpsReasonLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo: {value}'**
+  String tripPackageOpsReasonLabel(Object value);
+
+  /// No description provided for @tripPackageOpsApproveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aprovar'**
+  String get tripPackageOpsApproveAction;
+
+  /// No description provided for @tripPackageOpsNoDateDefined.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem data definida'**
+  String get tripPackageOpsNoDateDefined;
+
+  /// No description provided for @tripPackageOpsQueueLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a fila operacional dos packages.'**
+  String get tripPackageOpsQueueLoadError;
+
+  /// No description provided for @clientTripPackagePurchaseDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha a recolha, o dia, a hora e o transporte. A escolha do transporte é sua e deve ser adequada ao grupo que pretende levar.'**
+  String get clientTripPackagePurchaseDescription;
+
+  /// No description provided for @clientTripPackagePickupLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha'**
+  String get clientTripPackagePickupLabel;
+
+  /// No description provided for @clientTripPackageSelectPickupHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar recolha'**
+  String get clientTripPackageSelectPickupHint;
+
+  /// No description provided for @clientTripPackageDateLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Data'**
+  String get clientTripPackageDateLabel;
+
+  /// No description provided for @clientTripPackageSelectDateHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar data'**
+  String get clientTripPackageSelectDateHint;
+
+  /// No description provided for @clientTripPackageTimeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Hora'**
+  String get clientTripPackageTimeLabel;
+
+  /// No description provided for @clientTripPackageSelectTimeHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar hora'**
+  String get clientTripPackageSelectTimeHint;
+
+  /// No description provided for @clientTripPackageScheduleTimezoneError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível interpretar a data e hora escolhidas no timezone operacional.'**
+  String get clientTripPackageScheduleTimezoneError;
+
+  /// No description provided for @clientTripPackagePortugalScheduleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Horário em Portugal'**
+  String get clientTripPackagePortugalScheduleLabel;
+
+  /// No description provided for @clientTripPackageBasePriceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço base'**
+  String get clientTripPackageBasePriceLabel;
+
+  /// No description provided for @clientTripPackageAdjustmentLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste'**
+  String get clientTripPackageAdjustmentLabel;
+
+  /// No description provided for @clientTripPackageTotalChargeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Total a cobrar'**
+  String get clientTripPackageTotalChargeLabel;
+
+  /// No description provided for @clientTripPackageLateCancellationWarning.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Compra permitida, mas já não poderá cancelar este package pela app.'**
+  String get clientTripPackageLateCancellationWarning;
+
+  /// No description provided for @clientTripPackageAboutTransportBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não recolhemos número de pessoas. Escolha um transporte adequado ao grupo que pretende levar.'**
+  String get clientTripPackageAboutTransportBody;
+
+  /// No description provided for @clientTripPackageCancellationBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pode cancelar até 1 hora antes do horário marcado. Dentro da última hora o cancelamento pelo cliente fica indisponível.'**
+  String get clientTripPackageCancellationBody;
+
+  /// No description provided for @clientTripPackagePickupRequiredError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione a recolha.'**
+  String get clientTripPackagePickupRequiredError;
+
+  /// No description provided for @clientTripPackageScheduleRequiredError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione uma data e hora válidas.'**
+  String get clientTripPackageScheduleRequiredError;
+
+  /// No description provided for @clientTripPackagesPurchaseDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha um package, defina recolha, data, hora e o transporte adequado ao seu grupo.'**
+  String get clientTripPackagesPurchaseDescription;
+
+  /// No description provided for @clientTripPackageTransportOptionsCount.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{count, plural, =1{1 opção de transporte} other{{count} opções de transporte}}'**
+  String clientTripPackageTransportOptionsCount(num count);
+
+  /// No description provided for @clientTripPackageCommercialStatusLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado comercial: {status}'**
+  String clientTripPackageCommercialStatusLabel(Object status);
+
+  /// No description provided for @reportExportCsv.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exportar CSV'**
+  String get reportExportCsv;
+
+  /// No description provided for @reportExportXlsx.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exportar XLSX'**
+  String get reportExportXlsx;
 }
 
 class _AppLocalizationsDelegate

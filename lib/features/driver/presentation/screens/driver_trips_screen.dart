@@ -46,8 +46,8 @@ class DriverTripsScreen extends ConsumerWidget {
     final controller = ref.read(driverTripsOverviewProvider.notifier);
     if (state.isLoading) {
       return ContextualStateView(
-        title: 'A carregar viagens',
-        message: 'A reunir as viagens do período selecionado.',
+        title: l10n.driverTripsLoadingDialog,
+        message: l10n.driverTripsLoadingMessage,
         showLoader: true,
         primaryActionLabel: l10n.driverTripsRetry,
         onPrimaryAction: controller.load,
@@ -100,7 +100,8 @@ class DriverTripsScreen extends ConsumerWidget {
                     : _EmptyState(
                         title: l10n.driverTripsEmptyTitle,
                         description: l10n.driverTripsEmptyBody,
-                        actionLabel: 'Ver pedidos disponíveis',
+                        actionLabel:
+                            l10n.driverTripsViewAvailableRequestsAction,
                         onAction: () =>
                             Navigator.of(context).pushNamed('/driver/home'),
                       ),
@@ -151,24 +152,25 @@ class _PaginationFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (isLoadingMore) {
       return Padding(
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           AppSpacing.s24,
           0,
           AppSpacing.s24,
           AppSpacing.s24,
         ),
         child: Column(
-          children: const [
-            SizedBox(
+          children: [
+            const SizedBox(
               width: AppSpacing.s24,
               height: AppSpacing.s24,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(height: AppSpacing.s8),
+            const SizedBox(height: AppSpacing.s8),
             Text(
-              'A carregar mais viagens...',
+              l10n.driverTripsLoadingMore,
               textAlign: TextAlign.center,
             ),
           ],
@@ -209,17 +211,17 @@ class _FiltersSection extends ConsumerWidget {
       quickChips: <FilterBarChipOption<Object>>[
         FilterBarChipOption<Object>(
           value: 'all',
-          label: 'Todas',
+          label: l10n.driverTripsFilterAll,
           isSelected: state.status == DriverTripStatusFilter.all,
         ),
         FilterBarChipOption<Object>(
           value: 'completed',
-          label: 'Finalizadas',
+          label: l10n.driverTripsFilterCompleted,
           isSelected: state.status == DriverTripStatusFilter.completed,
         ),
         FilterBarChipOption<Object>(
           value: 'cancelled',
-          label: 'Canceladas',
+          label: l10n.driverTripsFilterCancelled,
           isSelected: state.status == DriverTripStatusFilter.cancelled,
         ),
       ],

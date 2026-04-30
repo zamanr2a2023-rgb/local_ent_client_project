@@ -93,7 +93,18 @@ class _DriverActiveTripScreenState
       final completionSnapshot = ref.read(
         tripCompletionHandoffProvider.select((state) => state[previousTrip.id]),
       );
-      if (completionSnapshot != null) {
+      if (previousTrip.state == TripState.completed ||
+          previousTrip.state == TripState.chargeApplied) {
+        final snapshot = completionSnapshot ?? previousTrip;
+        if (completionSnapshot == null) {
+          developer.log(
+            'CRITICAL: handoff de conclusão do motorista sem snapshot '
+            'preservado. A usar previousTrip (trip=${previousTrip.id}, '
+            'state=${previousTrip.state.name}).',
+            name: 'DriverActiveTripScreen',
+            level: 1000,
+          );
+        }
         developer.log(
           'CRITICAL: Viagem terminou. A navegar para conclusão do motorista '
           '(trip=${previousTrip.id}).',
@@ -104,7 +115,7 @@ class _DriverActiveTripScreenState
           AppRoutes.driverTripCompletion,
           arguments: TripCompletionRouteArgs(
             tripId: previousTrip.id,
-            snapshot: completionSnapshot,
+            snapshot: snapshot,
           ),
         );
         return;
@@ -154,7 +165,7 @@ class _DriverActiveTripScreenState
           actions: [
             if (canOpenTripChat)
               IconButton(
-                tooltip: 'Abrir chat da viagem',
+                tooltip: l10n.driverActiveTripChatTooltip,
                 icon: const Icon(Icons.chat_bubble_outline),
                 onPressed: () {
                   Navigator.of(context).pushNamed(AppRoutes.driverTripChat);
@@ -235,13 +246,19 @@ class _DriverActiveTripScreenState
 
 String? _cancellationFeedbackMessage(AppLocalizations l10n, TripState state) {
   if (state == TripState.cancelledByClient) {
-    return 'Viagem ${l10n.driverActiveTripStatusCancelledByClient}.';
+    return l10n.driverActiveTripTerminalFeedback(
+      l10n.driverActiveTripStatusCancelledByClient,
+    );
   }
   if (state == TripState.cancelledByDriver) {
-    return 'Viagem ${l10n.driverActiveTripStatusCancelledByDriver}.';
+    return l10n.driverActiveTripTerminalFeedback(
+      l10n.driverActiveTripStatusCancelledByDriver,
+    );
   }
   if (state == TripState.noShow) {
-    return 'Viagem ${l10n.driverActiveTripStatusNoShow}.';
+    return l10n.driverActiveTripTerminalFeedback(
+      l10n.driverActiveTripStatusNoShow,
+    );
   }
   return null;
 }
@@ -251,11 +268,12 @@ class _DriverTripRedirectLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: ContextualStateView(
-        title: 'A abrir viagem ativa',
-        message: 'A sincronizar o estado atual da viagem do motorista.',
+        title: l10n.driverActiveTripOpeningDialog,
+        message: l10n.driverActiveTripSyncingCurrentState,
         showLoader: true,
       ),
     );
@@ -342,7 +360,7 @@ void _handleDriverCancelTrip(
                       ),
                       AppValidators.maxLength(
                         max: 240,
-                        message: 'Introduza no máximo 240 caracteres.',
+                        message: l10n.validationMaxLength240,
                       ),
                     ]),
                     onChanged: (_) {
@@ -505,7 +523,7 @@ void _handleDriverSurcharge(
                       ),
                       AppValidators.maxLength(
                         max: 240,
-                        message: 'Introduza no máximo 240 caracteres.',
+                        message: l10n.validationMaxLength240,
                       ),
                     ]),
                     onChanged: (_) {

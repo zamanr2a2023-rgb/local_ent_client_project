@@ -9,6 +9,13 @@ void main() {
       expect(codec.supportThreadId(' client-1 '), 'support_client_client-1');
     });
 
+    test('builds deterministic support request thread ids', () {
+      expect(
+        codec.supportRequestThreadId(' request-1 '),
+        'support_request_request-1',
+      );
+    });
+
     test('sanitizes unsupported characters in support ids', () {
       expect(codec.supportThreadId('cli/ent 1'), 'support_client_cli_ent_1');
     });

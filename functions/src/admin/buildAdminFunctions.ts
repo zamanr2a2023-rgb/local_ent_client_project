@@ -830,14 +830,21 @@ export function buildAdminFunctions(params: {
       const role =
         typeof userData.role === "string" ? userData.role.trim() : "client";
       const supportRequestRef = firestore.collection("supportRequests").doc();
+      const sanitizedRequestId = supportRequestRef.id.replace(
+        /[^a-zA-Z0-9:_-]/g,
+        "_",
+      );
+      const chatThreadId = `support_request_${sanitizedRequestId}`;
       await supportRequestRef.set({
         type: "general",
+        sourceType: "general",
         subject: subject || null,
         message,
         userId: requesterId,
         role,
         displayName,
         email,
+        chatThreadId,
         status: "open",
         requestedAt: admin.firestore.FieldValue.serverTimestamp(),
         requestedBy: "client_support_ticket",
@@ -853,6 +860,7 @@ export function buildAdminFunctions(params: {
         firestore,
         messaging,
         requestId: supportRequestRef.id,
+        threadId: chatThreadId,
         displayName,
         email,
       });
@@ -1324,17 +1332,39 @@ async function notifyOpsSupportTicket(params: {
   firestore: admin.firestore.Firestore;
   messaging: admin.messaging.Messaging;
   requestId: string;
+  threadId: string;
+  tripId?: string;
   displayName: string | null;
   email: string | null;
 }): Promise<void> {
-  const { firestore, messaging, requestId, displayName, email } = params;
-  const targets = await fetchNotificationTargetsByRoles({
+  const { firestore, messaging, requestId, threadId, tripId, displayName, email } =
+    params;
+  const baseTargets = await fetchNotificationTargetsByRoles({
     firestore,
     roles: ["admin", "manager"],
+  });
+  const snapshots = await Promise.all(
+    baseTargets.map((target) => firestore.doc(`users/${target.userId}`).get()),
+  );
+  const targets = baseTargets.filter((target, index) => {
+    const data = snapshots[index].data() ?? {};
+    const role = typeof data.role === "string" ?
+      data.role.trim().toLowerCase() :
+      "";
+    if (role === "admin") {
+      return true;
+    }
+    const managerPermissions = data.managerPermissions;
+    if (!managerPermissions || typeof managerPermissions !== "object") {
+      return false;
+    }
+    return (managerPermissions as Record<string, unknown>).vs === true;
   });
   if (targets.length === 0) {
     logger.warn("Support ticket notification skipped: no ops targets.", {
       requestId,
+      threadId,
+      tripId: tripId ?? null,
     });
     return;
   }
@@ -1352,12 +1382,16 @@ async function notifyOpsSupportTicket(params: {
       data: {
         type: "ops.support_ticket",
         requestId,
+        threadId,
+        ...(tripId ? { tripId } : {}),
       },
     },
     context: "support_ticket",
   });
   logger.info("Support ticket notification dispatched.", {
     requestId,
+    threadId,
+    tripId: tripId ?? null,
     notificationTargets: dispatchStats.targetUsers,
     tokenCount: dispatchStats.tokenCount,
     successCount: dispatchStats.successCount,

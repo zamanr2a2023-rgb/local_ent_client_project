@@ -40,18 +40,24 @@ void main() {
     });
   });
 
-  group('AppRoutes chat', () {
-    test('builds and parses ops chat detail route', () {
-      final route = AppRoutes.opsChatDetail('trip_trip123');
+  group('AppRoutes support request chat', () {
+    test('builds and parses support request chat route', () {
+      final route = AppRoutes.supportRequestChat('request_123');
 
-      expect(route, '/ops/chats/trip_trip123');
-      expect(AppRoutes.parseOpsChatDetail(route), 'trip_trip123');
+      expect(route, '/ops/support-requests/request_123');
+      expect(AppRoutes.parseSupportRequestChat(route), 'request_123');
     });
 
-    test('returns null when ops chat detail route is invalid', () {
-      expect(AppRoutes.parseOpsChatDetail('/ops/chats/'), isNull);
-      expect(AppRoutes.parseOpsChatDetail('/ops/chat/trip_trip123'), isNull);
-      expect(AppRoutes.parseOpsChatDetail(null), isNull);
+    test('returns null when support request chat route is invalid', () {
+      expect(
+        AppRoutes.parseSupportRequestChat('/ops/support-requests/'),
+        isNull,
+      );
+      expect(
+        AppRoutes.parseSupportRequestChat('/ops/chats/request_123'),
+        isNull,
+      );
+      expect(AppRoutes.parseSupportRequestChat(null), isNull);
     });
   });
 }

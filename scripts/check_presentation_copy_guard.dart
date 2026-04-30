@@ -22,7 +22,9 @@ final List<RegExp> _allowedLinePatterns = <RegExp>[
   RegExp(r"name:\s*'"),
   RegExp(r"logContext:\s*'"),
   RegExp(r"value:\s*'[a-z0-9_\/-]+'"),
+  RegExp(r"MarkerId\('[a-z0-9_-]+'\)"),
   RegExp(r"^\s*r?'\\^"),
+  RegExp(r"RegExp\(r?'\\s\+'\)"),
   RegExp(r"^\s*'[a-z0-9_]+'\s*=>"),
   RegExp(r'\/settings'),
 ];

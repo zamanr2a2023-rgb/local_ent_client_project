@@ -52,9 +52,9 @@ import '../features/admin/presentation/screens/admin_users_screen.dart';
 import '../features/admin/presentation/screens/support_requests_screen.dart';
 import '../features/chat/presentation/screens/client_trip_chat_screen.dart';
 import '../features/chat/presentation/screens/driver_trip_chat_screen.dart';
-import '../features/chat/presentation/screens/ops_chat_thread_screen.dart';
-import '../features/chat/presentation/screens/ops_chats_screen.dart';
 import '../features/support/presentation/screens/client_support_ticket_screen.dart';
+import '../features/support/presentation/screens/client_trip_support_chat_screen.dart';
+import '../features/support/presentation/screens/support_request_chat_screen.dart';
 import '../features/manager/presentation/screens/manager_home_shell.dart';
 import '../features/manager/presentation/screens/manager_trip_detail_screen.dart';
 import '../features/manager/presentation/screens/manager_trips_screen.dart';
@@ -241,14 +241,19 @@ class LocalTransportApp extends ConsumerWidget {
           );
         }
 
-        final opsChatThreadId = AppRoutes.parseOpsChatDetail(settings.name);
-        if (opsChatThreadId != null) {
+        final supportRequestId = AppRoutes.parseSupportRequestChat(
+          settings.name,
+        );
+        if (supportRequestId != null) {
           return MaterialPageRoute(
             builder: (_) => RoleRouteGuard(
-              allowedRoles: const {ProfileRole.admin, ProfileRole.manager},
-              child: ManagerPermissionRouteGuard(
-                permission: ManagerPermission.manageClientChats,
-                child: OpsChatThreadScreen(threadId: opsChatThreadId),
+              allowedRoles: const {
+                ProfileRole.admin,
+                ProfileRole.manager,
+                ProfileRole.client,
+              },
+              child: SupportRequestChatRouteScreen(
+                requestId: supportRequestId,
               ),
             ),
             settings: settings,
@@ -373,6 +378,10 @@ class LocalTransportApp extends ConsumerWidget {
           allowedRoles: {ProfileRole.client},
           child: ClientTripChatScreen(),
         ),
+        AppRoutes.clientTripSupportChat: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.client},
+          child: ClientTripSupportChatScreen(),
+        ),
         AppRoutes.clientTripPackages: (_) => const ClientTripPackagesScreen(),
         AppRoutes.clientTrips: (_) => const ClientTripsScreen(),
         AppRoutes.clientTripCurrent: (_) => const ClientTripCurrentScreen(),
@@ -487,13 +496,6 @@ class LocalTransportApp extends ConsumerWidget {
             const _OperationalReservationsGuard(
               child: OperationalReservationFormScreen(),
             ),
-        AppRoutes.opsChats: (_) => const RoleRouteGuard(
-          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
-          child: ManagerPermissionRouteGuard(
-            permission: ManagerPermission.manageClientChats,
-            child: OpsChatsScreen(),
-          ),
-        ),
         AppRoutes.settings: (_) => const SettingsScreen(),
         AppRoutes.roleRouter: (_) => const RoleBasedHomeShell(),
       },

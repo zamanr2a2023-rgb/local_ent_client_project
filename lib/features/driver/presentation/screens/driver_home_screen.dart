@@ -362,7 +362,7 @@ class DriverHomeScreen extends ConsumerWidget {
                 _EmptyTripCard(
                   title: l10n.driverNoActiveTripTitle,
                   description: l10n.driverNoActiveTripBody,
-                  actionLabel: 'Ver histórico de viagens',
+                  actionLabel: l10n.driverHomeViewTripHistoryAction,
                   onAction: () =>
                       Navigator.of(context).pushNamed('/driver/trips'),
                 ),
@@ -385,11 +385,12 @@ class _DriverTripRedirectLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: ContextualStateView(
-        title: 'A abrir viagem ativa',
-        message: 'A sincronizar o estado atual da viagem do motorista.',
+        title: l10n.driverActiveTripOpeningDialog,
+        message: l10n.driverActiveTripSyncingCurrentState,
         showLoader: true,
       ),
     );
@@ -2588,6 +2589,7 @@ class _StatusBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final timerAsync = ref.watch(tripStatusTimerStreamProvider(trip));
     final timerLabel = timerAsync.when(
       data: (timer) {
@@ -2595,12 +2597,12 @@ class _StatusBanner extends ConsumerWidget {
         final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
         final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
         final suffix = timer.mode.name == 'countdown'
-            ? 'restante'
-            : 'decorrido';
+            ? l10n.tripRequestTimerRemainingSuffix
+            : l10n.tripRequestTimerElapsedSuffix;
         return '$minutes:$seconds · $suffix';
       },
-      loading: () => 'A carregar temporizador…',
-      error: (error, stackTrace) => 'Temporizador indisponível.',
+      loading: () => l10n.tripRequestTimerLoading,
+      error: (error, stackTrace) => l10n.tripRequestTimerUnavailable,
     );
 
     return Container(

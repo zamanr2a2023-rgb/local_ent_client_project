@@ -9,6 +9,7 @@ enum NotificationEventType {
   clientTripChatMessage,
   driverTripChatMessage,
   opsChatMessage,
+  opsSupportTicket,
   clientPackageBookingPendingApproval,
   clientPackageBookingApproved,
   clientPackageBookingCancelled,
