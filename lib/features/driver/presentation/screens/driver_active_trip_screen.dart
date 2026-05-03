@@ -513,7 +513,13 @@ void _handleDriverCancelTrip(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(l10n.driverActiveTripCancelDismiss),
               ),
-              TextButton(
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.error,
+                  foregroundColor: AppColors.surface,
+                  disabledBackgroundColor: AppColors.border,
+                  disabledForegroundColor: AppColors.textTertiary,
+                ),
                 onPressed: !canSubmit
                     ? null
                     : () async {

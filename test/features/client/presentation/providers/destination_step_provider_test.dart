@@ -118,6 +118,43 @@ void main() {
       expect(controller.state.isLoadingRecentDestinations, isFalse);
     },
   );
+
+  test(
+    'persists confirmed destination into local recent suggestions',
+    () async {
+      final preferences = RecentDestinationsPreferencesService();
+      final controller = _buildController(
+        clientId: 'client-1',
+        preferences: preferences,
+        trips: <Trip>[
+          buildTestTrip(
+            id: 'trip-1',
+            pickupAddress: 'Origem',
+            destinationAddress: 'Plateau',
+            requestedAt: DateTime(2026),
+            state: TripState.completed,
+          ),
+        ],
+      );
+
+      await controller.saveConfirmedDestination(
+        const PlaceDetails(
+          latitude: 14.9177,
+          longitude: -23.5092,
+          formattedAddress: 'Palmarejo',
+        ),
+      );
+      await controller.loadRecentDestinations();
+
+      expect(
+        controller.state.recentDestinations.map(
+          (item) => item.formattedAddress,
+        ),
+        <String>['Palmarejo', 'Plateau'],
+      );
+      expect(controller.state.removableRecentDestinationKeys, hasLength(2));
+    },
+  );
 }
 
 DestinationStepController _buildController({

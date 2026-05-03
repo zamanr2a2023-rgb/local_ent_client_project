@@ -138,10 +138,11 @@
     - empty state expõe `Repor filtros` e `Ajustar filtros`.
 
 ## Sugestões de destino no pedido imediato
-- Antes de o cliente escrever no campo de destino, a UI pode sugerir destinos locais do cliente, combinando favoritos persistidos, o destino mais recente de uma viagem não concretizada e até `3` destinos recentes concluídos.
+- Antes de o cliente escrever no campo de destino, a UI pode sugerir destinos locais do cliente, combinando favoritos persistidos, destinos confirmados localmente, o destino mais recente de uma viagem não concretizada e até `3` destinos recentes concluídos.
 - Fonte de dados: viagens do cliente em `TripState.completed` e `TripState.chargeApplied`, ordenadas por `createdAt desc`.
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
 - O cliente pode remover explicitamente um destino recente da lista local de sugestões; esta ação apenas oculta a sugestão no dispositivo atual e não altera o histórico canónico da viagem.
+- Quando o cliente confirma um destino no mapa, esse destino é guardado localmente por cliente e deve aparecer em `Recentes` na próxima interação, mesmo que a viagem ainda não tenha sido criada ou concluída.
 - Quando um pedido não se concretiza antes da criação da viagem ou termina em `noDriversAvailable`, o destino é guardado localmente por cliente para aparecer na próxima interação de escolha de destino.
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
 - O autocomplete textual de moradas usa o endpoint legacy de Places Autocomplete.

@@ -166,6 +166,8 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
           .readHiddenKeys(clientId);
       final favoriteDestinations = await _recentDestinationsPreferencesService
           .readFavoriteDestinations(clientId);
+      final selectedDestinations = await _recentDestinationsPreferencesService
+          .readSelectedDestinations(clientId);
       final failedDestination = await _recentDestinationsPreferencesService
           .readFailedDestination(clientId);
       final recentDestinations = await _getRecentDestinations(
@@ -185,6 +187,11 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
           .toList(growable: false);
       final removableRecentDestinationKeys = mapped
           .map(_destinationKey)
+          .followedBy(
+            selectedDestinations.map((destination) {
+              return _destinationKey(_placeFromEntry(destination));
+            }),
+          )
           .toSet();
       final mergedDestinations = _mergeLocalDestinations(
         favoriteDestinations: favoriteDestinations
@@ -192,6 +199,13 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
             .toList(
               growable: false,
             ),
+        selectedDestinations: selectedDestinations
+            .map(_placeFromEntry)
+            .where(
+              (destination) =>
+                  !hiddenKeys.contains(_destinationKey(destination)),
+            )
+            .toList(growable: false),
         failedDestination: failedDestination == null
             ? null
             : _placeFromEntry(failedDestination),
@@ -208,6 +222,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       developer.log(
         'Carregamento de destinos locais concluído: '
         'favoritos=${favoriteDestinations.length}, '
+        'confirmados=${selectedDestinations.length}, '
         'falhado=${failedDestination == null ? 0 : 1}, '
         'recentes=${mapped.length}, visíveis=${mergedDestinations.length}.',
         name: 'DestinationStepController',
@@ -254,6 +269,27 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     developer.log(
       'Destino recente removido da lista: ${destination.formattedAddress}.',
       name: 'DestinationStepController',
+    );
+  }
+
+  Future<void> saveConfirmedDestination(PlaceDetails destination) async {
+    final clientId = _getCurrentUserId();
+    if (clientId == null || clientId.isEmpty) {
+      developer.log(
+        'Cliente autenticado indisponível para guardar destino confirmado.',
+        name: 'DestinationStepController',
+      );
+      return;
+    }
+    await _recentDestinationsPreferencesService.saveSelectedDestination(
+      clientId: clientId,
+      destination: _entryFromPlace(destination),
+    );
+    developer.log(
+      'Destino confirmado guardado no histórico local: '
+      '${destination.formattedAddress}.',
+      name: 'DestinationStepController',
+      level: 1000,
     );
   }
 
@@ -533,6 +569,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
 
   List<PlaceDetails> _mergeLocalDestinations({
     required List<PlaceDetails> favoriteDestinations,
+    required List<PlaceDetails> selectedDestinations,
     required PlaceDetails? failedDestination,
     required List<PlaceDetails> recentDestinations,
   }) {
@@ -547,6 +584,9 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     }
 
     for (final destination in favoriteDestinations) {
+      add(destination);
+    }
+    for (final destination in selectedDestinations) {
       add(destination);
     }
     if (failedDestination != null) {

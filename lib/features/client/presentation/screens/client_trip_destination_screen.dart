@@ -150,9 +150,20 @@ class _ClientTripDestinationScreenState
         );
   }
 
-  void _handleConfirm(PlaceDetails placeDetails) {
+  Future<void> _handleConfirm(PlaceDetails placeDetails) async {
     final target =
         _mapTarget ?? LatLng(placeDetails.latitude, placeDetails.longitude);
+    final confirmedDestination = PlaceDetails(
+      latitude: target.latitude,
+      longitude: target.longitude,
+      formattedAddress: placeDetails.formattedAddress,
+    );
+    await ref
+        .read(destinationStepProvider.notifier)
+        .saveConfirmedDestination(confirmedDestination);
+    if (!mounted) {
+      return;
+    }
     ref
         .read(tripDraftProvider.notifier)
         .updateDestination(
@@ -164,7 +175,7 @@ class _ClientTripDestinationScreenState
       'Destino confirmado (${target.latitude}, ${target.longitude}).',
       name: 'ClientTripDestinationScreen',
     );
-    Navigator.of(context).pushNamed(AppRoutes.clientTripPickup);
+    await Navigator.of(context).pushNamed(AppRoutes.clientTripPickup);
   }
 
   String _destinationKey(PlaceDetails destination) {

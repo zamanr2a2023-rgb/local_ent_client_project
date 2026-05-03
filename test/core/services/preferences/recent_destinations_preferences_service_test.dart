@@ -66,6 +66,47 @@ void main() {
     expect(await service.readFavoriteDestinations('client-1'), isEmpty);
   });
 
+  test(
+    'saves selected destinations with latest first and per client',
+    () async {
+      const first = DestinationPreferenceEntry(
+        latitude: 14.9177,
+        longitude: -23.5092,
+        formattedAddress: 'Palmarejo',
+      );
+      const second = DestinationPreferenceEntry(
+        latitude: 14.914,
+        longitude: -23.516,
+        formattedAddress: 'Chã de Areia',
+      );
+      const firstDuplicate = DestinationPreferenceEntry(
+        latitude: 14.9177,
+        longitude: -23.5092,
+        formattedAddress: '  palmarejo  ',
+      );
+
+      await service.saveSelectedDestination(
+        clientId: 'client-1',
+        destination: first,
+      );
+      await service.saveSelectedDestination(
+        clientId: 'client-1',
+        destination: second,
+      );
+      await service.saveSelectedDestination(
+        clientId: 'client-1',
+        destination: firstDuplicate,
+      );
+
+      final selected = await service.readSelectedDestinations('client-1');
+      expect(
+        selected.map((destination) => destination.formattedAddress),
+        <String>['palmarejo', 'Chã de Areia'],
+      );
+      expect(await service.readSelectedDestinations('client-2'), isEmpty);
+    },
+  );
+
   test('keeps favorites separated by client', () async {
     const destination = DestinationPreferenceEntry(
       latitude: 14.921,
