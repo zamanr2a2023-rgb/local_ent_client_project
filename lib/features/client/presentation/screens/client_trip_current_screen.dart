@@ -38,6 +38,7 @@ import '../../../trips/presentation/providers/trip_driver_contact_provider.dart'
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
 import '../providers/client_active_trip_provider.dart';
 import '../formatters/client_trip_eta_presenter.dart';
+import '../formatters/current_trip_map_camera_bounds_builder.dart';
 import '../../../../app/presentation/navigation/app_routes.dart';
 import '../providers/current_trip_action_provider.dart';
 import '../providers/current_trip_driver_location_provider.dart';
@@ -876,6 +877,7 @@ class _TripMapViewState extends State<_TripMapView> {
   static const _driverMarkerInterpolationTick = Duration(milliseconds: 90);
   static const _driverMarkerMotionInterpolator =
       DriverMarkerMotionInterpolator();
+  static const _cameraBoundsBuilder = CurrentTripMapCameraBoundsBuilder();
 
   GoogleMapController? _mapController;
   Marker? _driverMarker;
@@ -1232,14 +1234,17 @@ class _TripMapViewState extends State<_TripMapView> {
       );
       return;
     }
-    final bounds = _buildBoundsForRouteContext();
-    if (bounds == null) {
-      return;
-    }
+    final bounds = _cameraBoundsBuilder(
+      trip: widget.trip,
+      driverLocation: _displayDriverLocation,
+      routes: widget.routeState.routes,
+      segments: widget.routeState.segments,
+    );
     _lastFittedRouteSignature = routeSignature;
     _hasPendingRouteFit = false;
     developer.log(
-      'Ajustar câmara para contexto completo da rota (assinatura: $routeSignature).',
+      'Ajustar câmara para contexto ativo da viagem ${widget.trip.id} '
+      '(estado: ${widget.trip.state.name}, assinatura: $routeSignature).',
       name: '_TripMapView',
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1250,58 +1255,6 @@ class _TripMapViewState extends State<_TripMapView> {
         CameraUpdate.newLatLngBounds(bounds, AppSpacing.s48),
       );
     });
-  }
-
-  LatLngBounds? _buildBoundsForRouteContext() {
-    final points = <LatLng>[
-      LatLng(widget.trip.pickup.latitude, widget.trip.pickup.longitude),
-      LatLng(
-        widget.trip.destination.latitude,
-        widget.trip.destination.longitude,
-      ),
-      for (final route in widget.routeState.routes)
-        for (final point in route.polylinePoints)
-          LatLng(point.latitude, point.longitude),
-      if (_displayDriverLocation != null)
-        LatLng(
-          _displayDriverLocation!.latitude,
-          _displayDriverLocation!.longitude,
-        ),
-    ];
-    if (points.isEmpty) {
-      return null;
-    }
-    var minLat = points.first.latitude;
-    var maxLat = points.first.latitude;
-    var minLng = points.first.longitude;
-    var maxLng = points.first.longitude;
-    for (var index = 1; index < points.length; index += 1) {
-      final point = points[index];
-      if (point.latitude < minLat) {
-        minLat = point.latitude;
-      }
-      if (point.latitude > maxLat) {
-        maxLat = point.latitude;
-      }
-      if (point.longitude < minLng) {
-        minLng = point.longitude;
-      }
-      if (point.longitude > maxLng) {
-        maxLng = point.longitude;
-      }
-    }
-    if (minLat == maxLat) {
-      minLat -= 0.0005;
-      maxLat += 0.0005;
-    }
-    if (minLng == maxLng) {
-      minLng -= 0.0005;
-      maxLng += 0.0005;
-    }
-    return LatLngBounds(
-      southwest: LatLng(minLat, minLng),
-      northeast: LatLng(maxLat, maxLng),
-    );
   }
 
   String _buildRouteSignature(
