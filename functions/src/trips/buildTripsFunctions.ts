@@ -2150,6 +2150,26 @@ export function buildTripsFunctions(params: {
         }
       }
 
+      if (
+        tripRef &&
+        (afterStatus === "CANCELLED_BY_CLIENT" ||
+          afterStatus === "CANCELLED_BY_DRIVER") &&
+        afterData.postChargeExtension?.isActive === true
+      ) {
+        const closePayload = buildClosedPostChargeExtensionUpdate({
+          reason: POST_CHARGE_EXTENSION_CLOSED_REASONS.clientClosed,
+        });
+        enforceTripUpdatePayload({
+          payload: closePayload,
+          context: "handleTripStatusUpdates.closePostChargeOnCancellation",
+        });
+        await tripRef.update(closePayload);
+        logger.info("Post-charge extension closed after cancellation.", {
+          tripId,
+          afterStatus,
+        });
+      }
+
       if (afterStatus === "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
         logger.info("Trip assigned to driver, notifying.", { tripId });
         const driverAssignedAt = parseTimestampToDate(

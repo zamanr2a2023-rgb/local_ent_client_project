@@ -54,14 +54,18 @@
   5. saída explícita para início ou detalhe da viagem.
 - Enquanto a viagem está em `completed` sem `chargeApplied`, a UI mostra
   “A finalizar a viagem”, não mostra rating e não oferece prolongamento.
+- Em `cancelledByClient` e `cancelledByDriver`, cliente e motorista seguem para
+  o ecrã de conclusão com estado de cancelamento; a UI não mostra prolongamento
+  pós-cobrança nem rating.
 - Em `chargeApplied`, a copy deve usar “cobrança aplicada ao saldo”, evitando
   “pagamento” quando a operação representa débito no saldo interno.
 - No motorista, o ecrã final deve comunicar disponibilidade operacional e manter
   o prolongamento visível se o cliente pedir tempo extra. Sair para dashboard não
   cancela nem oculta o pedido ativo.
 - Se o handoff preservado falhar, o motorista continua a abrir o ecrã final para
-  `completed`/`chargeApplied` usando o último snapshot local da viagem; dashboard
-  direto fica reservado para cancelamentos, no-show ou ausência real de viagem.
+  `completed`, `chargeApplied`, `cancelledByClient` e `cancelledByDriver` usando
+  o último snapshot local da viagem; dashboard direto fica reservado para no-show
+  ou ausência real de viagem.
 - O ecrã final do motorista apresenta recolha, destino, cliente quando conhecido,
   estado de cobrança e o estado do `postChargeExtension` (`clientPrompt`,
   `driverPending`, `active`, `chargeApplying`, `closed`) enquanto observar a viagem.
@@ -281,6 +285,10 @@
 ## Sub-workflow de extensão pós-cobrança (`postChargeExtension`)
 - A extensão repetível após a cobrança principal é modelada em `trips/{tripId}.postChargeExtension` (não altera `TripState` canónico).
 - O fluxo só é elegível quando a viagem está em `CHARGE_APPLIED`.
+- Viagens canceladas nunca são elegíveis para extensão pós-cobrança. Se existir
+  um snapshot legado com `postChargeExtension.isActive = true` e estado
+  `cancelledByClient`/`cancelledByDriver`, clientes, motoristas e backend devem
+  tratar o prolongamento como encerrado e não apresentá-lo no dashboard.
 - Estados canónicos do sub-workflow:
   - `clientPrompt`
   - `driverPending`

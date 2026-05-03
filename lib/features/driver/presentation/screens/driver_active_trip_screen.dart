@@ -93,8 +93,7 @@ class _DriverActiveTripScreenState
       final completionSnapshot = ref.read(
         tripCompletionHandoffProvider.select((state) => state[previousTrip.id]),
       );
-      if (previousTrip.state == TripState.completed ||
-          previousTrip.state == TripState.chargeApplied) {
+      if (_shouldOpenCompletion(previousTrip.state)) {
         final snapshot = completionSnapshot ?? previousTrip;
         if (completionSnapshot == null) {
           developer.log(
@@ -262,6 +261,13 @@ class _DriverActiveTripScreenState
       ),
     );
   }
+}
+
+bool _shouldOpenCompletion(TripState state) {
+  return state == TripState.completed ||
+      state == TripState.chargeApplied ||
+      state == TripState.cancelledByClient ||
+      state == TripState.cancelledByDriver;
 }
 
 String? _cancellationFeedbackMessage(AppLocalizations l10n, TripState state) {

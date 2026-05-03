@@ -13,6 +13,7 @@ enum TripCompletionUiState {
   extensionClosed,
   ratingAvailable,
   ratingSubmitted,
+  cancelled,
   errorMissingTrip,
   errorTripNotFound,
 }
@@ -26,6 +27,9 @@ class TripCompletionUiStateResolver {
     }
     if (trip == null) {
       return TripCompletionUiState.errorTripNotFound;
+    }
+    if (_isCancelled(trip.state)) {
+      return TripCompletionUiState.cancelled;
     }
     if (trip.state == TripState.completed) {
       return TripCompletionUiState.chargingPending;
@@ -61,6 +65,9 @@ class TripCompletionUiStateResolver {
     if (trip == null) {
       return TripCompletionUiState.errorTripNotFound;
     }
+    if (_isCancelled(trip.state)) {
+      return TripCompletionUiState.cancelled;
+    }
     if (trip.state == TripState.completed) {
       return TripCompletionUiState.chargingPending;
     }
@@ -80,5 +87,10 @@ class TripCompletionUiStateResolver {
       }
     }
     return TripCompletionUiState.extensionClosed;
+  }
+
+  bool _isCancelled(TripState state) {
+    return state == TripState.cancelledByClient ||
+        state == TripState.cancelledByDriver;
   }
 }

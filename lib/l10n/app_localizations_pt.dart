@@ -5870,7 +5870,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripCurrentBackHomeAction => 'Voltar ao início';
 
   @override
-  String get clientDashboardViewTripAction => 'Ver viagem';
+  String get clientDashboardViewTripAction => 'Acompanhar viagem';
 
   @override
   String get clientTripReuseRouteError =>
@@ -12344,7 +12344,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientTripCurrentBackHomeAction => 'Voltar ao início';
 
   @override
-  String get clientDashboardViewTripAction => 'Ver viagem';
+  String get clientDashboardViewTripAction => 'Acompanhar viagem';
 
   @override
   String get clientTripReuseRouteError =>

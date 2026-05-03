@@ -151,8 +151,12 @@ class _DriverCompletionBody extends StatelessWidget {
         const SizedBox(height: AppSpacing.s16),
         _DriverTripSummaryCard(trip: trip, locale: locale),
         const SizedBox(height: AppSpacing.s16),
-        _DriverChargeStatusCard(trip: trip, uiState: uiState),
-        if (trip.state != TripState.completed &&
+        if (uiState == TripCompletionUiState.cancelled)
+          _DriverCancellationStatusCard(trip: trip)
+        else
+          _DriverChargeStatusCard(trip: trip, uiState: uiState),
+        if (uiState != TripCompletionUiState.cancelled &&
+            trip.state != TripState.completed &&
             (trip.postChargeExtension.exists ||
                 trip.postChargeExtension.isActive)) ...[
           const SizedBox(height: AppSpacing.s16),
@@ -186,6 +190,7 @@ class _DriverHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final title = switch (uiState) {
       TripCompletionUiState.chargingPending => 'A finalizar cobrança',
+      TripCompletionUiState.cancelled => 'Viagem cancelada',
       TripCompletionUiState.driverPending => 'Pedido de prolongamento recebido',
       TripCompletionUiState.clientPrompt => 'Cliente a decidir tempo extra',
       TripCompletionUiState.extensionActive => 'Tempo extra ativo',
@@ -197,6 +202,7 @@ class _DriverHeader extends StatelessWidget {
     final message = switch (uiState) {
       TripCompletionUiState.chargingPending =>
         'Estamos a fechar a cobrança da viagem.',
+      TripCompletionUiState.cancelled => _cancellationMessage(trip),
       TripCompletionUiState.clientPrompt =>
         'O cliente ainda pode pedir tempo extra. Se o pedido chegar, aparece aqui.',
       TripCompletionUiState.driverPending => _driverPendingMessage(trip),
@@ -220,6 +226,14 @@ class _DriverHeader extends StatelessWidget {
           uiState == TripCompletionUiState.chargingPending ||
           uiState == TripCompletionUiState.extensionChargeApplying,
     );
+  }
+
+  String _cancellationMessage(Trip trip) {
+    return switch (trip.state) {
+      TripState.cancelledByClient => 'O cliente cancelou esta viagem.',
+      TripState.cancelledByDriver => 'Cancelaste esta viagem.',
+      _ => 'Esta viagem foi cancelada.',
+    };
   }
 
   String _driverPendingMessage(Trip trip) {
@@ -662,6 +676,33 @@ class _DriverChargeStatusCard extends StatelessWidget {
           if (isCharging) ...[
             const SizedBox(height: AppSpacing.s12),
             const LinearProgressIndicator(),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DriverCancellationStatusCard extends StatelessWidget {
+  const _DriverCancellationStatusCard({required this.trip});
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context) {
+    final reason = trip.cancellationInfo?.reason?.trim();
+    return _DriverSectionCard(
+      title: 'Cancelamento',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'A viagem foi encerrada sem prolongamento pós-cobrança.',
+            style: AppTypography.body,
+          ),
+          if (reason != null && reason.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.s8),
+            _DriverInfoRow(label: 'Motivo', value: reason),
           ],
         ],
       ),

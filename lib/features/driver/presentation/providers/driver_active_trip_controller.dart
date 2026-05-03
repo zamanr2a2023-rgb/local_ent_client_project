@@ -246,8 +246,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
         if (_shouldRestoreAvailability(resolvedTrip.state)) {
           _restoreDriverAvailability();
         }
-        if (resolvedTrip.state == TripState.completed ||
-            resolvedTrip.state == TripState.chargeApplied) {
+        if (_shouldOpenCompletion(resolvedTrip.state)) {
           preserveCompletionHandoff(
             resolvedTrip,
             source: 'driver_active_trip_finalized',
@@ -688,6 +687,13 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
         state == TripState.noShow ||
         state == TripState.completed ||
         state == TripState.chargeApplied;
+  }
+
+  bool _shouldOpenCompletion(TripState state) {
+    return state == TripState.completed ||
+        state == TripState.chargeApplied ||
+        state == TripState.cancelledByClient ||
+        state == TripState.cancelledByDriver;
   }
 
   Future<void> _restoreDriverAvailability() async {

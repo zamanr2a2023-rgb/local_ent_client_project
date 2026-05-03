@@ -10290,7 +10290,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientDashboardViewTripAction.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Ver viagem'**
+  /// **'Acompanhar viagem'**
   String get clientDashboardViewTripAction;
 
   /// No description provided for @clientTripReuseRouteError.

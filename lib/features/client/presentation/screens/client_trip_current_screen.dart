@@ -102,7 +102,6 @@ class _ClientTripCurrentScreenState
             SnackBar(content: Text(l10n.clientTripCurrentCancelSuccess)),
           );
         }
-        ref.read(currentTripProvider.notifier).clear();
         ref.read(currentTripActionProvider.notifier).clearOutcome();
       }
     });
@@ -769,52 +768,70 @@ class _TripBody extends ConsumerWidget {
                       ],
                     ),
                   ],
+                  const SizedBox(height: AppSpacing.s24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(l10n.clientTripCurrentCancelConfirmDismiss),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: isReady
+                          ? () {
+                              developer.log(
+                                'Cliente cancelou viagem ${trip.id} '
+                                'e pediu repetição rápida.',
+                                name: 'ClientTripCurrentScreen',
+                                level: 1000,
+                              );
+                              onCancelIntentChanged(true);
+                              Navigator.of(context).pop();
+                              ref
+                                  .read(currentTripActionProvider.notifier)
+                                  .cancelTrip(
+                                    tripId: trip.id,
+                                    quote: quote!,
+                                    tripState: trip.state,
+                                  );
+                            }
+                          : null,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: Text(l10n.clientTripCancelAndRepeatAction),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: isReady
+                          ? () {
+                              onCancelIntentChanged(false);
+                              Navigator.of(context).pop();
+                              ref
+                                  .read(currentTripActionProvider.notifier)
+                                  .cancelTrip(
+                                    tripId: trip.id,
+                                    quote: quote!,
+                                    tripState: trip.state,
+                                  );
+                            }
+                          : null,
+                      icon: const Icon(Icons.close_rounded),
+                      label: Text(l10n.clientTripCurrentCancelConfirmAction),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.error,
+                        foregroundColor: AppColors.surface,
+                        disabledBackgroundColor: AppColors.border,
+                        disabledForegroundColor: AppColors.textTertiary,
+                      ),
+                    ),
+                  ),
                 ],
               ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(l10n.clientTripCurrentCancelConfirmDismiss),
-                ),
-                TextButton(
-                  onPressed: isReady
-                      ? () {
-                          developer.log(
-                            'Cliente cancelou viagem ${trip.id} '
-                            'e pediu repetição rápida.',
-                            name: 'ClientTripCurrentScreen',
-                            level: 1000,
-                          );
-                          onCancelIntentChanged(true);
-                          Navigator.of(context).pop();
-                          ref
-                              .read(currentTripActionProvider.notifier)
-                              .cancelTrip(
-                                tripId: trip.id,
-                                quote: quote!,
-                                tripState: trip.state,
-                              );
-                        }
-                      : null,
-                  child: Text(l10n.clientTripCancelAndRepeatAction),
-                ),
-                TextButton(
-                  onPressed: isReady
-                      ? () {
-                          onCancelIntentChanged(false);
-                          Navigator.of(context).pop();
-                          ref
-                              .read(currentTripActionProvider.notifier)
-                              .cancelTrip(
-                                tripId: trip.id,
-                                quote: quote!,
-                                tripState: trip.state,
-                              );
-                        }
-                      : null,
-                  child: Text(l10n.clientTripCurrentCancelConfirmAction),
-                ),
-              ],
             );
           },
         );
