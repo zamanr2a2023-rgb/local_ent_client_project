@@ -90,7 +90,7 @@ const POST_CHARGE_EXTENSION_MAX_CYCLES = 6;
 const POST_CHARGE_EXTENSION_DRIVER_PENDING_TIMEOUT_MS = 60 * 1000;
 const POST_CHARGE_EXTENSION_SWEEP_BATCH_SIZE = 100;
 const INTERNAL_STAFF_RESERVATION_SOURCE = "internal_staff";
-const TASK_QUEUE_REGION = "europe-southwest1";
+const TASK_QUEUE_REGION = "europe-west1";
 const DRIVER_ACCEPTANCE_TIMEOUT_TASK_FUNCTION_NAME = `locations/${TASK_QUEUE_REGION}/functions/processDriverAcceptanceTimeout`;
 const POST_CHARGE_EXTENSION_TASK_FUNCTION_NAME = `locations/${TASK_QUEUE_REGION}/functions/processPostChargeExtensionNextAction`;
 
