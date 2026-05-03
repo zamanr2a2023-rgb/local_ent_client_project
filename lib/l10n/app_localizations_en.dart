@@ -989,6 +989,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverActiveTripArrivedDestination => 'Cheguei ao destino';
 
   @override
+  String get driverActiveTripStepCancel => 'Voltar';
+
+  @override
+  String get driverActiveTripMarkArrivedTitle => 'Confirmar chegada à recolha';
+
+  @override
+  String get driverActiveTripMarkArrivedMessage =>
+      'Confirme apenas quando estiver no local de recolha e pronto para receber o cliente.';
+
+  @override
+  String get driverActiveTripMarkArrivedConfirm => 'Confirmar chegada';
+
+  @override
+  String get driverActiveTripStartTripTitle => 'Iniciar viagem';
+
+  @override
+  String get driverActiveTripStartTripMessage =>
+      'Confirme apenas quando o cliente estiver na viatura.';
+
+  @override
+  String get driverActiveTripStartTripConfirm => 'Iniciar viagem';
+
+  @override
+  String get driverActiveTripArrivedDestinationTitle =>
+      'Confirmar chegada ao destino';
+
+  @override
+  String get driverActiveTripArrivedDestinationMessage =>
+      'Esta ação termina a viagem e inicia a cobrança ao cliente.';
+
+  @override
+  String get driverActiveTripArrivedDestinationConfirm => 'Terminar viagem';
+
+  @override
   String get driverActiveTripUpdating => 'A atualizar viagem...';
 
   @override

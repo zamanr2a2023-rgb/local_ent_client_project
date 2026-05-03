@@ -1807,6 +1807,66 @@ abstract class AppLocalizations {
   /// **'Cheguei ao destino'**
   String get driverActiveTripArrivedDestination;
 
+  /// No description provided for @driverActiveTripStepCancel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Voltar'**
+  String get driverActiveTripStepCancel;
+
+  /// No description provided for @driverActiveTripMarkArrivedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar chegada à recolha'**
+  String get driverActiveTripMarkArrivedTitle;
+
+  /// No description provided for @driverActiveTripMarkArrivedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirme apenas quando estiver no local de recolha e pronto para receber o cliente.'**
+  String get driverActiveTripMarkArrivedMessage;
+
+  /// No description provided for @driverActiveTripMarkArrivedConfirm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar chegada'**
+  String get driverActiveTripMarkArrivedConfirm;
+
+  /// No description provided for @driverActiveTripStartTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Iniciar viagem'**
+  String get driverActiveTripStartTripTitle;
+
+  /// No description provided for @driverActiveTripStartTripMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirme apenas quando o cliente estiver na viatura.'**
+  String get driverActiveTripStartTripMessage;
+
+  /// No description provided for @driverActiveTripStartTripConfirm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Iniciar viagem'**
+  String get driverActiveTripStartTripConfirm;
+
+  /// No description provided for @driverActiveTripArrivedDestinationTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar chegada ao destino'**
+  String get driverActiveTripArrivedDestinationTitle;
+
+  /// No description provided for @driverActiveTripArrivedDestinationMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Esta ação termina a viagem e inicia a cobrança ao cliente.'**
+  String get driverActiveTripArrivedDestinationMessage;
+
+  /// No description provided for @driverActiveTripArrivedDestinationConfirm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Terminar viagem'**
+  String get driverActiveTripArrivedDestinationConfirm;
+
   /// No description provided for @driverActiveTripUpdating.
   ///
   /// In pt_PT, this message translates to:

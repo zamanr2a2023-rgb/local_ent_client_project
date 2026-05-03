@@ -2087,13 +2087,6 @@ export function buildTripsFunctions(params: {
         assignedDriverId,
         previousDriverId,
       });
-      if (
-        afterStatus === "ARRIVED_DESTINATION" ||
-        afterStatus === "COMPLETED" ||
-        afterStatus === "CHARGE_APPLIED"
-      ) {
-        await syncFinalMeteringSnapshotToTrip({ tripId });
-      }
 
       if (shouldBeActive && assignedDriverId) {
         await syncTripDriverContactSnapshot({
@@ -2129,6 +2122,32 @@ export function buildTripsFunctions(params: {
           vehicleId,
           isBusy: false,
         });
+      } else if (!shouldBeActive) {
+        const terminalDriverId = assignedDriverId ?? previousDriverId ?? "";
+        if (terminalDriverId) {
+          await updateDriverTripState({
+            tripId,
+            driverId: terminalDriverId,
+            vehicleId,
+            isBusy: false,
+          });
+        }
+      }
+
+      if (
+        afterStatus === "ARRIVED_DESTINATION" ||
+        afterStatus === "COMPLETED" ||
+        afterStatus === "CHARGE_APPLIED"
+      ) {
+        try {
+          await syncFinalMeteringSnapshotToTrip({ tripId });
+        } catch (error) {
+          logger.error("Final metering sync failed after status change.", {
+            tripId,
+            afterStatus,
+            error,
+          });
+        }
       }
 
       if (afterStatus === "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
@@ -5250,6 +5269,7 @@ export function buildTripsFunctions(params: {
     }
     const updatePayload = {
       meteringSnapshot: metering,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     };
     enforceTripUpdatePayload({
       payload: updatePayload,

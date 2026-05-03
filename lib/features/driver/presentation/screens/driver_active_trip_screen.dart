@@ -209,11 +209,31 @@ class _DriverActiveTripScreenState
                 child: ActiveTripBody(
                   tripState: activeTripState,
                   headingCalculator: headingCalculator,
-                  onMarkArrived: activeTripController.markArrived,
+                  onMarkArrived: () => _handleDriverTripStep(
+                    context: context,
+                    l10n: l10n,
+                    tripState: activeTripState,
+                    actionState: TripState.driverEnRoute,
+                    isCriticalActionEnabled: isCriticalActionEnabled,
+                    onConfirm: activeTripController.markArrived,
+                  ),
                   onOpenNavigation: activeTripController.openPickupNavigation,
-                  onStartTrip: activeTripController.beginTrip,
-                  onMarkArrivedDestination:
-                      activeTripController.markArrivedDestination,
+                  onStartTrip: () => _handleDriverTripStep(
+                    context: context,
+                    l10n: l10n,
+                    tripState: activeTripState,
+                    actionState: TripState.driverArrived,
+                    isCriticalActionEnabled: isCriticalActionEnabled,
+                    onConfirm: activeTripController.beginTrip,
+                  ),
+                  onMarkArrivedDestination: () => _handleDriverTripStep(
+                    context: context,
+                    l10n: l10n,
+                    tripState: activeTripState,
+                    actionState: TripState.inTrip,
+                    isCriticalActionEnabled: isCriticalActionEnabled,
+                    onConfirm: activeTripController.markArrivedDestination,
+                  ),
                   onOpenSurcharge: () => _handleDriverSurcharge(
                     context,
                     l10n,
@@ -296,6 +316,122 @@ String _activeTripErrorMessage(
     case DriverActiveTripErrorType.locationFailed:
       return l10n.driverActiveTripLocationError;
   }
+}
+
+void _handleDriverTripStep({
+  required BuildContext context,
+  required AppLocalizations l10n,
+  required DriverActiveTripState tripState,
+  required TripState actionState,
+  required bool isCriticalActionEnabled,
+  required Future<void> Function() onConfirm,
+}) {
+  final trip = tripState.trip;
+  if (trip == null || trip.state != actionState) {
+    return;
+  }
+  if (!isCriticalActionEnabled) {
+    developer.log(
+      'Ação crítica do motorista bloqueada por falta de internet para ${trip.id}.',
+      name: 'DriverActiveTripScreen',
+      level: 1000,
+    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.connectivityOfflineTitle)));
+    return;
+  }
+  final copy = _driverTripStepConfirmationCopy(l10n, actionState);
+  if (copy == null) {
+    return;
+  }
+  showDialog<void>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: Text(copy.title),
+        content: Text(copy.message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.driverActiveTripStepCancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: copy.confirmColor,
+              foregroundColor: copy.confirmForegroundColor,
+            ),
+            onPressed: () async {
+              Navigator.of(context).pop();
+              await onConfirm();
+            },
+            child: Text(copy.confirmLabel),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+_DriverTripStepConfirmationCopy? _driverTripStepConfirmationCopy(
+  AppLocalizations l10n,
+  TripState actionState,
+) {
+  switch (actionState) {
+    case TripState.driverEnRoute:
+      return _DriverTripStepConfirmationCopy(
+        title: l10n.driverActiveTripMarkArrivedTitle,
+        message: l10n.driverActiveTripMarkArrivedMessage,
+        confirmLabel: l10n.driverActiveTripMarkArrivedConfirm,
+        confirmColor: AppColors.warning,
+        confirmForegroundColor: AppColors.textPrimary,
+      );
+    case TripState.driverArrived:
+      return _DriverTripStepConfirmationCopy(
+        title: l10n.driverActiveTripStartTripTitle,
+        message: l10n.driverActiveTripStartTripMessage,
+        confirmLabel: l10n.driverActiveTripStartTripConfirm,
+        confirmColor: AppColors.success,
+        confirmForegroundColor: AppColors.surface,
+      );
+    case TripState.inTrip:
+      return _DriverTripStepConfirmationCopy(
+        title: l10n.driverActiveTripArrivedDestinationTitle,
+        message: l10n.driverActiveTripArrivedDestinationMessage,
+        confirmLabel: l10n.driverActiveTripArrivedDestinationConfirm,
+        confirmColor: AppColors.error,
+        confirmForegroundColor: AppColors.surface,
+      );
+    case TripState.requested:
+    case TripState.driverAssignedWaitingAcceptance:
+    case TripState.driverAccepted:
+    case TripState.driverDeclined:
+    case TripState.noDriversAvailable:
+    case TripState.arrivedDestination:
+    case TripState.extensionWindow:
+    case TripState.cancelledByClient:
+    case TripState.cancelledByDriver:
+    case TripState.noShow:
+    case TripState.completed:
+    case TripState.chargeApplied:
+      return null;
+  }
+}
+
+class _DriverTripStepConfirmationCopy {
+  const _DriverTripStepConfirmationCopy({
+    required this.title,
+    required this.message,
+    required this.confirmLabel,
+    required this.confirmColor,
+    required this.confirmForegroundColor,
+  });
+
+  final String title;
+  final String message;
+  final String confirmLabel;
+  final Color confirmColor;
+  final Color confirmForegroundColor;
 }
 
 void _handleDriverCancelTrip(

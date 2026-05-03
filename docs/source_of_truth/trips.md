@@ -330,6 +330,8 @@
 - Moeda é obrigatória e validada em paths críticos.
 - Operações entre moedas diferentes falham explicitamente.
 - A classificação de fase (`TripPhase`) é a única fonte para decisões de "ativo vs não ativo" em listeners e UI.
+- Quando uma viagem entra em estado terminal (`COMPLETED`, `CHARGE_APPLIED`, cancelamentos, `NO_SHOW`, `NO_DRIVERS_AVAILABLE`), o backend deve libertar sempre o `driverStatus` do motorista associado (`isBusy=false`, limpar `currentTripId`) e restaurar disponibilidade quando aplicável antes de tarefas secundárias poderem bloquear o listener.
+- A sincronização final de metering é best-effort no listener de status: uma falha de snapshot/validação não pode impedir limpeza de ocupação do motorista nem restauração de disponibilidade.
 - Sempre que uma viagem entra em `NO_DRIVERS_AVAILABLE`, o backend:
   - persiste o estado final em `trips/{tripId}`;
   - grava evento de transição em `tripEvents/{tripId}/events/{eventId}` com `eventType=state_transition`, `actorId=system` e `metadata.reason`;
@@ -364,6 +366,11 @@
 - Eventos de transição adjacentes com o mesmo par `fromState -> toState` são deduplicados no consumo para evitar repetição visual causada por writes redundantes.
 
 ## Validação de inputs operacionais (UI)
+- Avanços críticos do motorista durante a viagem exigem confirmação explícita antes de chamar o backend:
+  - `DRIVER_EN_ROUTE -> DRIVER_ARRIVED`: confirmação de chegada à recolha, ação visual warning.
+  - `DRIVER_ARRIVED -> IN_TRIP`: confirmação de cliente na viatura, ação visual sucesso.
+  - `IN_TRIP -> ARRIVED_DESTINATION/COMPLETED`: confirmação de chegada ao destino com aviso de cobrança, ação visual erro/crítica.
+- Os botões principais do motorista não devem reutilizar a mesma cor/ícone entre etapas consecutivas; cada etapa precisa de semântica visual distinta para reduzir toques acidentais e facilitar uso com baixa atenção.
 - Cancelamento por motorista e sobretaxa manual usam validação inline com submit bloqueado até valores válidos.
 - Inputs monetários operacionais aceitam `,` e `.` no teclado e convertem para minor units sem `double`.
 - Ecrã operacional de manager valida `supportStatus`, `supportNote` e motivo de cancelamento com foco no primeiro erro no submit.

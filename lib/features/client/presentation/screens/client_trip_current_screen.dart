@@ -39,6 +39,7 @@ import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
 import '../providers/client_active_trip_provider.dart';
 import '../formatters/client_trip_eta_presenter.dart';
 import '../formatters/current_trip_map_camera_bounds_builder.dart';
+import '../formatters/current_trip_map_driver_location_resolver.dart';
 import '../../../../app/presentation/navigation/app_routes.dart';
 import '../providers/current_trip_action_provider.dart';
 import '../providers/current_trip_driver_location_provider.dart';
@@ -878,15 +879,16 @@ class _TripMapViewState extends State<_TripMapView> {
   static const _driverMarkerMotionInterpolator =
       DriverMarkerMotionInterpolator();
   static const _cameraBoundsBuilder = CurrentTripMapCameraBoundsBuilder();
+  static const _driverLocationResolver = CurrentTripMapDriverLocationResolver();
 
   GoogleMapController? _mapController;
   Marker? _driverMarker;
-  DriverLocation? _lastDriverLocation;
+  DriverLocation? _lastObservedDriverLocation;
   DriverLocation? _displayDriverLocation;
   Set<Polyline> _polylines = const <Polyline>{};
   String? _lastPolylineSignature;
-  String? _lastFittedRouteSignature;
-  bool _hasPendingRouteFit = false;
+  String? _lastFittedCameraContextSignature;
+  bool _hasPendingCameraFit = false;
   BitmapDescriptor? _driverMarkerIcon;
   bool _isLoadingDriverIcon = false;
   BitmapDescriptor? _destinationMarkerIcon;
@@ -896,7 +898,10 @@ class _TripMapViewState extends State<_TripMapView> {
   @override
   void initState() {
     super.initState();
-    _displayDriverLocation = widget.driverLocation;
+    _lastObservedDriverLocation = widget.driverLocation;
+    _displayDriverLocation = _resolveDisplayDriverLocation(
+      widget.driverLocation,
+    );
     _refreshDriverMarker(_displayDriverLocation);
     _recomputePolylinesIfNeeded();
     _fitRouteBoundsIfNeeded();
@@ -919,8 +924,18 @@ class _TripMapViewState extends State<_TripMapView> {
   @override
   void didUpdateWidget(covariant _TripMapView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_sameDriverLocation(_lastDriverLocation, widget.driverLocation)) {
-      _updateDriverMarkerMotion(widget.driverLocation);
+    final didTripContextChange =
+        oldWidget.trip.id != widget.trip.id ||
+        oldWidget.trip.state != widget.trip.state;
+    if (didTripContextChange ||
+        !_sameDriverLocation(
+          _lastObservedDriverLocation,
+          widget.driverLocation,
+        )) {
+      _lastObservedDriverLocation = widget.driverLocation;
+      _updateDriverMarkerMotion(
+        _resolveDisplayDriverLocation(widget.driverLocation),
+      );
     }
     _recomputePolylinesIfNeeded();
     _fitRouteBoundsIfNeeded();
@@ -990,7 +1005,6 @@ class _TripMapViewState extends State<_TripMapView> {
   }
 
   void _refreshDriverMarker(DriverLocation? driverLocation) {
-    _lastDriverLocation = driverLocation;
     if (driverLocation == null) {
       _driverMarker = null;
       return;
@@ -1206,8 +1220,8 @@ class _TripMapViewState extends State<_TripMapView> {
       widget.routeState.segments,
     );
     if (_polylines.isEmpty) {
-      _lastFittedRouteSignature = null;
-      _hasPendingRouteFit = false;
+      _lastFittedCameraContextSignature = null;
+      _hasPendingCameraFit = false;
     }
     developer.log(
       'Polylines recalculadas para viagem ${widget.trip.id} (assinatura: $signature).',
@@ -1223,13 +1237,16 @@ class _TripMapViewState extends State<_TripMapView> {
     if (routeSignature == null) {
       return;
     }
-    if (routeSignature == _lastFittedRouteSignature && !_hasPendingRouteFit) {
+    final cameraContextSignature = _buildCameraContextSignature();
+    if (cameraContextSignature == _lastFittedCameraContextSignature &&
+        !_hasPendingCameraFit) {
       return;
     }
     if (_mapController == null) {
-      _hasPendingRouteFit = true;
+      _hasPendingCameraFit = true;
       developer.log(
-        'Fit da câmara adiado até o mapa estar pronto (assinatura: $routeSignature).',
+        'Fit da câmara adiado até o mapa estar pronto '
+        '(contexto: $cameraContextSignature, rota: $routeSignature).',
         name: '_TripMapView',
       );
       return;
@@ -1240,11 +1257,11 @@ class _TripMapViewState extends State<_TripMapView> {
       routes: widget.routeState.routes,
       segments: widget.routeState.segments,
     );
-    _lastFittedRouteSignature = routeSignature;
-    _hasPendingRouteFit = false;
+    _lastFittedCameraContextSignature = cameraContextSignature;
+    _hasPendingCameraFit = false;
     developer.log(
       'Ajustar câmara para contexto ativo da viagem ${widget.trip.id} '
-      '(estado: ${widget.trip.state.name}, assinatura: $routeSignature).',
+      '(contexto: $cameraContextSignature, rota: $routeSignature).',
       name: '_TripMapView',
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1255,6 +1272,54 @@ class _TripMapViewState extends State<_TripMapView> {
         CameraUpdate.newLatLngBounds(bounds, AppSpacing.s48),
       );
     });
+  }
+
+  DriverLocation? _resolveDisplayDriverLocation(DriverLocation? location) {
+    final resolvedLocation = _driverLocationResolver(
+      trip: widget.trip,
+      location: location,
+    );
+    if (_driverLocationResolver.shouldLogSnap(
+      rawLocation: location,
+      resolvedLocation: resolvedLocation,
+    )) {
+      developer.log(
+        'Localização parada do motorista ajustada visualmente para a recolha '
+        '(trip=${widget.trip.id}, raw=${location!.latitude},${location.longitude}, '
+        'pickup=${widget.trip.pickup.latitude},${widget.trip.pickup.longitude}).',
+        name: '_TripMapView',
+      );
+    }
+    return resolvedLocation;
+  }
+
+  String _buildCameraContextSignature() {
+    final routeTarget = _isMapPrePickupState(widget.trip.state)
+        ? TripRouteSegmentType.driverToPickup
+        : TripRouteSegmentType.driverToDestination;
+    return '${widget.trip.id}:${widget.trip.state.name}:${routeTarget.name}';
+  }
+
+  bool _isMapPrePickupState(TripState state) {
+    switch (state) {
+      case TripState.requested:
+      case TripState.driverAssignedWaitingAcceptance:
+      case TripState.driverAccepted:
+      case TripState.driverEnRoute:
+      case TripState.driverDeclined:
+        return true;
+      case TripState.driverArrived:
+      case TripState.inTrip:
+      case TripState.arrivedDestination:
+      case TripState.extensionWindow:
+      case TripState.completed:
+      case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+        return false;
+    }
   }
 
   String _buildRouteSignature(
