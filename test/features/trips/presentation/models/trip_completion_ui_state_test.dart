@@ -90,6 +90,30 @@ void main() {
         TripCompletionUiState.driverPending,
       );
     });
+
+    test('cliente em cancelado vê estado cancelado sem prolongamento', () {
+      final trip = _trip(
+        state: TripState.cancelledByClient,
+        postChargeExtension: _flow(TripPostChargeExtensionStatus.clientPrompt),
+      );
+
+      expect(
+        resolver.forClient(trip, isLoading: false),
+        TripCompletionUiState.cancelled,
+      );
+    });
+
+    test('motorista em cancelado vê estado cancelado sem prolongamento', () {
+      final trip = _trip(
+        state: TripState.cancelledByDriver,
+        postChargeExtension: _flow(TripPostChargeExtensionStatus.clientPrompt),
+      );
+
+      expect(
+        resolver.forDriver(trip, isLoading: false),
+        TripCompletionUiState.cancelled,
+      );
+    });
   });
 }
 

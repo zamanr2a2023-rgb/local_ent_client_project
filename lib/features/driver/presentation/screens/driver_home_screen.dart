@@ -1403,18 +1403,33 @@ class ActiveTripBody extends StatelessWidget {
 
     final String? nextStepLabel;
     final VoidCallback? nextStepAction;
+    final IconData? nextStepIcon;
+    final Color? nextStepBackgroundColor;
+    final Color? nextStepForegroundColor;
     if (canMarkArrived) {
       nextStepLabel = l10n.driverActiveTripMarkArrived;
       nextStepAction = onMarkArrived;
+      nextStepIcon = Icons.flag_outlined;
+      nextStepBackgroundColor = AppColors.warning;
+      nextStepForegroundColor = AppColors.textPrimary;
     } else if (canStartTrip) {
       nextStepLabel = l10n.driverActiveTripStartTrip;
       nextStepAction = onStartTrip;
+      nextStepIcon = Icons.play_arrow_rounded;
+      nextStepBackgroundColor = AppColors.success;
+      nextStepForegroundColor = AppColors.surface;
     } else if (canMarkArrivedDestination) {
       nextStepLabel = l10n.driverActiveTripArrivedDestination;
       nextStepAction = onMarkArrivedDestination;
+      nextStepIcon = Icons.task_alt;
+      nextStepBackgroundColor = AppColors.error;
+      nextStepForegroundColor = AppColors.surface;
     } else {
       nextStepLabel = null;
       nextStepAction = null;
+      nextStepIcon = null;
+      nextStepBackgroundColor = null;
+      nextStepForegroundColor = null;
     }
 
     return Column(
@@ -1487,9 +1502,9 @@ class ActiveTripBody extends StatelessWidget {
                             ? null
                             : nextStepAction,
                         label: Text(nextStepLabel),
-                        icon: const Icon(Icons.check_circle_outline),
-                        backgroundColor: AppColors.brand,
-                        foregroundColor: AppColors.surface,
+                        icon: Icon(nextStepIcon),
+                        backgroundColor: nextStepBackgroundColor,
+                        foregroundColor: nextStepForegroundColor,
                       ),
                     ],
                   ],

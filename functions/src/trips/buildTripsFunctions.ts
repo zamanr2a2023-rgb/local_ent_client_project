@@ -90,11 +90,9 @@ const POST_CHARGE_EXTENSION_MAX_CYCLES = 6;
 const POST_CHARGE_EXTENSION_DRIVER_PENDING_TIMEOUT_MS = 60 * 1000;
 const POST_CHARGE_EXTENSION_SWEEP_BATCH_SIZE = 100;
 const INTERNAL_STAFF_RESERVATION_SOURCE = "internal_staff";
-const TASK_QUEUE_REGION = "europe-west1";
-const DRIVER_ACCEPTANCE_TIMEOUT_TASK_FUNCTION_NAME =
-  `locations/${TASK_QUEUE_REGION}/functions/processDriverAcceptanceTimeout`;
-const POST_CHARGE_EXTENSION_TASK_FUNCTION_NAME =
-  `locations/${TASK_QUEUE_REGION}/functions/processPostChargeExtensionNextAction`;
+const TASK_QUEUE_REGION = "europe-southwest1";
+const DRIVER_ACCEPTANCE_TIMEOUT_TASK_FUNCTION_NAME = `locations/${TASK_QUEUE_REGION}/functions/processDriverAcceptanceTimeout`;
+const POST_CHARGE_EXTENSION_TASK_FUNCTION_NAME = `locations/${TASK_QUEUE_REGION}/functions/processPostChargeExtensionNextAction`;
 
 const POST_CHARGE_EXTENSION_STATUSES = {
   clientPrompt: "clientPrompt",
@@ -182,8 +180,9 @@ type PostChargeExtensionTaskPayload = {
   operation: "post_charge_extension_next_action";
   operationKey: string;
   tripId: string;
-  status: typeof POST_CHARGE_EXTENSION_STATUSES.active |
-    typeof POST_CHARGE_EXTENSION_STATUSES.driverPending;
+  status:
+    | typeof POST_CHARGE_EXTENSION_STATUSES.active
+    | typeof POST_CHARGE_EXTENSION_STATUSES.driverPending;
   cycleIndex: number;
   nextActionAtMillis: number;
 };
@@ -616,8 +615,7 @@ function parseTripPackageCoordinates(value: unknown): Coordinates | null {
     return null;
   }
   const record = value as Record<string, unknown>;
-  const latitude =
-    typeof record.latitude === "number" ? record.latitude : null;
+  const latitude = typeof record.latitude === "number" ? record.latitude : null;
   const longitude =
     typeof record.longitude === "number" ? record.longitude : null;
   if (latitude == null || longitude == null) {
@@ -661,10 +659,10 @@ function parseTripPackageTransportTypePayload(
 
 function parseTripPackageOptionalInteger(value: unknown): number | null {
   return typeof value === "number" &&
-      !Number.isNaN(value) &&
-      Number.isInteger(value) ?
-    value :
-    null;
+    !Number.isNaN(value) &&
+    Number.isInteger(value)
+    ? value
+    : null;
 }
 
 function getTripPackageLocalDateParts(
@@ -1038,9 +1036,9 @@ export function resolveTripPackageBookingAmount(params: {
   mode: TripPackageBookingMode;
 }): MoneyPayload {
   const { packageDocument, mode } = params;
-  return mode == TRIP_PACKAGE_BOOKING_MODES.roundTrip ?
-    packageDocument.roundTripPrice :
-    packageDocument.oneWayPrice;
+  return mode == TRIP_PACKAGE_BOOKING_MODES.roundTrip
+    ? packageDocument.roundTripPrice
+    : packageDocument.oneWayPrice;
 }
 
 export function buildTripPackageLegPlans(params: {
@@ -1053,13 +1051,8 @@ export function buildTripPackageLegPlans(params: {
   returnPickupAt: Date | null;
   mode: TripPackageBookingMode;
 }): TripPackageBookingLegPlan[] {
-  const {
-    pickup,
-    packageDocument,
-    outboundPickupAt,
-    returnPickupAt,
-    mode,
-  } = params;
+  const { pickup, packageDocument, outboundPickupAt, returnPickupAt, mode } =
+    params;
   const outboundActivationAt = new Date(
     outboundPickupAt.getTime() -
       packageDocument.activationLeadTimeMinutes * 60 * 1000,
@@ -1179,7 +1172,9 @@ export function deriveTripPackageBookingStatus(params: {
   );
   if (
     activeLegs.length > 0 &&
-    activeLegs.every((leg) => leg.status === TRIP_PACKAGE_LEG_STATUSES.completed)
+    activeLegs.every(
+      (leg) => leg.status === TRIP_PACKAGE_LEG_STATUSES.completed,
+    )
   ) {
     return TRIP_PACKAGE_BOOKING_STATUSES.completed;
   }
@@ -1458,7 +1453,9 @@ export function buildTripsFunctions(params: {
         return { bookingId };
       } catch (error) {
         operationError =
-          error instanceof Error ? error : new Error("trip_package_confirm_failed");
+          error instanceof Error
+            ? error
+            : new Error("trip_package_confirm_failed");
         throw error;
       } finally {
         await completeOperationLock({
@@ -1503,7 +1500,9 @@ export function buildTripsFunctions(params: {
         return { bookingId };
       } catch (error) {
         operationError =
-          error instanceof Error ? error : new Error("trip_package_cancel_failed");
+          error instanceof Error
+            ? error
+            : new Error("trip_package_cancel_failed");
         throw error;
       } finally {
         await completeOperationLock({
@@ -1548,7 +1547,9 @@ export function buildTripsFunctions(params: {
         return { bookingId };
       } catch (error) {
         operationError =
-          error instanceof Error ? error : new Error("trip_package_return_cancel_failed");
+          error instanceof Error
+            ? error
+            : new Error("trip_package_return_cancel_failed");
         throw error;
       } finally {
         await completeOperationLock({
@@ -2087,13 +2088,6 @@ export function buildTripsFunctions(params: {
         assignedDriverId,
         previousDriverId,
       });
-      if (
-        afterStatus === "ARRIVED_DESTINATION" ||
-        afterStatus === "COMPLETED" ||
-        afterStatus === "CHARGE_APPLIED"
-      ) {
-        await syncFinalMeteringSnapshotToTrip({ tripId });
-      }
 
       if (shouldBeActive && assignedDriverId) {
         await syncTripDriverContactSnapshot({
@@ -2128,6 +2122,52 @@ export function buildTripsFunctions(params: {
           driverId: previousDriverId,
           vehicleId,
           isBusy: false,
+        });
+      } else if (!shouldBeActive) {
+        const terminalDriverId = assignedDriverId ?? previousDriverId ?? "";
+        if (terminalDriverId) {
+          await updateDriverTripState({
+            tripId,
+            driverId: terminalDriverId,
+            vehicleId,
+            isBusy: false,
+          });
+        }
+      }
+
+      if (
+        afterStatus === "ARRIVED_DESTINATION" ||
+        afterStatus === "COMPLETED" ||
+        afterStatus === "CHARGE_APPLIED"
+      ) {
+        try {
+          await syncFinalMeteringSnapshotToTrip({ tripId });
+        } catch (error) {
+          logger.error("Final metering sync failed after status change.", {
+            tripId,
+            afterStatus,
+            error,
+          });
+        }
+      }
+
+      if (
+        tripRef &&
+        (afterStatus === "CANCELLED_BY_CLIENT" ||
+          afterStatus === "CANCELLED_BY_DRIVER") &&
+        afterData.postChargeExtension?.isActive === true
+      ) {
+        const closePayload = buildClosedPostChargeExtensionUpdate({
+          reason: POST_CHARGE_EXTENSION_CLOSED_REASONS.clientClosed,
+        });
+        enforceTripUpdatePayload({
+          payload: closePayload,
+          context: "handleTripStatusUpdates.closePostChargeOnCancellation",
+        });
+        await tripRef.update(closePayload);
+        logger.info("Post-charge extension closed after cancellation.", {
+          tripId,
+          afterStatus,
         });
       }
 
@@ -2379,16 +2419,18 @@ export function buildTripsFunctions(params: {
 
   function isAlreadyExistsTaskError(error: unknown): boolean {
     const record = error as { code?: unknown; message?: unknown };
-    return record.code === 6 ||
+    return (
+      record.code === 6 ||
       record.code === "already-exists" ||
       record.code === "ALREADY_EXISTS" ||
-      record.message?.toString().includes("ALREADY_EXISTS") === true;
+      record.message?.toString().includes("ALREADY_EXISTS") === true
+    );
   }
 
   function normalizeAssignmentAttempt(value: unknown): number {
-    return typeof value === "number" && Number.isFinite(value) && value > 0 ?
-      Math.floor(value) :
-      1;
+    return typeof value === "number" && Number.isFinite(value) && value > 0
+      ? Math.floor(value)
+      : 1;
   }
 
   function buildDriverAcceptanceTimeoutOperationKey(params: {
@@ -2453,11 +2495,12 @@ export function buildTripsFunctions(params: {
     } catch (error) {
       if (isAlreadyExistsTaskError(error)) {
         const snapshot = await tripRef.get();
-        const currentKey = snapshot.data()?.pendingTasks &&
-          typeof snapshot.data()?.pendingTasks === "object" ?
-          (snapshot.data()?.pendingTasks as Record<string, unknown>)
-            .driverAcceptanceTimeoutKey :
-          null;
+        const currentKey =
+          snapshot.data()?.pendingTasks &&
+          typeof snapshot.data()?.pendingTasks === "object"
+            ? (snapshot.data()?.pendingTasks as Record<string, unknown>)
+                .driverAcceptanceTimeoutKey
+            : null;
         if (currentKey === operationKey) {
           logger.info("Driver acceptance timeout task already exists.", {
             taskId,
@@ -2473,8 +2516,9 @@ export function buildTripsFunctions(params: {
 
   function buildPostChargeExtensionOperationKey(params: {
     tripId: string;
-    status: typeof POST_CHARGE_EXTENSION_STATUSES.active |
-      typeof POST_CHARGE_EXTENSION_STATUSES.driverPending;
+    status:
+      | typeof POST_CHARGE_EXTENSION_STATUSES.active
+      | typeof POST_CHARGE_EXTENSION_STATUSES.driverPending;
     cycleIndex: number;
     nextActionAtMillis: number;
   }): string {
@@ -2489,8 +2533,9 @@ export function buildTripsFunctions(params: {
 
   async function enqueuePostChargeExtensionTask(params: {
     tripId: string;
-    status: typeof POST_CHARGE_EXTENSION_STATUSES.active |
-      typeof POST_CHARGE_EXTENSION_STATUSES.driverPending;
+    status:
+      | typeof POST_CHARGE_EXTENSION_STATUSES.active
+      | typeof POST_CHARGE_EXTENSION_STATUSES.driverPending;
     cycleIndex: number;
     nextActionAt: Date;
   }): Promise<void> {
@@ -2544,9 +2589,10 @@ export function buildTripsFunctions(params: {
       if (isAlreadyExistsTaskError(error)) {
         const snapshot = await tripRef.get();
         const flow = snapshot.data()?.postChargeExtension;
-        const currentKey = flow && typeof flow === "object" ?
-          (flow as Record<string, unknown>).pendingTaskKey :
-          null;
+        const currentKey =
+          flow && typeof flow === "object"
+            ? (flow as Record<string, unknown>).pendingTaskKey
+            : null;
         if (currentKey === operationKey) {
           logger.info("Post-charge extension task already exists.", {
             taskId,
@@ -2675,7 +2721,9 @@ export function buildTripsFunctions(params: {
           endedBy,
           actualSeconds,
           billedMinutes,
-          waitRateApplied: buildMoneyPayload(pricingSnapshot.perWaitMinuteMinor),
+          waitRateApplied: buildMoneyPayload(
+            pricingSnapshot.perWaitMinuteMinor,
+          ),
           chargeStatus: "pending",
           chargeFailedReason: undefined,
         };
@@ -3832,9 +3880,12 @@ export function buildTripsFunctions(params: {
         (doc) => doc.data().source !== TRIP_PACKAGE_SOURCE,
       );
       if (activatableReservationDocs.length === 0) {
-        logger.info("No internal reservations scheduled for daily activation.", {
-          scheduledReservations: snapshot.size,
-        });
+        logger.info(
+          "No internal reservations scheduled for daily activation.",
+          {
+            scheduledReservations: snapshot.size,
+          },
+        );
         return;
       }
 
@@ -5250,6 +5301,7 @@ export function buildTripsFunctions(params: {
     }
     const updatePayload = {
       meteringSnapshot: metering,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     };
     enforceTripUpdatePayload({
       payload: updatePayload,
@@ -5274,7 +5326,8 @@ export function buildTripsFunctions(params: {
     const batch = firestore.batch();
     const clientActive = isTripActiveStatus(params.afterStatus);
     const driverActive =
-      clientActive && params.afterStatus !== "REQUESTED" &&
+      clientActive &&
+      params.afterStatus !== "REQUESTED" &&
       params.afterStatus !== "DRIVER_DECLINED" &&
       params.afterStatus !== "NO_DRIVERS_AVAILABLE";
     if (params.clientId) {
@@ -5331,8 +5384,7 @@ export function buildTripsFunctions(params: {
               role: "driver",
               activeDriverTripId: admin.firestore.FieldValue.delete(),
               activeDriverTripStatus: admin.firestore.FieldValue.delete(),
-              activeDriverAssignmentTripId:
-                admin.firestore.FieldValue.delete(),
+              activeDriverAssignmentTripId: admin.firestore.FieldValue.delete(),
               updatedAt: admin.firestore.FieldValue.serverTimestamp(),
             },
         { merge: true },
@@ -5900,9 +5952,9 @@ export function buildTripsFunctions(params: {
           calculatedFrom: chargeBreakdown.calculatedFrom,
         });
 
-        const balanceSnapshot = isPackageCovered ?
-          null :
-          await transaction.get(balanceRef);
+        const balanceSnapshot = isPackageCovered
+          ? null
+          : await transaction.get(balanceRef);
         let updatedBalanceMinor: number | null = null;
         let debtLimitMinor: number | null = null;
         if (!isPackageCovered) {
@@ -6589,9 +6641,7 @@ export function buildTripsFunctions(params: {
           ? (record.timeRange as Record<string, unknown>)
           : null;
       const startMinutes =
-        timeRange == null
-          ? null
-          : parseOptionalInteger(timeRange.startMinutes);
+        timeRange == null ? null : parseOptionalInteger(timeRange.startMinutes);
       const endMinutes =
         timeRange == null ? null : parseOptionalInteger(timeRange.endMinutes);
       if (startMinutes == null || endMinutes == null) {
@@ -6629,8 +6679,8 @@ export function buildTripsFunctions(params: {
 
   function parseOptionalInteger(value: unknown): number | null {
     return typeof value === "number" &&
-        !Number.isNaN(value) &&
-        Number.isInteger(value)
+      !Number.isNaN(value) &&
+      Number.isInteger(value)
       ? value
       : null;
   }
@@ -6745,13 +6795,16 @@ export function buildTripsFunctions(params: {
     tariffSeed: ReservationTariffSeed;
     transportTypeId: string;
   }): number {
-    const baseMinor = params.tariffSeed.baseByTransportType[params.transportTypeId];
+    const baseMinor =
+      params.tariffSeed.baseByTransportType[params.transportTypeId];
     if (typeof baseMinor === "number" && baseMinor >= 0) {
       return baseMinor;
     }
     logger.error("Missing base fare for selected transport type.", {
       transportTypeId: params.transportTypeId,
-      configuredTransportTypeIds: Object.keys(params.tariffSeed.baseByTransportType),
+      configuredTransportTypeIds: Object.keys(
+        params.tariffSeed.baseByTransportType,
+      ),
       tariffId: params.tariffSeed.tariffId ?? null,
     });
     throw new HttpsError(
@@ -6843,9 +6896,7 @@ export function buildTripsFunctions(params: {
     const localDayKey = buildScheduledDayKey(evaluationAt, timeZone);
     const localMinutes = buildScheduledMinutesLocal(evaluationAt, timeZone);
     const holidayCandidates = rules.filter((rule) => {
-      return (
-        rule.type === "holiday" && rule.holidayDates.includes(localDayKey)
-      );
+      return rule.type === "holiday" && rule.holidayDates.includes(localDayKey);
     });
     const timeRangeCandidates = rules.filter((rule) => {
       return (
@@ -7111,19 +7162,22 @@ export function buildTripsFunctions(params: {
       const currentStatus = reservationData?.status?.toString();
       const currentTripId =
         typeof reservationData?.tripId === "string" &&
-        reservationData.tripId.trim().length > 0 ?
-          reservationData.tripId :
-          null;
+        reservationData.tripId.trim().length > 0
+          ? reservationData.tripId
+          : null;
       if (currentStatus !== "scheduled") {
         if (
           (currentStatus === "pending" || currentStatus === "confirmed") &&
           currentTripId
         ) {
           createdTripId = currentTripId;
-          logger.info("Reservation already activated, returning existing trip.", {
-            reservationId,
-            currentTripId,
-          });
+          logger.info(
+            "Reservation already activated, returning existing trip.",
+            {
+              reservationId,
+              currentTripId,
+            },
+          );
           return;
         }
         logger.info("Reservation no longer scheduled.", {
@@ -7268,9 +7322,9 @@ export function buildTripsFunctions(params: {
       "outboundPickupAt",
     );
     const returnPickupAt =
-      payload.returnPickupAt == null ?
-        null :
-        parseDateInput(payload.returnPickupAt, "returnPickupAt");
+      payload.returnPickupAt == null
+        ? null
+        : parseDateInput(payload.returnPickupAt, "returnPickupAt");
     return {
       packageId,
       pickup,
@@ -7284,9 +7338,8 @@ export function buildTripsFunctions(params: {
     if (!data || typeof data !== "object") {
       throw new HttpsError("invalid-argument", "Pedido inválido.");
     }
-    const bookingId = (data as Record<string, unknown>).bookingId
-      ?.toString()
-      ?.trim() ?? "";
+    const bookingId =
+      (data as Record<string, unknown>).bookingId?.toString()?.trim() ?? "";
     if (!bookingId) {
       throw new HttpsError("invalid-argument", "Booking inválido.");
     }
@@ -7339,9 +7392,7 @@ export function buildTripsFunctions(params: {
     );
   }
 
-  function parseTripPackageLegStatus(
-    value: unknown,
-  ): TripPackageLegStatus {
+  function parseTripPackageLegStatus(value: unknown): TripPackageLegStatus {
     const status = value?.toString();
     if (
       status &&
@@ -7357,9 +7408,7 @@ export function buildTripsFunctions(params: {
     );
   }
 
-  function parseTripPackageSnapshot(
-    value: unknown,
-  ): TripPackageSnapshot {
+  function parseTripPackageSnapshot(value: unknown): TripPackageSnapshot {
     if (!value || typeof value !== "object") {
       throw new HttpsError(
         "failed-precondition",
@@ -7368,9 +7417,9 @@ export function buildTripsFunctions(params: {
     }
     const record = value as Record<string, unknown>;
     const refundPolicy =
-      record.refundPolicy && typeof record.refundPolicy === "object" ?
-        (record.refundPolicy as Record<string, unknown>) :
-        null;
+      record.refundPolicy && typeof record.refundPolicy === "object"
+        ? (record.refundPolicy as Record<string, unknown>)
+        : null;
     return {
       packageId: record.packageId?.toString() ?? "",
       packageSnapshotVersion:
@@ -7459,10 +7508,7 @@ export function buildTripsFunctions(params: {
     }
     const legType = parseTripPackageLegType(data.legType);
     if (legType !== expectedLegType) {
-      throw new HttpsError(
-        "failed-precondition",
-        "Perna do pacote inválida.",
-      );
+      throw new HttpsError("failed-precondition", "Perna do pacote inválida.");
     }
     const pickupAt = parseTimestampToDate(data.pickupAt);
     const activationAt = parseTimestampToDate(data.activationAt);
@@ -7605,7 +7651,9 @@ export function buildTripsFunctions(params: {
   }): Promise<void> {
     const { transaction, assignment } = params;
     const driverStatusSnapshot = await transaction.get(
-      firestore.doc(`${DRIVER_STATUS_COLLECTION}/${assignment.assignedDriverId}`),
+      firestore.doc(
+        `${DRIVER_STATUS_COLLECTION}/${assignment.assignedDriverId}`,
+      ),
     );
     const driverStatusData = driverStatusSnapshot.data() ?? {};
     if (driverStatusData.isActive === false) {
@@ -7627,9 +7675,9 @@ export function buildTripsFunctions(params: {
       );
     }
     const currentVehicleId =
-      typeof driverStatusData.vehicleId === "string" ?
-        driverStatusData.vehicleId :
-        null;
+      typeof driverStatusData.vehicleId === "string"
+        ? driverStatusData.vehicleId
+        : null;
     if (currentVehicleId !== assignment.vehicleId) {
       throw new HttpsError(
         "failed-precondition",
@@ -7738,7 +7786,8 @@ export function buildTripsFunctions(params: {
     assignment: TripPackageBookingLegAssignment;
     transportType: TransportTypePayload;
   }): Record<string, unknown> {
-    const { bookingId, packageId, clientId, assignment, transportType } = params;
+    const { bookingId, packageId, clientId, assignment, transportType } =
+      params;
     return {
       bookingId,
       packageId,
@@ -7766,7 +7815,8 @@ export function buildTripsFunctions(params: {
     packageDocument: TripPackageDocument;
     assignment: TripPackageBookingLegAssignment;
   }): Record<string, unknown> {
-    const { clientId, packageId, bookingId, packageDocument, assignment } = params;
+    const { clientId, packageId, bookingId, packageDocument, assignment } =
+      params;
     return {
       clientId,
       scheduledAt: assignment.pickupAt,
@@ -8056,13 +8106,17 @@ export function buildTripsFunctions(params: {
     );
 
     await firestore.runTransaction(async (transaction) => {
-      const [bookingSnapshot, outboundLegSnapshot, returnLegSnapshot, balanceSnapshot] =
-        await Promise.all([
-          transaction.get(bookingRef),
-          transaction.get(outboundLegRef),
-          transaction.get(returnLegRef),
-          transaction.get(balanceRef),
-        ]);
+      const [
+        bookingSnapshot,
+        outboundLegSnapshot,
+        returnLegSnapshot,
+        balanceSnapshot,
+      ] = await Promise.all([
+        transaction.get(bookingRef),
+        transaction.get(outboundLegRef),
+        transaction.get(returnLegRef),
+        transaction.get(balanceRef),
+      ]);
       const booking = parseTripPackageBookingDocument(bookingSnapshot.data());
       if (booking.clientId !== clientId) {
         throw new HttpsError("permission-denied", "Permissões insuficientes.");
@@ -8119,9 +8173,7 @@ export function buildTripsFunctions(params: {
           })}`,
         ),
       ];
-      const legUpdates = [
-        outboundLegRef,
-      ];
+      const legUpdates = [outboundLegRef];
       if (returnLegSnapshot.exists) {
         reservationRefs.push(
           firestore.doc(
@@ -8325,18 +8377,16 @@ export function buildTripsFunctions(params: {
     if (driverStatusData.vehicleId?.toString() !== vehicleId) {
       return false;
     }
-    return !(
-      await hasOverlappingReservations({
-        driverId,
-        vehicleId,
-        window: buildReservationWindow({
-          start: pickupAt,
-          pickup,
-          destination: dropoff,
-        }),
-        excludeReservationId: reservationId,
-      })
-    );
+    return !(await hasOverlappingReservations({
+      driverId,
+      vehicleId,
+      window: buildReservationWindow({
+        start: pickupAt,
+        pickup,
+        destination: dropoff,
+      }),
+      excludeReservationId: reservationId,
+    }));
   }
 
   async function tryReassignTripPackageLeg(params: {
@@ -8388,19 +8438,21 @@ export function buildTripsFunctions(params: {
       },
       { merge: true },
     );
-    await firestore.doc(
-      buildTripPackageLegPath({
-        bookingId,
-        legType: leg.legType,
-      }),
-    ).set(
-      {
-        assignedDriverId: selection.assignment.id,
-        vehicleId: selection.assignment.vehicleId,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
+    await firestore
+      .doc(
+        buildTripPackageLegPath({
+          bookingId,
+          legType: leg.legType,
+        }),
+      )
+      .set(
+        {
+          assignedDriverId: selection.assignment.id,
+          vehicleId: selection.assignment.vehicleId,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
     logger.warn("Trip package leg reassigned during activation.", {
       bookingId,
       packageId: booking.packageId,
@@ -8483,12 +8535,13 @@ export function buildTripsFunctions(params: {
       legType,
     });
     const reservationRef = firestore.doc(`reservations/${reservationId}`);
-    const [bookingSnapshot, legSnapshot, reservationSnapshot] = await Promise.all([
-      bookingRef.get(),
-      legRef.get(),
-      reservationRef.get(),
-    ]);
-    if (!bookingSnapshot.exists || !legSnapshot.exists || !reservationSnapshot.exists) {
+    const [bookingSnapshot, legSnapshot, reservationSnapshot] =
+      await Promise.all([bookingRef.get(), legRef.get(), reservationRef.get()]);
+    if (
+      !bookingSnapshot.exists ||
+      !legSnapshot.exists ||
+      !reservationSnapshot.exists
+    ) {
       logger.warn("Trip package activation skipped due to missing records.", {
         bookingId,
         legType,
@@ -8516,9 +8569,10 @@ export function buildTripsFunctions(params: {
       return;
     }
     const existingTripId =
-      typeof reservationData.tripId === "string" && reservationData.tripId.trim() ?
-        reservationData.tripId :
-        leg.tripId;
+      typeof reservationData.tripId === "string" &&
+      reservationData.tripId.trim()
+        ? reservationData.tripId
+        : leg.tripId;
     if (existingTripId) {
       await legRef.set(
         {
@@ -8531,11 +8585,14 @@ export function buildTripsFunctions(params: {
       return;
     }
     if (reservationData.status?.toString() !== "scheduled") {
-      logger.info("Trip package activation skipped: reservation not scheduled.", {
-        bookingId,
-        legType,
-        reservationStatus: reservationData.status ?? null,
-      });
+      logger.info(
+        "Trip package activation skipped: reservation not scheduled.",
+        {
+          bookingId,
+          legType,
+          reservationStatus: reservationData.status ?? null,
+        },
+      );
       return;
     }
     await legRef.set(
@@ -8681,9 +8738,7 @@ export function buildTripsFunctions(params: {
     const bookingRef = firestore.doc(`tripPackageBookings/${bookingId}`);
     const [bookingSnapshot, legsSnapshot] = await Promise.all([
       bookingRef.get(),
-      firestore
-        .collection(`tripPackageBookings/${bookingId}/legs`)
-        .get(),
+      firestore.collection(`tripPackageBookings/${bookingId}/legs`).get(),
     ]);
     if (!bookingSnapshot.exists) {
       return;
@@ -8693,9 +8748,9 @@ export function buildTripsFunctions(params: {
       parseTripPackageLegDocument({
         data: doc.data(),
         expectedLegType:
-          doc.id === TRIP_PACKAGE_LEG_TYPES.return ?
-            TRIP_PACKAGE_LEG_TYPES.return :
-            TRIP_PACKAGE_LEG_TYPES.outbound,
+          doc.id === TRIP_PACKAGE_LEG_TYPES.return
+            ? TRIP_PACKAGE_LEG_TYPES.return
+            : TRIP_PACKAGE_LEG_TYPES.outbound,
       }),
     );
     const nextStatus = deriveTripPackageBookingStatus({
@@ -9463,7 +9518,9 @@ export function buildTripsFunctions(params: {
     },
   );
 
-  async function refreshNotificationTargetSummary(userId: string): Promise<void> {
+  async function refreshNotificationTargetSummary(
+    userId: string,
+  ): Promise<void> {
     const targetRef = firestore.doc(`notificationTargets/${userId}`);
     const snapshot = await targetRef
       .collection("tokens")
@@ -9982,9 +10039,9 @@ export function buildTripsFunctions(params: {
         return false;
       }
       const previousAttempts =
-        typeof snapshot.data()?.assignmentAttempts === "number" ?
-          Number(snapshot.data()?.assignmentAttempts) :
-          0;
+        typeof snapshot.data()?.assignmentAttempts === "number"
+          ? Number(snapshot.data()?.assignmentAttempts)
+          : 0;
       const assignedAt = new Date();
       const tripUpdatePayload = {
         assignedDriverId: assignment.id,
@@ -10190,12 +10247,15 @@ export function buildTripsFunctions(params: {
       if (driverAssignedAtMillis != null) {
         const assignedAt = parseTimestampToDate(tripData.driverAssignedAt);
         if (!assignedAt || assignedAt.getTime() !== driverAssignedAtMillis) {
-          logger.info("Trip exact assignment timestamp guard blocked transition.", {
-            tripId,
-            reason,
-            assignedAt: assignedAt?.toISOString() ?? null,
-            expectedMillis: driverAssignedAtMillis,
-          });
+          logger.info(
+            "Trip exact assignment timestamp guard blocked transition.",
+            {
+              tripId,
+              reason,
+              assignedAt: assignedAt?.toISOString() ?? null,
+              expectedMillis: driverAssignedAtMillis,
+            },
+          );
           return false;
         }
       }

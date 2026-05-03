@@ -1,7 +1,7 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { RESERVATION_ACTIVATION_TIMEZONE } from "../shared/constants";
 
-const SCHEDULER_REGION = "europe-west1";
+const SCHEDULER_REGION = "europe-southwest1";
 const RECOVERY_SWEEP_SCHEDULE = "*/15 * * * *";
 
 export type Schedules = {

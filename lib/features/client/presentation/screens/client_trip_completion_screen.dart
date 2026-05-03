@@ -163,7 +163,11 @@ class _ClientCompletionBody extends ConsumerWidget {
         const SizedBox(height: AppSpacing.s16),
         _TripSummaryCard(trip: trip, locale: locale),
         const SizedBox(height: AppSpacing.s16),
-        if (uiState == TripCompletionUiState.chargingPending)
+        if (uiState == TripCompletionUiState.cancelled) ...[
+          _CancellationSummaryCard(trip: trip),
+          const SizedBox(height: AppSpacing.s16),
+          AppPrimaryButton(label: 'Voltar ao início', onPressed: onHome),
+        ] else if (uiState == TripCompletionUiState.chargingPending)
           const _ChargingPendingCard()
         else ...[
           if (_shouldShowExtension(trip)) ...[
@@ -210,6 +214,7 @@ class _ClientHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final title = switch (uiState) {
       TripCompletionUiState.chargingPending => 'A finalizar a viagem',
+      TripCompletionUiState.cancelled => 'Viagem cancelada',
       TripCompletionUiState.driverPending => 'Pedido enviado',
       TripCompletionUiState.extensionActive => 'Tempo extra ativo',
       TripCompletionUiState.extensionChargeApplying => 'A fechar o tempo extra',
@@ -221,6 +226,7 @@ class _ClientHeader extends StatelessWidget {
     final message = switch (uiState) {
       TripCompletionUiState.chargingPending =>
         'Estamos a calcular e aplicar a cobrança ao seu saldo.',
+      TripCompletionUiState.cancelled => _cancellationMessage(trip),
       TripCompletionUiState.driverPending =>
         'O motorista recebeu o pedido de tempo extra.',
       TripCompletionUiState.extensionActive => _extensionActiveMessage(
@@ -246,6 +252,14 @@ class _ClientHeader extends StatelessWidget {
           uiState == TripCompletionUiState.chargingPending ||
           uiState == TripCompletionUiState.extensionChargeApplying,
     );
+  }
+
+  String _cancellationMessage(Trip trip) {
+    return switch (trip.state) {
+      TripState.cancelledByClient => 'Cancelaste esta viagem.',
+      TripState.cancelledByDriver => 'O motorista cancelou esta viagem.',
+      _ => 'Esta viagem foi cancelada.',
+    };
   }
 
   String _extensionActiveMessage(BuildContext context, Trip trip) {
@@ -776,6 +790,33 @@ class _ReceiptSummaryCard extends StatelessWidget {
           ),
           const _InfoRow(label: 'Método', value: 'Cobrança aplicada ao saldo'),
           _InfoRow(label: 'Destino', value: trip.destination.address),
+        ],
+      ),
+    );
+  }
+}
+
+class _CancellationSummaryCard extends StatelessWidget {
+  const _CancellationSummaryCard({required this.trip});
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context) {
+    final reason = trip.cancellationInfo?.reason?.trim();
+    return _SectionCard(
+      title: 'Cancelamento',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Não há prolongamento disponível para viagens canceladas.',
+            style: AppTypography.body,
+          ),
+          if (reason != null && reason.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.s8),
+            _InfoRow(label: 'Motivo', value: reason),
+          ],
         ],
       ),
     );

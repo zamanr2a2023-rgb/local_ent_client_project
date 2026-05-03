@@ -631,19 +631,21 @@ class _CurrentTripCard extends ConsumerWidget {
               const SizedBox(height: AppSpacing.s12),
               Text(etaText, style: AppTypography.caption),
             ],
-            const SizedBox(height: AppSpacing.s8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
+            const SizedBox(height: AppSpacing.s16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
                 onPressed: onViewTrip,
-                icon: const Icon(Icons.arrow_forward, size: 16),
+                icon: const Icon(Icons.route_outlined),
                 label: Text(l10n.clientDashboardViewTripAction),
-                style: TextButton.styleFrom(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.brand,
+                  foregroundColor: AppColors.surface,
                   textStyle: AppTypography.label,
-                  foregroundColor: AppColors.brand,
+                  minimumSize: const Size.fromHeight(52),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.s8,
-                    vertical: AppSpacing.s4,
+                    horizontal: AppSpacing.s16,
+                    vertical: AppSpacing.s12,
                   ),
                 ),
               ),

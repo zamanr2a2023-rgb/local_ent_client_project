@@ -38,6 +38,8 @@ import '../../../trips/presentation/providers/trip_driver_contact_provider.dart'
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
 import '../providers/client_active_trip_provider.dart';
 import '../formatters/client_trip_eta_presenter.dart';
+import '../formatters/current_trip_map_camera_bounds_builder.dart';
+import '../formatters/current_trip_map_driver_location_resolver.dart';
 import '../../../../app/presentation/navigation/app_routes.dart';
 import '../providers/current_trip_action_provider.dart';
 import '../providers/current_trip_driver_location_provider.dart';
@@ -100,7 +102,6 @@ class _ClientTripCurrentScreenState
             SnackBar(content: Text(l10n.clientTripCurrentCancelSuccess)),
           );
         }
-        ref.read(currentTripProvider.notifier).clear();
         ref.read(currentTripActionProvider.notifier).clearOutcome();
       }
     });
@@ -767,52 +768,70 @@ class _TripBody extends ConsumerWidget {
                       ],
                     ),
                   ],
+                  const SizedBox(height: AppSpacing.s24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(l10n.clientTripCurrentCancelConfirmDismiss),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: isReady
+                          ? () {
+                              developer.log(
+                                'Cliente cancelou viagem ${trip.id} '
+                                'e pediu repetição rápida.',
+                                name: 'ClientTripCurrentScreen',
+                                level: 1000,
+                              );
+                              onCancelIntentChanged(true);
+                              Navigator.of(context).pop();
+                              ref
+                                  .read(currentTripActionProvider.notifier)
+                                  .cancelTrip(
+                                    tripId: trip.id,
+                                    quote: quote!,
+                                    tripState: trip.state,
+                                  );
+                            }
+                          : null,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: Text(l10n.clientTripCancelAndRepeatAction),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: isReady
+                          ? () {
+                              onCancelIntentChanged(false);
+                              Navigator.of(context).pop();
+                              ref
+                                  .read(currentTripActionProvider.notifier)
+                                  .cancelTrip(
+                                    tripId: trip.id,
+                                    quote: quote!,
+                                    tripState: trip.state,
+                                  );
+                            }
+                          : null,
+                      icon: const Icon(Icons.close_rounded),
+                      label: Text(l10n.clientTripCurrentCancelConfirmAction),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.error,
+                        foregroundColor: AppColors.surface,
+                        disabledBackgroundColor: AppColors.border,
+                        disabledForegroundColor: AppColors.textTertiary,
+                      ),
+                    ),
+                  ),
                 ],
               ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(l10n.clientTripCurrentCancelConfirmDismiss),
-                ),
-                TextButton(
-                  onPressed: isReady
-                      ? () {
-                          developer.log(
-                            'Cliente cancelou viagem ${trip.id} '
-                            'e pediu repetição rápida.',
-                            name: 'ClientTripCurrentScreen',
-                            level: 1000,
-                          );
-                          onCancelIntentChanged(true);
-                          Navigator.of(context).pop();
-                          ref
-                              .read(currentTripActionProvider.notifier)
-                              .cancelTrip(
-                                tripId: trip.id,
-                                quote: quote!,
-                                tripState: trip.state,
-                              );
-                        }
-                      : null,
-                  child: Text(l10n.clientTripCancelAndRepeatAction),
-                ),
-                TextButton(
-                  onPressed: isReady
-                      ? () {
-                          onCancelIntentChanged(false);
-                          Navigator.of(context).pop();
-                          ref
-                              .read(currentTripActionProvider.notifier)
-                              .cancelTrip(
-                                tripId: trip.id,
-                                quote: quote!,
-                                tripState: trip.state,
-                              );
-                        }
-                      : null,
-                  child: Text(l10n.clientTripCurrentCancelConfirmAction),
-                ),
-              ],
             );
           },
         );
@@ -876,15 +895,17 @@ class _TripMapViewState extends State<_TripMapView> {
   static const _driverMarkerInterpolationTick = Duration(milliseconds: 90);
   static const _driverMarkerMotionInterpolator =
       DriverMarkerMotionInterpolator();
+  static const _cameraBoundsBuilder = CurrentTripMapCameraBoundsBuilder();
+  static const _driverLocationResolver = CurrentTripMapDriverLocationResolver();
 
   GoogleMapController? _mapController;
   Marker? _driverMarker;
-  DriverLocation? _lastDriverLocation;
+  DriverLocation? _lastObservedDriverLocation;
   DriverLocation? _displayDriverLocation;
   Set<Polyline> _polylines = const <Polyline>{};
   String? _lastPolylineSignature;
-  String? _lastFittedRouteSignature;
-  bool _hasPendingRouteFit = false;
+  String? _lastFittedCameraContextSignature;
+  bool _hasPendingCameraFit = false;
   BitmapDescriptor? _driverMarkerIcon;
   bool _isLoadingDriverIcon = false;
   BitmapDescriptor? _destinationMarkerIcon;
@@ -894,7 +915,10 @@ class _TripMapViewState extends State<_TripMapView> {
   @override
   void initState() {
     super.initState();
-    _displayDriverLocation = widget.driverLocation;
+    _lastObservedDriverLocation = widget.driverLocation;
+    _displayDriverLocation = _resolveDisplayDriverLocation(
+      widget.driverLocation,
+    );
     _refreshDriverMarker(_displayDriverLocation);
     _recomputePolylinesIfNeeded();
     _fitRouteBoundsIfNeeded();
@@ -917,8 +941,18 @@ class _TripMapViewState extends State<_TripMapView> {
   @override
   void didUpdateWidget(covariant _TripMapView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_sameDriverLocation(_lastDriverLocation, widget.driverLocation)) {
-      _updateDriverMarkerMotion(widget.driverLocation);
+    final didTripContextChange =
+        oldWidget.trip.id != widget.trip.id ||
+        oldWidget.trip.state != widget.trip.state;
+    if (didTripContextChange ||
+        !_sameDriverLocation(
+          _lastObservedDriverLocation,
+          widget.driverLocation,
+        )) {
+      _lastObservedDriverLocation = widget.driverLocation;
+      _updateDriverMarkerMotion(
+        _resolveDisplayDriverLocation(widget.driverLocation),
+      );
     }
     _recomputePolylinesIfNeeded();
     _fitRouteBoundsIfNeeded();
@@ -988,7 +1022,6 @@ class _TripMapViewState extends State<_TripMapView> {
   }
 
   void _refreshDriverMarker(DriverLocation? driverLocation) {
-    _lastDriverLocation = driverLocation;
     if (driverLocation == null) {
       _driverMarker = null;
       return;
@@ -1204,8 +1237,8 @@ class _TripMapViewState extends State<_TripMapView> {
       widget.routeState.segments,
     );
     if (_polylines.isEmpty) {
-      _lastFittedRouteSignature = null;
-      _hasPendingRouteFit = false;
+      _lastFittedCameraContextSignature = null;
+      _hasPendingCameraFit = false;
     }
     developer.log(
       'Polylines recalculadas para viagem ${widget.trip.id} (assinatura: $signature).',
@@ -1221,25 +1254,31 @@ class _TripMapViewState extends State<_TripMapView> {
     if (routeSignature == null) {
       return;
     }
-    if (routeSignature == _lastFittedRouteSignature && !_hasPendingRouteFit) {
+    final cameraContextSignature = _buildCameraContextSignature();
+    if (cameraContextSignature == _lastFittedCameraContextSignature &&
+        !_hasPendingCameraFit) {
       return;
     }
     if (_mapController == null) {
-      _hasPendingRouteFit = true;
+      _hasPendingCameraFit = true;
       developer.log(
-        'Fit da câmara adiado até o mapa estar pronto (assinatura: $routeSignature).',
+        'Fit da câmara adiado até o mapa estar pronto '
+        '(contexto: $cameraContextSignature, rota: $routeSignature).',
         name: '_TripMapView',
       );
       return;
     }
-    final bounds = _buildBoundsForRouteContext();
-    if (bounds == null) {
-      return;
-    }
-    _lastFittedRouteSignature = routeSignature;
-    _hasPendingRouteFit = false;
+    final bounds = _cameraBoundsBuilder(
+      trip: widget.trip,
+      driverLocation: _displayDriverLocation,
+      routes: widget.routeState.routes,
+      segments: widget.routeState.segments,
+    );
+    _lastFittedCameraContextSignature = cameraContextSignature;
+    _hasPendingCameraFit = false;
     developer.log(
-      'Ajustar câmara para contexto completo da rota (assinatura: $routeSignature).',
+      'Ajustar câmara para contexto ativo da viagem ${widget.trip.id} '
+      '(contexto: $cameraContextSignature, rota: $routeSignature).',
       name: '_TripMapView',
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1252,56 +1291,52 @@ class _TripMapViewState extends State<_TripMapView> {
     });
   }
 
-  LatLngBounds? _buildBoundsForRouteContext() {
-    final points = <LatLng>[
-      LatLng(widget.trip.pickup.latitude, widget.trip.pickup.longitude),
-      LatLng(
-        widget.trip.destination.latitude,
-        widget.trip.destination.longitude,
-      ),
-      for (final route in widget.routeState.routes)
-        for (final point in route.polylinePoints)
-          LatLng(point.latitude, point.longitude),
-      if (_displayDriverLocation != null)
-        LatLng(
-          _displayDriverLocation!.latitude,
-          _displayDriverLocation!.longitude,
-        ),
-    ];
-    if (points.isEmpty) {
-      return null;
-    }
-    var minLat = points.first.latitude;
-    var maxLat = points.first.latitude;
-    var minLng = points.first.longitude;
-    var maxLng = points.first.longitude;
-    for (var index = 1; index < points.length; index += 1) {
-      final point = points[index];
-      if (point.latitude < minLat) {
-        minLat = point.latitude;
-      }
-      if (point.latitude > maxLat) {
-        maxLat = point.latitude;
-      }
-      if (point.longitude < minLng) {
-        minLng = point.longitude;
-      }
-      if (point.longitude > maxLng) {
-        maxLng = point.longitude;
-      }
-    }
-    if (minLat == maxLat) {
-      minLat -= 0.0005;
-      maxLat += 0.0005;
-    }
-    if (minLng == maxLng) {
-      minLng -= 0.0005;
-      maxLng += 0.0005;
-    }
-    return LatLngBounds(
-      southwest: LatLng(minLat, minLng),
-      northeast: LatLng(maxLat, maxLng),
+  DriverLocation? _resolveDisplayDriverLocation(DriverLocation? location) {
+    final resolvedLocation = _driverLocationResolver(
+      trip: widget.trip,
+      location: location,
     );
+    if (_driverLocationResolver.shouldLogSnap(
+      rawLocation: location,
+      resolvedLocation: resolvedLocation,
+    )) {
+      developer.log(
+        'Localização parada do motorista ajustada visualmente para a recolha '
+        '(trip=${widget.trip.id}, raw=${location!.latitude},${location.longitude}, '
+        'pickup=${widget.trip.pickup.latitude},${widget.trip.pickup.longitude}).',
+        name: '_TripMapView',
+      );
+    }
+    return resolvedLocation;
+  }
+
+  String _buildCameraContextSignature() {
+    final routeTarget = _isMapPrePickupState(widget.trip.state)
+        ? TripRouteSegmentType.driverToPickup
+        : TripRouteSegmentType.driverToDestination;
+    return '${widget.trip.id}:${widget.trip.state.name}:${routeTarget.name}';
+  }
+
+  bool _isMapPrePickupState(TripState state) {
+    switch (state) {
+      case TripState.requested:
+      case TripState.driverAssignedWaitingAcceptance:
+      case TripState.driverAccepted:
+      case TripState.driverEnRoute:
+      case TripState.driverDeclined:
+        return true;
+      case TripState.driverArrived:
+      case TripState.inTrip:
+      case TripState.arrivedDestination:
+      case TripState.extensionWindow:
+      case TripState.completed:
+      case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+        return false;
+    }
   }
 
   String _buildRouteSignature(

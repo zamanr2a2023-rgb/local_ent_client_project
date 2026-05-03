@@ -11,6 +11,9 @@ class RecentDestinationsPreferencesService {
       'client_failed_destination_v1';
   static const String _favoriteDestinationsKeyPrefix =
       'client_favorite_destinations_v1';
+  static const String _selectedDestinationsKeyPrefix =
+      'client_selected_destinations_v1';
+  static const int _selectedDestinationsLimit = 5;
 
   Future<Set<String>> readHiddenKeys(String clientId) async {
     final normalizedClientId = clientId.trim();
@@ -115,23 +118,64 @@ class RecentDestinationsPreferencesService {
           _buildFavoriteDestinationsKey(normalizedClientId),
         ) ??
         const <String>[];
-    final destinations = <DestinationPreferenceEntry>[];
-    final keys = <String>{};
-    for (final value in values) {
-      final destination = _decodeDestination(value);
-      if (destination == null) {
-        continue;
-      }
-      final key = destinationKey(destination);
-      if (keys.add(key)) {
-        destinations.add(destination);
-      }
-    }
+    final destinations = _decodeDestinationList(values);
     developer.log(
       'Favoritos carregados para $normalizedClientId: ${destinations.length}.',
       name: 'RecentDestinationsPreferencesService',
     );
     return destinations;
+  }
+
+  Future<List<DestinationPreferenceEntry>> readSelectedDestinations(
+    String clientId,
+  ) async {
+    final normalizedClientId = clientId.trim();
+    if (normalizedClientId.isEmpty) {
+      return const <DestinationPreferenceEntry>[];
+    }
+    final preferences = await SharedPreferences.getInstance();
+    final values =
+        preferences.getStringList(
+          _buildSelectedDestinationsKey(normalizedClientId),
+        ) ??
+        const <String>[];
+    final destinations = _decodeDestinationList(values);
+    developer.log(
+      'Destinos confirmados localmente carregados para $normalizedClientId: '
+      '${destinations.length}.',
+      name: 'RecentDestinationsPreferencesService',
+    );
+    return destinations;
+  }
+
+  Future<void> saveSelectedDestination({
+    required String clientId,
+    required DestinationPreferenceEntry destination,
+  }) async {
+    final normalizedClientId = clientId.trim();
+    if (normalizedClientId.isEmpty ||
+        destination.formattedAddress.trim().isEmpty) {
+      return;
+    }
+    final selectedDestinations = await readSelectedDestinations(
+      normalizedClientId,
+    );
+    final selectedKey = destinationKey(destination);
+    final updated = <DestinationPreferenceEntry>[
+      destination,
+      ...selectedDestinations.where(
+        (item) => destinationKey(item) != selectedKey,
+      ),
+    ].take(_selectedDestinationsLimit).toList(growable: false);
+    await _writeDestinations(
+      key: _buildSelectedDestinationsKey(normalizedClientId),
+      destinations: updated,
+    );
+    developer.log(
+      'Destino confirmado guardado para $normalizedClientId ($selectedKey).',
+      name: 'RecentDestinationsPreferencesService',
+      level: 1000,
+    );
   }
 
   Future<void> saveFavoriteDestination({
@@ -202,17 +246,49 @@ class RecentDestinationsPreferencesService {
     return '$_favoriteDestinationsKeyPrefix::$clientId';
   }
 
+  String _buildSelectedDestinationsKey(String clientId) {
+    return '$_selectedDestinationsKeyPrefix::$clientId';
+  }
+
   Future<void> _writeFavoriteDestinations({
     required String clientId,
     required List<DestinationPreferenceEntry> destinations,
   }) async {
+    await _writeDestinations(
+      key: _buildFavoriteDestinationsKey(clientId),
+      destinations: destinations,
+    );
+  }
+
+  Future<void> _writeDestinations({
+    required String key,
+    required List<DestinationPreferenceEntry> destinations,
+  }) async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setStringList(
-      _buildFavoriteDestinationsKey(clientId),
+      key,
       destinations
           .map((destination) => jsonEncode(_encodeDestination(destination)))
           .toList(growable: false),
     );
+  }
+
+  List<DestinationPreferenceEntry> _decodeDestinationList(
+    List<String> values,
+  ) {
+    final destinations = <DestinationPreferenceEntry>[];
+    final keys = <String>{};
+    for (final value in values) {
+      final destination = _decodeDestination(value);
+      if (destination == null) {
+        continue;
+      }
+      final key = destinationKey(destination);
+      if (keys.add(key)) {
+        destinations.add(destination);
+      }
+    }
+    return destinations;
   }
 
   Map<String, Object> _encodeDestination(

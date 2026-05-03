@@ -54,14 +54,18 @@
   5. saída explícita para início ou detalhe da viagem.
 - Enquanto a viagem está em `completed` sem `chargeApplied`, a UI mostra
   “A finalizar a viagem”, não mostra rating e não oferece prolongamento.
+- Em `cancelledByClient` e `cancelledByDriver`, cliente e motorista seguem para
+  o ecrã de conclusão com estado de cancelamento; a UI não mostra prolongamento
+  pós-cobrança nem rating.
 - Em `chargeApplied`, a copy deve usar “cobrança aplicada ao saldo”, evitando
   “pagamento” quando a operação representa débito no saldo interno.
 - No motorista, o ecrã final deve comunicar disponibilidade operacional e manter
   o prolongamento visível se o cliente pedir tempo extra. Sair para dashboard não
   cancela nem oculta o pedido ativo.
 - Se o handoff preservado falhar, o motorista continua a abrir o ecrã final para
-  `completed`/`chargeApplied` usando o último snapshot local da viagem; dashboard
-  direto fica reservado para cancelamentos, no-show ou ausência real de viagem.
+  `completed`, `chargeApplied`, `cancelledByClient` e `cancelledByDriver` usando
+  o último snapshot local da viagem; dashboard direto fica reservado para no-show
+  ou ausência real de viagem.
 - O ecrã final do motorista apresenta recolha, destino, cliente quando conhecido,
   estado de cobrança e o estado do `postChargeExtension` (`clientPrompt`,
   `driverPending`, `active`, `chargeApplying`, `closed`) enquanto observar a viagem.
@@ -138,10 +142,11 @@
     - empty state expõe `Repor filtros` e `Ajustar filtros`.
 
 ## Sugestões de destino no pedido imediato
-- Antes de o cliente escrever no campo de destino, a UI pode sugerir destinos locais do cliente, combinando favoritos persistidos, o destino mais recente de uma viagem não concretizada e até `3` destinos recentes concluídos.
+- Antes de o cliente escrever no campo de destino, a UI pode sugerir destinos locais do cliente, combinando favoritos persistidos, destinos confirmados localmente, o destino mais recente de uma viagem não concretizada e até `3` destinos recentes concluídos.
 - Fonte de dados: viagens do cliente em `TripState.completed` e `TripState.chargeApplied`, ordenadas por `createdAt desc`.
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
 - O cliente pode remover explicitamente um destino recente da lista local de sugestões; esta ação apenas oculta a sugestão no dispositivo atual e não altera o histórico canónico da viagem.
+- Quando o cliente confirma um destino no mapa, esse destino é guardado localmente por cliente e deve aparecer em `Recentes` na próxima interação, mesmo que a viagem ainda não tenha sido criada ou concluída.
 - Quando um pedido não se concretiza antes da criação da viagem ou termina em `noDriversAvailable`, o destino é guardado localmente por cliente para aparecer na próxima interação de escolha de destino.
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
 - O autocomplete textual de moradas usa o endpoint legacy de Places Autocomplete.
@@ -280,6 +285,10 @@
 ## Sub-workflow de extensão pós-cobrança (`postChargeExtension`)
 - A extensão repetível após a cobrança principal é modelada em `trips/{tripId}.postChargeExtension` (não altera `TripState` canónico).
 - O fluxo só é elegível quando a viagem está em `CHARGE_APPLIED`.
+- Viagens canceladas nunca são elegíveis para extensão pós-cobrança. Se existir
+  um snapshot legado com `postChargeExtension.isActive = true` e estado
+  `cancelledByClient`/`cancelledByDriver`, clientes, motoristas e backend devem
+  tratar o prolongamento como encerrado e não apresentá-lo no dashboard.
 - Estados canónicos do sub-workflow:
   - `clientPrompt`
   - `driverPending`
@@ -330,6 +339,8 @@
 - Moeda é obrigatória e validada em paths críticos.
 - Operações entre moedas diferentes falham explicitamente.
 - A classificação de fase (`TripPhase`) é a única fonte para decisões de "ativo vs não ativo" em listeners e UI.
+- Quando uma viagem entra em estado terminal (`COMPLETED`, `CHARGE_APPLIED`, cancelamentos, `NO_SHOW`, `NO_DRIVERS_AVAILABLE`), o backend deve libertar sempre o `driverStatus` do motorista associado (`isBusy=false`, limpar `currentTripId`) e restaurar disponibilidade quando aplicável antes de tarefas secundárias poderem bloquear o listener.
+- A sincronização final de metering é best-effort no listener de status: uma falha de snapshot/validação não pode impedir limpeza de ocupação do motorista nem restauração de disponibilidade.
 - Sempre que uma viagem entra em `NO_DRIVERS_AVAILABLE`, o backend:
   - persiste o estado final em `trips/{tripId}`;
   - grava evento de transição em `tripEvents/{tripId}/events/{eventId}` com `eventType=state_transition`, `actorId=system` e `metadata.reason`;
@@ -364,6 +375,11 @@
 - Eventos de transição adjacentes com o mesmo par `fromState -> toState` são deduplicados no consumo para evitar repetição visual causada por writes redundantes.
 
 ## Validação de inputs operacionais (UI)
+- Avanços críticos do motorista durante a viagem exigem confirmação explícita antes de chamar o backend:
+  - `DRIVER_EN_ROUTE -> DRIVER_ARRIVED`: confirmação de chegada à recolha, ação visual warning.
+  - `DRIVER_ARRIVED -> IN_TRIP`: confirmação de cliente na viatura, ação visual sucesso.
+  - `IN_TRIP -> ARRIVED_DESTINATION/COMPLETED`: confirmação de chegada ao destino com aviso de cobrança, ação visual erro/crítica.
+- Os botões principais do motorista não devem reutilizar a mesma cor/ícone entre etapas consecutivas; cada etapa precisa de semântica visual distinta para reduzir toques acidentais e facilitar uso com baixa atenção.
 - Cancelamento por motorista e sobretaxa manual usam validação inline com submit bloqueado até valores válidos.
 - Inputs monetários operacionais aceitam `,` e `.` no teclado e convertem para minor units sem `double`.
 - Ecrã operacional de manager valida `supportStatus`, `supportNote` e motivo de cancelamento com foco no primeiro erro no submit.

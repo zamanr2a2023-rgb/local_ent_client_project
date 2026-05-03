@@ -185,7 +185,7 @@ class TripRepositoryImpl implements TripRepository {
             fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
           )
           .map((trips) => trips.isEmpty ? null : trips.first),
-    );
+    ).map(_resolveActivePostChargeExtensionTrip);
   }
 
   @override
@@ -208,7 +208,7 @@ class TripRepositoryImpl implements TripRepository {
             fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
           )
           .map((trips) => trips.isEmpty ? null : trips.first),
-    );
+    ).map(_resolveActivePostChargeExtensionTrip);
   }
 
   Stream<Trip?> _watchRuntimeTripPointer({
@@ -249,6 +249,24 @@ class TripRepositoryImpl implements TripRepository {
       }
     }
     return null;
+  }
+
+  Trip? _resolveActivePostChargeExtensionTrip(Trip? trip) {
+    if (trip == null) {
+      return null;
+    }
+    if (trip.state != TripState.chargeApplied ||
+        !trip.postChargeExtension.isActive) {
+      developer.log(
+        'Extensão pós-cobrança ignorada por estado incompatível '
+        '(trip=${trip.id}, state=${trip.state.name}, '
+        'active=${trip.postChargeExtension.isActive}).',
+        name: 'TripRepositoryImpl',
+        level: 1000,
+      );
+      return null;
+    }
+    return trip;
   }
 
   @override

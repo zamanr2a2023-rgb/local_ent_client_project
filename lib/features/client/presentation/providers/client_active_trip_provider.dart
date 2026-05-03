@@ -328,11 +328,17 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
   }
 
   void _preserveCompletionIfEligible(Trip trip, {required String source}) {
-    if (trip.state != TripState.completed &&
-        trip.state != TripState.chargeApplied) {
+    if (!_shouldOpenCompletion(trip.state)) {
       return;
     }
     _preserveCompletionHandoff(trip, source: source);
+  }
+
+  bool _shouldOpenCompletion(TripState state) {
+    return state == TripState.completed ||
+        state == TripState.chargeApplied ||
+        state == TripState.cancelledByClient ||
+        state == TripState.cancelledByDriver;
   }
 
   void _applyTripSnapshot(Trip trip, {required String source}) {

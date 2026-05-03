@@ -224,7 +224,7 @@ export function buildOperationalMonitoringFunctions(params: {
           operationalWindowId,
           existingRoute:
             state.operationalWindowId === operationalWindowId
-              ? state.cachedExpectedRoute ?? null
+              ? (state.cachedExpectedRoute ?? null)
               : null,
         });
         await stateRef.set(
@@ -294,9 +294,12 @@ export function buildOperationalMonitoringFunctions(params: {
       }
       const location = parseRealtimeLocation(afterValue);
       if (!location) {
-        logger.warn("Operational location sync skipped due to invalid payload.", {
-          driverId,
-        });
+        logger.warn(
+          "Operational location sync skipped due to invalid payload.",
+          {
+            driverId,
+          },
+        );
         return;
       }
       const stateRef = firestore.doc(
@@ -345,7 +348,8 @@ export function buildOperationalMonitoringFunctions(params: {
 
       if (
         state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.postDropoff ||
-        state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.noTripOperational
+        state.operationalWindowType ===
+          OPERATIONAL_WINDOW_TYPES.noTripOperational
       ) {
         const previousPoint =
           latestLocation ??
@@ -353,7 +357,8 @@ export function buildOperationalMonitoringFunctions(params: {
             ? {
                 ...state.replaySamples[state.replaySamples.length - 1],
                 recordedAt:
-                  state.replaySamples[state.replaySamples.length - 1].recordedAt,
+                  state.replaySamples[state.replaySamples.length - 1]
+                    .recordedAt,
               }
             : null);
         const deltaKm = calculatePathDeltaKm({
@@ -362,8 +367,9 @@ export function buildOperationalMonitoringFunctions(params: {
           config,
         });
         if (deltaKm > 0) {
-          updatePayload.actualWindowDistanceKm =
-            roundKm((state.actualWindowDistanceKm ?? 0) + deltaKm);
+          updatePayload.actualWindowDistanceKm = roundKm(
+            (state.actualWindowDistanceKm ?? 0) + deltaKm,
+          );
         }
       }
 
@@ -388,21 +394,19 @@ export function buildOperationalMonitoringFunctions(params: {
 
       const payload = request.data as Record<string, unknown> | null;
       const incidentId =
-        typeof payload?.incidentId === "string" ? payload.incidentId.trim() : "";
+        typeof payload?.incidentId === "string"
+          ? payload.incidentId.trim()
+          : "";
       const action =
         typeof payload?.action === "string" ? payload.action.trim() : "";
-      const note =
-        typeof payload?.note === "string" ? payload.note.trim() : "";
+      const note = typeof payload?.note === "string" ? payload.note.trim() : "";
       if (!incidentId) {
         throw new HttpsError("invalid-argument", "Incidente inválido.");
       }
       if (
-        ![
-          "acknowledge",
-          "dismiss",
-          "confirm",
-          "approve_exception",
-        ].includes(action)
+        !["acknowledge", "dismiss", "confirm", "approve_exception"].includes(
+          action,
+        )
       ) {
         throw new HttpsError("invalid-argument", "Ação inválida.");
       }
@@ -523,11 +527,12 @@ export function buildOperationalMonitoringFunctions(params: {
         );
       }
       if (state.currentState === OPERATIONAL_STATES.offDuty) {
-        throw new HttpsError("failed-precondition", "Motorista fora de serviço.");
+        throw new HttpsError(
+          "failed-precondition",
+          "Motorista fora de serviço.",
+        );
       }
-      if (
-        state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.activeTrip
-      ) {
+      if (state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.activeTrip) {
         throw new HttpsError(
           "failed-precondition",
           "Aprovação preventiva indisponível em viagem ativa.",
@@ -574,7 +579,9 @@ export function buildOperationalMonitoringFunctions(params: {
       .where("operationalWindowId", "!=", null)
       .get();
     if (statesSnapshot.empty) {
-      logger.info("Operational monitoring evaluation skipped; no active states.");
+      logger.info(
+        "Operational monitoring evaluation skipped; no active states.",
+      );
       return;
     }
     const approvalsMap = await loadActiveApprovalsByDriver({ firestore });
@@ -618,7 +625,8 @@ export function buildOperationalMonitoringFunctions(params: {
     const now = new Date();
     await cleanupRetentionBatch({
       firestore,
-      collection: OPERATIONAL_MONITORING_COLLECTIONS.operationalMovementApprovals,
+      collection:
+        OPERATIONAL_MONITORING_COLLECTIONS.operationalMovementApprovals,
       field: "retentionExpiresAt",
       now,
     });
@@ -630,7 +638,11 @@ export function buildOperationalMonitoringFunctions(params: {
     });
     const incidentSnapshot = await firestore
       .collection(OPERATIONAL_MONITORING_COLLECTIONS.operationalIncidents)
-      .where("retentionExpiresAt", "<=", admin.firestore.Timestamp.fromDate(now))
+      .where(
+        "retentionExpiresAt",
+        "<=",
+        admin.firestore.Timestamp.fromDate(now),
+      )
       .limit(RETENTION_BATCH_SIZE)
       .get();
     for (const doc of incidentSnapshot.docs) {
@@ -845,8 +857,8 @@ async function evaluateDriverOperationalState(params: {
     state.operationalWindowType !== OPERATIONAL_WINDOW_TYPES.postDropoff
   ) {
     const noTripWindowId =
-      state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.noTripOperational &&
-      state.operationalWindowId
+      state.operationalWindowType ===
+        OPERATIONAL_WINDOW_TYPES.noTripOperational && state.operationalWindowId
         ? state.operationalWindowId
         : buildNoTripOperationalWindowId({
             driverId: driverStatus.driverId,
@@ -904,7 +916,11 @@ async function evaluateComplianceAndIncident(params: {
     activeApproval,
     config,
   } = params;
-  if (!latestLocation || !state.operationalWindowId || !state.operationalWindowType) {
+  if (
+    !latestLocation ||
+    !state.operationalWindowId ||
+    !state.operationalWindowType
+  ) {
     return;
   }
 
@@ -920,11 +936,12 @@ async function evaluateComplianceAndIncident(params: {
     await maybeAutoResolveCurrentIncident({
       firestore,
       state,
-      reason: suppressionReason === "approval"
-        ? "approval_became_active"
-        : suppressionReason === "next_assignment"
-          ? "next_assignment_started"
-          : "entered_service_geofence",
+      reason:
+        suppressionReason === "approval"
+          ? "approval_became_active"
+          : suppressionReason === "next_assignment"
+            ? "next_assignment_started"
+            : "entered_service_geofence",
       clearanceThresholdSeconds: config.incidentClearanceThresholdSeconds,
     });
     await stateRef.set(
@@ -1065,14 +1082,14 @@ function evaluateViolationState(params: {
       point: latestLocation,
       polyline: decodePolyline(route.encodedPolyline),
     });
-    const distanceToTarget = haversineDistanceMeters(latestLocation, destination);
+    const distanceToTarget = haversineDistanceMeters(
+      latestLocation,
+      destination,
+    );
     const previousDistance = state.lastDistanceToTripDestinationMeters ?? null;
     const movingAway =
       previousDistance != null && distanceToTarget >= previousDistance - 25;
-    if (
-      distanceToRoute > config.routeDeviationCorridorMeters &&
-      movingAway
-    ) {
+    if (distanceToRoute > config.routeDeviationCorridorMeters && movingAway) {
       const startedAt = state.nonCompliantSinceAt ?? now;
       return {
         shouldOpenIncident:
@@ -1094,10 +1111,7 @@ function evaluateViolationState(params: {
   }
 
   if (state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.postDropoff) {
-    if (
-      state.graceEndsAt &&
-      now.getTime() < state.graceEndsAt.getTime()
-    ) {
+    if (state.graceEndsAt && now.getTime() < state.graceEndsAt.getTime()) {
       return {
         shouldOpenIncident: false,
         nonCompliantSinceAt: null,
@@ -1135,9 +1149,10 @@ function evaluateViolationState(params: {
         config.sustainedDeviationThresholdSeconds * 1000,
       nonCompliantSinceAt: startedAt,
       compliantSinceAt: null,
-      subreason: state.currentState === OPERATIONAL_STATES.returningToBase
-        ? "abandoned_return_to_base"
-        : "post_dropoff_outside_allowed_context",
+      subreason:
+        state.currentState === OPERATIONAL_STATES.returningToBase
+          ? "abandoned_return_to_base"
+          : "post_dropoff_outside_allowed_context",
       complianceReason: "returned_to_compliant_path",
     };
   }
@@ -1156,7 +1171,9 @@ function evaluateViolationState(params: {
       complianceReason: insideAnchor ? "entered_waiting_zone" : "entered_base",
     };
   }
-  if ((state.actualWindowDistanceKm ?? 0) <= config.noTripLocalMovementAllowanceKm) {
+  if (
+    (state.actualWindowDistanceKm ?? 0) <= config.noTripLocalMovementAllowanceKm
+  ) {
     return {
       shouldOpenIncident: false,
       nonCompliantSinceAt: null,
@@ -1185,7 +1202,8 @@ function resolveSuppressionReason(params: {
   config: OperationalMonitoringConfig;
   trip: TripSnapshot | null;
 }): "approval" | "next_assignment" | "service_geofence" | null {
-  const { activeApproval, nextAssignment, latestLocation, config, trip } = params;
+  const { activeApproval, nextAssignment, latestLocation, config, trip } =
+    params;
   if (trip?.postChargeExtensionActive) {
     return "next_assignment";
   }
@@ -1262,20 +1280,20 @@ async function refreshMetrics(params: {
   });
   const actualPostDropoffDistanceKm =
     state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.postDropoff
-      ? state.actualWindowDistanceKm ??
-          currentMetrics.actualPostDropoffDistanceKm ??
-          0
-      : currentMetrics.actualPostDropoffDistanceKm ?? 0;
+      ? (state.actualWindowDistanceKm ??
+        currentMetrics.actualPostDropoffDistanceKm ??
+        0)
+      : (currentMetrics.actualPostDropoffDistanceKm ?? 0);
   const expectedNoTripDistanceKm =
     state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.noTripOperational
       ? config.noTripLocalMovementAllowanceKm
-      : currentMetrics.expectedNoTripDistanceKm ?? null;
+      : (currentMetrics.expectedNoTripDistanceKm ?? null);
   const actualNoTripDistanceKm =
     state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.noTripOperational
-      ? state.actualWindowDistanceKm ??
-          currentMetrics.actualNoTripDistanceKm ??
-          0
-      : currentMetrics.actualNoTripDistanceKm ?? null;
+      ? (state.actualWindowDistanceKm ??
+        currentMetrics.actualNoTripDistanceKm ??
+        0)
+      : (currentMetrics.actualNoTripDistanceKm ?? null);
 
   const tripVariance = computeVariance({
     expectedKm: expectedTripDistanceKm,
@@ -1328,9 +1346,10 @@ async function refreshMetrics(params: {
       totalVarianceKm: totalVariance.deltaKm,
       totalVariancePct: totalVariance.deltaPct,
       latestNoTripOperationalWindowId:
-        state.operationalWindowType === OPERATIONAL_WINDOW_TYPES.noTripOperational
+        state.operationalWindowType ===
+        OPERATIONAL_WINDOW_TYPES.noTripOperational
           ? state.operationalWindowId
-          : currentMetrics.latestNoTripOperationalWindowId ?? null,
+          : (currentMetrics.latestNoTripOperationalWindowId ?? null),
       retentionExpiresAt: admin.firestore.Timestamp.fromDate(
         addDays(new Date(), 90),
       ),
@@ -1472,8 +1491,8 @@ async function createOperationalIncident(params: {
       driverId: state.driverId,
       tripId: trip?.id ?? null,
       tripPathSamples:
-          operationalWindowType === OPERATIONAL_WINDOW_TYPES.activeTrip &&
-              trip?.id != null
+        operationalWindowType === OPERATIONAL_WINDOW_TYPES.activeTrip &&
+        trip?.id != null
           ? await readTripPathSamples({ firestore, tripId: trip.id })
           : [],
       replaySamples: state.replaySamples ?? [],
@@ -1482,7 +1501,8 @@ async function createOperationalIncident(params: {
     actualTripDistanceKm: metrics.actualTripDistanceKm ?? null,
     tripDistanceVarianceKm: metrics.tripDistanceVarianceKm ?? null,
     tripDistanceVariancePct: metrics.tripDistanceVariancePct ?? null,
-    expectedPostDropoffDistanceKm: metrics.expectedPostDropoffDistanceKm ?? null,
+    expectedPostDropoffDistanceKm:
+      metrics.expectedPostDropoffDistanceKm ?? null,
     actualPostDropoffDistanceKm: metrics.actualPostDropoffDistanceKm ?? null,
     postDropoffVarianceKm: metrics.postDropoffVarianceKm ?? null,
     postDropoffVariancePct: metrics.postDropoffVariancePct ?? null,
@@ -1519,14 +1539,15 @@ async function updateOperationalIncident(params: {
 }): Promise<void> {
   const { firestore, incidentId, state, latestLocation } = params;
   await firestore
-    .doc(`${OPERATIONAL_MONITORING_COLLECTIONS.operationalIncidents}/${incidentId}`)
+    .doc(
+      `${OPERATIONAL_MONITORING_COLLECTIONS.operationalIncidents}/${incidentId}`,
+    )
     .set(
       {
         latestCoordinates: toLocationSnapshotPayload(latestLocation),
         currentState: state.currentState,
-        actualPathSamples: (
-          state.replaySamples ?? []
-        ).slice(-MAX_INCIDENT_REPLAY_SAMPLES)
+        actualPathSamples: (state.replaySamples ?? [])
+          .slice(-MAX_INCIDENT_REPLAY_SAMPLES)
           .map(toReplaySamplePayload),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       },
@@ -1586,17 +1607,18 @@ async function createOperationalApproval(params: {
   const approvalRef = firestore
     .collection(OPERATIONAL_MONITORING_COLLECTIONS.operationalMovementApprovals)
     .doc();
-  const route = destination && state.latestLocation
-    ? await fetchExpectedRoute({
-        origin: state.latestLocation,
-        destination,
-        routeKey: buildRouteKey({
-          operationalWindowId,
+  const route =
+    destination && state.latestLocation
+      ? await fetchExpectedRoute({
           origin: state.latestLocation,
           destination,
-        }),
-      })
-    : null;
+          routeKey: buildRouteKey({
+            operationalWindowId,
+            origin: state.latestLocation,
+            destination,
+          }),
+        })
+      : null;
   const approval: OperationalMovementApprovalDocument = {
     operationalWindowId,
     operationalWindowType,
@@ -1629,9 +1651,7 @@ async function createOperationalApproval(params: {
       currentState: OPERATIONAL_STATES.approvedReposition,
       monitoringSuppressed: true,
       suppressionReason: "approval",
-      ...(route
-        ? { cachedExpectedRoute: toExpectedRoutePayload(route) }
-        : {}),
+      ...(route ? { cachedExpectedRoute: toExpectedRoutePayload(route) } : {}),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     },
     { merge: true },
@@ -1682,7 +1702,11 @@ async function resolveRouteForPostDropoff(params: {
   existingRoute: DriverOperationalStateDocument["cachedExpectedRoute"] | null;
 }) {
   const { config, trip, operationalWindowId, existingRoute } = params;
-  if (!hasOperationalBaseConfig(config) || !trip.destination || !config.baseGeofence) {
+  if (
+    !hasOperationalBaseConfig(config) ||
+    !trip.destination ||
+    !config.baseGeofence
+  ) {
     return null;
   }
   const routeKey = buildRouteKey({
@@ -1743,8 +1767,12 @@ async function fetchUpcomingAssignment(params: {
     }
     const trip = parseTripSnapshot(doc.id, doc.data());
     if (
-      ["DRIVER_ASSIGNED_WAITING_ACCEPTANCE", "DRIVER_ACCEPTED", "DRIVER_EN_ROUTE", "DRIVER_ARRIVED"]
-        .includes(trip.status) &&
+      [
+        "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
+        "DRIVER_ACCEPTED",
+        "DRIVER_EN_ROUTE",
+        "DRIVER_ARRIVED",
+      ].includes(trip.status) &&
       trip.pickup
     ) {
       return {
@@ -1847,7 +1875,9 @@ async function appendIncidentEvent(params: {
     ...(note ? { note } : {}),
     ...(metadata ? { metadata } : {}),
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    retentionExpiresAt: admin.firestore.Timestamp.fromDate(addDays(new Date(), 90)),
+    retentionExpiresAt: admin.firestore.Timestamp.fromDate(
+      addDays(new Date(), 90),
+    ),
   });
 }
 
@@ -1858,14 +1888,18 @@ async function upsertTripOperationalMetrics(params: {
 }): Promise<void> {
   const { firestore, trip, update } = params;
   await firestore
-    .doc(`${OPERATIONAL_MONITORING_COLLECTIONS.tripOperationalMetrics}/${trip.id}`)
+    .doc(
+      `${OPERATIONAL_MONITORING_COLLECTIONS.tripOperationalMetrics}/${trip.id}`,
+    )
     .set(
       {
         tripId: trip.id,
         driverId: trip.assignedDriverId,
         vehicleId: trip.vehicleId,
         ...toTripOperationalMetricsPayload(update),
-        retentionExpiresAt: admin.firestore.Timestamp.fromDate(addDays(new Date(), 90)),
+        retentionExpiresAt: admin.firestore.Timestamp.fromDate(
+          addDays(new Date(), 90),
+        ),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       },
       { merge: true },
@@ -1895,7 +1929,9 @@ async function fetchOperationalIncident(params: {
   incidentId: string;
 }): Promise<(OperationalIncidentDocument & { id: string }) | null> {
   const snapshot = await params.firestore
-    .doc(`${OPERATIONAL_MONITORING_COLLECTIONS.operationalIncidents}/${params.incidentId}`)
+    .doc(
+      `${OPERATIONAL_MONITORING_COLLECTIONS.operationalIncidents}/${params.incidentId}`,
+    )
     .get();
   if (!snapshot.exists) {
     return null;
@@ -1922,7 +1958,9 @@ async function fetchVehicleSummary(params: {
   if (!params.vehicleId) {
     return null;
   }
-  const snapshot = await params.firestore.doc(`vehicles/${params.vehicleId}`).get();
+  const snapshot = await params.firestore
+    .doc(`vehicles/${params.vehicleId}`)
+    .get();
   const plate = snapshot.data()?.plate;
   return typeof plate === "string" && plate.trim().length > 0
     ? { plate: plate.trim() }
@@ -1933,7 +1971,9 @@ async function readRealtimeLocation(params: {
   realtimeDb: admin.database.Database;
   driverId: string;
 }): Promise<LocationSnapshot | null> {
-  const snapshot = await params.realtimeDb.ref(`driverLocations/${params.driverId}`).get();
+  const snapshot = await params.realtimeDb
+    .ref(`driverLocations/${params.driverId}`)
+    .get();
   return parseRealtimeLocation(snapshot.val());
 }
 
@@ -2031,8 +2071,13 @@ function buildNoTripWindowPayload(params: {
   activeApproval: ResolvedOperationalApproval | null;
   operationalWindowId: string;
 }): Record<string, unknown> {
-  const { state, driverStatus, latestLocation, activeApproval, operationalWindowId } =
-    params;
+  const {
+    state,
+    driverStatus,
+    latestLocation,
+    activeApproval,
+    operationalWindowId,
+  } = params;
   return {
     driverId: driverStatus.driverId,
     vehicleId: driverStatus.vehicleId,
@@ -2047,9 +2092,12 @@ function buildNoTripWindowPayload(params: {
     windowStartedAt:
       state.operationalWindowId === operationalWindowId && state.windowStartedAt
         ? admin.firestore.Timestamp.fromDate(state.windowStartedAt)
-        : admin.firestore.Timestamp.fromDate(latestLocation?.recordedAt ?? new Date()),
+        : admin.firestore.Timestamp.fromDate(
+            latestLocation?.recordedAt ?? new Date(),
+          ),
     windowAnchorLocation:
-      state.operationalWindowId === operationalWindowId && state.windowAnchorLocation
+      state.operationalWindowId === operationalWindowId &&
+      state.windowAnchorLocation
         ? state.windowAnchorLocation
         : latestLocation
           ? {
@@ -2059,7 +2107,7 @@ function buildNoTripWindowPayload(params: {
           : admin.firestore.FieldValue.delete(),
     actualWindowDistanceKm:
       state.operationalWindowId === operationalWindowId
-        ? state.actualWindowDistanceKm ?? 0
+        ? (state.actualWindowDistanceKm ?? 0)
         : 0,
     replaySamples:
       state.operationalWindowId === operationalWindowId
@@ -2069,7 +2117,9 @@ function buildNoTripWindowPayload(params: {
       ? {
           approvalId: activeApproval.id,
           reason: activeApproval.reason,
-          expiresAt: admin.firestore.Timestamp.fromDate(activeApproval.expiresAt),
+          expiresAt: admin.firestore.Timestamp.fromDate(
+            activeApproval.expiresAt,
+          ),
           destinationLabel: activeApproval.destination?.address ?? null,
         }
       : admin.firestore.FieldValue.delete(),
@@ -2173,12 +2223,10 @@ function isMonitoringEnabled(params: {
     driverStatus.isActive &&
     driverStatus.availabilityEnabled &&
     !!driverStatus.vehicleId &&
-    (
-      driverStatus.isAvailable ||
+    (driverStatus.isAvailable ||
       currentTrip != null ||
       activeApproval != null ||
-      tripForWindow?.postChargeExtensionActive === true
-    )
+      tripForWindow?.postChargeExtensionActive === true)
   );
 }
 
@@ -2244,7 +2292,7 @@ function shouldAppendReplaySample(params: {
 }
 
 function calculatePathDeltaKm(params: {
-  previousLocation: GeoPointLiteral & { recordedAt?: Date } | null;
+  previousLocation: (GeoPointLiteral & { recordedAt?: Date }) | null;
   nextLocation: LocationSnapshot;
   config: OperationalMonitoringConfig;
 }): number {
@@ -2290,7 +2338,8 @@ function parseTripSnapshot(
     pickup: parseLocation(data.pickup),
     pickupAddress: parseLocationWithAddress(data.pickup)?.address ?? null,
     destination: parseLocation(data.destination),
-    destinationAddress: parseLocationWithAddress(data.destination)?.address ?? null,
+    destinationAddress:
+      parseLocationWithAddress(data.destination)?.address ?? null,
     meteringDistanceKm: parseMeteringDistance(data.meteringSnapshot),
     startedAt: parseDate(data.startedAt),
     arrivedDestinationAt: parseDate(data.arrivedDestinationAt),
@@ -2314,13 +2363,16 @@ function parseDriverOperationalState(
     operationalWindowId: normalizeOptionalString(data.operationalWindowId),
     operationalWindowType: normalizeWindowType(data.operationalWindowType),
     currentState:
-      normalizeOperationalState(data.currentState) ?? OPERATIONAL_STATES.offDuty,
+      normalizeOperationalState(data.currentState) ??
+      OPERATIONAL_STATES.offDuty,
     monitoringSuppressed: data.monitoringSuppressed === true,
     suppressionReason: normalizeOptionalString(data.suppressionReason),
     latestLocation: parseLocationSnapshot(data.latestLocation),
     lastProcessedRtdbTimestamp: parseDate(data.lastProcessedRtdbTimestamp),
     currentOpenIncidentId: normalizeOptionalString(data.currentOpenIncidentId),
-    activeApprovalSummary: parseActiveApprovalSummary(data.activeApprovalSummary),
+    activeApprovalSummary: parseActiveApprovalSummary(
+      data.activeApprovalSummary,
+    ),
     cachedExpectedRoute: parseExpectedRoute(data.cachedExpectedRoute),
     replaySamples: parseReplaySamples(data.replaySamples),
     actualWindowDistanceKm: parseNumber(data.actualWindowDistanceKm) ?? 0,
@@ -2329,8 +2381,9 @@ function parseDriverOperationalState(
     dropoffLocation: parseLocation(data.dropoffLocation),
     dropoffAt: parseDate(data.dropoffAt),
     graceEndsAt: parseDate(data.graceEndsAt),
-    lastDistanceToTripDestinationMeters:
-      parseNumber(data.lastDistanceToTripDestinationMeters),
+    lastDistanceToTripDestinationMeters: parseNumber(
+      data.lastDistanceToTripDestinationMeters,
+    ),
     lastDistanceToBaseMeters: parseNumber(data.lastDistanceToBaseMeters),
     nonCompliantSinceAt: parseDate(data.nonCompliantSinceAt),
     compliantSinceAt: parseDate(data.compliantSinceAt),
@@ -2392,7 +2445,9 @@ function parseOperationalIncident(
     actualTripDistanceKm: parseNumber(data.actualTripDistanceKm),
     tripDistanceVarianceKm: parseNumber(data.tripDistanceVarianceKm),
     tripDistanceVariancePct: parseNumber(data.tripDistanceVariancePct),
-    expectedPostDropoffDistanceKm: parseNumber(data.expectedPostDropoffDistanceKm),
+    expectedPostDropoffDistanceKm: parseNumber(
+      data.expectedPostDropoffDistanceKm,
+    ),
     actualPostDropoffDistanceKm: parseNumber(data.actualPostDropoffDistanceKm),
     postDropoffVarianceKm: parseNumber(data.postDropoffVarianceKm),
     postDropoffVariancePct: parseNumber(data.postDropoffVariancePct),
@@ -2495,7 +2550,9 @@ function parseTripOperationalMetrics(
     actualTripDistanceKm: parseNumber(data.actualTripDistanceKm),
     tripDistanceVarianceKm: parseNumber(data.tripDistanceVarianceKm),
     tripDistanceVariancePct: parseNumber(data.tripDistanceVariancePct),
-    expectedPostDropoffDistanceKm: parseNumber(data.expectedPostDropoffDistanceKm),
+    expectedPostDropoffDistanceKm: parseNumber(
+      data.expectedPostDropoffDistanceKm,
+    ),
     actualPostDropoffDistanceKm: parseNumber(data.actualPostDropoffDistanceKm),
     postDropoffVarianceKm: parseNumber(data.postDropoffVarianceKm),
     postDropoffVariancePct: parseNumber(data.postDropoffVariancePct),
@@ -2564,14 +2621,18 @@ function markTripOperationalWindowEnded(params: {
     return Promise.resolve();
   }
   return params.firestore
-    .doc(`${OPERATIONAL_MONITORING_COLLECTIONS.tripOperationalMetrics}/${params.tripId}`)
+    .doc(
+      `${OPERATIONAL_MONITORING_COLLECTIONS.tripOperationalMetrics}/${params.tripId}`,
+    )
     .set(
       {
         ...(params.field
           ? { [params.field]: admin.firestore.FieldValue.serverTimestamp() }
           : {}),
         postDropoffWindowEndedAt: admin.firestore.FieldValue.serverTimestamp(),
-        retentionExpiresAt: admin.firestore.Timestamp.fromDate(addDays(new Date(), 90)),
+        retentionExpiresAt: admin.firestore.Timestamp.fromDate(
+          addDays(new Date(), 90),
+        ),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       },
       { merge: true },
@@ -2597,7 +2658,10 @@ function assertManagerReviewPermission(params: {
 }
 
 function toExpectedRoutePayload(
-  route: DriverOperationalStateDocument["cachedExpectedRoute"] | null | undefined,
+  route:
+    | DriverOperationalStateDocument["cachedExpectedRoute"]
+    | null
+    | undefined,
 ) {
   if (!route) {
     return admin.firestore.FieldValue.delete();
@@ -2658,7 +2722,9 @@ function toOperationalIncidentPayload(
     currentState: incident.currentState,
     originCoordinates: toLocationSnapshotPayload(incident.originCoordinates),
     latestCoordinates: toLocationSnapshotPayload(incident.latestCoordinates),
-    ...(incident.expectedPolyline ? { expectedPolyline: incident.expectedPolyline } : {}),
+    ...(incident.expectedPolyline
+      ? { expectedPolyline: incident.expectedPolyline }
+      : {}),
     actualPathSamples: incident.actualPathSamples
       .slice(-MAX_INCIDENT_REPLAY_SAMPLES)
       .map(toReplaySamplePayload),
@@ -2675,7 +2741,9 @@ function toOperationalIncidentPayload(
       ? { tripDistanceVariancePct: incident.tripDistanceVariancePct }
       : {}),
     ...(incident.expectedPostDropoffDistanceKm != null
-      ? { expectedPostDropoffDistanceKm: incident.expectedPostDropoffDistanceKm }
+      ? {
+          expectedPostDropoffDistanceKm: incident.expectedPostDropoffDistanceKm,
+        }
       : {}),
     ...(incident.actualPostDropoffDistanceKm != null
       ? { actualPostDropoffDistanceKm: incident.actualPostDropoffDistanceKm }
@@ -2711,7 +2779,11 @@ function toOperationalIncidentPayload(
       ? { totalVariancePct: incident.totalVariancePct }
       : {}),
     ...(incident.tripStartedAt
-      ? { tripStartedAt: admin.firestore.Timestamp.fromDate(incident.tripStartedAt) }
+      ? {
+          tripStartedAt: admin.firestore.Timestamp.fromDate(
+            incident.tripStartedAt,
+          ),
+        }
       : {}),
     ...(incident.dropoffAt
       ? { dropoffAt: admin.firestore.Timestamp.fromDate(incident.dropoffAt) }
@@ -2723,8 +2795,12 @@ function toOperationalIncidentPayload(
           ),
         }
       : {}),
-    createdAt: admin.firestore.Timestamp.fromDate(incident.createdAt ?? new Date()),
-    updatedAt: admin.firestore.Timestamp.fromDate(incident.updatedAt ?? new Date()),
+    createdAt: admin.firestore.Timestamp.fromDate(
+      incident.createdAt ?? new Date(),
+    ),
+    updatedAt: admin.firestore.Timestamp.fromDate(
+      incident.updatedAt ?? new Date(),
+    ),
   };
 }
 
@@ -2747,8 +2823,12 @@ function toOperationalApprovalPayload(
     approvedByRole: approval.approvedByRole,
     status: approval.status,
     ...(approval.incidentId ? { incidentId: approval.incidentId } : {}),
-    createdAt: admin.firestore.Timestamp.fromDate(approval.createdAt ?? new Date()),
-    updatedAt: admin.firestore.Timestamp.fromDate(approval.updatedAt ?? new Date()),
+    createdAt: admin.firestore.Timestamp.fromDate(
+      approval.createdAt ?? new Date(),
+    ),
+    updatedAt: admin.firestore.Timestamp.fromDate(
+      approval.updatedAt ?? new Date(),
+    ),
     retentionExpiresAt: admin.firestore.Timestamp.fromDate(
       approval.retentionExpiresAt ?? addDays(approval.expiresAt, 90),
     ),
@@ -2763,7 +2843,8 @@ function toTripOperationalMetricsPayload(
     if (value == null) {
       continue;
     }
-    payload[key] = value instanceof Date ? admin.firestore.Timestamp.fromDate(value) : value;
+    payload[key] =
+      value instanceof Date ? admin.firestore.Timestamp.fromDate(value) : value;
   }
   return payload;
 }
@@ -2970,10 +3051,7 @@ function parseMeteringDistance(value: unknown): number | null {
   return parseNumber((value as Record<string, unknown>).totalDistanceKm);
 }
 
-function parseBooleanFromNested(
-  value: unknown,
-  key: string,
-): boolean | null {
+function parseBooleanFromNested(value: unknown, key: string): boolean | null {
   if (!value || typeof value !== "object") {
     return null;
   }
@@ -2995,8 +3073,8 @@ function normalizeOptionalString(value: unknown): string | null {
 
 function normalizeWindowType(value: unknown): OperationalWindowType | null {
   return value === OPERATIONAL_WINDOW_TYPES.activeTrip ||
-      value === OPERATIONAL_WINDOW_TYPES.postDropoff ||
-      value === OPERATIONAL_WINDOW_TYPES.noTripOperational
+    value === OPERATIONAL_WINDOW_TYPES.postDropoff ||
+    value === OPERATIONAL_WINDOW_TYPES.noTripOperational
     ? value
     : null;
 }
@@ -3013,7 +3091,9 @@ function normalizeIncidentType(value: unknown) {
     : null;
 }
 
-function normalizeIncidentStatus(value: unknown): OperationalIncidentStatus | null {
+function normalizeIncidentStatus(
+  value: unknown,
+): OperationalIncidentStatus | null {
   return Object.values(OPERATIONAL_INCIDENT_STATUSES).includes(value as never)
     ? (value as OperationalIncidentStatus)
     : null;
@@ -3029,7 +3109,10 @@ function parseDate(value: unknown): Date | null {
   if (typeof value === "number" && Number.isFinite(value)) {
     return new Date(value);
   }
-  if (typeof value === "object" && "toDate" in (value as Record<string, unknown>)) {
+  if (
+    typeof value === "object" &&
+    "toDate" in (value as Record<string, unknown>)
+  ) {
     const maybeDate = (value as { toDate?: () => Date }).toDate?.();
     return maybeDate instanceof Date ? maybeDate : null;
   }
