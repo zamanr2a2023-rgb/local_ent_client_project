@@ -324,6 +324,20 @@
       "balanceAfter": {}
     }
   },
+  "tripRequestFailureDialogTitle": "No se pudo solicitar el viaje",
+  "tripRequestFailureDialogBody": "{reason}\n\nSi necesitas ayuda, contacta con soporte.",
+  "@tripRequestFailureDialogBody": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "tripRequestFailureDialogBodyWithPhone": "{reason}\n\nSi necesitas ayuda, contacta con soporte en {phone}.",
+  "@tripRequestFailureDialogBodyWithPhone": {
+    "placeholders": {
+      "reason": {},
+      "phone": {}
+    }
+  },
   "tripRequestNoDrivers": "Não há motoristas disponíveis neste momento.",
   "tripRequestRetry": "Tentar novamente",
   "tripRequestTrackTrip": "Acompanhar viagem",

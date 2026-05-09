@@ -179,6 +179,7 @@
 ## Repetição rápida de pedido
 - Quando o cliente decide cancelar no ecrã de viagem atual, a confirmação inclui a ação `Cancelar e pedir novamente`.
 - Quando a viagem entra em `driverDeclined` no ecrã de espera, a UI expõe a ação `Pedir novamente`.
+- Quando o `requestTrip` falha antes de criar a viagem por limite, indisponibilidade operacional, offline ou erro backend, a UI mantém a mensagem inline com `Tentar novamente` e apresenta um diálogo explícito com a razão da falha; se `config/support.supportPhone` existir, o diálogo expõe ação direta para chamada telefónica.
 - Quando a viagem entra em `noDriversAvailable` no ecrã de espera, a UI mantém o estado visível até perfazer `10` segundos desde a abertura do ecrã antes de encerrar o fluxo.
 - Ao fim desses `10` segundos, a UI apresenta um diálogo explícito com orientação de suporte; se `config/support.supportPhone` existir, a ação principal permite iniciar chamada telefónica direta.
 - Em ambos os casos, o fluxo rápido reaproveita `pickup` e `destination` da viagem anterior no `tripDraft`.

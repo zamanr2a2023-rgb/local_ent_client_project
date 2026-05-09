@@ -779,6 +779,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tripRequestFailureDialogTitle => 'Could not request the trip';
+
+  @override
+  String tripRequestFailureDialogBody(Object reason) {
+    return '$reason\n\nIf you need help, contact support.';
+  }
+
+  @override
+  String tripRequestFailureDialogBodyWithPhone(Object reason, Object phone) {
+    return '$reason\n\nIf you need help, contact support at $phone.';
+  }
+
+  @override
   String get tripRequestNoDrivers =>
       'Não há motoristas disponíveis neste momento.';
 
