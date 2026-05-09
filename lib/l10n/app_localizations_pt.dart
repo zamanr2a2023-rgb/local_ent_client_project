@@ -783,6 +783,19 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get tripRequestFailureDialogTitle => 'Não foi possível pedir a viagem';
+
+  @override
+  String tripRequestFailureDialogBody(Object reason) {
+    return '$reason\n\nSe precisar de ajuda, contacte o suporte.';
+  }
+
+  @override
+  String tripRequestFailureDialogBodyWithPhone(Object reason, Object phone) {
+    return '$reason\n\nSe precisar de ajuda, contacte o suporte em $phone.';
+  }
+
+  @override
   String get tripRequestNoDrivers =>
       'Não há motoristas disponíveis neste momento.';
 
@@ -7254,6 +7267,19 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
     Object balanceAfter,
   ) {
     return 'Saldo insuficiente para concluir o pedido. Saldo atual: $balanceBefore. Estimativa: $debitAmount. Limite de crédito: $creditLimit. Saldo após débito: $balanceAfter.';
+  }
+
+  @override
+  String get tripRequestFailureDialogTitle => 'Não foi possível pedir a viagem';
+
+  @override
+  String tripRequestFailureDialogBody(Object reason) {
+    return '$reason\n\nSe precisar de ajuda, contacte o suporte.';
+  }
+
+  @override
+  String tripRequestFailureDialogBodyWithPhone(Object reason, Object phone) {
+    return '$reason\n\nSe precisar de ajuda, contacte o suporte em $phone.';
   }
 
   @override

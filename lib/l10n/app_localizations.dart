@@ -1435,6 +1435,24 @@ abstract class AppLocalizations {
     Object balanceAfter,
   );
 
+  /// No description provided for @tripRequestFailureDialogTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível pedir a viagem'**
+  String get tripRequestFailureDialogTitle;
+
+  /// No description provided for @tripRequestFailureDialogBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{reason}\n\nSe precisar de ajuda, contacte o suporte.'**
+  String tripRequestFailureDialogBody(Object reason);
+
+  /// No description provided for @tripRequestFailureDialogBodyWithPhone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{reason}\n\nSe precisar de ajuda, contacte o suporte em {phone}.'**
+  String tripRequestFailureDialogBodyWithPhone(Object reason, Object phone);
+
   /// No description provided for @tripRequestNoDrivers.
   ///
   /// In pt_PT, this message translates to:
