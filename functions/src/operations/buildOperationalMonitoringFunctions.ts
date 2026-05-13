@@ -2,6 +2,7 @@ import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onValueWritten } from "firebase-functions/v2/database";
 import * as admin from "firebase-admin";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import {
   assertCallerIsOps,
@@ -186,10 +187,10 @@ export function buildOperationalMonitoringFunctions(params: {
             windowStartedAt:
               trip.startedAt ??
               state.windowStartedAt ??
-              admin.firestore.FieldValue.serverTimestamp(),
-            nonCompliantSinceAt: admin.firestore.FieldValue.delete(),
-            compliantSinceAt: admin.firestore.FieldValue.delete(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+              FieldValue.serverTimestamp(),
+            nonCompliantSinceAt: FieldValue.delete(),
+            compliantSinceAt: FieldValue.delete(),
+            updatedAt: FieldValue.serverTimestamp(),
           },
           { merge: true },
         );
@@ -247,15 +248,15 @@ export function buildOperationalMonitoringFunctions(params: {
             windowAnchorLocation: trip.destination,
             dropoffLocation: trip.destination,
             dropoffAt: trip.arrivedDestinationAt,
-            graceEndsAt: admin.firestore.Timestamp.fromDate(
+            graceEndsAt: Timestamp.fromDate(
               addMinutes(
                 trip.arrivedDestinationAt,
                 config.postDropoffGracePeriodMinutes,
               ),
             ),
-            nonCompliantSinceAt: admin.firestore.FieldValue.delete(),
-            compliantSinceAt: admin.firestore.FieldValue.delete(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            nonCompliantSinceAt: FieldValue.delete(),
+            compliantSinceAt: FieldValue.delete(),
+            updatedAt: FieldValue.serverTimestamp(),
           },
           { merge: true },
         );
@@ -339,11 +340,11 @@ export function buildOperationalMonitoringFunctions(params: {
 
       const updatePayload: Record<string, unknown> = {
         latestLocation: toLocationSnapshotPayload(location),
-        lastProcessedRtdbTimestamp: admin.firestore.Timestamp.fromDate(
+        lastProcessedRtdbTimestamp: Timestamp.fromDate(
           location.recordedAt,
         ),
         replaySamples: nextSamples.map(toReplaySamplePayload),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       };
 
       if (
@@ -452,24 +453,24 @@ export function buildOperationalMonitoringFunctions(params: {
       }
 
       const updatePayload: Record<string, unknown> = {
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        reviewNote: note || admin.firestore.FieldValue.delete(),
+        updatedAt: FieldValue.serverTimestamp(),
+        reviewNote: note || FieldValue.delete(),
       };
       if (action === "acknowledge") {
         updatePayload.status = OPERATIONAL_INCIDENT_STATUSES.acknowledged;
       } else if (action === "dismiss") {
         updatePayload.status = OPERATIONAL_INCIDENT_STATUSES.dismissed;
-        updatePayload.resolvedAt = admin.firestore.FieldValue.serverTimestamp();
+        updatePayload.resolvedAt = FieldValue.serverTimestamp();
         updatePayload.resolutionSource = "reviewer";
         updatePayload.resolutionReason = "dismissed_by_reviewer";
       } else if (action === "confirm") {
         updatePayload.status = OPERATIONAL_INCIDENT_STATUSES.confirmed;
-        updatePayload.resolvedAt = admin.firestore.FieldValue.serverTimestamp();
+        updatePayload.resolvedAt = FieldValue.serverTimestamp();
         updatePayload.resolutionSource = "reviewer";
         updatePayload.resolutionReason = "confirmed_by_reviewer";
       } else if (action === "approve_exception") {
         updatePayload.status = OPERATIONAL_INCIDENT_STATUSES.approved;
-        updatePayload.resolvedAt = admin.firestore.FieldValue.serverTimestamp();
+        updatePayload.resolvedAt = FieldValue.serverTimestamp();
         updatePayload.resolutionSource = "reviewer";
         updatePayload.resolutionReason = "approved_exception";
       }
@@ -641,7 +642,7 @@ export function buildOperationalMonitoringFunctions(params: {
       .where(
         "retentionExpiresAt",
         "<=",
-        admin.firestore.Timestamp.fromDate(now),
+        Timestamp.fromDate(now),
       )
       .limit(RETENTION_BATCH_SIZE)
       .get();
@@ -757,8 +758,8 @@ async function evaluateDriverOperationalState(params: {
         suppressionReason: "stale_telemetry",
         latestLocation: latestLocation
           ? toLocationSnapshotPayload(latestLocation)
-          : admin.firestore.FieldValue.delete(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          : FieldValue.delete(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -783,7 +784,7 @@ async function evaluateDriverOperationalState(params: {
         operationalWindowType: OPERATIONAL_WINDOW_TYPES.activeTrip,
         currentState: OPERATIONAL_STATES.onActiveTrip,
         cachedExpectedRoute: toExpectedRoutePayload(route),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -954,7 +955,7 @@ async function evaluateComplianceAndIncident(params: {
             : isAtBase({ latestLocation, config })
               ? OPERATIONAL_STATES.atBase
               : state.currentState,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -977,22 +978,22 @@ async function evaluateComplianceAndIncident(params: {
     {
       currentState,
       monitoringSuppressed: false,
-      suppressionReason: admin.firestore.FieldValue.delete(),
+      suppressionReason: FieldValue.delete(),
       lastDistanceToTripDestinationMeters:
         trip?.destination != null
           ? haversineDistanceMeters(latestLocation, trip.destination)
-          : admin.firestore.FieldValue.delete(),
+          : FieldValue.delete(),
       lastDistanceToBaseMeters:
         config.baseGeofence != null
           ? haversineDistanceMeters(latestLocation, config.baseGeofence.center)
-          : admin.firestore.FieldValue.delete(),
+          : FieldValue.delete(),
       nonCompliantSinceAt: evaluation.nonCompliantSinceAt
-        ? admin.firestore.Timestamp.fromDate(evaluation.nonCompliantSinceAt)
-        : admin.firestore.FieldValue.delete(),
+        ? Timestamp.fromDate(evaluation.nonCompliantSinceAt)
+        : FieldValue.delete(),
       compliantSinceAt: evaluation.compliantSinceAt
-        ? admin.firestore.Timestamp.fromDate(evaluation.compliantSinceAt)
-        : admin.firestore.FieldValue.delete(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        ? Timestamp.fromDate(evaluation.compliantSinceAt)
+        : FieldValue.delete(),
+      updatedAt: FieldValue.serverTimestamp(),
     },
     { merge: true },
   );
@@ -1043,9 +1044,9 @@ async function evaluateComplianceAndIncident(params: {
     {
       currentOpenIncidentId: incidentId,
       nonCompliantSinceAt: evaluation.nonCompliantSinceAt
-        ? admin.firestore.Timestamp.fromDate(evaluation.nonCompliantSinceAt)
-        : admin.firestore.FieldValue.delete(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        ? Timestamp.fromDate(evaluation.nonCompliantSinceAt)
+        : FieldValue.delete(),
+      updatedAt: FieldValue.serverTimestamp(),
     },
     { merge: true },
   );
@@ -1350,10 +1351,10 @@ async function refreshMetrics(params: {
         OPERATIONAL_WINDOW_TYPES.noTripOperational
           ? state.operationalWindowId
           : (currentMetrics.latestNoTripOperationalWindowId ?? null),
-      retentionExpiresAt: admin.firestore.Timestamp.fromDate(
+      retentionExpiresAt: Timestamp.fromDate(
         addDays(new Date(), 90),
       ),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     },
     { merge: true },
   );
@@ -1393,8 +1394,8 @@ async function maybeAutoResolveCurrentIncident(params: {
       .set(
         {
           clearanceCandidateStartedAt:
-            admin.firestore.Timestamp.fromDate(clearanceStartedAt),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            Timestamp.fromDate(clearanceStartedAt),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -1406,13 +1407,13 @@ async function maybeAutoResolveCurrentIncident(params: {
     )
     .set(
       {
-        resolvedAt: admin.firestore.FieldValue.serverTimestamp(),
+        resolvedAt: FieldValue.serverTimestamp(),
         resolutionSource: "system",
         resolutionReason: reason,
-        retentionExpiresAt: admin.firestore.Timestamp.fromDate(
+        retentionExpiresAt: Timestamp.fromDate(
           addDays(new Date(), 90),
         ),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -1431,8 +1432,8 @@ async function maybeAutoResolveCurrentIncident(params: {
     )
     .set(
       {
-        currentOpenIncidentId: admin.firestore.FieldValue.delete(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        currentOpenIncidentId: FieldValue.delete(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -1549,7 +1550,7 @@ async function updateOperationalIncident(params: {
         actualPathSamples: (state.replaySamples ?? [])
           .slice(-MAX_INCIDENT_REPLAY_SAMPLES)
           .map(toReplaySamplePayload),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -1645,14 +1646,14 @@ async function createOperationalApproval(params: {
       activeApprovalSummary: {
         approvalId: approvalRef.id,
         reason,
-        expiresAt: admin.firestore.Timestamp.fromDate(expiresAt),
+        expiresAt: Timestamp.fromDate(expiresAt),
         destinationLabel: destination?.address ?? null,
       },
       currentState: OPERATIONAL_STATES.approvedReposition,
       monitoringSuppressed: true,
       suppressionReason: "approval",
       ...(route ? { cachedExpectedRoute: toExpectedRoutePayload(route) } : {}),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     },
     { merge: true },
   );
@@ -1737,8 +1738,8 @@ async function fetchUpcomingAssignment(params: {
     .collection("reservations")
     .where("assignedDriverId", "==", driverId)
     .where("status", "in", ["scheduled", "pending", "confirmed"])
-    .where("scheduledAt", ">=", admin.firestore.Timestamp.fromDate(now))
-    .where("scheduledAt", "<=", admin.firestore.Timestamp.fromDate(lookahead))
+    .where("scheduledAt", ">=", Timestamp.fromDate(now))
+    .where("scheduledAt", "<=", Timestamp.fromDate(lookahead))
     .limit(1)
     .get();
   if (!reservations.empty) {
@@ -1805,7 +1806,7 @@ async function loadActiveApprovalsByDriver(params: {
       await doc.ref.set(
         {
           status: OPERATIONAL_APPROVAL_STATUSES.expired,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -1825,7 +1826,7 @@ async function cleanupRetentionBatch(params: {
   const { firestore, collection, field, now } = params;
   const snapshot = await firestore
     .collection(collection)
-    .where(field, "<=", admin.firestore.Timestamp.fromDate(now))
+    .where(field, "<=", Timestamp.fromDate(now))
     .limit(RETENTION_BATCH_SIZE)
     .get();
   if (snapshot.empty) {
@@ -1853,7 +1854,7 @@ async function completeActiveApprovalIfNeeded(params: {
     .set(
       {
         status: OPERATIONAL_APPROVAL_STATUSES.completed,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -1874,8 +1875,8 @@ async function appendIncidentEvent(params: {
     actorRole,
     ...(note ? { note } : {}),
     ...(metadata ? { metadata } : {}),
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    retentionExpiresAt: admin.firestore.Timestamp.fromDate(
+    createdAt: FieldValue.serverTimestamp(),
+    retentionExpiresAt: Timestamp.fromDate(
       addDays(new Date(), 90),
     ),
   });
@@ -1897,10 +1898,10 @@ async function upsertTripOperationalMetrics(params: {
         driverId: trip.assignedDriverId,
         vehicleId: trip.vehicleId,
         ...toTripOperationalMetricsPayload(update),
-        retentionExpiresAt: admin.firestore.Timestamp.fromDate(
+        retentionExpiresAt: Timestamp.fromDate(
           addDays(new Date(), 90),
         ),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -2047,20 +2048,20 @@ function buildOffDutyStatePayload(params: {
     vehicleId: driverStatus.vehicleId,
     linkedTripId: state.linkedTripId ?? null,
     currentState: OPERATIONAL_STATES.offDuty,
-    operationalWindowId: admin.firestore.FieldValue.delete(),
-    operationalWindowType: admin.firestore.FieldValue.delete(),
+    operationalWindowId: FieldValue.delete(),
+    operationalWindowType: FieldValue.delete(),
     monitoringSuppressed: true,
     suppressionReason: "off_duty",
     replaySamples: [],
     actualWindowDistanceKm: 0,
-    currentOpenIncidentId: admin.firestore.FieldValue.delete(),
-    activeApprovalSummary: admin.firestore.FieldValue.delete(),
+    currentOpenIncidentId: FieldValue.delete(),
+    activeApprovalSummary: FieldValue.delete(),
     latestLocation: latestLocation
       ? toLocationSnapshotPayload(latestLocation)
-      : admin.firestore.FieldValue.delete(),
-    nonCompliantSinceAt: admin.firestore.FieldValue.delete(),
-    compliantSinceAt: admin.firestore.FieldValue.delete(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      : FieldValue.delete(),
+    nonCompliantSinceAt: FieldValue.delete(),
+    compliantSinceAt: FieldValue.delete(),
+    updatedAt: FieldValue.serverTimestamp(),
   };
 }
 
@@ -2081,18 +2082,18 @@ function buildNoTripWindowPayload(params: {
   return {
     driverId: driverStatus.driverId,
     vehicleId: driverStatus.vehicleId,
-    tripId: admin.firestore.FieldValue.delete(),
+    tripId: FieldValue.delete(),
     operationalWindowId,
     operationalWindowType: OPERATIONAL_WINDOW_TYPES.noTripOperational,
     currentState: activeApproval
       ? OPERATIONAL_STATES.approvedReposition
       : OPERATIONAL_STATES.operationalIdle,
     monitoringSuppressed: false,
-    suppressionReason: admin.firestore.FieldValue.delete(),
+    suppressionReason: FieldValue.delete(),
     windowStartedAt:
       state.operationalWindowId === operationalWindowId && state.windowStartedAt
-        ? admin.firestore.Timestamp.fromDate(state.windowStartedAt)
-        : admin.firestore.Timestamp.fromDate(
+        ? Timestamp.fromDate(state.windowStartedAt)
+        : Timestamp.fromDate(
             latestLocation?.recordedAt ?? new Date(),
           ),
     windowAnchorLocation:
@@ -2104,7 +2105,7 @@ function buildNoTripWindowPayload(params: {
               latitude: latestLocation.latitude,
               longitude: latestLocation.longitude,
             }
-          : admin.firestore.FieldValue.delete(),
+          : FieldValue.delete(),
     actualWindowDistanceKm:
       state.operationalWindowId === operationalWindowId
         ? (state.actualWindowDistanceKm ?? 0)
@@ -2117,13 +2118,13 @@ function buildNoTripWindowPayload(params: {
       ? {
           approvalId: activeApproval.id,
           reason: activeApproval.reason,
-          expiresAt: admin.firestore.Timestamp.fromDate(
+          expiresAt: Timestamp.fromDate(
             activeApproval.expiresAt,
           ),
           destinationLabel: activeApproval.destination?.address ?? null,
         }
-      : admin.firestore.FieldValue.delete(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      : FieldValue.delete(),
+    updatedAt: FieldValue.serverTimestamp(),
   };
 }
 
@@ -2627,13 +2628,13 @@ function markTripOperationalWindowEnded(params: {
     .set(
       {
         ...(params.field
-          ? { [params.field]: admin.firestore.FieldValue.serverTimestamp() }
+          ? { [params.field]: FieldValue.serverTimestamp() }
           : {}),
-        postDropoffWindowEndedAt: admin.firestore.FieldValue.serverTimestamp(),
-        retentionExpiresAt: admin.firestore.Timestamp.fromDate(
+        postDropoffWindowEndedAt: FieldValue.serverTimestamp(),
+        retentionExpiresAt: Timestamp.fromDate(
           addDays(new Date(), 90),
         ),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     )
@@ -2664,7 +2665,7 @@ function toExpectedRoutePayload(
     | undefined,
 ) {
   if (!route) {
-    return admin.firestore.FieldValue.delete();
+    return FieldValue.delete();
   }
   return {
     routeKey: route.routeKey,
@@ -2674,7 +2675,7 @@ function toExpectedRoutePayload(
     distanceKm: route.distanceKm,
     durationMinutes: route.durationMinutes,
     isFallback: route.isFallback,
-    fetchedAt: admin.firestore.Timestamp.fromDate(route.fetchedAt),
+    fetchedAt: Timestamp.fromDate(route.fetchedAt),
   };
 }
 
@@ -2684,7 +2685,7 @@ function toLocationSnapshotPayload(location: LocationSnapshot) {
     longitude: location.longitude,
     ...(location.heading != null ? { heading: location.heading } : {}),
     ...(location.speed != null ? { speed: location.speed } : {}),
-    recordedAt: admin.firestore.Timestamp.fromDate(location.recordedAt),
+    recordedAt: Timestamp.fromDate(location.recordedAt),
   };
 }
 
@@ -2700,7 +2701,7 @@ function toReplaySamplePayload(sample: ReplaySample) {
   return {
     latitude: sample.latitude,
     longitude: sample.longitude,
-    recordedAt: admin.firestore.Timestamp.fromDate(sample.recordedAt),
+    recordedAt: Timestamp.fromDate(sample.recordedAt),
   };
 }
 
@@ -2718,7 +2719,7 @@ function toOperationalIncidentPayload(
     incidentType: incident.incidentType,
     ...(incident.subreason ? { subreason: incident.subreason } : {}),
     status: incident.status,
-    startedAt: admin.firestore.Timestamp.fromDate(incident.startedAt),
+    startedAt: Timestamp.fromDate(incident.startedAt),
     currentState: incident.currentState,
     originCoordinates: toLocationSnapshotPayload(incident.originCoordinates),
     latestCoordinates: toLocationSnapshotPayload(incident.latestCoordinates),
@@ -2780,25 +2781,25 @@ function toOperationalIncidentPayload(
       : {}),
     ...(incident.tripStartedAt
       ? {
-          tripStartedAt: admin.firestore.Timestamp.fromDate(
+          tripStartedAt: Timestamp.fromDate(
             incident.tripStartedAt,
           ),
         }
       : {}),
     ...(incident.dropoffAt
-      ? { dropoffAt: admin.firestore.Timestamp.fromDate(incident.dropoffAt) }
+      ? { dropoffAt: Timestamp.fromDate(incident.dropoffAt) }
       : {}),
     ...(incident.postDropoffWindowStartedAt
       ? {
-          postDropoffWindowStartedAt: admin.firestore.Timestamp.fromDate(
+          postDropoffWindowStartedAt: Timestamp.fromDate(
             incident.postDropoffWindowStartedAt,
           ),
         }
       : {}),
-    createdAt: admin.firestore.Timestamp.fromDate(
+    createdAt: Timestamp.fromDate(
       incident.createdAt ?? new Date(),
     ),
-    updatedAt: admin.firestore.Timestamp.fromDate(
+    updatedAt: Timestamp.fromDate(
       incident.updatedAt ?? new Date(),
     ),
   };
@@ -2816,20 +2817,20 @@ function toOperationalApprovalPayload(
     ...(approval.vehiclePlate ? { vehiclePlate: approval.vehiclePlate } : {}),
     ...(approval.tripId ? { tripId: approval.tripId } : {}),
     reason: approval.reason,
-    expiresAt: admin.firestore.Timestamp.fromDate(approval.expiresAt),
+    expiresAt: Timestamp.fromDate(approval.expiresAt),
     ...(approval.destination ? { destination: approval.destination } : {}),
     ...(approval.allowedArea ? { allowedArea: approval.allowedArea } : {}),
     approvedBy: approval.approvedBy,
     approvedByRole: approval.approvedByRole,
     status: approval.status,
     ...(approval.incidentId ? { incidentId: approval.incidentId } : {}),
-    createdAt: admin.firestore.Timestamp.fromDate(
+    createdAt: Timestamp.fromDate(
       approval.createdAt ?? new Date(),
     ),
-    updatedAt: admin.firestore.Timestamp.fromDate(
+    updatedAt: Timestamp.fromDate(
       approval.updatedAt ?? new Date(),
     ),
-    retentionExpiresAt: admin.firestore.Timestamp.fromDate(
+    retentionExpiresAt: Timestamp.fromDate(
       approval.retentionExpiresAt ?? addDays(approval.expiresAt, 90),
     ),
   };
@@ -2844,7 +2845,7 @@ function toTripOperationalMetricsPayload(
       continue;
     }
     payload[key] =
-      value instanceof Date ? admin.firestore.Timestamp.fromDate(value) : value;
+      value instanceof Date ? Timestamp.fromDate(value) : value;
   }
   return payload;
 }

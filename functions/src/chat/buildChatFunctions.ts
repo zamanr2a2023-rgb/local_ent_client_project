@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import { FieldValue } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
@@ -105,7 +106,7 @@ export function buildChatFunctions(params: {
             const threadRef = firestore.doc(`chatThreads/${threadId}`);
             const messageRef = threadRef.collection("chatMessages").doc();
             const threadSnapshot = await transaction.get(threadRef);
-            const createdAtValue = admin.firestore.FieldValue.serverTimestamp();
+            const createdAtValue = FieldValue.serverTimestamp();
             const summaryText = summarizeMessage(payload.body);
             const createdAt = threadSnapshot.data()?.createdAt ?? createdAtValue;
             transaction.set(
@@ -228,7 +229,7 @@ export function buildChatFunctions(params: {
             throw new HttpsError("failed-precondition", "Chat da viagem fechado.");
           }
           const messageRef = threadRef.collection("chatMessages").doc();
-          const createdAtValue = admin.firestore.FieldValue.serverTimestamp();
+          const createdAtValue = FieldValue.serverTimestamp();
           const summaryText = summarizeMessage(payload.body);
           const createdAt = threadSnapshot.data()?.createdAt ?? createdAtValue;
           transaction.set(
@@ -344,7 +345,7 @@ export function buildChatFunctions(params: {
             const threadRef = firestore.doc(`chatThreads/${ticketContext.threadId}`);
             const threadSnapshot = await transaction.get(threadRef);
             const messageRef = threadRef.collection("chatMessages").doc();
-            const createdAtValue = admin.firestore.FieldValue.serverTimestamp();
+            const createdAtValue = FieldValue.serverTimestamp();
             const summaryText = summarizeMessage(payload.body);
             const createdAt = threadSnapshot.data()?.createdAt ?? createdAtValue;
             transaction.set(
@@ -375,7 +376,7 @@ export function buildChatFunctions(params: {
                 type: "support_client_ops",
                 status: "open",
                 clientId: ticketContext.clientId,
-                tripId: ticketContext.tripId ?? admin.firestore.FieldValue.delete(),
+                tripId: ticketContext.tripId ?? FieldValue.delete(),
                 supportRequestId: ticketContext.requestId,
                 createdAt,
                 updatedAt: createdAtValue,
@@ -486,7 +487,7 @@ export function buildChatFunctions(params: {
       await threadRef.set(
         {
           status: "closed",
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
           needsOpsAttention: false,
         },
         { merge: true },
@@ -633,13 +634,13 @@ async function resolveClientSupportTicketContext(params: {
       displayName,
       email,
       requestedAt: isNewTicket ?
-        admin.firestore.FieldValue.serverTimestamp() :
-        existingDoc.data().requestedAt ?? admin.firestore.FieldValue.serverTimestamp(),
+        FieldValue.serverTimestamp() :
+        existingDoc.data().requestedAt ?? FieldValue.serverTimestamp(),
       requestedBy: "active_trip_support",
       tripId,
       tripSnapshot: buildSupportTripSnapshot(trip, tripStatus),
-      resolvedAt: admin.firestore.FieldValue.delete(),
-      resolvedBy: admin.firestore.FieldValue.delete(),
+      resolvedAt: FieldValue.delete(),
+      resolvedBy: FieldValue.delete(),
     },
   };
 }
@@ -977,7 +978,7 @@ async function runChatMessageIdempotent(params: {
     transaction.set(idempotencyRef, {
       threadId: response.threadId,
       messageId: response.messageId,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     });
     return {
       response: {

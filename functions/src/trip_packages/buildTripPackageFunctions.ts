@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
@@ -116,9 +117,9 @@ type TripPackageTemplateDocument = {
   allowedTransportTypes: TransportSnapshotPayload[];
   isActive: boolean;
   snapshotVersion: number;
-  archivedAt: admin.firestore.Timestamp | null;
-  createdAt?: admin.firestore.Timestamp | null;
-  updatedAt?: admin.firestore.Timestamp | null;
+  archivedAt: Timestamp | null;
+  createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
 };
 
 type TripPackageSnapshotDocument = {
@@ -142,40 +143,40 @@ type TripPackageBookingDocument = {
   packageSnapshot: TripPackageSnapshotDocument;
   pickup: TripLocationPayload;
   destinationSnapshot: TripLocationPayload;
-  scheduledAt: admin.firestore.Timestamp;
+  scheduledAt: Timestamp;
   transportType: TransportSnapshotPayload;
   price: MoneyPayload;
   priceAdjustmentMinor: number;
-  clientCancellationClosesAt: admin.firestore.Timestamp;
+  clientCancellationClosesAt: Timestamp;
   status: string;
   refundStatus: string;
   chargedAmount: MoneyPayload;
   refundedAmount: MoneyPayload;
   assignmentStatus?: string;
-  assignmentWindowStartsAt?: admin.firestore.Timestamp | null;
-  nextAssignmentAttemptAt?: admin.firestore.Timestamp | null;
-  lastAssignmentAttemptAt?: admin.firestore.Timestamp | null;
+  assignmentWindowStartsAt?: Timestamp | null;
+  nextAssignmentAttemptAt?: Timestamp | null;
+  lastAssignmentAttemptAt?: Timestamp | null;
   assignmentAttemptsCount?: number;
   approval?: {
-    requestedAt?: admin.firestore.Timestamp | null;
-    decidedAt?: admin.firestore.Timestamp | null;
+    requestedAt?: Timestamp | null;
+    decidedAt?: Timestamp | null;
     decidedByUserId?: string | null;
     decidedByRole?: string | null;
     decision?: string | null;
     reason?: string | null;
   } | null;
   opsQueueBucket?: string | null;
-  opsNextActionAt?: admin.firestore.Timestamp | null;
+  opsNextActionAt?: Timestamp | null;
   opsIsActionable?: boolean;
   opsLastIssueCode?: string | null;
   cancellation?: {
     reasonCode: string;
     reasonLabel?: string;
-    cancelledAt?: admin.firestore.Timestamp;
+    cancelledAt?: Timestamp;
     cancelledBy?: string;
   } | null;
-  createdAt?: admin.firestore.Timestamp | null;
-  updatedAt?: admin.firestore.Timestamp | null;
+  createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
 };
 
 type TripPackageBookingOperationDocument = {
@@ -185,8 +186,8 @@ type TripPackageBookingOperationDocument = {
   status: "pending" | "succeeded" | "failed";
   bookingId?: string | null;
   errorCode?: string | null;
-  createdAt?: admin.firestore.Timestamp | null;
-  updatedAt?: admin.firestore.Timestamp | null;
+  createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
 };
 
 type BalanceDocument = {
@@ -308,7 +309,7 @@ export function buildTripPackageFunctions(params: {
       });
 
       const payload = parseTemplateWriteInput(request.data);
-      const now = admin.firestore.Timestamp.now();
+      const now = Timestamp.now();
       const packageId =
         payload.id ?? firestore.collection("tripPackages").doc().id;
       const packageRef = firestore.doc(`tripPackages/${packageId}`);
@@ -362,8 +363,8 @@ export function buildTripPackageFunctions(params: {
       await firestore.doc(`tripPackages/${packageId}`).set(
         {
           isActive: false,
-          archivedAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          archivedAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -446,8 +447,8 @@ export function buildTripPackageFunctions(params: {
           {
             status: "succeeded",
             bookingId,
-            errorCode: admin.firestore.FieldValue.delete(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            errorCode: FieldValue.delete(),
+            updatedAt: FieldValue.serverTimestamp(),
           },
           { merge: true },
         );
@@ -624,7 +625,7 @@ export function buildTripPackageFunctions(params: {
         await bookingRef.set(
           {
             tripId: reservation.tripId,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           },
           { merge: true },
         );
@@ -659,10 +660,10 @@ export function buildTripPackageFunctions(params: {
             opsNextActionAt:
               opsMetadata.opsNextActionAt == null ?
                 null :
-                admin.firestore.Timestamp.fromDate(opsMetadata.opsNextActionAt),
+                Timestamp.fromDate(opsMetadata.opsNextActionAt),
             opsIsActionable: opsMetadata.opsIsActionable,
             opsLastIssueCode: null,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           },
           { merge: true },
         );
@@ -730,7 +731,7 @@ export function buildTripPackageFunctions(params: {
       const booking = parseBookingDocument(bookingId, bookingSnapshot.data());
       const updatePayload: Record<string, unknown> = {
         tripId: event.params.tripId,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       };
       if (
         nextTripStatus === "COMPLETED" ||
@@ -807,7 +808,7 @@ export function buildTripPackageFunctions(params: {
       .where(
         "scheduledAt",
         "<=",
-        admin.firestore.Timestamp.fromDate(assignmentCutoff),
+        Timestamp.fromDate(assignmentCutoff),
       )
       .orderBy("scheduledAt")
       .limit(JOB_BATCH_LIMIT)
@@ -1011,11 +1012,11 @@ async function confirmTripPackageBookingCore(params: {
       opsNextActionAt:
         opsMetadata.opsNextActionAt == null ?
           null :
-          admin.firestore.Timestamp.fromDate(opsMetadata.opsNextActionAt),
+          Timestamp.fromDate(opsMetadata.opsNextActionAt),
       opsIsActionable: opsMetadata.opsIsActionable,
       opsLastIssueCode: opsMetadata.opsLastIssueCode,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     } satisfies Record<string, unknown>);
 
     const scheduledDayKey = buildLocalDayKey(
@@ -1037,8 +1038,8 @@ async function confirmTripPackageBookingCore(params: {
       vehicleId: null,
       packageId: payload.packageId,
       packageBookingId: bookingId,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     } satisfies Record<string, unknown>);
 
     transaction.set(
@@ -1048,7 +1049,7 @@ async function confirmTripPackageBookingCore(params: {
           balance.balance.amountMinor - chargedAmount.amountMinor,
         ),
         debtLimit: balance.debtLimit,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -1058,7 +1059,7 @@ async function confirmTripPackageBookingCore(params: {
       delta: buildMoneyPayload(-chargedAmount.amountMinor),
       reason: "Cobrança do package",
       tripPackageBookingId: bookingId,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     });
   });
 
@@ -1138,13 +1139,13 @@ async function approveTripPackageBookingCore(params: {
       const approval = {
         requestedAt:
           booking.approval.requestedAt == null ?
-            admin.firestore.FieldValue.serverTimestamp() :
-            admin.firestore.Timestamp.fromDate(booking.approval.requestedAt),
-        decidedAt: admin.firestore.FieldValue.serverTimestamp(),
+            FieldValue.serverTimestamp() :
+            Timestamp.fromDate(booking.approval.requestedAt),
+        decidedAt: FieldValue.serverTimestamp(),
         decidedByUserId: approvedByUserId,
         decidedByRole: approvedByRole,
         decision: TRIP_PACKAGE_APPROVAL_DECISIONS.approved,
-        reason: admin.firestore.FieldValue.delete(),
+        reason: FieldValue.delete(),
       };
       const opsMetadata = buildTripPackageOpsMetadata({
         status: nextStatus,
@@ -1166,10 +1167,10 @@ async function approveTripPackageBookingCore(params: {
           opsNextActionAt:
             opsMetadata.opsNextActionAt == null ?
               null :
-              admin.firestore.Timestamp.fromDate(opsMetadata.opsNextActionAt),
+              Timestamp.fromDate(opsMetadata.opsNextActionAt),
           opsIsActionable: opsMetadata.opsIsActionable,
           opsLastIssueCode: null,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -1472,7 +1473,7 @@ async function activateTripPackageBooking(params: {
     await bookingRef.set(
       {
         tripId: reservation.tripId,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -1532,10 +1533,10 @@ async function activateTripPackageBooking(params: {
       opsNextActionAt:
         activationOpsMetadata.opsNextActionAt == null ?
           null :
-          admin.firestore.Timestamp.fromDate(activationOpsMetadata.opsNextActionAt),
+          Timestamp.fromDate(activationOpsMetadata.opsNextActionAt),
       opsIsActionable: activationOpsMetadata.opsIsActionable,
       opsLastIssueCode: null,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     },
     { merge: true },
   );
@@ -1562,7 +1563,7 @@ async function activateTripPackageBooking(params: {
       await bookingRef.set(
         {
           tripId: refreshedTripId,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -1590,14 +1591,14 @@ async function activateTripPackageBooking(params: {
         assignedDriverId: assignment.driverId,
         vehicleId: assignment.vehicleId,
         tripId,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     ),
     bookingRef.set(
       {
         tripId,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     ),
@@ -1699,10 +1700,10 @@ async function attemptTripPackageAssignment(params: {
         nextAssignmentAttemptAt: nextAttemptAt,
         assignmentAttemptsCount: nextAttemptsCount,
         opsQueueBucket: opsMetadata.opsQueueBucket,
-        opsNextActionAt: admin.firestore.Timestamp.fromDate(nextAttemptAt),
+        opsNextActionAt: Timestamp.fromDate(nextAttemptAt),
         opsIsActionable: opsMetadata.opsIsActionable,
         opsLastIssueCode: TRIP_PACKAGE_OPS_ISSUE_CODES.noEligibleDriversFound,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -1746,7 +1747,7 @@ async function attemptTripPackageAssignment(params: {
       {
         assignedDriverId: assignment.driverId,
         vehicleId: assignment.vehicleId,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     ),
@@ -1760,10 +1761,10 @@ async function attemptTripPackageAssignment(params: {
         nextAssignmentAttemptAt: null,
         assignmentAttemptsCount: nextAttemptsCount,
         opsQueueBucket: opsMetadata.opsQueueBucket,
-        opsNextActionAt: admin.firestore.Timestamp.fromDate(activationAt),
+        opsNextActionAt: Timestamp.fromDate(activationAt),
         opsIsActionable: opsMetadata.opsIsActionable,
         opsLastIssueCode: null,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     ),
@@ -1917,7 +1918,7 @@ async function cancelTripPackageBookingPreExecution(params: {
             balance.balance.amountMinor + booking.chargedAmount.amountMinor,
           ),
           debtLimit: balance.debtLimit,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -1927,7 +1928,7 @@ async function cancelTripPackageBookingPreExecution(params: {
         delta: buildMoneyPayload(booking.chargedAmount.amountMinor),
         reason: "Reembolso total do package",
         tripPackageBookingId: booking.id,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
       });
     }
 
@@ -1937,31 +1938,31 @@ async function cancelTripPackageBookingPreExecution(params: {
     const nextApproval = {
       requestedAt:
         booking.approval.requestedAt == null ?
-          admin.firestore.FieldValue.serverTimestamp() :
-          admin.firestore.Timestamp.fromDate(booking.approval.requestedAt),
+          FieldValue.serverTimestamp() :
+          Timestamp.fromDate(booking.approval.requestedAt),
       decidedAt:
         approvalDecision == null ?
           (booking.approval.decidedAt == null ?
-            admin.firestore.FieldValue.delete() :
-            admin.firestore.Timestamp.fromDate(booking.approval.decidedAt)) :
-          admin.firestore.FieldValue.serverTimestamp(),
+            FieldValue.delete() :
+            Timestamp.fromDate(booking.approval.decidedAt)) :
+          FieldValue.serverTimestamp(),
       decidedByUserId:
         approvalDecision == null ?
           (booking.approval.decidedByUserId == null ?
-            admin.firestore.FieldValue.delete() :
+            FieldValue.delete() :
             booking.approval.decidedByUserId) :
           cancelledBy,
       decidedByRole:
         approvalDecision == null ?
           (booking.approval.decidedByRole == null ?
-            admin.firestore.FieldValue.delete() :
+            FieldValue.delete() :
             booking.approval.decidedByRole) :
           (approvalActorRole ?? "admin"),
       decision: nextApprovalDecision,
       reason:
         approvalReason == null ?
           (booking.approval.reason == null ?
-            admin.firestore.FieldValue.delete() :
+            FieldValue.delete() :
             booking.approval.reason) :
           approvalReason,
     };
@@ -1991,16 +1992,16 @@ async function cancelTripPackageBookingPreExecution(params: {
         opsNextActionAt:
           opsMetadata.opsNextActionAt == null ?
             null :
-            admin.firestore.Timestamp.fromDate(opsMetadata.opsNextActionAt),
+            Timestamp.fromDate(opsMetadata.opsNextActionAt),
         opsIsActionable: opsMetadata.opsIsActionable,
         opsLastIssueCode: opsIssueCode ?? null,
         cancellation: {
           reasonCode: cancellationReasonCode,
           reasonLabel: cancellationReasonLabel,
-          cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
+          cancelledAt: FieldValue.serverTimestamp(),
           cancelledBy,
         },
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -2013,10 +2014,10 @@ async function cancelTripPackageBookingPreExecution(params: {
             cancellationReasonCode ===
                 TRIP_PACKAGE_CANCELLATION_REASON_CODES
                   .operationalPreExecutionFailed ?
-              admin.firestore.FieldValue.serverTimestamp() :
-              admin.firestore.FieldValue.delete(),
+              FieldValue.serverTimestamp() :
+              FieldValue.delete(),
           failureReason: cancellationReasonLabel,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -2393,8 +2394,8 @@ async function claimBookingOperation(params: {
         idempotencyKey,
         requestHash,
         status: "pending",
-        createdAt: admin.firestore.Timestamp.now(),
-        updatedAt: admin.firestore.Timestamp.now(),
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
       };
       transaction.set(operationRef, document);
       return null;
@@ -2438,7 +2439,7 @@ async function markBookingOperationFailure(params: {
       {
         status: "failed",
         errorCode,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -2672,7 +2673,7 @@ async function fetchTripPackageOpsTargets(params: {
 
 function buildPendingApprovalPayload(now: Date) {
   return {
-    requestedAt: admin.firestore.Timestamp.fromDate(now),
+    requestedAt: Timestamp.fromDate(now),
     decidedAt: null,
     decidedByUserId: null,
     decidedByRole: null,
@@ -2827,10 +2828,10 @@ async function markTripPackageBookingAwaitingDriverAcceptance(params: {
       opsNextActionAt:
         opsMetadata.opsNextActionAt == null ?
           null :
-          admin.firestore.Timestamp.fromDate(opsMetadata.opsNextActionAt),
+          Timestamp.fromDate(opsMetadata.opsNextActionAt),
       opsIsActionable: opsMetadata.opsIsActionable,
       opsLastIssueCode: null,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     },
     { merge: true },
   );
@@ -2913,7 +2914,7 @@ function parseTemplateWriteInput(value: unknown): {
   price: MoneyPayload;
   allowedTransportTypes: TransportSnapshotPayload[];
   isActive: boolean;
-  archivedAt: admin.firestore.Timestamp | null;
+  archivedAt: Timestamp | null;
 } {
   const record = asRecord(value);
   const allowedTransportTypes = parseTransportSnapshotList(
@@ -3275,7 +3276,7 @@ function parseStoredTransportSnapshot(
 }
 
 function parseDateLike(value: unknown, fieldName: string): Date {
-  if (value instanceof admin.firestore.Timestamp) {
+  if (value instanceof Timestamp) {
     return value.toDate();
   }
   if (value instanceof Date) {
@@ -3303,8 +3304,8 @@ function parseOptionalDateLike(value: unknown): Date | null {
 
 function parseOptionalTimestamp(
   value: unknown,
-): admin.firestore.Timestamp | null {
-  if (value instanceof admin.firestore.Timestamp) {
+): Timestamp | null {
+  if (value instanceof Timestamp) {
     return value;
   }
   return null;

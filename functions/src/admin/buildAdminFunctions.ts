@@ -2,6 +2,7 @@ import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
+import { FieldValue, GeoPoint, Timestamp } from "firebase-admin/firestore";
 import { createHash } from "node:crypto";
 import {
   assertCallerIsAdmin,
@@ -200,10 +201,10 @@ export function buildAdminFunctions(params: {
         {
           managerPermissions: {
             ...permissions,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
             updatedBy: requesterId,
           },
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -324,14 +325,14 @@ export function buildAdminFunctions(params: {
           name,
           description,
           packagePriceMultiplierBasisPoints,
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         });
         transaction.set(
           adminTariffRef,
           {
             baseByTransportType: sortRecordByKey(nextBaseByTransportType),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           },
           { merge: true },
         );
@@ -423,13 +424,13 @@ export function buildAdminFunctions(params: {
           name,
           description,
           packagePriceMultiplierBasisPoints,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         });
         transaction.set(
           adminTariffRef,
           {
             baseByTransportType: sortRecordByKey(nextBaseByTransportType),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           },
           { merge: true },
         );
@@ -534,7 +535,7 @@ export function buildAdminFunctions(params: {
         before: beforeValues,
         after: afterValues,
         subject: "admin_default",
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
       });
       await batch.commit();
 
@@ -846,9 +847,9 @@ export function buildAdminFunctions(params: {
         email,
         chatThreadId,
         status: "open",
-        requestedAt: admin.firestore.FieldValue.serverTimestamp(),
+        requestedAt: FieldValue.serverTimestamp(),
         requestedBy: "client_support_ticket",
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       });
 
       logger.info("Support ticket created.", {
@@ -913,9 +914,9 @@ export function buildAdminFunctions(params: {
       await supportRequestRef.set(
         {
           status: "resolved",
-          resolvedAt: admin.firestore.FieldValue.serverTimestamp(),
+          resolvedAt: FieldValue.serverTimestamp(),
           resolvedBy: requesterId,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -929,9 +930,9 @@ export function buildAdminFunctions(params: {
               support: {
                 passwordHelp: {
                   status: "resolved",
-                  resolvedAt: admin.firestore.FieldValue.serverTimestamp(),
+                  resolvedAt: FieldValue.serverTimestamp(),
                   resolvedBy: requesterId,
-                  updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                  updatedAt: FieldValue.serverTimestamp(),
                 },
               },
             },
@@ -1071,7 +1072,7 @@ async function backfillVehicleTransportTypeName(params: {
         bulkWriter
           .update(vehicleDoc.ref, {
             "defaultTransportType.name": transportTypeName,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           })
           .then(() => {
             updatedVehicles += 1;
@@ -1232,11 +1233,11 @@ async function upsertPasswordHelpRequest(params: {
       displayName,
       email,
       status: "open",
-      requestedAt: admin.firestore.FieldValue.serverTimestamp(),
+      requestedAt: FieldValue.serverTimestamp(),
       requestedBy: "forgot_password",
-      resolvedAt: admin.firestore.FieldValue.delete(),
-      resolvedBy: admin.firestore.FieldValue.delete(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      resolvedAt: FieldValue.delete(),
+      resolvedBy: FieldValue.delete(),
+      updatedAt: FieldValue.serverTimestamp(),
     },
     { merge: true },
   );
@@ -1247,11 +1248,11 @@ async function upsertPasswordHelpRequest(params: {
         support: {
           passwordHelp: {
             status: "open",
-            requestedAt: admin.firestore.FieldValue.serverTimestamp(),
+            requestedAt: FieldValue.serverTimestamp(),
             requestedBy: "forgot_password",
-            resolvedAt: admin.firestore.FieldValue.delete(),
-            resolvedBy: admin.firestore.FieldValue.delete(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            resolvedAt: FieldValue.delete(),
+            resolvedBy: FieldValue.delete(),
+            updatedAt: FieldValue.serverTimestamp(),
           },
         },
       },
@@ -1882,8 +1883,8 @@ function buildTariffWritePayload(params: {
     ...normalizeTariffForAudit(tariff),
     createdAt: isFirestoreTimestamp(createdAt)
       ? createdAt
-      : admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      : FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
   };
 }
 
@@ -1948,14 +1949,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isFirestoreTimestamp(
   value: unknown,
-): value is admin.firestore.Timestamp {
-  return value instanceof admin.firestore.Timestamp;
+): value is Timestamp {
+  return value instanceof Timestamp;
 }
 
 function isFirestoreGeoPoint(
   value: unknown,
-): value is admin.firestore.GeoPoint {
-  return value instanceof admin.firestore.GeoPoint;
+): value is GeoPoint {
+  return value instanceof GeoPoint;
 }
 
 function isPassthroughValue(value: unknown): boolean {

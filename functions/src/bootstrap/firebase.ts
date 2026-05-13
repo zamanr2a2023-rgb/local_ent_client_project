@@ -1,21 +1,22 @@
 import * as admin from "firebase-admin";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue, GeoPoint, Timestamp } from "firebase-admin/firestore";
 
 let isInitialized = false;
 
 type FirestoreNamespaceCompat = typeof admin.firestore & {
   FieldValue?: typeof FieldValue;
+  GeoPoint?: typeof GeoPoint;
+  Timestamp?: typeof Timestamp;
 };
 
 function ensureFirestoreNamespaceCompat(): void {
   const firestoreNamespace =
     admin.firestore as FirestoreNamespaceCompat;
-  if (firestoreNamespace.FieldValue != null) {
-    return;
-  }
 
-  // firebase-admin v12 no longer exposes FieldValue on admin.firestore.
+  // firebase-admin v12 no longer exposes these helpers on admin.firestore.
   firestoreNamespace.FieldValue = FieldValue;
+  firestoreNamespace.GeoPoint = GeoPoint;
+  firestoreNamespace.Timestamp = Timestamp;
 }
 
 export function ensureFirebaseAdminInitialized(): void {
