@@ -52,9 +52,9 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s24,
                 AppSpacing.s16,
-                AppSpacing.s24,
+                AppSpacing.s12,
+                AppSpacing.s16,
                 AppSpacing.s8,
               ),
               child: Column(
@@ -62,14 +62,16 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
                 children: [
                   Text(
                     l10n.adminReportsHeadline,
-                    style: AppTypography.headline,
+                    style: AppTypography.title,
                   ),
-                  const SizedBox(height: AppSpacing.s8),
+                  const SizedBox(height: AppSpacing.s4),
                   Text(
                     l10n.adminReportsDescription,
-                    style: AppTypography.body,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodySmall,
                   ),
-                  const SizedBox(height: AppSpacing.s16),
+                  const SizedBox(height: AppSpacing.s12),
                   _ReportsTabsBar(
                     selectedTab: selectedTab,
                     tabs: availableTabs,
@@ -124,29 +126,33 @@ class _ReportsTabsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: AppSpacing.s8,
-      runSpacing: AppSpacing.s8,
-      children: tabs
-          .map((tab) {
-            return ChoiceChip(
-              label: Text(_label(context, tab)),
-              selected: tab == selectedTab,
-              onSelected: (_) => onTabSelected(tab),
-            );
-          })
-          .toList(growable: false),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: SegmentedButton<ReportsTab>(
+        showSelectedIcon: false,
+        segments: tabs
+            .map(
+              (tab) => ButtonSegment<ReportsTab>(
+                value: tab,
+                label: Text(_label(context, tab)),
+              ),
+            )
+            .toList(growable: false),
+        selected: {selectedTab},
+        onSelectionChanged: (selection) => onTabSelected(selection.first),
+      ),
     );
   }
 
   String _label(BuildContext context, ReportsTab tab) {
+    final l10n = AppLocalizations.of(context);
     switch (tab) {
       case ReportsTab.operationalPanorama:
-        return 'Panorama Operacional';
+        return l10n.adminOpsPanoramaTitle;
       case ReportsTab.clientStatement:
-        return 'Extrato do Cliente';
+        return l10n.adminClientStatementTitle;
       case ReportsTab.driverStatement:
-        return 'Extrato do Motorista';
+        return l10n.adminDriverStatementTitle;
     }
   }
 }

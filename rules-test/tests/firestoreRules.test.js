@@ -936,6 +936,10 @@ test('manager pode gerir estado operacional de condutor e viatura sem alterar ro
   );
 
   await assertSucceeds(
+    deleteDoc(doc(managerDb, 'driverVehicleAssignments', roleFixtures.driver.uid))
+  );
+
+  await assertSucceeds(
     updateDoc(doc(managerDb, 'vehicles', 'vehicle-1'), {
       isActive: false,
       updatedAt: serverTimestamp()
@@ -982,6 +986,32 @@ test('restringe ajustes de saldo apenas a admin', async () => {
       } else {
         await assertFails(action);
       }
+    })
+  );
+});
+
+test('manager pode ler config de moeda mas não editar', async () => {
+  await seedRole(roleFixtures.manager);
+
+  await seedDocument(testEnv, ['config', 'currency'], {
+    cveToEur: '0.009069',
+    cveToUsd: '0.0099',
+    updatedAt: seededTimestamp,
+    updatedBy: roleFixtures.admin.uid,
+  });
+
+  const managerDb = getAuthedFirestore(
+    testEnv,
+    managerAuthWithPermissions({ vr: true, mt: true }),
+  );
+
+  await assertSucceeds(getDoc(doc(managerDb, 'config', 'currency')));
+  await assertFails(
+    setDoc(doc(managerDb, 'config', 'currency'), {
+      cveToEur: '0.0091',
+      cveToUsd: '0.01',
+      updatedAt: serverTimestamp(),
+      updatedBy: roleFixtures.manager.uid,
     })
   );
 });

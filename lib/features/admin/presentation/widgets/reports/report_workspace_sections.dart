@@ -22,23 +22,84 @@ class ReportContextCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.s16),
+      padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppTypography.title),
+          Row(
+            children: [
+              Expanded(child: Text(title, style: AppTypography.title)),
+              const SizedBox(width: AppSpacing.s8),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.brandContainer,
+                  borderRadius: BorderRadius.circular(AppSpacing.s8),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s8,
+                    vertical: AppSpacing.s4,
+                  ),
+                  child: Text(
+                    subtitle,
+                    style: AppTypography.label.copyWith(
+                      color: AppColors.onBrandContainer,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.s8),
-          Text(subtitle, style: AppTypography.bodySmall),
-          for (final line in lines) ...[
-            const SizedBox(height: AppSpacing.s6),
-            Text(line, style: AppTypography.caption),
-          ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final line in lines) ...[
+                  _ReportContextPill(line: line),
+                  const SizedBox(width: AppSpacing.s8),
+                ],
+              ],
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _ReportContextPill extends StatelessWidget {
+  const _ReportContextPill({required this.line});
+
+  final String line;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s8,
+          vertical: AppSpacing.s6,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 280),
+          child: Text(
+            line,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.caption,
+          ),
+        ),
       ),
     );
   }
@@ -66,61 +127,33 @@ class ReportKpiStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: AppSpacing.s12,
-      runSpacing: AppSpacing.s12,
-      children: items
-          .map(
-            (item) => Container(
-              constraints: const BoxConstraints(
-                minWidth: 140,
-                maxWidth: 220,
-              ),
-              padding: const EdgeInsets.all(AppSpacing.s16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppSpacing.s16),
-                border: Border.all(color: AppColors.divider),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: AppSpacing.s6,
-                    runSpacing: AppSpacing.s6,
-                    children: [
-                      Text(
-                        item.label,
-                        style: AppTypography.caption,
-                      ),
-                      Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(999),
-                          onTap: () => _showKpiInfoSheet(context, item),
-                          child: Padding(
-                            padding: const EdgeInsets.all(4),
-                            child: Icon(
-                              Icons.info_outline,
-                              size: 16,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columnCount = constraints.maxWidth >= 980
+            ? 4
+            : constraints.maxWidth >= 640
+            ? 3
+            : 2;
+        final spacing = AppSpacing.s8;
+        final tileWidth =
+            (constraints.maxWidth - (spacing * (columnCount - 1))) /
+            columnCount;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: items
+              .map(
+                (item) => SizedBox(
+                  width: tileWidth,
+                  child: _ReportKpiTile(
+                    item: item,
+                    onTap: () => _showKpiInfoSheet(context, item),
                   ),
-                  const SizedBox(height: AppSpacing.s6),
-                  Text(
-                    item.value,
-                    style: AppTypography.title,
-                  ),
-                ],
-              ),
-            ),
-          )
-          .toList(growable: false),
+                ),
+              )
+              .toList(growable: false),
+        );
+      },
     );
   }
 
@@ -173,15 +206,72 @@ class ReportKpiStrip extends StatelessWidget {
   }
 }
 
+class _ReportKpiTile extends StatelessWidget {
+  const _ReportKpiTile({
+    required this.item,
+    required this.onTap,
+  });
+
+  final ReportKpiItem item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
+        side: const BorderSide(color: AppColors.divider),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption,
+                    ),
+                  ),
+                  Icon(
+                    Icons.info_outline,
+                    size: 15,
+                    color: AppColors.textSecondary,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.s4),
+              Text(
+                item.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.title,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class ReportSectionHeader extends StatelessWidget {
   const ReportSectionHeader({
     required this.title,
-    required this.actions,
+    this.actions,
     super.key,
   });
 
   final String title;
-  final Widget actions;
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -192,8 +282,10 @@ class ReportSectionHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title, style: AppTypography.title),
-              const SizedBox(height: AppSpacing.s12),
-              actions,
+              if (actions != null) ...[
+                const SizedBox(height: AppSpacing.s12),
+                actions!,
+              ],
             ],
           );
         }
@@ -204,8 +296,10 @@ class ReportSectionHeader extends StatelessWidget {
             Expanded(
               child: Text(title, style: AppTypography.title),
             ),
-            const SizedBox(width: AppSpacing.s12),
-            actions,
+            if (actions != null) ...[
+              const SizedBox(width: AppSpacing.s12),
+              actions!,
+            ],
           ],
         );
       },
@@ -243,6 +337,91 @@ class ReportExportActions extends StatelessWidget {
           label: Text(l10n.reportExportXlsx),
         ),
       ],
+    );
+  }
+}
+
+class ReportPreparedExportPanel extends StatelessWidget {
+  const ReportPreparedExportPanel({
+    required this.description,
+    required this.isDatasetComplete,
+    required this.isExporting,
+    required this.onExportCsv,
+    required this.onExportXlsx,
+    super.key,
+  });
+
+  final String description;
+  final bool isDatasetComplete;
+  final bool isExporting;
+  final VoidCallback? onExportCsv;
+  final VoidCallback? onExportXlsx;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s12),
+      decoration: BoxDecoration(
+        color: isDatasetComplete
+            ? AppColors.brandContainer
+            : AppColors.warning.withAlpha(24),
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
+        border: Border.all(
+          color: isDatasetComplete
+              ? AppColors.brandContainer
+              : AppColors.warning,
+        ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final actions = ReportExportActions(
+            isExporting: isExporting || !isDatasetComplete,
+            onExportCsv: onExportCsv,
+            onExportXlsx: onExportXlsx,
+          );
+          final copy = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Exportação preparada',
+                style: AppTypography.title.copyWith(
+                  color: isDatasetComplete
+                      ? AppColors.onBrandContainer
+                      : AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s4),
+              Text(
+                isDatasetComplete
+                    ? description
+                    : 'Refine os filtros para materializar o dataset antes de exportar.',
+                style: AppTypography.bodySmall.copyWith(
+                  color: isDatasetComplete
+                      ? AppColors.onBrandContainer
+                      : AppColors.textSecondary,
+                ),
+              ),
+            ],
+          );
+          if (constraints.maxWidth < 720) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                copy,
+                const SizedBox(height: AppSpacing.s12),
+                actions,
+              ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: copy),
+              const SizedBox(width: AppSpacing.s12),
+              actions,
+            ],
+          );
+        },
+      ),
     );
   }
 }

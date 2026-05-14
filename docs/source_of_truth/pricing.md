@@ -14,6 +14,8 @@
 
 ## FX de apresentação (admin-managed)
 - Fonte canónica: `config/currency`.
+- Leitura: utilizadores autenticados com papel `admin`, `manager`, `client` ou `driver`.
+- Escrita: apenas `admin`.
 - Campos:
   - `cveToEur` (string decimal) => `1 CVE = X EUR`;
   - `cveToUsd` (string decimal) => `1 CVE = Y USD`.

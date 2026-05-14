@@ -4472,6 +4472,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Gerir estado operacional e atribuições de viaturas.';
 
   @override
+  String get managerDriversListTitle => 'Lista de motoristas';
+
+  @override
+  String get managerDriversEmptyTitle => 'Sem motoristas para apresentar.';
+
+  @override
+  String get managerDriversEmptyDescription =>
+      'Quando existirem motoristas configurados, aparecem aqui para gestão operacional.';
+
+  @override
   String get managerHomeModuleReportsTitle => 'Relatórios';
 
   @override
@@ -10957,6 +10967,16 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get managerHomeModuleDriversDescription =>
       'Gerir estado operacional e atribuições de viaturas.';
+
+  @override
+  String get managerDriversListTitle => 'Lista de motoristas';
+
+  @override
+  String get managerDriversEmptyTitle => 'Sem motoristas para apresentar.';
+
+  @override
+  String get managerDriversEmptyDescription =>
+      'Quando existirem motoristas configurados, aparecem aqui para gestão operacional.';
 
   @override
   String get managerHomeModuleReportsTitle => 'Relatórios';

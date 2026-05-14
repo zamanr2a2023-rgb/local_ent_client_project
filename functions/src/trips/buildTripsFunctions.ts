@@ -7,6 +7,7 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onTaskDispatched } from "firebase-functions/v2/tasks";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getFunctions } from "firebase-admin/functions";
 import { createHash } from "crypto";
 import {
@@ -400,9 +401,9 @@ function buildOperationLockRef(
   return firestore.collection("jobs").doc(`op_${operationId}`);
 }
 
-function buildTtlTimestamp(days: number): admin.firestore.Timestamp {
+function buildTtlTimestamp(days: number): Timestamp {
   const ttlDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
-  return admin.firestore.Timestamp.fromDate(ttlDate);
+  return Timestamp.fromDate(ttlDate);
 }
 
 function buildTripEventTtlField(): Record<string, unknown> {
@@ -428,8 +429,8 @@ async function acquireOperationLock(params: {
       operationType,
       tripId: tripId ?? null,
       status: "running",
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
       expiresAt: buildTtlTimestamp(JOB_LOCK_TTL_DAYS),
     });
     return true;
@@ -466,8 +467,8 @@ async function completeOperationLock(params: {
     {
       status,
       errorMessage: errorMessage ?? null,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      releasedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+      releasedAt: FieldValue.serverTimestamp(),
       expiresAt: buildTtlTimestamp(JOB_LOCK_TTL_DAYS),
     },
     { merge: true },
@@ -735,7 +736,7 @@ function assertMoneyCurrencyOrThrow(params: {
 }
 
 function parseTimestampToDate(value: unknown): Date | null {
-  if (value instanceof admin.firestore.Timestamp) {
+  if (value instanceof Timestamp) {
     return value.toDate();
   }
   if (value instanceof Date) {
@@ -1797,9 +1798,9 @@ export function buildTripsFunctions(params: {
             ...(driverSummary ? { driverSummary } : {}),
             ...(vehicleSummary ? { vehicleSummary } : {}),
             status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
-            statusEnteredAt: admin.firestore.Timestamp.fromDate(assignedAt),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-            driverAssignedAt: admin.firestore.Timestamp.fromDate(assignedAt),
+            statusEnteredAt: Timestamp.fromDate(assignedAt),
+            updatedAt: FieldValue.serverTimestamp(),
+            driverAssignedAt: Timestamp.fromDate(assignedAt),
             assignmentAttempts: 1,
           };
           enforceTripUpdatePayload({
@@ -1988,8 +1989,8 @@ export function buildTripsFunctions(params: {
 
       if (!afterData) {
         const statusPayload = {
-          vehicleId: admin.firestore.FieldValue.delete(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          vehicleId: FieldValue.delete(),
+          updatedAt: FieldValue.serverTimestamp(),
         };
         enforceDriverStatusPayload({
           payload: statusPayload,
@@ -2005,8 +2006,8 @@ export function buildTripsFunctions(params: {
       const vehicleId = afterData.vehicleId?.toString() ?? "";
       if (!vehicleId) {
         const statusPayload = {
-          vehicleId: admin.firestore.FieldValue.delete(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          vehicleId: FieldValue.delete(),
+          updatedAt: FieldValue.serverTimestamp(),
         };
         enforceDriverStatusPayload({
           payload: statusPayload,
@@ -2021,7 +2022,7 @@ export function buildTripsFunctions(params: {
 
       const statusPayload = {
         vehicleId,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       };
       enforceDriverStatusPayload({
         payload: statusPayload,
@@ -2067,7 +2068,7 @@ export function buildTripsFunctions(params: {
         });
         const tripUpdatePayload = {
           isActive: shouldBeActive,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         };
         enforceTripUpdatePayload({
           payload: tripUpdatePayload,
@@ -2473,7 +2474,7 @@ export function buildTripsFunctions(params: {
         pendingTasks: {
           driverAcceptanceTimeoutKey: operationKey,
           driverAcceptanceTimeoutAt:
-            admin.firestore.Timestamp.fromDate(timeoutAt),
+            Timestamp.fromDate(timeoutAt),
         },
       },
       { merge: true },
@@ -2559,7 +2560,7 @@ export function buildTripsFunctions(params: {
       {
         postChargeExtension: {
           pendingTaskKey: operationKey,
-          pendingTaskAt: admin.firestore.Timestamp.fromDate(
+          pendingTaskAt: Timestamp.fromDate(
             params.nextActionAt,
           ),
         },
@@ -2628,12 +2629,12 @@ export function buildTripsFunctions(params: {
       ...(errorCode == null
         ? {
             "postChargeExtension.lastErrorCode":
-              admin.firestore.FieldValue.delete(),
+              FieldValue.delete(),
           }
         : { "postChargeExtension.lastErrorCode": errorCode }),
       "postChargeExtension.updatedAt":
-        admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     };
   }
 
@@ -2734,10 +2735,10 @@ export function buildTripsFunctions(params: {
           "postChargeExtension.currentCycle":
             buildPostChargeExtensionCyclePayload(nextCycle),
           "postChargeExtension.updatedAt":
-            admin.firestore.FieldValue.serverTimestamp(),
+            FieldValue.serverTimestamp(),
           "postChargeExtension.lastErrorCode":
-            admin.firestore.FieldValue.delete(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            FieldValue.delete(),
+          updatedAt: FieldValue.serverTimestamp(),
         };
         enforceTripUpdatePayload({
           payload: updatePayload,
@@ -2773,9 +2774,9 @@ export function buildTripsFunctions(params: {
       return;
     }
     const clearPayload = {
-      currentTripId: admin.firestore.FieldValue.delete(),
+      currentTripId: FieldValue.delete(),
       isBusy: false,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     };
     enforceDriverStatusPayload({
       payload: clearPayload,
@@ -2885,10 +2886,10 @@ export function buildTripsFunctions(params: {
             amountMinor: debtLimitMinor,
             currency: OPERATION_CURRENCY_CODE,
           },
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
           ...(balanceSnapshot.exists
             ? {}
-            : { createdAt: admin.firestore.FieldValue.serverTimestamp() }),
+            : { createdAt: FieldValue.serverTimestamp() }),
         };
         enforceBalancePayload({
           payload: balancePayload,
@@ -2905,7 +2906,7 @@ export function buildTripsFunctions(params: {
           },
           reason: "Cobrança de extensão pós-cobrança",
           tripId,
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: FieldValue.serverTimestamp(),
           cycleIndex: cycle.cycleIndex,
           ...buildTripEventTtlField(),
         };
@@ -2937,7 +2938,7 @@ export function buildTripsFunctions(params: {
           "postChargeExtension.completedCyclesCount": nextCompletedCount,
           "postChargeExtension.nextActionAt": null,
           "postChargeExtension.currentCycle":
-            admin.firestore.FieldValue.delete(),
+            FieldValue.delete(),
           "postChargeExtension.history": nextHistory,
           ...(reachedMaxCycles
             ? {
@@ -2946,13 +2947,13 @@ export function buildTripsFunctions(params: {
               }
             : {
                 "postChargeExtension.closedReason":
-                  admin.firestore.FieldValue.delete(),
+                  FieldValue.delete(),
               }),
           "postChargeExtension.lastErrorCode":
-            admin.firestore.FieldValue.delete(),
+            FieldValue.delete(),
           "postChargeExtension.updatedAt":
-            admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         };
         enforceTripUpdatePayload({
           payload: tripUpdatePayload,
@@ -3332,20 +3333,20 @@ export function buildTripsFunctions(params: {
           "postChargeExtension.status":
             POST_CHARGE_EXTENSION_STATUSES.driverPending,
           "postChargeExtension.nextActionAt":
-            admin.firestore.Timestamp.fromDate(timeoutAt),
+            Timestamp.fromDate(timeoutAt),
           "postChargeExtension.currentCycle": {
             cycleIndex,
             requestedMinutes: durationMinutes,
-            requestedAt: admin.firestore.Timestamp.fromDate(now),
+            requestedAt: Timestamp.fromDate(now),
             chargeStatus: "pending",
           },
           "postChargeExtension.closedReason":
-            admin.firestore.FieldValue.delete(),
+            FieldValue.delete(),
           "postChargeExtension.lastErrorCode":
-            admin.firestore.FieldValue.delete(),
+            FieldValue.delete(),
           "postChargeExtension.updatedAt":
-            admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         };
         enforceTripUpdatePayload({
           payload: updatePayload,
@@ -3498,16 +3499,16 @@ export function buildTripsFunctions(params: {
           "postChargeExtension.isActive": true,
           "postChargeExtension.status": POST_CHARGE_EXTENSION_STATUSES.active,
           "postChargeExtension.nextActionAt":
-            admin.firestore.Timestamp.fromDate(endsAt),
+            Timestamp.fromDate(endsAt),
           "postChargeExtension.currentCycle":
             buildPostChargeExtensionCyclePayload(activeCycle),
           "postChargeExtension.closedReason":
-            admin.firestore.FieldValue.delete(),
+            FieldValue.delete(),
           "postChargeExtension.lastErrorCode":
-            admin.firestore.FieldValue.delete(),
+            FieldValue.delete(),
           "postChargeExtension.updatedAt":
-            admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         };
         enforceTripUpdatePayload({
           payload: updatePayload,
@@ -3517,7 +3518,7 @@ export function buildTripsFunctions(params: {
         const driverBusyPayload = {
           currentTripId: tripId,
           isBusy: true,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         };
         enforceDriverStatusPayload({
           payload: driverBusyPayload,
@@ -3645,7 +3646,7 @@ export function buildTripsFunctions(params: {
   );
 
   const sweepPostChargeTripExtensionsJob = async (): Promise<void> => {
-    const now = admin.firestore.Timestamp.now();
+    const now = Timestamp.now();
     const dueQueries = [
       POST_CHARGE_EXTENSION_STATUSES.active,
       POST_CHARGE_EXTENSION_STATUSES.driverPending,
@@ -3775,13 +3776,13 @@ export function buildTripsFunctions(params: {
 
           const tripUpdatePayload = {
             status: "COMPLETED",
-            statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
-            completedAt: admin.firestore.FieldValue.serverTimestamp(),
+            statusEnteredAt: FieldValue.serverTimestamp(),
+            completedAt: FieldValue.serverTimestamp(),
             paymentStatus: "PENDING",
-            paymentPendingAt: admin.firestore.FieldValue.serverTimestamp(),
-            paymentPaidAt: admin.firestore.FieldValue.delete(),
-            paymentFailedAt: admin.firestore.FieldValue.delete(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            paymentPendingAt: FieldValue.serverTimestamp(),
+            paymentPaidAt: FieldValue.delete(),
+            paymentFailedAt: FieldValue.delete(),
+            updatedAt: FieldValue.serverTimestamp(),
           };
           enforceTripUpdatePayload({
             payload: tripUpdatePayload,
@@ -3795,7 +3796,7 @@ export function buildTripsFunctions(params: {
               toState: "completed",
               actorId: "system",
               eventType: "state_transition",
-              createdAt: admin.firestore.FieldValue.serverTimestamp(),
+              createdAt: FieldValue.serverTimestamp(),
               ...buildTripEventTtlField(),
             };
             enforceTripEventPayload({
@@ -3839,7 +3840,7 @@ export function buildTripsFunctions(params: {
       transaction.set(lockRef, {
         status: "running",
         scheduledDayKey,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
         expiresAt: buildTtlTimestamp(JOB_LOCK_TTL_DAYS),
       });
       return true;
@@ -4081,7 +4082,7 @@ export function buildTripsFunctions(params: {
         await lockRef.set(
           {
             status: "completed",
-            releasedAt: admin.firestore.FieldValue.serverTimestamp(),
+            releasedAt: FieldValue.serverTimestamp(),
             expiresAt: buildTtlTimestamp(JOB_LOCK_TTL_DAYS),
           },
           { merge: true },
@@ -4214,9 +4215,9 @@ export function buildTripsFunctions(params: {
         data: payload,
       });
 
-      const updates: Record<string, admin.firestore.FieldValue> = {
+      const updates: Record<string, FieldValue> = {
         [`reminderSentAtByOffsetMinutes.${reminderEvaluation.dueOffsetMinutes}`]:
-          admin.firestore.FieldValue.serverTimestamp(),
+          FieldValue.serverTimestamp(),
       };
       try {
         await firestore.doc(`events/${eventId}`).update(updates);
@@ -4246,8 +4247,8 @@ export function buildTripsFunctions(params: {
     const snapshot = await firestore
       .collection("events")
       .where("status", "==", "scheduled")
-      .where("scheduledAt", ">=", admin.firestore.Timestamp.fromDate(now))
-      .where("scheduledAt", "<=", admin.firestore.Timestamp.fromDate(windowEnd))
+      .where("scheduledAt", ">=", Timestamp.fromDate(now))
+      .where("scheduledAt", "<=", Timestamp.fromDate(windowEnd))
       .get();
 
     if (snapshot.empty) {
@@ -4309,9 +4310,9 @@ export function buildTripsFunctions(params: {
         continue;
       }
 
-      const updates: Record<string, admin.firestore.FieldValue> = {
+      const updates: Record<string, FieldValue> = {
         [`reminderSentAtByOffsetMinutes.${reminderEvaluation.dueOffsetMinutes}`]:
-          admin.firestore.FieldValue.serverTimestamp(),
+          FieldValue.serverTimestamp(),
       };
       try {
         await firestore.doc(`events/${eventId}`).update(updates);
@@ -4345,7 +4346,7 @@ export function buildTripsFunctions(params: {
       .where("isActive", "==", true)
       .where("availabilityEnabled", "==", true)
       .where("isAvailable", "==", true)
-      .where("lastSeenAt", "<=", admin.firestore.Timestamp.fromDate(cutoff))
+      .where("lastSeenAt", "<=", Timestamp.fromDate(cutoff))
       .limit(100)
       .get();
     const staleDrivers = snapshot.docs;
@@ -4381,8 +4382,8 @@ export function buildTripsFunctions(params: {
 
       const statusPayload = {
         isAvailable: false,
-        lastHeartbeatAlertAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        lastHeartbeatAlertAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       };
       enforceDriverStatusPayload({
         payload: statusPayload,
@@ -4399,7 +4400,7 @@ export function buildTripsFunctions(params: {
   };
 
   const pruneStaleFcmTokensJob = async (): Promise<void> => {
-    const now = admin.firestore.Timestamp.now();
+    const now = Timestamp.now();
     logger.info("Starting stale FCM token cleanup.", {
       now: now.toDate().toISOString(),
       batchSize: FCM_TOKEN_CLEANUP_BATCH_SIZE,
@@ -5274,7 +5275,7 @@ export function buildTripsFunctions(params: {
       actorId,
       eventType: TRIP_EVENT_TYPE_STATE_TRANSITION,
       ...(metadata ? { metadata } : {}),
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
       ...buildTripEventTtlField(),
     };
   }
@@ -5301,7 +5302,7 @@ export function buildTripsFunctions(params: {
     }
     const updatePayload = {
       meteringSnapshot: metering,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     };
     enforceTripUpdatePayload({
       payload: updatePayload,
@@ -5341,16 +5342,16 @@ export function buildTripsFunctions(params: {
               activePostChargeExtensionTripId:
                 params.afterStatus === "CHARGE_APPLIED"
                   ? params.tripId
-                  : admin.firestore.FieldValue.delete(),
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                  : FieldValue.delete(),
+              updatedAt: FieldValue.serverTimestamp(),
             }
           : {
               role: "client",
-              activeClientTripId: admin.firestore.FieldValue.delete(),
-              activeClientTripStatus: admin.firestore.FieldValue.delete(),
+              activeClientTripId: FieldValue.delete(),
+              activeClientTripStatus: FieldValue.delete(),
               activePostChargeExtensionTripId:
-                admin.firestore.FieldValue.delete(),
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                FieldValue.delete(),
+              updatedAt: FieldValue.serverTimestamp(),
             },
         { merge: true },
       );
@@ -5377,15 +5378,15 @@ export function buildTripsFunctions(params: {
               activeDriverAssignmentTripId:
                 params.afterStatus === "DRIVER_ASSIGNED_WAITING_ACCEPTANCE"
                   ? params.tripId
-                  : admin.firestore.FieldValue.delete(),
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                  : FieldValue.delete(),
+              updatedAt: FieldValue.serverTimestamp(),
             }
           : {
               role: "driver",
-              activeDriverTripId: admin.firestore.FieldValue.delete(),
-              activeDriverTripStatus: admin.firestore.FieldValue.delete(),
-              activeDriverAssignmentTripId: admin.firestore.FieldValue.delete(),
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+              activeDriverTripId: FieldValue.delete(),
+              activeDriverTripStatus: FieldValue.delete(),
+              activeDriverAssignmentTripId: FieldValue.delete(),
+              updatedAt: FieldValue.serverTimestamp(),
             },
         { merge: true },
       );
@@ -5434,11 +5435,11 @@ export function buildTripsFunctions(params: {
       assignedDriverId: assignedDriverId ?? null,
       vehicleId: vehicleId ?? null,
       status,
-      statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
+      statusEnteredAt: FieldValue.serverTimestamp(),
       isActive: isTripActiveStatus(status),
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      requestedAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      requestedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
       ...(extra ?? {}),
     };
   }
@@ -6038,10 +6039,10 @@ export function buildTripsFunctions(params: {
               amountMinor: debtLimitMinor,
               currency: OPERATION_CURRENCY_CODE,
             },
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
             ...(balanceSnapshot.exists
               ? {}
-              : { createdAt: admin.firestore.FieldValue.serverTimestamp() }),
+              : { createdAt: FieldValue.serverTimestamp() }),
           };
           enforceBalancePayload({
             payload: balancePayload,
@@ -6053,17 +6054,17 @@ export function buildTripsFunctions(params: {
         const sanitizedReceipt = sanitizeForFirestore(chargeBreakdown);
         const tripUpdatePayload = {
           status: "CHARGE_APPLIED",
-          statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
+          statusEnteredAt: FieldValue.serverTimestamp(),
           finalCost: {
             amountMinor: chargeBreakdown.totalMinor,
             currency: OPERATION_CURRENCY_CODE,
           },
           receipt: sanitizedReceipt,
-          chargeAppliedAt: admin.firestore.FieldValue.serverTimestamp(),
+          chargeAppliedAt: FieldValue.serverTimestamp(),
           paymentStatus: "PAID",
-          paymentPaidAt: admin.firestore.FieldValue.serverTimestamp(),
-          paymentFailedAt: admin.firestore.FieldValue.delete(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          paymentPaidAt: FieldValue.serverTimestamp(),
+          paymentFailedAt: FieldValue.delete(),
+          updatedAt: FieldValue.serverTimestamp(),
           ...(hasPostChargeExtensionInitialized
             ? {}
             : {
@@ -6086,7 +6087,7 @@ export function buildTripsFunctions(params: {
             },
             reason: "Cobrança da viagem",
             tripId,
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            createdAt: FieldValue.serverTimestamp(),
             ...buildTripEventTtlField(),
           };
           enforceBalanceAdjustmentPayload({
@@ -6102,7 +6103,7 @@ export function buildTripsFunctions(params: {
             toState: "charge_applied",
             actorId: "system",
             eventType: "state_transition",
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            createdAt: FieldValue.serverTimestamp(),
             ...buildTripEventTtlField(),
           };
           enforceTripEventPayload({
@@ -6148,8 +6149,8 @@ export function buildTripsFunctions(params: {
       const failurePayload = {
         paymentStatus: "FAILED",
         paymentFailureReason,
-        paymentFailedAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        paymentFailedAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       };
       enforceTripUpdatePayload({
         payload: failurePayload,
@@ -6442,8 +6443,8 @@ export function buildTripsFunctions(params: {
       completedCyclesCount: 0,
       nextActionAt: null,
       history: [],
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     };
   }
 
@@ -7129,7 +7130,7 @@ export function buildTripsFunctions(params: {
         reservationId,
         ...(driverSummary ? { driverSummary } : {}),
         ...(vehicleSummary ? { vehicleSummary } : {}),
-        driverAssignedAt: admin.firestore.Timestamp.fromDate(assignedAt),
+        driverAssignedAt: Timestamp.fromDate(assignedAt),
         assignmentAttempts: 1,
         ...(extraTripFields ?? {}),
       },
@@ -7144,7 +7145,7 @@ export function buildTripsFunctions(params: {
       toState: "driver_assigned_waiting_acceptance",
       actorId: assignedDriverId,
       eventType: "state_transition",
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
       ...buildTripEventTtlField(),
     };
     enforceTripEventPayload({
@@ -7223,8 +7224,8 @@ export function buildTripsFunctions(params: {
         assignedDriverId,
         vehicleId,
         ...scheduleUpdates,
-        activatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        activatedAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       };
       enforceReservationUpdatePayload({
         payload: reservationPayload,
@@ -7774,8 +7775,8 @@ export function buildTripsFunctions(params: {
       refundStatus: TRIP_PACKAGE_REFUND_STATUSES.none,
       chargedAmount,
       refundedAmount: buildMoneyPayload(0),
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     };
   }
 
@@ -7803,8 +7804,8 @@ export function buildTripsFunctions(params: {
       vehicleId: assignment.vehicleId,
       activationAt: assignment.activationAt,
       tripId: null,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     };
   }
 
@@ -7838,8 +7839,8 @@ export function buildTripsFunctions(params: {
       packageId,
       packageBookingId: bookingId,
       packageLegType: assignment.legType,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     };
   }
 
@@ -8012,7 +8013,7 @@ export function buildTripsFunctions(params: {
       const balancePayload = {
         balance: buildMoneyPayload(updatedBalanceMinor),
         debtLimit: eligibility.debtLimit,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       };
       enforceBalancePayload({
         payload: balancePayload,
@@ -8040,7 +8041,7 @@ export function buildTripsFunctions(params: {
         },
         reason: "Cobrança do pacote pré-pago",
         tripPackageBookingId: bookingId,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
         ...buildTripEventTtlField(),
       };
       enforceBalanceAdjustmentPayload({
@@ -8145,7 +8146,7 @@ export function buildTripsFunctions(params: {
         {
           balance: buildMoneyPayload(updatedBalanceMinor),
           debtLimit: balanceEligibility.debtLimit,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -8155,15 +8156,15 @@ export function buildTripsFunctions(params: {
         delta: buildMoneyPayload(refundedAmountMinor),
         reason: "Reembolso total do pacote pré-pago",
         tripPackageBookingId: bookingId,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
         ...buildTripEventTtlField(),
       });
       transaction.update(bookingRef, {
         status: TRIP_PACKAGE_BOOKING_STATUSES.cancelled,
         refundStatus: TRIP_PACKAGE_REFUND_STATUSES.full,
         refundedAmount: buildMoneyPayload(refundedAmountMinor),
-        cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        cancelledAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       });
       const reservationRefs = [
         firestore.doc(
@@ -8190,8 +8191,8 @@ export function buildTripsFunctions(params: {
           reservationRef,
           {
             status: "cancelled",
-            cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            cancelledAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           },
           { merge: true },
         );
@@ -8201,8 +8202,8 @@ export function buildTripsFunctions(params: {
           legRef,
           {
             status: TRIP_PACKAGE_LEG_STATUSES.cancelled,
-            cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            cancelledAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           },
           { merge: true },
         );
@@ -8306,7 +8307,7 @@ export function buildTripsFunctions(params: {
             balanceEligibility.balance.amountMinor + refundMinor,
           ),
           debtLimit: balanceEligibility.debtLimit,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -8316,21 +8317,21 @@ export function buildTripsFunctions(params: {
         delta: buildMoneyPayload(refundMinor),
         reason: "Reembolso da volta do pacote pré-pago",
         tripPackageBookingId: bookingId,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
         ...buildTripEventTtlField(),
       });
       transaction.update(bookingRef, {
         status: TRIP_PACKAGE_BOOKING_STATUSES.partiallyCancelled,
         refundStatus: TRIP_PACKAGE_REFUND_STATUSES.partial,
         refundedAmount: buildMoneyPayload(refundMinor),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       });
       transaction.set(
         returnLegRef,
         {
           status: TRIP_PACKAGE_LEG_STATUSES.cancelled,
-          cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          cancelledAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -8338,8 +8339,8 @@ export function buildTripsFunctions(params: {
         returnReservationRef,
         {
           status: "cancelled",
-          cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          cancelledAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -8434,7 +8435,7 @@ export function buildTripsFunctions(params: {
       {
         assignedDriverId: selection.assignment.id,
         vehicleId: selection.assignment.vehicleId,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -8449,7 +8450,7 @@ export function buildTripsFunctions(params: {
         {
           assignedDriverId: selection.assignment.id,
           vehicleId: selection.assignment.vehicleId,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -8490,7 +8491,7 @@ export function buildTripsFunctions(params: {
         {
           status: TRIP_PACKAGE_LEG_STATUSES.opsException,
           opsExceptionReason: reason,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       ),
@@ -8498,15 +8499,15 @@ export function buildTripsFunctions(params: {
         {
           status: "failed",
           failureReason: reason,
-          failedAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          failedAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       ),
       bookingRef.set(
         {
           status: TRIP_PACKAGE_BOOKING_STATUSES.opsException,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       ),
@@ -8578,7 +8579,7 @@ export function buildTripsFunctions(params: {
         {
           status: TRIP_PACKAGE_LEG_STATUSES.tripCreated,
           tripId: existingTripId,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -8598,7 +8599,7 @@ export function buildTripsFunctions(params: {
     await legRef.set(
       {
         status: TRIP_PACKAGE_LEG_STATUSES.activating,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -8665,7 +8666,7 @@ export function buildTripsFunctions(params: {
         tripId,
         assignedDriverId,
         vehicleId,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -8700,16 +8701,16 @@ export function buildTripsFunctions(params: {
           {
             status: TRIP_PACKAGE_LEG_STATUSES.completed,
             tripId,
-            completedAt: admin.firestore.FieldValue.serverTimestamp(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            completedAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           },
           { merge: true },
         ),
         reservationRef.set(
           {
             status: "completed",
-            completedAt: admin.firestore.FieldValue.serverTimestamp(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            completedAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           },
           { merge: true },
         ),
@@ -8763,7 +8764,7 @@ export function buildTripsFunctions(params: {
     await bookingRef.set(
       {
         status: nextStatus,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -8826,9 +8827,9 @@ export function buildTripsFunctions(params: {
     const reservationPayload = {
       status: "failed",
       failureReason: reason,
-      failedAt: admin.firestore.FieldValue.serverTimestamp(),
+      failedAt: FieldValue.serverTimestamp(),
       ...scheduleUpdates,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     };
     enforceReservationUpdatePayload({
       payload: reservationPayload,
@@ -9216,11 +9217,11 @@ export function buildTripsFunctions(params: {
       targetIds: [driverId],
       title: "Ligação instável",
       message: "O condutor deixou de atualizar a localização.",
-      scheduledAt: admin.firestore.Timestamp.fromDate(new Date()),
+      scheduledAt: Timestamp.fromDate(new Date()),
       createdByAdminId: "system",
       status: "scheduled",
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     });
     logger.info("Driver heartbeat alert event created.", {
       driverId,
@@ -9357,7 +9358,7 @@ export function buildTripsFunctions(params: {
       displayName: initials,
       photoUrl: photoUrl,
       rating: rating,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     };
   }
 
@@ -9456,7 +9457,7 @@ export function buildTripsFunctions(params: {
       await driversPublicRef.set(
         {
           vehicleSummary: vehicleSummary,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -9499,7 +9500,7 @@ export function buildTripsFunctions(params: {
         {
           role,
           ...(managerPermissions == null ? {} : { managerPermissions }),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -9509,7 +9510,7 @@ export function buildTripsFunctions(params: {
           platform: afterData.platform ?? null,
           enabled: true,
           tokenExpiresAt: afterData.tokenExpiresAt ?? null,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -9530,7 +9531,7 @@ export function buildTripsFunctions(params: {
       await targetRef.set(
         {
           enabledTokenCount: 0,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
@@ -9539,7 +9540,7 @@ export function buildTripsFunctions(params: {
     await targetRef.set(
       {
         enabledTokenCount: snapshot.size,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -9851,7 +9852,7 @@ export function buildTripsFunctions(params: {
   ): Promise<void> {
     const statusPayload = {
       isAvailable,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     };
     enforceDriverStatusPayload({
       payload: statusPayload,
@@ -9895,7 +9896,7 @@ export function buildTripsFunctions(params: {
           const updatePayload: Record<string, unknown> = {
             currentTripId: tripId,
             isBusy: true,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           };
           if (vehicleId && data.vehicleId !== vehicleId) {
             updatePayload.vehicleId = vehicleId;
@@ -9916,9 +9917,9 @@ export function buildTripsFunctions(params: {
           transactionAction = "cleared";
         }
         const clearPayload = {
-          currentTripId: admin.firestore.FieldValue.delete(),
+          currentTripId: FieldValue.delete(),
           isBusy: false,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         };
         enforceDriverStatusPayload({
           payload: clearPayload,
@@ -10049,9 +10050,9 @@ export function buildTripsFunctions(params: {
         ...(driverSummary ? { driverSummary } : {}),
         ...(vehicleSummary ? { vehicleSummary } : {}),
         status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
-        statusEnteredAt: admin.firestore.Timestamp.fromDate(assignedAt),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        driverAssignedAt: admin.firestore.Timestamp.fromDate(assignedAt),
+        statusEnteredAt: Timestamp.fromDate(assignedAt),
+        updatedAt: FieldValue.serverTimestamp(),
+        driverAssignedAt: Timestamp.fromDate(assignedAt),
         assignmentAttempts: previousAttempts + 1,
       };
       enforceTripUpdatePayload({
@@ -10100,7 +10101,7 @@ export function buildTripsFunctions(params: {
       .where(
         "pendingTasks.driverAcceptanceTimeoutAt",
         "<=",
-        admin.firestore.Timestamp.fromDate(now),
+        Timestamp.fromDate(now),
       )
       .limit(50)
       .get();
@@ -10288,14 +10289,14 @@ export function buildTripsFunctions(params: {
       }
       const tripUpdatePayload = {
         status: "NO_DRIVERS_AVAILABLE",
-        statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
+        statusEnteredAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+        unfulfilledAt: FieldValue.serverTimestamp(),
         unfulfilledReason: reason,
         "pendingTasks.driverAcceptanceTimeoutKey":
-          admin.firestore.FieldValue.delete(),
+          FieldValue.delete(),
         "pendingTasks.driverAcceptanceTimeoutAt":
-          admin.firestore.FieldValue.delete(),
+          FieldValue.delete(),
       };
       enforceTripUpdatePayload({
         payload: tripUpdatePayload,

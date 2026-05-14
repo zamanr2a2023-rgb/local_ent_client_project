@@ -40,6 +40,8 @@
   Pode aceder ao módulo `Chats de viagem` apenas quando a claim incluir `ch`.
   Pode consultar incidentes operacionais quando a claim incluir `vt` e `vd`.
   Pode rever incidentes operacionais e aprovar reposicionamentos temporários quando a claim incluir `ts`.
+  O módulo `Motoristas` permanece sempre limitado a utilizadores `driver`, mesmo quando outras permissões permitem carregar clientes para superfícies operacionais distintas.
+  A permissão `av` permite criar, atualizar e remover atribuições em `driverVehicleAssignments` para suportar reatribuição de viaturas entre motoristas.
   No detalhe operacional da viagem, a UI mantém `Detalhes técnicos`.
 - `admin`: gestão completa de utilizadores, pricing, frota, saldos, auditoria, relatórios e reservas operacionais.
   Na lista de motoristas partilhada com o `manager`, a identidade apresentada é human-friendly

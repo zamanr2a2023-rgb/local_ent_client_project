@@ -1,9 +1,10 @@
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
 
-export function buildTtlTimestamp(days: number): admin.firestore.Timestamp {
+export function buildTtlTimestamp(days: number): Timestamp {
   const ttlDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
-  return admin.firestore.Timestamp.fromDate(ttlDate);
+  return Timestamp.fromDate(ttlDate);
 }
 
 export function buildTripEventTtlField(days: number): Record<string, unknown> {
@@ -52,8 +53,8 @@ export function buildOperationLockService(params: {
         operationType,
         tripId: tripId ?? null,
         status: "running",
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
         expiresAt: buildTtlTimestamp(lockTtlDays),
       });
       return true;
@@ -87,8 +88,8 @@ export function buildOperationLockService(params: {
       {
         status,
         errorMessage: errorMessage ?? null,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        releasedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+        releasedAt: FieldValue.serverTimestamp(),
         expiresAt: buildTtlTimestamp(lockTtlDays),
       },
       {merge: true},

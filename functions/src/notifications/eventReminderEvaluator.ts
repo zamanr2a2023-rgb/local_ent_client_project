@@ -1,5 +1,5 @@
 import * as logger from "firebase-functions/logger";
-import * as admin from "firebase-admin";
+import { Timestamp } from "firebase-admin/firestore";
 import {
   DEFAULT_EVENT_REMINDER_OFFSET_MINUTES,
   MAX_REMINDER_OFFSET_LEGACY_READ_MINUTES,
@@ -17,12 +17,12 @@ export type ScheduledEventSnapshot = {
   targetIds?: string[];
   title?: string;
   message?: string;
-  scheduledAt?: admin.firestore.Timestamp;
+  scheduledAt?: Timestamp;
   status?: string;
   reminderOffsetsMinutes?: unknown[];
   reminderSentAtByOffsetMinutes?: Record<
     string,
-    admin.firestore.Timestamp | undefined
+    Timestamp | undefined
   >;
   createdByAdminId?: string;
 };

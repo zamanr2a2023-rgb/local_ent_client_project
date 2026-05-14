@@ -42,9 +42,9 @@ class AdminDriverStatementTab extends ConsumerWidget {
     return ListView(
       key: const PageStorageKey<String>('admin-driver-statement-tab'),
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.s24,
+        AppSpacing.s16,
         AppSpacing.s12,
-        AppSpacing.s24,
+        AppSpacing.s16,
         AppSpacing.s24,
       ),
       children: [
@@ -78,6 +78,19 @@ class AdminDriverStatementTab extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.s16),
+        ReportPreparedExportPanel(
+          description:
+              'Usa os filtros atuais e inclui ${state.entries.length} viagens materializadas.',
+          isDatasetComplete: state.isDatasetComplete,
+          isExporting: exportState.isExporting,
+          onExportCsv: canExport
+              ? () => _export(context, ref, state, ReportExportFormat.csv)
+              : null,
+          onExportXlsx: canExport
+              ? () => _export(context, ref, state, ReportExportFormat.xlsx)
+              : null,
+        ),
+        const SizedBox(height: AppSpacing.s16),
         if (state.summary != null)
           ReportKpiStrip(items: _buildKpiItems(context, state.summary!)),
         const SizedBox(height: AppSpacing.s16),
@@ -85,15 +98,6 @@ class AdminDriverStatementTab extends ConsumerWidget {
           title: state.hasSelectedDriver
               ? 'Viagens do motorista'
               : 'Viagens dos motoristas',
-          actions: ReportExportActions(
-            isExporting: exportState.isExporting,
-            onExportCsv: canExport
-                ? () => _export(context, ref, state, ReportExportFormat.csv)
-                : null,
-            onExportXlsx: canExport
-                ? () => _export(context, ref, state, ReportExportFormat.xlsx)
-                : null,
-          ),
         ),
         const SizedBox(height: AppSpacing.s12),
         if (state.isLoading)
@@ -368,11 +372,12 @@ class AdminDriverStatementTab extends ConsumerWidget {
   ) {
     final locale = Localizations.localeOf(context).toString();
     final dateFormat = DateFormat.yMMMd(locale);
+    final timeFormat = DateFormat.Hm(locale);
+    final generatedAt = state.generatedAt;
     return [
       'Âmbito: ${state.selectedDriverName ?? 'Todos os motoristas'}',
       'Período: ${dateFormat.format(state.dateRange.start)} — ${dateFormat.format(state.dateRange.end)}',
-      'Timezone: ${_timezoneLabel(DateTime.now())}',
-      'Gerado em: ${state.generatedAt?.toIso8601String() ?? 'por gerar'}',
+      'Atualizado: ${generatedAt == null ? 'por gerar' : '${dateFormat.format(generatedAt)} ${timeFormat.format(generatedAt)}'}',
       'Modo: operacional bruto por viagem',
       'Estado dos dados: ${_driverMetadataBuilder.sourceState(state.isDatasetComplete)}',
     ];
@@ -448,58 +453,42 @@ class _SelectedDriverHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.s16),
+      padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
         border: Border.all(color: AppColors.divider),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final content = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Âmbito do extrato', style: AppTypography.caption),
-              const SizedBox(height: AppSpacing.s6),
-              Text(
-                selectedDriverName ?? 'Todos os motoristas',
-                style: AppTypography.title,
-              ),
-            ],
-          );
-          final actions = Wrap(
-            spacing: AppSpacing.s8,
-            runSpacing: AppSpacing.s8,
-            children: [
-              FilledButton(
-                onPressed: onChooseDriver,
-                child: const Text('Filtrar motorista'),
-              ),
-              if (onClearDriver != null)
-                OutlinedButton(
-                  onPressed: onClearDriver,
-                  child: const Text('Todos os motoristas'),
-                ),
-            ],
-          );
-          if (constraints.maxWidth < 720) {
-            return Column(
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                content,
-                const SizedBox(height: AppSpacing.s12),
-                actions,
+                Text('Âmbito do extrato', style: AppTypography.label),
+                const SizedBox(height: AppSpacing.s6),
+                Text(
+                  selectedDriverName ?? 'Todos os motoristas',
+                  style: AppTypography.title,
+                ),
               ],
-            );
-          }
-          return Row(
-            children: [
-              Expanded(child: content),
-              const SizedBox(width: AppSpacing.s12),
-              actions,
-            ],
-          );
-        },
+            ),
+          ),
+          const SizedBox(width: AppSpacing.s8),
+          FilledButton.tonalIcon(
+            onPressed: onChooseDriver,
+            icon: const Icon(Icons.person_search, size: 18),
+            label: const Text('Motorista'),
+          ),
+          if (onClearDriver != null) ...[
+            const SizedBox(width: AppSpacing.s4),
+            IconButton(
+              onPressed: onClearDriver,
+              tooltip: 'Todos os motoristas',
+              icon: const Icon(Icons.close),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -517,25 +506,27 @@ class _DriverStatementFiltersCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.s16),
+      padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
         border: Border.all(color: AppColors.divider),
       ),
-      child: Wrap(
-        spacing: AppSpacing.s8,
-        runSpacing: AppSpacing.s8,
+      child: Row(
         children: [
-          OutlinedButton.icon(
-            onPressed: onOpenFilters,
-            icon: const Icon(Icons.tune),
-            label: const Text('Mais filtros'),
+          Expanded(
+            child: Text('Filtros', style: AppTypography.title),
           ),
-          TextButton.icon(
+          FilledButton.tonalIcon(
+            onPressed: onOpenFilters,
+            icon: const Icon(Icons.tune, size: 18),
+            label: const Text('Filtros'),
+          ),
+          const SizedBox(width: AppSpacing.s4),
+          IconButton(
             onPressed: onReset,
+            tooltip: 'Limpar filtros',
             icon: const Icon(Icons.restart_alt),
-            label: const Text('Limpar'),
           ),
         ],
       ),

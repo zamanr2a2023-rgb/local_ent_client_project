@@ -406,7 +406,8 @@ service cloud.firestore {
     }
 
     function canReadCurrencyConfig(docId) {
-      return (isAdmin() || isClient() || isDriver()) && docId == 'currency';
+      return (isAdmin() || isManager() || isClient() || isDriver())
+        && docId == 'currency';
     }
 
     function canWriteCurrencyConfig(docId) {
@@ -634,7 +635,8 @@ service cloud.firestore {
         || (isSignedIn()
           && request.auth.uid == driverId
           && isDriverAssignmentUpdateAllowed());
-      allow delete: if isAdmin();
+      allow delete: if isAdmin()
+        || (managerCanAv() && resource.data.vehicleId is string);
     }
 
     match /trips/{tripId} {

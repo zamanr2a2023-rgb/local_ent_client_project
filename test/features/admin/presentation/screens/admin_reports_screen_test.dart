@@ -15,6 +15,7 @@ import 'package:local_transport/features/reports/domain/entities/client_statemen
 import 'package:local_transport/features/reports/domain/entities/client_statement_query.dart';
 import 'package:local_transport/features/reports/domain/entities/client_statement_reconciliation.dart';
 import 'package:local_transport/features/reports/domain/entities/panorama_mode.dart';
+import 'package:local_transport/features/reports/domain/entities/reports_tab.dart';
 import 'package:local_transport/features/reports/domain/entities/trip_explorer_dataset.dart';
 import 'package:local_transport/features/reports/domain/entities/trip_explorer_page.dart';
 import 'package:local_transport/features/reports/domain/entities/trip_explorer_query.dart';
@@ -34,32 +35,23 @@ void main() {
       final container = await _pumpScreen(tester, role: ProfileRole.admin);
       addTearDown(container.dispose);
 
-      expect(
-        find.widgetWithText(ChoiceChip, 'Panorama Operacional'),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(ChoiceChip, 'Extrato do Cliente'),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(ChoiceChip, 'Extrato do Motorista'),
-        findsOneWidget,
-      );
+      expect(_reportTab('Panorama Operacional'), findsOneWidget);
+      expect(_reportTab('Extrato do Cliente'), findsOneWidget);
+      expect(_reportTab('Extrato do Motorista'), findsOneWidget);
       expect(container.read(panoramaModeProvider), PanoramaMode.detail);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Cliente'));
+      await tester.tap(_panoramaModeButton('Cliente'));
       await tester.pumpAndSettle();
 
       expect(container.read(panoramaModeProvider), PanoramaMode.client);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Extrato do Cliente'));
+      await tester.tap(_reportTab('Extrato do Cliente'));
       await tester.pumpAndSettle();
 
       expect(find.byType(AdminClientStatementTab), findsOneWidget);
       expect(find.text('Todos os clientes'), findsWidgets);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Extrato do Motorista'));
+      await tester.tap(_reportTab('Extrato do Motorista'));
       await tester.pumpAndSettle();
 
       expect(find.byType(AdminDriverStatementTab), findsOneWidget);
@@ -74,25 +66,30 @@ void main() {
     final container = await _pumpScreen(tester, role: ProfileRole.manager);
     addTearDown(container.dispose);
 
-    expect(
-      find.widgetWithText(ChoiceChip, 'Panorama Operacional'),
-      findsOneWidget,
-    );
-    expect(
-      find.widgetWithText(ChoiceChip, 'Extrato do Cliente'),
-      findsNothing,
-    );
-    expect(
-      find.widgetWithText(ChoiceChip, 'Extrato do Motorista'),
-      findsOneWidget,
-    );
+    expect(_reportTab('Panorama Operacional'), findsOneWidget);
+    expect(_reportTab('Extrato do Cliente'), findsNothing);
+    expect(_reportTab('Extrato do Motorista'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Extrato do Motorista'));
+    await tester.tap(_reportTab('Extrato do Motorista'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AdminDriverStatementTab), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+Finder _reportTab(String label) {
+  return find.descendant(
+    of: find.byType(SegmentedButton<ReportsTab>),
+    matching: find.text(label),
+  );
+}
+
+Finder _panoramaModeButton(String label) {
+  return find.descendant(
+    of: find.byType(SegmentedButton<PanoramaMode>),
+    matching: find.text(label),
+  );
 }
 
 Future<ProviderContainer> _pumpScreen(

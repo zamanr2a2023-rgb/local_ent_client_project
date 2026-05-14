@@ -7920,6 +7920,24 @@ abstract class AppLocalizations {
   /// **'Gerir estado operacional e atribuições de viaturas.'**
   String get managerHomeModuleDriversDescription;
 
+  /// No description provided for @managerDriversListTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Lista de motoristas'**
+  String get managerDriversListTitle;
+
+  /// No description provided for @managerDriversEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motoristas para apresentar.'**
+  String get managerDriversEmptyTitle;
+
+  /// No description provided for @managerDriversEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Quando existirem motoristas configurados, aparecem aqui para gestão operacional.'**
+  String get managerDriversEmptyDescription;
+
   /// No description provided for @managerHomeModuleReportsTitle.
   ///
   /// In pt_PT, this message translates to:

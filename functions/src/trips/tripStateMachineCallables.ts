@@ -1,6 +1,7 @@
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import {
   CRITICAL_CALLABLE_RUNTIME_OPTIONS,
   STANDARD_CALLABLE_RUNTIME_OPTIONS,
@@ -141,11 +142,11 @@ function assertSupportCancellationAllowed(status: string): void {
   );
 }
 
-function buildTripEventTtlDate(): admin.firestore.Timestamp {
+function buildTripEventTtlDate(): Timestamp {
   const ttlDate = new Date(
     Date.now() + TRIP_EVENT_TTL_DAYS * 24 * 60 * 60 * 1000,
   );
-  return admin.firestore.Timestamp.fromDate(ttlDate);
+  return Timestamp.fromDate(ttlDate);
 }
 
 function buildTripEventPayload(params: {
@@ -162,7 +163,7 @@ function buildTripEventPayload(params: {
     actorId,
     eventType,
     ...(metadata ? { metadata } : {}),
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
     tripEventExpiresAt: buildTripEventTtlDate(),
   };
 }
@@ -188,7 +189,7 @@ function buildAuditPayload(params: {
     ...(before ? { before } : {}),
     ...(after ? { after } : {}),
     subject,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
   };
 }
 
@@ -329,7 +330,7 @@ export function buildTripStateMachineCallables(
       idempotencyKey,
       action,
       requesterId,
-      createdAtValue: admin.firestore.FieldValue.serverTimestamp(),
+      createdAtValue: FieldValue.serverTimestamp(),
       execute,
     });
     logger.debug("Trip callable idempotency evaluated.", {
@@ -405,47 +406,47 @@ export function buildTripStateMachineCallables(
 
           const updatePayload: Record<string, unknown> = {
             status: targetStatus,
-            statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            statusEnteredAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           };
           if (targetStatus === "DRIVER_ACCEPTED") {
             updatePayload.acceptedAt =
-              admin.firestore.FieldValue.serverTimestamp();
+              FieldValue.serverTimestamp();
             updatePayload.acceptedDriverId = requesterId;
           }
           if (targetStatus === "DRIVER_DECLINED") {
             updatePayload.driverDeclinedAt =
-              admin.firestore.FieldValue.serverTimestamp();
+              FieldValue.serverTimestamp();
             updatePayload.declinedByDriverId = requesterId;
           }
           if (targetStatus === "DRIVER_EN_ROUTE") {
             updatePayload.driverEnRouteAt =
-              admin.firestore.FieldValue.serverTimestamp();
+              FieldValue.serverTimestamp();
           }
           if (targetStatus === "DRIVER_ARRIVED") {
             updatePayload.arrivedAt =
-              admin.firestore.FieldValue.serverTimestamp();
+              FieldValue.serverTimestamp();
           }
           if (targetStatus === "IN_TRIP") {
             updatePayload.startedAt =
-              admin.firestore.FieldValue.serverTimestamp();
+              FieldValue.serverTimestamp();
           }
           if (targetStatus === "ARRIVED_DESTINATION") {
             updatePayload.arrivedDestinationAt =
-              admin.firestore.FieldValue.serverTimestamp();
+              FieldValue.serverTimestamp();
           }
           if (targetStatus === "EXTENSION_WINDOW") {
             updatePayload.extensionWindowAt =
-              admin.firestore.FieldValue.serverTimestamp();
+              FieldValue.serverTimestamp();
           }
           if (targetStatus === "COMPLETED") {
             updatePayload.completedAt =
-              admin.firestore.FieldValue.serverTimestamp();
+              FieldValue.serverTimestamp();
             updatePayload.paymentStatus = "PENDING";
             updatePayload.paymentPendingAt =
-              admin.firestore.FieldValue.serverTimestamp();
-            updatePayload.paymentPaidAt = admin.firestore.FieldValue.delete();
-            updatePayload.paymentFailedAt = admin.firestore.FieldValue.delete();
+              FieldValue.serverTimestamp();
+            updatePayload.paymentPaidAt = FieldValue.delete();
+            updatePayload.paymentFailedAt = FieldValue.delete();
           }
 
           enforceTripUpdatePayload({
@@ -621,9 +622,9 @@ export function buildTripStateMachineCallables(
 
           const updatePayload = {
             status: targetStatus,
-            statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
-            cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            statusEnteredAt: FieldValue.serverTimestamp(),
+            cancelledAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
             cancellation: {
               actor: resolvedActor,
               type: resolvedType,
@@ -732,9 +733,9 @@ export function buildTripStateMachineCallables(
 
           const updatePayload = {
             extensionRequestStatus: "requested",
-            extensionRequestedAt: admin.firestore.FieldValue.serverTimestamp(),
-            extensionRespondedAt: admin.firestore.FieldValue.delete(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            extensionRequestedAt: FieldValue.serverTimestamp(),
+            extensionRespondedAt: FieldValue.delete(),
+            updatedAt: FieldValue.serverTimestamp(),
           };
           enforceTripUpdatePayload({
             payload: updatePayload,
@@ -836,8 +837,8 @@ export function buildTripStateMachineCallables(
           const resolvedStatus = isAccepted ? "accepted" : "declined";
           const updatePayload = {
             extensionRequestStatus: resolvedStatus,
-            extensionRespondedAt: admin.firestore.FieldValue.serverTimestamp(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            extensionRespondedAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           };
           enforceTripUpdatePayload({
             payload: updatePayload,
@@ -957,7 +958,7 @@ export function buildTripStateMachineCallables(
             requesterId,
             idempotencyKey: retryIdempotencyKey,
             response,
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            createdAt: FieldValue.serverTimestamp(),
           },
           { merge: true },
         );
@@ -1039,12 +1040,12 @@ export function buildTripStateMachineCallables(
                 status: "requested",
                 amount,
                 reason,
-                requestedAt: admin.firestore.FieldValue.serverTimestamp(),
-                respondedAt: admin.firestore.FieldValue.delete(),
+                requestedAt: FieldValue.serverTimestamp(),
+                respondedAt: FieldValue.delete(),
                 requestedBy: requesterId,
-                respondedBy: admin.firestore.FieldValue.delete(),
+                respondedBy: FieldValue.delete(),
               },
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+              updatedAt: FieldValue.serverTimestamp(),
             };
             enforceTripUpdatePayload({
               payload: updatePayload,
@@ -1112,10 +1113,10 @@ export function buildTripStateMachineCallables(
               manualSurcharge: {
                 ...currentSurcharge,
                 status: nextStatus,
-                respondedAt: admin.firestore.FieldValue.serverTimestamp(),
+                respondedAt: FieldValue.serverTimestamp(),
                 respondedBy: requesterId,
               },
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+              updatedAt: FieldValue.serverTimestamp(),
             };
             enforceTripUpdatePayload({
               payload: updatePayload,

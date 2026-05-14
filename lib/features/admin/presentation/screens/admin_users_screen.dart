@@ -162,7 +162,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               const SizedBox(height: AppSpacing.s24),
               Text(
                 _isRestrictedMode
-                    ? 'Lista de motoristas'
+                    ? l10n.managerDriversListTitle
                     : l10n.adminUsersListTitle,
                 style: AppTypography.title,
               ),
@@ -235,8 +235,12 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                       onAdjustFilters: onAdjustFilters,
                     )
                   : _EmptyState(
-                      title: l10n.adminUsersEmptyTitle,
-                      description: l10n.adminUsersEmptyDescription,
+                      title: isRestrictedMode
+                          ? l10n.managerDriversEmptyTitle
+                          : l10n.adminUsersEmptyTitle,
+                      description: isRestrictedMode
+                          ? l10n.managerDriversEmptyDescription
+                          : l10n.adminUsersEmptyDescription,
                     ),
             ),
           ];
@@ -368,6 +372,13 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     final filtered =
         users
             .where((user) {
+              if (isRestrictedMode && user.role != ProfileRole.driver) {
+                developer.log(
+                  'Utilizador ${user.id} excluído da lista de motoristas por ter função ${user.role.name}.',
+                  name: 'AdminUsersScreen',
+                );
+                return false;
+              }
               if (!isRestrictedMode && !_matchesRole(user, filters.role)) {
                 return false;
               }

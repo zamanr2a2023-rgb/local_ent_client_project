@@ -42,6 +42,7 @@ class _SharedChatThreadScreenState
     extends ConsumerState<SharedChatThreadScreen> {
   final TextEditingController _messageController = TextEditingController();
   final Set<String> _reportedErrorKeys = <String>{};
+  StateController<String?>? _activeThreadController;
   bool _isSending = false;
 
   @override
@@ -54,9 +55,10 @@ class _SharedChatThreadScreenState
   @override
   void initState() {
     super.initState();
+    _activeThreadController = ref.read(activeChatThreadProvider.notifier);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        ref.read(activeChatThreadProvider.notifier).state = widget.threadId;
+        _activeThreadController?.state = widget.threadId;
       }
     });
   }
@@ -65,7 +67,7 @@ class _SharedChatThreadScreenState
   void didUpdateWidget(covariant SharedChatThreadScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.threadId != widget.threadId) {
-      ref.read(activeChatThreadProvider.notifier).state = widget.threadId;
+      _activeThreadController?.state = widget.threadId;
     }
   }
 
@@ -200,9 +202,9 @@ class _SharedChatThreadScreenState
   }
 
   void _clearActiveThread() {
-    final activeThread = ref.read(activeChatThreadProvider);
+    final activeThread = _activeThreadController?.state;
     if (activeThread == widget.threadId) {
-      ref.read(activeChatThreadProvider.notifier).state = null;
+      _activeThreadController?.state = null;
     }
   }
 }

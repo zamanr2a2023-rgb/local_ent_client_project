@@ -12,6 +12,21 @@ class ReportCsvSerializer {
       );
     }
     buffer.writeln();
+    for (final section in document.sections) {
+      buffer.writeln(_escape(section.title));
+      buffer.writeln(
+        section.columns.map((column) => _escape(column.label)).join(';'),
+      );
+      for (final row in section.rows) {
+        buffer.writeln(
+          section.columns
+              .map((column) => _escape(_stringValue(row[column.key])))
+              .join(';'),
+        );
+      }
+      buffer.writeln();
+    }
+    buffer.writeln(_escape('Dados'));
     buffer.writeln(
       document.columns.map((column) => _escape(column.label)).join(';'),
     );
