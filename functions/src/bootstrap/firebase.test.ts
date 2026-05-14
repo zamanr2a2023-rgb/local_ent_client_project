@@ -1,9 +1,15 @@
 import * as admin from "firebase-admin";
-import { FieldValue, GeoPoint, Timestamp } from "firebase-admin/firestore";
+import {
+  FieldPath,
+  FieldValue,
+  GeoPoint,
+  Timestamp,
+} from "firebase-admin/firestore";
 import { ensureFirebaseAdminInitialized } from "./firebase";
 
 type FirestoreNamespaceCompat = typeof admin.firestore & {
   FieldValue?: typeof FieldValue;
+  FieldPath?: typeof FieldPath;
   GeoPoint?: typeof GeoPoint;
   Timestamp?: typeof Timestamp;
 };
@@ -20,6 +26,14 @@ function testEnsureFirebaseAdminInitializedAddsFieldValueCompat(): void {
   const firestoreNamespace =
     admin.firestore as FirestoreNamespaceCompat;
 
+  assert(
+    firestoreNamespace.FieldPath === FieldPath,
+    "Expected bootstrap to expose Firestore FieldPath compatibility.",
+  );
+  assert(
+    typeof firestoreNamespace.FieldPath?.documentId === "function",
+    "Expected FieldPath.documentId to be available after bootstrap.",
+  );
   assert(
     firestoreNamespace.FieldValue === FieldValue,
     "Expected bootstrap to expose Firestore FieldValue compatibility.",

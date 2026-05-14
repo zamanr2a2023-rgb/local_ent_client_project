@@ -30,6 +30,7 @@
   - no modo manager, evitar query mista para utilizadores.
   - `vc=false`: apenas drivers.
   - `vc=true`: duas queries (`driver` + `client`) com merge local.
+  - ecrãs com escopo de produto específico continuam a filtrar localmente o resultado seguro; `Motoristas` mostra apenas perfis `driver`.
 
 ## Consequências
 - Positivas:

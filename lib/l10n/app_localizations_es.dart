@@ -4473,6 +4473,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Gestiona el estado operativo y las asignaciones de vehículos.';
 
   @override
+  String get managerDriversListTitle => 'Lista de conductores';
+
+  @override
+  String get managerDriversEmptyTitle => 'No hay conductores para mostrar.';
+
+  @override
+  String get managerDriversEmptyDescription =>
+      'Cuando existan conductores configurados, aparecerán aquí para la gestión operativa.';
+
+  @override
   String get managerHomeModuleReportsTitle => 'Informes';
 
   @override

@@ -27,6 +27,18 @@ class ReportExportColumn {
   final ReportExportCellType type;
 }
 
+class ReportExportSection {
+  const ReportExportSection({
+    required this.title,
+    required this.columns,
+    required this.rows,
+  });
+
+  final String title;
+  final List<ReportExportColumn> columns;
+  final List<Map<String, Object?>> rows;
+}
+
 class ReportExportDocument {
   const ReportExportDocument({
     required this.title,
@@ -34,11 +46,13 @@ class ReportExportDocument {
     required this.metadata,
     required this.columns,
     required this.rows,
+    this.sections = const <ReportExportSection>[],
   });
 
   final String title;
   final String baseFileName;
   final List<ReportExportMetadataEntry> metadata;
+  final List<ReportExportSection> sections;
   final List<ReportExportColumn> columns;
   final List<Map<String, Object?>> rows;
 }

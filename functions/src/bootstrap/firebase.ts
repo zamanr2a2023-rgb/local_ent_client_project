@@ -1,10 +1,16 @@
 import * as admin from "firebase-admin";
-import { FieldValue, GeoPoint, Timestamp } from "firebase-admin/firestore";
+import {
+  FieldPath,
+  FieldValue,
+  GeoPoint,
+  Timestamp,
+} from "firebase-admin/firestore";
 
 let isInitialized = false;
 
 type FirestoreNamespaceCompat = typeof admin.firestore & {
   FieldValue?: typeof FieldValue;
+  FieldPath?: typeof FieldPath;
   GeoPoint?: typeof GeoPoint;
   Timestamp?: typeof Timestamp;
 };
@@ -15,6 +21,7 @@ function ensureFirestoreNamespaceCompat(): void {
 
   // firebase-admin v12 no longer exposes these helpers on admin.firestore.
   firestoreNamespace.FieldValue = FieldValue;
+  firestoreNamespace.FieldPath = FieldPath;
   firestoreNamespace.GeoPoint = GeoPoint;
   firestoreNamespace.Timestamp = Timestamp;
 }

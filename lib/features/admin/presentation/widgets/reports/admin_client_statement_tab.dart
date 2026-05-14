@@ -57,9 +57,9 @@ class _AdminClientStatementTabState
     return ListView(
       key: const PageStorageKey<String>('admin-client-statement-tab'),
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.s24,
+        AppSpacing.s16,
         AppSpacing.s12,
-        AppSpacing.s24,
+        AppSpacing.s16,
         AppSpacing.s24,
       ),
       children: [
@@ -102,21 +102,23 @@ class _AdminClientStatementTabState
           ),
         ],
         const SizedBox(height: AppSpacing.s16),
+        ReportPreparedExportPanel(
+          description:
+              'Usa os filtros atuais e inclui ${state.visibleEntries.length} movimentos materializados.',
+          isDatasetComplete: state.isDatasetComplete,
+          isExporting: exportState.isExporting,
+          onExportCsv: canExport
+              ? () => _export(context, state, ReportExportFormat.csv)
+              : null,
+          onExportXlsx: canExport
+              ? () => _export(context, state, ReportExportFormat.xlsx)
+              : null,
+        ),
+        const SizedBox(height: AppSpacing.s16),
         if (state.reconciliation != null)
           ReportKpiStrip(items: _buildKpiItems(context, state.reconciliation!)),
         const SizedBox(height: AppSpacing.s16),
-        ReportSectionHeader(
-          title: 'Movimentos',
-          actions: ReportExportActions(
-            isExporting: exportState.isExporting,
-            onExportCsv: canExport
-                ? () => _export(context, state, ReportExportFormat.csv)
-                : null,
-            onExportXlsx: canExport
-                ? () => _export(context, state, ReportExportFormat.xlsx)
-                : null,
-          ),
-        ),
+        const ReportSectionHeader(title: 'Movimentos'),
         const SizedBox(height: AppSpacing.s12),
         if (state.isLoading)
           const _InfoCard(message: 'A carregar extrato do cliente...')
@@ -473,12 +475,13 @@ class _AdminClientStatementTabState
   ) {
     final locale = Localizations.localeOf(context).toString();
     final dateFormat = DateFormat.yMMMd(locale);
+    final timeFormat = DateFormat.Hm(locale);
+    final generatedAt = state.generatedAt;
     return [
       'Âmbito: ${state.selectedClientName ?? 'Todos os clientes'}',
       'Período: ${dateFormat.format(state.dateRange.start)} — ${dateFormat.format(state.dateRange.end)}',
-      'Timezone: ${_timezoneLabel(DateTime.now())}',
-      'Gerado em: ${state.generatedAt?.toIso8601String() ?? 'por gerar'}',
-      'Filtro de movimento: ${_movementFilterLabel(state.movementFilter)}',
+      'Atualizado: ${generatedAt == null ? 'por gerar' : '${dateFormat.format(generatedAt)} ${timeFormat.format(generatedAt)}'}',
+      'Movimento: ${_movementFilterLabel(state.movementFilter)}',
       'Estado dos dados: ${_clientMetadataBuilder.sourceState(state.isDatasetComplete)}',
     ];
   }
@@ -553,58 +556,42 @@ class _SelectedClientHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.s16),
+      padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
         border: Border.all(color: AppColors.divider),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final content = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Âmbito do extrato', style: AppTypography.caption),
-              const SizedBox(height: AppSpacing.s6),
-              Text(
-                selectedClientName ?? 'Todos os clientes',
-                style: AppTypography.title,
-              ),
-            ],
-          );
-          final actions = Wrap(
-            spacing: AppSpacing.s8,
-            runSpacing: AppSpacing.s8,
-            children: [
-              FilledButton(
-                onPressed: onChooseClient,
-                child: const Text('Filtrar cliente'),
-              ),
-              if (onClearClient != null)
-                OutlinedButton(
-                  onPressed: onClearClient,
-                  child: const Text('Todos os clientes'),
-                ),
-            ],
-          );
-          if (constraints.maxWidth < 720) {
-            return Column(
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                content,
-                const SizedBox(height: AppSpacing.s12),
-                actions,
+                Text('Âmbito do extrato', style: AppTypography.label),
+                const SizedBox(height: AppSpacing.s6),
+                Text(
+                  selectedClientName ?? 'Todos os clientes',
+                  style: AppTypography.title,
+                ),
               ],
-            );
-          }
-          return Row(
-            children: [
-              Expanded(child: content),
-              const SizedBox(width: AppSpacing.s12),
-              actions,
-            ],
-          );
-        },
+            ),
+          ),
+          const SizedBox(width: AppSpacing.s8),
+          FilledButton.tonalIcon(
+            onPressed: onChooseClient,
+            icon: const Icon(Icons.person_search, size: 18),
+            label: const Text('Cliente'),
+          ),
+          if (onClearClient != null) ...[
+            const SizedBox(width: AppSpacing.s4),
+            IconButton(
+              onPressed: onClearClient,
+              tooltip: 'Todos os clientes',
+              icon: const Icon(Icons.close),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -626,71 +613,78 @@ class _StatementFiltersCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.s16),
+      padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Filtros e presets', style: AppTypography.title),
-          const SizedBox(height: AppSpacing.s12),
-          Wrap(
-            spacing: AppSpacing.s8,
-            runSpacing: AppSpacing.s8,
+          Row(
             children: [
-              ChoiceChip(
-                label: const Text('Todos'),
-                selected:
-                    state.movementFilter == ClientStatementMovementFilter.all,
-                onSelected: (_) =>
-                    onMovementFilterChanged(ClientStatementMovementFilter.all),
+              Expanded(
+                child: Text('Filtros e presets', style: AppTypography.title),
               ),
-              ChoiceChip(
-                label: const Text('Crédito'),
-                selected:
-                    state.movementFilter ==
-                    ClientStatementMovementFilter.credit,
-                onSelected: (_) => onMovementFilterChanged(
-                  ClientStatementMovementFilter.credit,
-                ),
+              FilledButton.tonalIcon(
+                onPressed: onOpenAdvancedFilters,
+                icon: const Icon(Icons.tune, size: 18),
+                label: const Text('Filtros'),
               ),
-              ChoiceChip(
-                label: const Text('Débito'),
-                selected:
-                    state.movementFilter == ClientStatementMovementFilter.debit,
-                onSelected: (_) => onMovementFilterChanged(
-                  ClientStatementMovementFilter.debit,
-                ),
-              ),
-              ChoiceChip(
-                label: const Text('Manual'),
-                selected:
-                    state.movementFilter ==
-                    ClientStatementMovementFilter.manualAdjustment,
-                onSelected: (_) => onMovementFilterChanged(
-                  ClientStatementMovementFilter.manualAdjustment,
-                ),
+              const SizedBox(width: AppSpacing.s4),
+              IconButton(
+                onPressed: onReset,
+                tooltip: 'Limpar filtros',
+                icon: const Icon(Icons.restart_alt),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.s12),
-          Wrap(
-            spacing: AppSpacing.s8,
-            children: [
-              OutlinedButton.icon(
-                onPressed: onOpenAdvancedFilters,
-                icon: const Icon(Icons.tune),
-                label: const Text('Mais filtros'),
-              ),
-              TextButton.icon(
-                onPressed: onReset,
-                icon: const Icon(Icons.restart_alt),
-                label: const Text('Limpar'),
-              ),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ChoiceChip(
+                  label: const Text('Todos'),
+                  selected:
+                      state.movementFilter == ClientStatementMovementFilter.all,
+                  onSelected: (_) => onMovementFilterChanged(
+                    ClientStatementMovementFilter.all,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                ChoiceChip(
+                  label: const Text('Crédito'),
+                  selected:
+                      state.movementFilter ==
+                      ClientStatementMovementFilter.credit,
+                  onSelected: (_) => onMovementFilterChanged(
+                    ClientStatementMovementFilter.credit,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                ChoiceChip(
+                  label: const Text('Débito'),
+                  selected:
+                      state.movementFilter ==
+                      ClientStatementMovementFilter.debit,
+                  onSelected: (_) => onMovementFilterChanged(
+                    ClientStatementMovementFilter.debit,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                ChoiceChip(
+                  label: const Text('Manual'),
+                  selected:
+                      state.movementFilter ==
+                      ClientStatementMovementFilter.manualAdjustment,
+                  onSelected: (_) => onMovementFilterChanged(
+                    ClientStatementMovementFilter.manualAdjustment,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

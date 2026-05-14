@@ -10,6 +10,7 @@ import '../../../../../app/theme/app_typography.dart';
 import '../../../../../core/domain/entities/share_anchor_bounds.dart';
 import '../../../../../core/domain/value_objects/money.dart';
 import '../../../../../core/services/currency_formatter.dart';
+import '../../formatters/operational_report_export_insights_builder.dart';
 import '../../formatters/report_export_metadata_builder.dart';
 import '../../formatters/report_identity_presenter.dart';
 import '../../../../../features/auth/application/providers/auth_domain_providers.dart';
@@ -41,6 +42,8 @@ class _AdminOperationalPanoramaTabState
     extends ConsumerState<AdminOperationalPanoramaTab> {
   static const ReportExportMetadataBuilder _metadataBuilder =
       ReportExportMetadataBuilder();
+  static const OperationalReportExportInsightsBuilder _insightsBuilder =
+      OperationalReportExportInsightsBuilder();
 
   @override
   void initState() {
@@ -60,21 +63,18 @@ class _AdminOperationalPanoramaTabState
     return ListView(
       key: const PageStorageKey<String>('admin-operational-panorama-tab'),
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.s24,
+        AppSpacing.s16,
         AppSpacing.s12,
-        AppSpacing.s24,
+        AppSpacing.s16,
         AppSpacing.s24,
       ),
       children: [
-        _ModeSelector(
+        _OperationalFiltersCard(
           selectedMode: mode,
+          state: state,
           onModeChanged: (nextMode) {
             ref.read(panoramaModeProvider.notifier).state = nextMode;
           },
-        ),
-        const SizedBox(height: AppSpacing.s16),
-        _OperationalFiltersCard(
-          state: state,
           onDebtFilterChanged: (value) {
             ref
                 .read(tripExplorerControllerProvider.notifier)
@@ -97,7 +97,7 @@ class _AdminOperationalPanoramaTabState
             ref.read(tripExplorerControllerProvider.notifier).resetFilters();
           },
         ),
-        const SizedBox(height: AppSpacing.s16),
+        const SizedBox(height: AppSpacing.s12),
         ReportContextCard(
           title: 'Panorama Operacional',
           subtitle: _modeLabel(mode),
@@ -108,6 +108,28 @@ class _AdminOperationalPanoramaTabState
           _LimitWarningCard(),
         ],
         const SizedBox(height: AppSpacing.s16),
+        ReportPreparedExportPanel(
+          description: mode == PanoramaMode.detail
+              ? 'Usa os filtros atuais, inclui insights e ${state.visibleRecords.length} viagens filtradas.'
+              : 'Usa os filtros atuais, inclui insights, ${panorama.groupRows.length} grupos e detalhe filtrado.',
+          isDatasetComplete: state.isDatasetComplete,
+          isExporting: exportState.isExporting,
+          onExportCsv: () => _export(
+            context,
+            state: state,
+            mode: mode,
+            panorama: panorama,
+            format: ReportExportFormat.csv,
+          ),
+          onExportXlsx: () => _export(
+            context,
+            state: state,
+            mode: mode,
+            panorama: panorama,
+            format: ReportExportFormat.xlsx,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s16),
         ReportKpiStrip(
           items: _buildKpiItems(context, panorama.summary),
         ),
@@ -116,23 +138,6 @@ class _AdminOperationalPanoramaTabState
           title: mode == PanoramaMode.detail
               ? 'Tabela analítica por viagem'
               : 'Vista agrupada',
-          actions: ReportExportActions(
-            isExporting: exportState.isExporting,
-            onExportCsv: () => _export(
-              context,
-              state: state,
-              mode: mode,
-              panorama: panorama,
-              format: ReportExportFormat.csv,
-            ),
-            onExportXlsx: () => _export(
-              context,
-              state: state,
-              mode: mode,
-              panorama: panorama,
-              format: ReportExportFormat.xlsx,
-            ),
-          ),
         ),
         const SizedBox(height: AppSpacing.s12),
         if (state.isLoading)
@@ -407,11 +412,24 @@ class _AdminOperationalPanoramaTabState
           : panorama.groupRows.length,
       isDatasetComplete: state.isDatasetComplete,
     );
+    final filtersApplied = _appliedFilters(state);
+    final insightsSections = _insightsBuilder.build(
+      summary: panorama.summary,
+      groupRows: panorama.groupRows,
+      records: state.visibleRecords,
+      mode: mode,
+      selectedEntity: _selectedEntityLabel(state),
+      filtersApplied: filtersApplied.isEmpty
+          ? 'Sem filtros adicionais'
+          : filtersApplied.join(' | '),
+      isDatasetComplete: state.isDatasetComplete,
+    );
     if (mode == PanoramaMode.detail) {
       return ReportExportDocument(
         title: 'Panorama Operacional',
         baseFileName: 'panorama-operacional-detalhe',
         metadata: metadata,
+        sections: insightsSections,
         columns: _detailExportColumns,
         rows: state.visibleRecords
             .map(_detailExportRow)
@@ -422,6 +440,16 @@ class _AdminOperationalPanoramaTabState
       title: 'Panorama Operacional',
       baseFileName: 'panorama-operacional-${mode.name}',
       metadata: metadata,
+      sections: [
+        ...insightsSections,
+        ReportExportSection(
+          title: 'Dados detalhados',
+          columns: _detailExportColumns,
+          rows: state.visibleRecords
+              .map(_detailExportRow)
+              .toList(growable: false),
+        ),
+      ],
       columns: _groupExportColumns,
       rows: panorama.groupRows.map(_groupExportRow).toList(growable: false),
     );
@@ -711,17 +739,17 @@ class _AdminOperationalPanoramaTabState
   ) {
     final locale = Localizations.localeOf(context).toString();
     final dateFormat = DateFormat.yMMMd(locale);
+    final timeFormat = DateFormat.Hm(locale);
+    final generatedAt = state.generatedAt;
     return [
       'Período: ${dateFormat.format(state.dateRange.start)} — ${dateFormat.format(state.dateRange.end)}',
-      'Timezone: ${_timezoneLabel(DateTime.now())}',
-      'Gerado em: ${state.generatedAt?.toIso8601String() ?? 'por gerar'}',
+      'Atualizado: ${generatedAt == null ? 'por gerar' : '${dateFormat.format(generatedAt)} ${timeFormat.format(generatedAt)}'}',
       'Filtros: ${_appliedFilters(state).isEmpty ? 'Sem filtros adicionais' : _appliedFilters(state).join(' | ')}',
-      'Filtros fonte: ${_sourceFilters(state).isEmpty ? 'Período' : _sourceFilters(state).join(' | ')}',
+      'Fonte: ${_sourceFilters(state).isEmpty ? 'Período' : _sourceFilters(state).join(' | ')}',
       if (_materializedFilters(state).isNotEmpty)
-        'Filtros materializados: ${_materializedFilters(state).join(' | ')}',
-      if (_materializedFilters(state).isNotEmpty)
-        'Leitura exploratória sobre dataset materializado. A exportação só é desbloqueada quando o universo filtrado estiver completo.',
+        'Local: ${_materializedFilters(state).join(' | ')}',
       'Estado dos dados: ${_metadataBuilder.sourceState(state.isDatasetComplete)}',
+      'Exportação: filtros atuais + insights + detalhe máximo.',
     ];
   }
 
@@ -844,39 +872,46 @@ class _ModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: AppSpacing.s8,
-      runSpacing: AppSpacing.s8,
-      children: PanoramaMode.values
-          .map(
-            (mode) => ChoiceChip(
-              label: Text(
-                switch (mode) {
-                  PanoramaMode.detail => 'Detalhe',
-                  PanoramaMode.client => 'Cliente',
-                  PanoramaMode.driver => 'Motorista',
-                  PanoramaMode.vehicle => 'Viatura',
-                  PanoramaMode.period => 'Período',
-                },
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: SegmentedButton<PanoramaMode>(
+        showSelectedIcon: false,
+        segments: PanoramaMode.values
+            .map(
+              (mode) => ButtonSegment<PanoramaMode>(
+                value: mode,
+                label: Text(
+                  switch (mode) {
+                    PanoramaMode.detail => 'Detalhe',
+                    PanoramaMode.client => 'Cliente',
+                    PanoramaMode.driver => 'Motorista',
+                    PanoramaMode.vehicle => 'Viatura',
+                    PanoramaMode.period => 'Período',
+                  },
+                ),
               ),
-              selected: mode == selectedMode,
-              onSelected: (_) => onModeChanged(mode),
-            ),
-          )
-          .toList(growable: false),
+            )
+            .toList(growable: false),
+        selected: {selectedMode},
+        onSelectionChanged: (selection) => onModeChanged(selection.first),
+      ),
     );
   }
 }
 
 class _OperationalFiltersCard extends StatelessWidget {
   const _OperationalFiltersCard({
+    required this.selectedMode,
     required this.state,
+    required this.onModeChanged,
     required this.onDebtFilterChanged,
     required this.onOpenAdvancedFilters,
     required this.onReset,
   });
 
+  final PanoramaMode selectedMode;
   final TripExplorerState state;
+  final ValueChanged<PanoramaMode> onModeChanged;
   final ValueChanged<ReportDebtFilter> onDebtFilterChanged;
   final VoidCallback onOpenAdvancedFilters;
   final VoidCallback onReset;
@@ -884,56 +919,64 @@ class _OperationalFiltersCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.s16),
+      padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Filtros e presets', style: AppTypography.title),
-          const SizedBox(height: AppSpacing.s12),
-          Wrap(
-            spacing: AppSpacing.s8,
-            runSpacing: AppSpacing.s8,
+          Row(
             children: [
-              ChoiceChip(
-                label: const Text('Todos'),
-                selected: state.debtFilter == ReportDebtFilter.all,
-                onSelected: (_) => onDebtFilterChanged(ReportDebtFilter.all),
+              Expanded(
+                child: Text('Vista e filtros', style: AppTypography.title),
               ),
-              ChoiceChip(
-                label: const Text('Com dívida'),
-                selected: state.debtFilter == ReportDebtFilter.withDebt,
-                onSelected: (_) =>
-                    onDebtFilterChanged(ReportDebtFilter.withDebt),
+              FilledButton.tonalIcon(
+                onPressed: onOpenAdvancedFilters,
+                icon: const Icon(Icons.tune, size: 18),
+                label: const Text('Filtros'),
               ),
-              ChoiceChip(
-                label: const Text('Sem dívida'),
-                selected: state.debtFilter == ReportDebtFilter.withoutDebt,
-                onSelected: (_) =>
-                    onDebtFilterChanged(ReportDebtFilter.withoutDebt),
+              const SizedBox(width: AppSpacing.s4),
+              IconButton(
+                onPressed: onReset,
+                tooltip: 'Limpar filtros',
+                icon: const Icon(Icons.restart_alt),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.s12),
-          Wrap(
-            spacing: AppSpacing.s8,
-            runSpacing: AppSpacing.s8,
-            children: [
-              OutlinedButton.icon(
-                onPressed: onOpenAdvancedFilters,
-                icon: const Icon(Icons.tune),
-                label: const Text('Mais filtros'),
-              ),
-              TextButton.icon(
-                onPressed: onReset,
-                icon: const Icon(Icons.restart_alt),
-                label: const Text('Limpar'),
-              ),
-            ],
+          _ModeSelector(
+            selectedMode: selectedMode,
+            onModeChanged: onModeChanged,
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ChoiceChip(
+                  label: const Text('Todos'),
+                  selected: state.debtFilter == ReportDebtFilter.all,
+                  onSelected: (_) => onDebtFilterChanged(ReportDebtFilter.all),
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                ChoiceChip(
+                  label: const Text('Com dívida'),
+                  selected: state.debtFilter == ReportDebtFilter.withDebt,
+                  onSelected: (_) =>
+                      onDebtFilterChanged(ReportDebtFilter.withDebt),
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                ChoiceChip(
+                  label: const Text('Sem dívida'),
+                  selected: state.debtFilter == ReportDebtFilter.withoutDebt,
+                  onSelected: (_) =>
+                      onDebtFilterChanged(ReportDebtFilter.withoutDebt),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1389,137 +1432,137 @@ const List<ReportExportColumn> _detailExportColumns = [
   ),
   ReportExportColumn(
     key: 'driverAssignedAt',
-    label: 'driverAssignedAt',
+    label: 'Motorista atribuído em',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'acceptedAt',
-    label: 'acceptedAt',
+    label: 'Aceite em',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'arrivedAt',
-    label: 'arrivedAt',
+    label: 'Chegada à recolha em',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'startedAt',
-    label: 'startedAt',
+    label: 'Início da viagem em',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'arrivedDestinationAt',
-    label: 'arrivedDestinationAt',
+    label: 'Chegada ao destino em',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'completedAt',
-    label: 'completedAt',
+    label: 'Concluída em',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'cancelledAt',
-    label: 'cancelledAt',
+    label: 'Cancelada em',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'pickupAddress',
-    label: 'pickupAddress',
+    label: 'Morada de recolha',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'pickupLat',
-    label: 'pickupLat',
+    label: 'Latitude da recolha',
     type: ReportExportCellType.decimal,
   ),
   ReportExportColumn(
     key: 'pickupLng',
-    label: 'pickupLng',
+    label: 'Longitude da recolha',
     type: ReportExportCellType.decimal,
   ),
   ReportExportColumn(
     key: 'destinationAddress',
-    label: 'destinationAddress',
+    label: 'Morada do destino',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'destinationLat',
-    label: 'destinationLat',
+    label: 'Latitude do destino',
     type: ReportExportCellType.decimal,
   ),
   ReportExportColumn(
     key: 'destinationLng',
-    label: 'destinationLng',
+    label: 'Longitude do destino',
     type: ReportExportCellType.decimal,
   ),
   ReportExportColumn(
     key: 'distanceKm',
-    label: 'distanceKm',
+    label: 'Distância (km)',
     type: ReportExportCellType.decimal,
   ),
   ReportExportColumn(
     key: 'durationSeconds',
-    label: 'durationSeconds',
+    label: 'Duração (segundos)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'waitSeconds',
-    label: 'waitSeconds',
+    label: 'Espera (segundos)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'estimatedTotalMinor',
-    label: 'estimatedTotalMinor',
+    label: 'Estimativa (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'finalCostMinor',
-    label: 'finalCostMinor',
+    label: 'Total final (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'estimateDeltaMinor',
-    label: 'estimateDeltaMinor',
+    label: 'Desvio estimativa-final (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'totalDebtMinor',
-    label: 'totalDebtMinor',
+    label: 'Dívida (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'baseMinor',
-    label: 'baseMinor',
+    label: 'Base (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'distanceChargeMinor',
-    label: 'distanceChargeMinor',
+    label: 'Distância (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'waitChargeMinor',
-    label: 'waitChargeMinor',
+    label: 'Espera (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'penaltiesMinor',
-    label: 'penaltiesMinor',
+    label: 'Penalizações (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'surchargeMinor',
-    label: 'surchargeMinor',
+    label: 'Ajuste manual (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'subtotalMinor',
-    label: 'subtotalMinor',
+    label: 'Subtotal (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'discountMinor',
-    label: 'discountMinor',
+    label: 'Desconto (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
@@ -1529,122 +1572,122 @@ const List<ReportExportColumn> _detailExportColumns = [
   ),
   ReportExportColumn(
     key: 'multiplierChargeMinor',
-    label: 'multiplierChargeMinor',
+    label: 'Impacto do multiplicador (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'cancellationFeeMinor',
-    label: 'cancellationFeeMinor',
+    label: 'Taxa de cancelamento (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'paymentStatus',
-    label: 'paymentStatus',
+    label: 'Estado do pagamento',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'supportStatus',
-    label: 'supportStatus',
+    label: 'Estado de suporte',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'supportNote',
-    label: 'supportNote',
+    label: 'Nota de suporte',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'supportUpdatedBy',
-    label: 'supportUpdatedBy',
+    label: 'Suporte atualizado por',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'supportUpdatedAt',
-    label: 'supportUpdatedAt',
+    label: 'Suporte atualizado em',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'unfulfilledReason',
-    label: 'unfulfilledReason',
+    label: 'Motivo operacional não concretizado',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'manualSurchargeFlow',
-    label: 'manualSurchargeFlow',
+    label: 'Tem ajuste manual',
     type: ReportExportCellType.boolean,
   ),
   ReportExportColumn(
     key: 'manualSurchargeReason',
-    label: 'manualSurchargeReason',
+    label: 'Motivo do ajuste manual',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'cancellationActor',
-    label: 'cancellationActor',
+    label: 'Ator do cancelamento',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'cancellationType',
-    label: 'cancellationType',
+    label: 'Tipo de cancelamento',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'cancellationReason',
-    label: 'cancellationReason',
+    label: 'Motivo do cancelamento',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'appliedMultiplierId',
-    label: 'appliedMultiplierId',
+    label: 'Multiplicador aplicado',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'pricingSchemaVersion',
-    label: 'pricingSchemaVersion',
+    label: 'Versão de pricing',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'transportMultiplier',
-    label: 'transportMultiplier',
+    label: 'Multiplicador do transporte',
     type: ReportExportCellType.decimal,
   ),
   ReportExportColumn(
     key: 'timeRangeMultiplier',
-    label: 'timeRangeMultiplier',
+    label: 'Multiplicador horário',
     type: ReportExportCellType.decimal,
   ),
   ReportExportColumn(
     key: 'holidayMultiplier',
-    label: 'holidayMultiplier',
+    label: 'Multiplicador feriado',
     type: ReportExportCellType.decimal,
   ),
   ReportExportColumn(
     key: 'tariffId',
-    label: 'tariffId',
+    label: 'Tarifário',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'tariffUpdatedAt',
-    label: 'tariffUpdatedAt',
+    label: 'Tarifário atualizado em',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'pricingScheduleId',
-    label: 'pricingScheduleId',
+    label: 'Agenda de pricing',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'specialDayId',
-    label: 'specialDayId',
+    label: 'Dia especial',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'evaluationTimestamp',
-    label: 'evaluationTimestamp',
+    label: 'Pricing avaliado em',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'evaluationTimeZone',
-    label: 'evaluationTimeZone',
+    label: 'Fuso horário do pricing',
     type: ReportExportCellType.text,
   ),
 ];
@@ -1667,57 +1710,57 @@ const List<ReportExportColumn> _groupExportColumns = [
   ),
   ReportExportColumn(
     key: 'periodStart',
-    label: 'periodStart',
+    label: 'Início do período',
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
     key: 'requestedCount',
-    label: 'requestedCount',
+    label: 'Pedidos',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'completedCount',
-    label: 'completedCount',
+    label: 'Concluídas',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'cancelledCount',
-    label: 'cancelledCount',
+    label: 'Canceladas',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'noShowCount',
-    label: 'noShowCount',
+    label: 'No-show',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'completionRate',
-    label: 'completionRate',
+    label: 'Taxa de conclusão',
     type: ReportExportCellType.decimal,
   ),
   ReportExportColumn(
     key: 'cancellationRate',
-    label: 'cancellationRate',
+    label: 'Taxa de cancelamento',
     type: ReportExportCellType.decimal,
   ),
   ReportExportColumn(
     key: 'distanceKm',
-    label: 'distanceKm',
+    label: 'Distância (km)',
     type: ReportExportCellType.decimal,
   ),
   ReportExportColumn(
     key: 'durationSeconds',
-    label: 'durationSeconds',
+    label: 'Duração (segundos)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'grossTotalMinor',
-    label: 'grossTotalMinor',
+    label: 'Receita bruta (minor)',
     type: ReportExportCellType.integer,
   ),
   ReportExportColumn(
     key: 'totalDebtMinor',
-    label: 'totalDebtMinor',
+    label: 'Dívida (minor)',
     type: ReportExportCellType.integer,
   ),
 ];

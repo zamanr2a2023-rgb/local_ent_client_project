@@ -116,6 +116,7 @@ export const adminUpdateUserPassword = adminFunctions.adminUpdateUserPassword;
 export const setManagerPermissions = adminFunctions.setManagerPermissions;
 export const createTransportType = adminFunctions.createTransportType;
 export const updateTransportType = adminFunctions.updateTransportType;
+export const saveAdminTariff = adminFunctions.saveAdminTariff;
 export const resolveAuditAdminEmails = adminFunctions.resolveAuditAdminEmails;
 export const resolveAuditSubjectIdentities =
   adminFunctions.resolveAuditSubjectIdentities;

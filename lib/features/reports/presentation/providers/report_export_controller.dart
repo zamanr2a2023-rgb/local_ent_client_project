@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import 'dart:isolate';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -51,14 +52,26 @@ class ReportExportController extends StateNotifier<ReportExportState> {
       lastOutcome: null,
     );
     try {
-      final bytes = switch (format) {
-        ReportExportFormat.csv => _ref.read(reportCsvSerializerProvider)(
-          document,
-        ),
-        ReportExportFormat.xlsx => _ref.read(reportXlsxSerializerProvider)(
-          document,
-        ),
+      final serializer = switch (format) {
+        ReportExportFormat.csv => _ref.read(reportCsvSerializerProvider),
+        ReportExportFormat.xlsx => _ref.read(reportXlsxSerializerProvider),
       };
+      final rowCount =
+          document.rows.length +
+          document.sections.fold<int>(
+            0,
+            (total, section) => total + section.rows.length,
+          );
+      developer.log(
+        'A preparar exportação em isolate.',
+        name: 'ReportExportController',
+        error: {
+          'format': format.name,
+          'rowCount': rowCount,
+          'sectionCount': document.sections.length,
+        },
+      );
+      final bytes = await Isolate.run(() => serializer(document));
       final fileExtension = format == ReportExportFormat.csv ? 'csv' : 'xlsx';
       final mimeType = format == ReportExportFormat.csv
           ? 'text/csv'

@@ -13,10 +13,8 @@ import '../../../../app/ui/components/list_filters/filter_results_empty_state.da
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../app/ui/components/scrollable_page_body.dart';
 import '../../../../app/ui/components/separated_sliver_list.dart';
-import '../../../../app/presentation/providers/display_currency_controller.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
-import '../../../currency/application/providers/currency_fx_domain_providers.dart';
 import '../../domain/entities/client_balance_summary.dart';
 import '../providers/admin_balance_adjustment_controller.dart';
 import '../providers/admin_balance_adjustment_state.dart';
@@ -384,12 +382,7 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
         return Consumer(
           builder: (context, ref, _) {
             final state = ref.watch(adminBalanceAdjustmentControllerProvider);
-            final selectedCurrency =
-                ref.watch(displayCurrencyControllerProvider).valueOrNull ??
-                CurrencyCode.cve;
-            final fxSnapshot = ref
-                .watch(currencyFxSnapshotProvider)
-                .valueOrNull;
+            const selectedCurrency = CurrencyCode.eur;
             final locale = Localizations.localeOf(context).toString();
             return AdminBalanceAdjustmentSheet(
               clientName: summary.profile.name.isNotEmpty
@@ -403,7 +396,7 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
                     .previewEurMinor(
                       amountText: amountText,
                       inputCurrency: selectedCurrency,
-                      snapshot: fxSnapshot,
+                      snapshot: null,
                     );
                 if (eurMinor == null) {
                   return null;

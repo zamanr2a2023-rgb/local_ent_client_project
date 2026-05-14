@@ -32,6 +32,7 @@
   - `1 CVE = X EUR` (`cveToEur`, string decimal);
   - `1 CVE = Y USD` (`cveToUsd`, string decimal);
   - metadados `updatedAt`, `updatedBy` e `version` opcional.
+  - leitura disponível para `manager` porque relatórios/tarifários operacionais usam o formatter multi-moeda, mas escrita continua exclusiva de `admin`.
 - Ecrã administrativo de FX com guardrails:
   - helpers inversos somente leitura (`1 EUR ≈ ... CVE`, `1 USD ≈ ... CVE`);
   - aviso não bloqueante quando configuração está em falta/inválida (renderização da app cai para EUR).
@@ -138,6 +139,11 @@
     - `sourceState`
     - `exportScope`
     - `disclaimer`
+  - exports do `Panorama Operacional` incluem também secções de leitura antes dos dados:
+    - `Resumo executivo` com escopo, filtros, conversão, receita/dívida e risco operacional;
+    - `Pontos de atenção` com prioridade, área, sinal e ação sugerida;
+    - `Top operacional` com ranking dos grupos ou viagens mais relevantes;
+    - `Dados detalhados` com todas as viagens do universo filtrado quando o modo ativo é agrupado.
   - `Panorama Operacional` suporta drill-through de modos agrupados para `Detalhe`, pré-preenchendo o filtro exato da entidade e mantendo o período;
   - roadmap Fase 2 mantém-se: read models dedicados com Algolia para pesquisa textual/facetada e BigQuery para analytics e reconciliação histórica de maior escala.
   - Período de viagens concluídas é avaliado por `completedAt` (janela temporal `[from, to)`).
@@ -200,7 +206,7 @@
     - `Detalhe` mostra a tabela analítica por viagem e sheet de detalhe com blocos operacional, financeiro e auditoria;
     - modos agrupados mostram visão consolidada e tocar numa linha reabre `Detalhe` já filtrado para a entidade/período;
     - exportação `CSV`/`XLSX` usa o dataset filtrado completo até `5000` linhas/grupos;
-    - colunas visíveis são otimizadas para leitura; o export inclui o schema rico do modo ativo.
+    - colunas visíveis são otimizadas para leitura; o export inclui leitura executiva, pontos de atenção, ranking, dados do modo ativo e detalhe completo quando a vista ativa é agrupada.
     - no modo `Detalhe`, a proveniência de pricing exportada inclui o multiplicador combinado dinâmico e os fatores estruturados (`timeRangeMultiplier`, `holidayMultiplier`, `pricingScheduleId`, `specialDayId`, `evaluationTimestamp`, `evaluationTimeZone`); `transportMultiplier` aparece apenas em snapshots históricos v2.
   - `Extrato do Cliente`:
     - arranca por defeito em modo consolidado (`todos os clientes`);
@@ -273,6 +279,7 @@
 - `manager` pode rever incidentes/aprovar reposicionamento apenas com `ts`.
 - `manager` só acede a reservas operacionais quando tem as permissões `vt + vd + vc`.
 - `manager` não recebe leitura global de `users`; visibilidade transversal de recuperação de password é exclusivamente via `supportRequests`.
+- `manager` com `av` pode criar, atualizar e remover atribuições em `driverVehicleAssignments`, incluindo a remoção automática da atribuição anterior quando uma viatura é reatribuída.
 - Enforcement em três camadas para manager:
   - UI/rota: guards por permissão (`vt`, `vd`, `vr`, `va`, `vs`, `me`, `mt`, `tp`, `ts` quando a ação é mutação operacional).
   - Firestore Rules: gates explícitos `managerCan*` por coleção/ação.
@@ -281,6 +288,7 @@
   - no modo manager, consultas de utilizadores evitam query mista insegura;
   - `vc=false`: query apenas `role == driver`;
   - `vc=true`: duas queries separadas (`driver` + `client`) com merge local determinístico.
+  - superfícies específicas continuam a aplicar o seu escopo de produto; o módulo `Motoristas` do manager mostra apenas `driver`.
 - `client`/`driver`: sem permissões de administração global.
 - Firestore Rules e callables aplicam fronteiras de acesso.
 - O atalho de definições por ícone segue a política global de navegação:

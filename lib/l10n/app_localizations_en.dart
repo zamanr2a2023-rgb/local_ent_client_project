@@ -4453,6 +4453,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Manage operational status and vehicle assignments.';
 
   @override
+  String get managerDriversListTitle => 'Driver list';
+
+  @override
+  String get managerDriversEmptyTitle => 'No drivers to show.';
+
+  @override
+  String get managerDriversEmptyDescription =>
+      'Configured drivers will appear here for operational management.';
+
+  @override
   String get managerHomeModuleReportsTitle => 'Reports';
 
   @override

@@ -32,6 +32,27 @@ class ReportXlsxSerializer {
       );
     }
 
+    for (final section in document.sections) {
+      final sheet = workbook[_safeSheetName(section.title)];
+      sheet.appendRow(
+        section.columns
+            .map<CellValue>((column) => TextCellValue(column.label))
+            .toList(growable: false),
+      );
+      for (final row in section.rows) {
+        sheet.appendRow(
+          section.columns
+              .map<CellValue>(
+                (column) => _cellValue(
+                  row[column.key],
+                  column.type,
+                ),
+              )
+              .toList(growable: false),
+        );
+      }
+    }
+
     dataSheet.appendRow(
       document.columns
           .map<CellValue>((column) => TextCellValue(column.label))
@@ -94,20 +115,42 @@ class ReportXlsxSerializer {
     required ReportExportDocument document,
   }) {
     final archive = ZipDecoder().decodeBytes(bytes, verify: true);
-    final dataSheetPath = _resolveWorksheetPath(archive, sheetName: 'Data');
-    if (dataSheetPath == null) {
-      return bytes;
+    _configureSheet(
+      archive,
+      sheetName: 'Data',
+      columnCount: document.columns.length,
+      rowCount: document.rows.length + 1,
+    );
+    for (final section in document.sections) {
+      _configureSheet(
+        archive,
+        sheetName: _safeSheetName(section.title),
+        columnCount: section.columns.length,
+        rowCount: section.rows.length + 1,
+      );
     }
-    final dataSheetFile = archive.findFile(dataSheetPath);
-    if (dataSheetFile == null) {
-      return bytes;
+    final updatedBytes = ZipEncoder().encode(archive);
+    return Uint8List.fromList(updatedBytes ?? bytes);
+  }
+
+  void _configureSheet(
+    Archive archive, {
+    required String sheetName,
+    required int columnCount,
+    required int rowCount,
+  }) {
+    final sheetPath = _resolveWorksheetPath(archive, sheetName: sheetName);
+    if (sheetPath == null) {
+      return;
+    }
+    final sheetFile = archive.findFile(sheetPath);
+    if (sheetFile == null) {
+      return;
     }
     final worksheet = XmlDocument.parse(
-      utf8.decode(_contentBytes(dataSheetFile.content)),
+      utf8.decode(_contentBytes(sheetFile.content)),
     );
     _freezeTopRow(worksheet);
-    final columnCount = document.columns.length;
-    final rowCount = document.rows.length + 1;
     if (columnCount > 0 && rowCount > 0) {
       _upsertAutoFilter(
         worksheet,
@@ -116,13 +159,22 @@ class ReportXlsxSerializer {
     }
     archive.addFile(
       ArchiveFile(
-        dataSheetPath,
+        sheetPath,
         0,
         utf8.encode(worksheet.toXmlString()),
       ),
     );
-    final updatedBytes = ZipEncoder().encode(archive);
-    return Uint8List.fromList(updatedBytes ?? bytes);
+  }
+
+  String _safeSheetName(String value) {
+    final sanitized = value
+        .replaceAll(RegExp(r'[\[\]\*:/\\?]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (sanitized.isEmpty) {
+      return 'Sheet';
+    }
+    return sanitized.length <= 31 ? sanitized : sanitized.substring(0, 31);
   }
 
   String? _resolveWorksheetPath(Archive archive, {required String sheetName}) {

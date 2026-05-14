@@ -2,7 +2,7 @@ import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
-import { FieldValue, GeoPoint, Timestamp } from "firebase-admin/firestore";
+import { FieldPath, FieldValue, GeoPoint, Timestamp } from "firebase-admin/firestore";
 import { createHash } from "node:crypto";
 import {
   assertCallerIsAdmin,
@@ -504,7 +504,7 @@ export function buildAdminFunctions(params: {
         typeof payload?.reason === "string" ? payload.reason.trim() : "";
       const transportTypesSnapshot = await firestore
         .collection("transport_types")
-        .orderBy(admin.firestore.FieldPath.documentId())
+        .orderBy(FieldPath.documentId())
         .get();
       const transportTypeIds = transportTypesSnapshot.docs.map((doc) => doc.id);
       const normalizedTariff = normalizeCallableTariffPayload({
@@ -1056,7 +1056,7 @@ async function backfillVehicleTransportTypeName(params: {
     let query: admin.firestore.Query = firestore
       .collection("vehicles")
       .where("defaultTransportType.id", "==", transportTypeId)
-      .orderBy(admin.firestore.FieldPath.documentId())
+      .orderBy(FieldPath.documentId())
       .limit(200);
     if (lastVehicleId != null) {
       query = query.startAfter(lastVehicleId);
