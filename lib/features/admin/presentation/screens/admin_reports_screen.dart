@@ -145,13 +145,14 @@ class _ReportsTabsBar extends StatelessWidget {
   }
 
   String _label(BuildContext context, ReportsTab tab) {
+    final l10n = AppLocalizations.of(context);
     switch (tab) {
       case ReportsTab.operationalPanorama:
-        return 'Panorama Operacional';
+        return l10n.adminOpsPanoramaTitle;
       case ReportsTab.clientStatement:
-        return 'Extrato do Cliente';
+        return l10n.adminClientStatementTitle;
       case ReportsTab.driverStatement:
-        return 'Extrato do Motorista';
+        return l10n.adminDriverStatementTitle;
     }
   }
 }
