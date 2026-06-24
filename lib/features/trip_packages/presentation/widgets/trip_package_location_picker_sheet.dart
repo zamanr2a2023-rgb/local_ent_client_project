@@ -86,6 +86,7 @@ class _TripPackageLocationPickerSheetState
                 child: PlaceSearchPanel(
                   controller: _controller,
                   focusNode: _focusNode,
+                  searchQuery: _controller.text,
                   searchLabel: widget.searchLabel,
                   searchHint: widget.searchHint,
                   emptyMessage: l10n.tripPackageLocationPickerEmpty,
@@ -107,7 +108,7 @@ class _TripPackageLocationPickerSheetState
   void _handleQueryChanged(String value) {
     _debounce?.cancel();
     final trimmed = value.trim();
-    if (trimmed.length < 3) {
+    if (trimmed.isEmpty) {
       setState(() {
         _suggestions = const <PlaceSuggestion>[];
         _isLoadingSuggestions = false;
@@ -115,6 +116,10 @@ class _TripPackageLocationPickerSheetState
       });
       return;
     }
+    setState(() {
+      _isLoadingSuggestions = true;
+      _errorMessage = null;
+    });
     _debounce = Timer(const Duration(milliseconds: 350), () {
       unawaited(_loadSuggestions(trimmed));
     });
@@ -136,6 +141,9 @@ class _TripPackageLocationPickerSheetState
         ),
       );
       if (!mounted || _controller.text.trim() != query) {
+        setState(() {
+          _isLoadingSuggestions = false;
+        });
         return;
       }
       setState(() {

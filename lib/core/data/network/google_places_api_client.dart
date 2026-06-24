@@ -3,13 +3,23 @@ import 'dart:developer' as developer;
 
 import 'package:http/http.dart' as http;
 
+import '../../../app/config/environment_config.dart';
 import '../../localization/app_locale_runtime.dart';
 
 class GooglePlacesApiClient {
-  GooglePlacesApiClient(this._client, this._apiKey);
+  GooglePlacesApiClient(this._client, [String? apiKeyOverride])
+    : _apiKeyOverride = apiKeyOverride?.trim();
 
   final http.Client _client;
-  final String _apiKey;
+  final String? _apiKeyOverride;
+
+  String get _apiKey {
+    final override = _apiKeyOverride;
+    if (override != null && override.isNotEmpty) {
+      return override;
+    }
+    return EnvironmentConfig.googleMapsApiKey.trim();
+  }
 
   Future<Map<String, dynamic>> fetchAutocomplete(
     String query, {
@@ -20,16 +30,13 @@ class GooglePlacesApiClient {
     double? longitude,
     int? radiusMeters,
   }) async {
-    final trimmedApiKey = _apiKey.trim();
+    final trimmedApiKey = _apiKey;
     if (trimmedApiKey.isEmpty) {
       developer.log(
-        'Chave Google Maps/Places em falta; autocomplete devolve vazio.',
+        'Chave Google Maps/Places em falta; autocomplete indisponível.',
         name: 'GooglePlacesApiClient',
       );
-      return <String, dynamic>{
-        'status': 'ZERO_RESULTS',
-        'predictions': <dynamic>[],
-      };
+      throw Exception('Chave da API de destinos em falta.');
     }
     final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
     final normalizedCountryCodes = countryCodes
@@ -98,7 +105,7 @@ class GooglePlacesApiClient {
     String? language,
     String? sessionToken,
   }) async {
-    final trimmedApiKey = _apiKey.trim();
+    final trimmedApiKey = _apiKey;
     if (trimmedApiKey.isEmpty) {
       developer.log(
         'Chave Google Maps/Places em falta para detalhes.',
@@ -150,7 +157,7 @@ class GooglePlacesApiClient {
     required double longitude,
     String? language,
   }) async {
-    final trimmedApiKey = _apiKey.trim();
+    final trimmedApiKey = _apiKey;
     if (trimmedApiKey.isEmpty) {
       developer.log(
         'Chave Google Maps/Places em falta para geocodificação.',

@@ -112,6 +112,7 @@ class _ClientTripPickupScreenState
     return PlaceSearchPanel(
   controller: _controller,
   focusNode: _focusNode,
+  searchQuery: state.query,
   searchLabel: l10n.clientTripPickupSearchLabel,
   searchHint: l10n.clientTripLocationSearchHint,
   emptyMessage: l10n.clientTripPickupEmptyMessage,

@@ -338,10 +338,15 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       );
       return;
     }
+    state = state.copyWith(isLoadingSuggestions: true);
     _suggestionsDebounce = Timer(
       const Duration(milliseconds: 250),
       () => _loadSuggestions(trimmed),
     );
+  }
+
+  Future<void> warmupLocationBias() async {
+    await _resolveAuthorizedLocationBias();
   }
 
   @override
@@ -378,6 +383,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
           'Sugestões ignoradas para "$query" (pesquisa atual mudou).',
           name: 'DestinationStepController',
         );
+        state = state.copyWith(isLoadingSuggestions: false);
         return;
       }
       state = state.copyWith(

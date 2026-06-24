@@ -7,7 +7,7 @@ import 'package:local_transport/core/data/network/google_places_api_client.dart'
 
 void main() {
   test(
-    'autocomplete returns empty predictions when api key is missing',
+    'autocomplete throws when api key is missing',
     () async {
       var requestCount = 0;
       final client = GooglePlacesApiClient(
@@ -18,14 +18,14 @@ void main() {
         '',
       );
 
-      final payload = await client.fetchAutocomplete(
-        'aix',
-        countryCodes: const <String>['cv'],
-        sessionToken: 'session-1',
+      await expectLater(
+        client.fetchAutocomplete(
+          'aix',
+          countryCodes: const <String>['cv'],
+          sessionToken: 'session-1',
+        ),
+        throwsA(isA<Exception>()),
       );
-
-      expect(payload['status'], 'ZERO_RESULTS');
-      expect(payload['predictions'], isEmpty);
       expect(requestCount, 0);
     },
   );

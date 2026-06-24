@@ -25,6 +25,8 @@ class PlaceSearchPanel extends StatefulWidget {
     required this.suggestions,
     required this.onQueryChanged,
     required this.onSuggestionSelected,
+    this.searchQuery,
+    this.noResultsMessage,
     this.showRecentDestinations = false,
     this.recentDestinations = const <PlaceDetails>[],
     this.isLoadingRecentDestinations = false,
@@ -51,6 +53,8 @@ class PlaceSearchPanel extends StatefulWidget {
   final List<PlaceSuggestion> suggestions;
   final ValueChanged<String> onQueryChanged;
   final ValueChanged<PlaceSuggestion> onSuggestionSelected;
+  final String? searchQuery;
+  final String? noResultsMessage;
   final bool showRecentDestinations;
   final List<PlaceDetails> recentDestinations;
   final bool isLoadingRecentDestinations;
@@ -141,11 +145,12 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final hasSearchQuery = widget.controller.text.trim().isNotEmpty;
+    final trimmedSearchQuery = (widget.searchQuery ?? widget.controller.text).trim();
+    final hasSearchQuery = trimmedSearchQuery.isNotEmpty;
     final shouldShowRecentDestinations =
-    widget.showRecentDestinations &&
-    !hasSearchQuery &&
-    widget.suggestions.isEmpty;
+        widget.showRecentDestinations &&
+        !hasSearchQuery &&
+        widget.suggestions.isEmpty;
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.s24),
@@ -224,53 +229,74 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
               ),
             )
           else
-          Expanded(
-  child: shouldShowRecentDestinations
-      ? _RecentDestinationsList(
-          emptyMessage: widget.emptyMessage,
-          isLoadingRecentDestinations:
-              widget.isLoadingRecentDestinations,
-          recentDestinations: widget.recentDestinations,
-          recentDestinationsLabel:
-              widget.recentDestinationsLabel,
-          removableRecentDestinationKeys:
-              widget.removableRecentDestinationKeys,
-          onRecentDestinationSelected:
-              widget.onRecentDestinationSelected,
-          onRecentDestinationRemoved:
-              widget.onRecentDestinationRemoved,
-          selectedMode: _destinationListMode,
-          favoriteDestinationKeys:
-              widget.favoriteDestinationKeys,
-          onDestinationModeChanged:
-              _handleDestinationModeChanged,
-          onToggleFavoriteDestination:
-              widget.onFavoriteDestinationToggled,
-        )
-      : widget.suggestions.isEmpty
-          ? Center(
-              child: Text(
-                widget.emptyMessage,
-                style: Theme.of(context).textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-            )
-          : ListView.separated(
-              itemCount: widget.suggestions.length,
-              separatorBuilder: (_, __) => const Divider(),
-              itemBuilder: (context, index) {
-                final suggestion = widget.suggestions[index];
-
-                return ListTile(
-                  leading: const Icon(Icons.place_outlined),
-                  title: Text(suggestion.description),
-                  onTap: () {
-                    widget.onSuggestionSelected(suggestion);
-                  },
-                );
-              },
+            Expanded(
+              child: shouldShowRecentDestinations
+                  ? _RecentDestinationsList(
+                      emptyMessage: widget.emptyMessage,
+                      isLoadingRecentDestinations:
+                          widget.isLoadingRecentDestinations,
+                      recentDestinations: widget.recentDestinations,
+                      recentDestinationsLabel:
+                          widget.recentDestinationsLabel,
+                      removableRecentDestinationKeys:
+                          widget.removableRecentDestinationKeys,
+                      onRecentDestinationSelected:
+                          widget.onRecentDestinationSelected,
+                      onRecentDestinationRemoved:
+                          widget.onRecentDestinationRemoved,
+                      selectedMode: _destinationListMode,
+                      favoriteDestinationKeys:
+                          widget.favoriteDestinationKeys,
+                      onDestinationModeChanged:
+                          _handleDestinationModeChanged,
+                      onToggleFavoriteDestination:
+                          widget.onFavoriteDestinationToggled,
+                    )
+                  : _buildSearchResults(context, l10n, hasSearchQuery),
             ),
-) ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearchResults(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool hasSearchQuery,
+  ) {
+    if (widget.isLoadingSuggestions) {
+      return const Center(
+        child: SizedBox(
+          width: AppSpacing.s24,
+          height: AppSpacing.s24,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+    if (widget.suggestions.isNotEmpty) {
+      return ListView.separated(
+        itemCount: widget.suggestions.length,
+        separatorBuilder: (_, __) => const Divider(),
+        itemBuilder: (context, index) {
+          final suggestion = widget.suggestions[index];
+
+          return ListTile(
+            leading: const Icon(Icons.place_outlined),
+            title: Text(suggestion.description),
+            onTap: () {
+              widget.onSuggestionSelected(suggestion);
+            },
+          );
+        },
+      );
+    }
+    return Center(
+      child: Text(
+        hasSearchQuery
+            ? (widget.noResultsMessage ?? l10n.listFiltersNoResultsTitle)
+            : widget.emptyMessage,
+        style: Theme.of(context).textTheme.bodyMedium,
+        textAlign: TextAlign.center,
       ),
     );
   }

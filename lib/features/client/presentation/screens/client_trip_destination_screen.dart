@@ -35,6 +35,9 @@ class _ClientTripDestinationScreenState
     super.initState();
     _controller = TextEditingController();
     _focusNode = FocusNode();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(destinationStepProvider.notifier).warmupLocationBias();
+    });
   }
 
   @override
@@ -72,6 +75,7 @@ class _ClientTripDestinationScreenState
           ? PlaceSearchPanel(
               controller: _controller,
               focusNode: _focusNode,
+              searchQuery: state.query,
               searchLabel: l10n.clientTripDestinationSearchLabel,
               searchHint: l10n.clientTripLocationSearchHint,
               emptyMessage: l10n.clientTripDestinationEmptyMessage,

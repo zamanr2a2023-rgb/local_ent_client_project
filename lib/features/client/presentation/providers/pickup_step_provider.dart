@@ -191,7 +191,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     );
     final trimmed = query.trim();
     _suggestionsDebounce?.cancel();
-    if (trimmed.length < 3) {
+    if (trimmed.isEmpty) {
       _clearAutocompleteSessionIfNeeded();
       state = state.copyWith(
         suggestions: <PlaceSuggestion>[],
@@ -199,6 +199,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
       );
       return;
     }
+    state = state.copyWith(isLoadingSuggestions: true);
     _suggestionsDebounce = Timer(
       const Duration(milliseconds: 350),
       () => _loadSuggestions(trimmed),
@@ -239,6 +240,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
           'Sugestões ignoradas para "$query" (pesquisa atual mudou).',
           name: 'PickupStepController',
         );
+        state = state.copyWith(isLoadingSuggestions: false);
         return;
       }
       state = state.copyWith(
