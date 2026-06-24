@@ -19,6 +19,7 @@ import '../../../../../features/reports/domain/entities/client_statement_reconci
 import '../../../../../features/reports/domain/entities/report_export_document.dart';
 import '../../../../../features/reports/domain/entities/report_export_format.dart';
 import '../../../../../features/reports/presentation/providers/client_statement_controller.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../../features/reports/presentation/providers/report_export_controller.dart';
 import '../../providers/admin_client_balances_provider.dart';
 import '../../../domain/entities/client_balance_summary.dart';
@@ -176,6 +177,7 @@ class _AdminClientStatementTabState
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setState) {
+            final l10n = AppLocalizations.of(context);
             final locale = Localizations.localeOf(context).toString();
             final dateFormat = DateFormat.yMMMd(locale);
             return Padding(
@@ -189,7 +191,10 @@ class _AdminClientStatementTabState
               child: ListView(
                 shrinkWrap: true,
                 children: [
-                  Text('Filtros estruturados', style: AppTypography.title),
+                  Text(
+                    l10n.adminStatementStructuredFiltersTitle,
+                    style: AppTypography.title,
+                  ),
                   const SizedBox(height: AppSpacing.s16),
                   OutlinedButton(
                     onPressed: () async {
@@ -214,34 +219,38 @@ class _AdminClientStatementTabState
                   const SizedBox(height: AppSpacing.s12),
                   DropdownButtonFormField<ClientStatementMovementFilter>(
                     initialValue: movementFilter,
-                    decoration: const InputDecoration(
-                      labelText: 'Tipo de movimento',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.adminReportsClientStatementMovementLabel,
+                      border: const OutlineInputBorder(),
                     ),
-                    items: const [
+                    items: [
                       DropdownMenuItem(
                         value: ClientStatementMovementFilter.all,
-                        child: Text('Todos'),
+                        child: Text(l10n.adminReportsDebtFilterAll),
                       ),
                       DropdownMenuItem(
                         value: ClientStatementMovementFilter.credit,
-                        child: Text('Crédito'),
+                        child: Text(l10n.adminReportsClientStatementFilterCredit),
                       ),
                       DropdownMenuItem(
                         value: ClientStatementMovementFilter.debit,
-                        child: Text('Débito'),
+                        child: Text(l10n.adminReportsClientStatementFilterDebit),
                       ),
                       DropdownMenuItem(
                         value: ClientStatementMovementFilter.tripCharge,
-                        child: Text('Cobrança de viagem'),
+                        child:
+                            Text(l10n.adminReportsClientStatementFilterTripCharge),
                       ),
                       DropdownMenuItem(
                         value: ClientStatementMovementFilter.extensionCharge,
-                        child: Text('Cobrança de extensão'),
+                        child: Text(
+                          l10n.adminReportsClientStatementFilterExtension,
+                        ),
                       ),
                       DropdownMenuItem(
                         value: ClientStatementMovementFilter.manualAdjustment,
-                        child: Text('Ajuste manual'),
+                        child:
+                            Text(l10n.adminReportsClientStatementFilterManual),
                       ),
                     ],
                     onChanged: (value) {
@@ -256,7 +265,7 @@ class _AdminClientStatementTabState
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Cancelar'),
+                          child: Text(l10n.adminReportsDateRangeCancel),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.s12),
@@ -273,7 +282,7 @@ class _AdminClientStatementTabState
                                   movementFilter: movementFilter,
                                 );
                           },
-                          child: const Text('Aplicar'),
+                          child: Text(l10n.adminReportsDateRangeConfirm),
                         ),
                       ),
                     ],
@@ -555,6 +564,7 @@ class _SelectedClientHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
@@ -568,10 +578,10 @@ class _SelectedClientHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Âmbito do extrato', style: AppTypography.label),
+                Text(l10n.adminStatementScopeTitle, style: AppTypography.label),
                 const SizedBox(height: AppSpacing.s6),
                 Text(
-                  selectedClientName ?? 'Todos os clientes',
+                  selectedClientName ?? l10n.adminStatementAllClientsButton,
                   style: AppTypography.title,
                 ),
               ],
@@ -581,13 +591,13 @@ class _SelectedClientHeader extends StatelessWidget {
           FilledButton.tonalIcon(
             onPressed: onChooseClient,
             icon: const Icon(Icons.person_search, size: 18),
-            label: const Text('Cliente'),
+            label: Text(l10n.adminReportsColumnClient),
           ),
           if (onClearClient != null) ...[
             const SizedBox(width: AppSpacing.s4),
             IconButton(
               onPressed: onClearClient,
-              tooltip: 'Todos os clientes',
+              tooltip: l10n.adminStatementAllClientsButton,
               icon: const Icon(Icons.close),
             ),
           ],
@@ -612,6 +622,7 @@ class _StatementFiltersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
@@ -625,17 +636,20 @@ class _StatementFiltersCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Filtros e presets', style: AppTypography.title),
+                child: Text(
+                  l10n.adminStatementFiltersPresetsTitle,
+                  style: AppTypography.title,
+                ),
               ),
               FilledButton.tonalIcon(
                 onPressed: onOpenAdvancedFilters,
                 icon: const Icon(Icons.tune, size: 18),
-                label: const Text('Filtros'),
+                label: Text(l10n.adminReportsFiltersTitle),
               ),
               const SizedBox(width: AppSpacing.s4),
               IconButton(
                 onPressed: onReset,
-                tooltip: 'Limpar filtros',
+                tooltip: l10n.adminOpsPanoramaClearFiltersTooltip,
                 icon: const Icon(Icons.restart_alt),
               ),
             ],
@@ -646,7 +660,7 @@ class _StatementFiltersCard extends StatelessWidget {
             child: Row(
               children: [
                 ChoiceChip(
-                  label: const Text('Todos'),
+                  label: Text(l10n.adminReportsDebtFilterAll),
                   selected:
                       state.movementFilter == ClientStatementMovementFilter.all,
                   onSelected: (_) => onMovementFilterChanged(
@@ -655,7 +669,7 @@ class _StatementFiltersCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.s8),
                 ChoiceChip(
-                  label: const Text('Crédito'),
+                  label: Text(l10n.adminReportsClientStatementFilterCredit),
                   selected:
                       state.movementFilter ==
                       ClientStatementMovementFilter.credit,
@@ -665,7 +679,7 @@ class _StatementFiltersCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.s8),
                 ChoiceChip(
-                  label: const Text('Débito'),
+                  label: Text(l10n.adminReportsClientStatementFilterDebit),
                   selected:
                       state.movementFilter ==
                       ClientStatementMovementFilter.debit,
@@ -675,7 +689,7 @@ class _StatementFiltersCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.s8),
                 ChoiceChip(
-                  label: const Text('Manual'),
+                  label: Text(l10n.adminStatementManualChip),
                   selected:
                       state.movementFilter ==
                       ClientStatementMovementFilter.manualAdjustment,
@@ -703,6 +717,7 @@ class _StatementTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ReportHorizontalTableViewport(
       scrollKey: const PageStorageKey<String>(
         'admin-client-statement-table-scroll',
@@ -710,19 +725,19 @@ class _StatementTable extends StatelessWidget {
       minTableWidth: 1260,
       child: PaginatedDataTable(
         key: const PageStorageKey<String>('admin-client-statement-table'),
-        header: const Text('Extrato'),
+        header: Text(l10n.adminStatementHeaderTitle),
         rowsPerPage: 10,
-        columns: const [
-          DataColumn(label: Text('Data')),
-          DataColumn(label: Text('Movimento')),
-          DataColumn(label: Text('Cliente')),
-          DataColumn(label: Text('Tipo')),
-          DataColumn(label: Text('Motivo')),
-          DataColumn(label: Text('Delta')),
-          DataColumn(label: Text('Saldo após')),
-          DataColumn(label: Text('Viagem')),
-          DataColumn(label: Text('Motorista')),
-          DataColumn(label: Text('Viatura')),
+        columns: [
+          DataColumn(label: Text(l10n.adminStatementDateColumn)),
+          DataColumn(label: Text(l10n.adminStatementMovementColumn)),
+          DataColumn(label: Text(l10n.adminStatementClientColumn)),
+          DataColumn(label: Text(l10n.adminStatementTypeColumn)),
+          DataColumn(label: Text(l10n.adminStatementReasonColumn)),
+          DataColumn(label: Text(l10n.adminStatementDeltaColumn)),
+          DataColumn(label: Text(l10n.adminStatementBalanceAfterColumn)),
+          DataColumn(label: Text(l10n.adminStatementTripColumn)),
+          DataColumn(label: Text(l10n.adminStatementDriverColumn)),
+          DataColumn(label: Text(l10n.adminStatementVehicleColumn)),
         ],
         source: _StatementRowsDataSource(
           context: context,
@@ -821,6 +836,7 @@ class _ClientPickerSheetState extends ConsumerState<_ClientPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final clientsAsync = ref.watch(adminClientBalancesProvider);
     return Padding(
       padding: EdgeInsets.only(
@@ -834,9 +850,9 @@ class _ClientPickerSheetState extends ConsumerState<_ClientPickerSheet> {
         children: [
           TextField(
             controller: _controller,
-            decoration: const InputDecoration(
-              hintText: 'Pesquisar cliente',
-              prefixIcon: Icon(Icons.search),
+            decoration: InputDecoration(
+              hintText: l10n.adminClientStatementSearchHint,
+              prefixIcon: const Icon(Icons.search),
             ),
             onChanged: (value) => setState(() => _query = value),
           ),
@@ -857,8 +873,8 @@ class _ClientPickerSheetState extends ConsumerState<_ClientPickerSheet> {
                     })
                     .toList(growable: false);
                 if (filtered.isEmpty) {
-                  return const Center(
-                    child: Text('Nenhum cliente encontrado.'),
+                  return Center(
+                    child: Text(l10n.adminStatementNoClientFound),
                   );
                 }
                 return ListView.builder(
@@ -875,8 +891,8 @@ class _ClientPickerSheetState extends ConsumerState<_ClientPickerSheet> {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) => const Center(
-                child: Text('Não foi possível carregar clientes.'),
+              error: (error, stackTrace) => Center(
+                child: Text(l10n.adminStatementClientLoadError),
               ),
             ),
           ),
@@ -934,6 +950,7 @@ class _RetryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s24),
       decoration: BoxDecoration(
@@ -948,7 +965,7 @@ class _RetryCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.s12),
           FilledButton(
             onPressed: onRetry,
-            child: const Text('Tentar novamente'),
+            child: Text(l10n.retryActionLabel),
           ),
         ],
       ),

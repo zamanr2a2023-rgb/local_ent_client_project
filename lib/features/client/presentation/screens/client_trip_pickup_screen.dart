@@ -109,29 +109,40 @@ class _ClientTripPickupScreenState
       );
     }
     if (state.selectedPlace == null || state.isManualEntry) {
-      return PlaceSearchPanel(
-        controller: _controller,
-        focusNode: _focusNode,
-        searchLabel: l10n.clientTripPickupSearchLabel,
-        searchHint: l10n.clientTripLocationSearchHint,
-        emptyMessage: l10n.clientTripPickupEmptyMessage,
-        isLoadingSuggestions: state.isLoadingSuggestions,
-        isLoadingDetails: state.isLoadingDetails,
-        suggestions: state.suggestions,
-        onQueryChanged: (value) {
-          ref.read(pickupStepProvider.notifier).updateQuery(value);
-        },
-        onSuggestionSelected: (suggestion) {
-          ref.read(pickupStepProvider.notifier).selectSuggestion(suggestion);
-        },
-        errorMessage: _failurePresenter.pickupErrorMessage(l10n, state.failure),
-        permissionMessage: _failurePresenter.pickupPermissionMessage(
-          l10n,
-          state.failure,
-        ),
-        onRetry: _retryCurrentLocation,
-        onOpenSettings: _openSettings,
-      );
+    return PlaceSearchPanel(
+  controller: _controller,
+  focusNode: _focusNode,
+  searchLabel: l10n.clientTripPickupSearchLabel,
+  searchHint: l10n.clientTripLocationSearchHint,
+  emptyMessage: l10n.clientTripPickupEmptyMessage,
+  isLoadingSuggestions: state.isLoadingSuggestions,
+  isLoadingDetails: state.isLoadingDetails,
+  suggestions: state.suggestions,
+
+  onQueryChanged: (value) {
+    developer.log(
+      'Pickup search query: $value',
+      name: 'ClientTripPickupScreen',
+    );
+
+    ref.read(pickupStepProvider.notifier).updateQuery(value);
+  },
+
+  onSuggestionSelected: (suggestion) {
+    ref.read(pickupStepProvider.notifier).selectSuggestion(suggestion);
+  },
+
+  errorMessage: _failurePresenter.pickupErrorMessage(
+    l10n,
+    state.failure,
+  ),
+  permissionMessage: _failurePresenter.pickupPermissionMessage(
+    l10n,
+    state.failure,
+  ),
+  onRetry: _retryCurrentLocation,
+  onOpenSettings: _openSettings,
+);
     }
     return PlaceMapPanel(
       placeDetails: state.selectedPlace!,

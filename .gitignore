@@ -48,3 +48,7 @@ app.*.map.json
 /android/app/src/**/google-services.generated.json
 
 /rules-test/node_modules
+
+# Firebase Admin service account keys (local seed scripts)
+/functions/secrets/*.json
+/scripts/.en_arb_translation_cache.json

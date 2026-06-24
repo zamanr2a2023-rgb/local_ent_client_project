@@ -1,6 +1,8 @@
 import 'env.dart';
 import 'environment_flavor_resolver.dart';
+import 'google_maps_api_key_resolver.dart';
 import 'native_environment_flavor_resolver.dart';
+import 'native_google_maps_api_key_resolver.dart';
 
 enum EnvironmentFlavor { dev, prod }
 
@@ -12,6 +14,7 @@ class EnvironmentConfig {
     defaultValue: String.fromEnvironment('FLAVOR', defaultValue: 'prod'),
   );
   static String? _runtimeFlavorName;
+  static String? _runtimeGoogleMapsApiKey;
 
   static String get flavorName => _runtimeFlavorName ?? _compiledFlavorName;
 
@@ -95,12 +98,23 @@ class EnvironmentConfig {
   static Future<void> initialize({
     EnvironmentFlavorResolver flavorResolver =
         const NativeEnvironmentFlavorResolver(),
+    GoogleMapsApiKeyResolver googleMapsApiKeyResolver =
+        const NativeGoogleMapsApiKeyResolver(),
   }) async {
     final resolvedFlavorName = await flavorResolver.resolveFlavorName();
     if (resolvedFlavorName == null || resolvedFlavorName.isEmpty) {
-      return;
+      _runtimeFlavorName = null;
+    } else {
+      _runtimeFlavorName = resolvedFlavorName;
     }
-    _runtimeFlavorName = resolvedFlavorName;
+    final nativeGoogleMapsApiKey = await googleMapsApiKeyResolver
+        .resolveGoogleMapsApiKey();
+    final trimmedNativeGoogleMapsApiKey = nativeGoogleMapsApiKey?.trim();
+    _runtimeGoogleMapsApiKey =
+        trimmedNativeGoogleMapsApiKey == null ||
+            trimmedNativeGoogleMapsApiKey.isEmpty
+        ? null
+        : trimmedNativeGoogleMapsApiKey;
   }
 
   static bool get isDev => flavor == EnvironmentFlavor.dev;
@@ -115,6 +129,10 @@ class EnvironmentConfig {
     }
     if (Env.googleMapsApiKey.isNotEmpty) {
       return Env.googleMapsApiKey;
+    }
+    final nativeApiKey = _runtimeGoogleMapsApiKey;
+    if (nativeApiKey != null && nativeApiKey.isNotEmpty) {
+      return nativeApiKey;
     }
     return '';
   }
@@ -159,5 +177,6 @@ class EnvironmentConfig {
 
   static void debugResetForTests() {
     _runtimeFlavorName = null;
+    _runtimeGoogleMapsApiKey = null;
   }
 }

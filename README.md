@@ -26,6 +26,10 @@ Provide the Google Maps API key with a Dart define:
 - `flutter build apk --flavor prod --dart-define=GOOGLE_MAPS_API_KEY=your_key`
 - `flutter build appbundle --flavor prod --dart-define=GOOGLE_MAPS_API_KEY=your_key`
 
+The Dart define is preferred. On Android and iOS, Dart also falls back to the
+native Maps key configured for the selected flavor, so Places autocomplete uses
+the same key as the map SDK during local runs.
+
 In VS Code, add the same argument in `.vscode/launch.json`:
 
 ```json
@@ -102,6 +106,17 @@ Required GitHub secrets:
 - `firebase_analytics` regista login e `screen_view` em builds `release/profile`.
 - `firebase_crashlytics` captura erros fatais/não fatais em builds `release/profile`.
 - Em `kDebugMode`, a recolha fica desativada para evitar ruído operacional.
+
+### QA test users (local login)
+
+- Full account list and setup: `docs/ops/local_seed_users.md`
+- Dev cloud seed (requires service account JSON at `functions/secrets/firebase-service-account.json`):
+
+  ```powershell
+  .\scripts\seed_dev_users.ps1
+  ```
+
+- Example client login after seed: `cliente1.qa@localtransport.test` / `Cliente123!@#`
 
 ### Admin bootstrap seed
 

@@ -3,6 +3,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
+const {initializeFirebaseAdmin} = require('./firebase_admin_init');
+
 const DEFAULT_PROJECT_ID = 'local-transport-482015';
 const DEFAULT_ADMIN_EMAIL = 'admin@admin.com';
 const DEFAULT_ADMIN_NAME = 'Administrador';
@@ -152,12 +154,7 @@ async function run() {
   const projectId = resolveProjectId();
   const databaseURL = resolveDatabaseUrl(projectId);
 
-  if (admin.apps.length === 0) {
-    admin.initializeApp({
-      projectId,
-      databaseURL,
-    });
-  }
+  initializeFirebaseAdmin({projectId, databaseURL});
 
   const profile = resolveAdminProfile();
   console.log(`Seed admin: projeto ${projectId}.`);

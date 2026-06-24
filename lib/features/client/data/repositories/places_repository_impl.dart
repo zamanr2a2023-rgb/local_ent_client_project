@@ -43,7 +43,7 @@ class PlacesRepositoryImpl implements PlacesRepository {
       longitude: request.locationBias?.longitude,
       radiusMeters: request.locationBias == null ? null : 50000,
     );
-    final predictions = payload['predictions'] as List<dynamic>;
+    final predictions = payload['predictions'] as List<dynamic>? ?? [];
     return predictions
         .map(
           (dynamic item) => _suggestionMapper.fromJson(

@@ -155,18 +155,48 @@ void main() {
       expect(controller.state.removableRecentDestinationKeys, hasLength(2));
     },
   );
+
+  test('loads destination suggestions after one typed character', () async {
+    final placesRepository = _FakePlacesRepository(
+      suggestions: const <PlaceSuggestion>[
+        PlaceSuggestion(
+          placeId: 'place-1',
+          description: 'Aeroporto Internacional Nelson Mandela',
+        ),
+      ],
+    );
+    final controller = _buildController(
+      clientId: 'client-1',
+      preferences: RecentDestinationsPreferencesService(),
+      trips: const <Trip>[],
+      placesRepository: placesRepository,
+    );
+    addTearDown(controller.dispose);
+
+    await controller.updateQuery('a');
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+
+    expect(placesRepository.lastSuggestionsRequest?.query, 'a');
+    expect(controller.state.suggestions, hasLength(1));
+    expect(
+      controller.state.suggestions.single.description,
+      'Aeroporto Internacional Nelson Mandela',
+    );
+    expect(controller.state.isLoadingSuggestions, isFalse);
+  });
 }
 
 DestinationStepController _buildController({
   required String? clientId,
   required RecentDestinationsPreferencesService preferences,
   required List<Trip> trips,
+  PlacesRepository? placesRepository,
 }) {
-  final placesRepository = _FakePlacesRepository();
+  final resolvedPlacesRepository = placesRepository ?? _FakePlacesRepository();
   return DestinationStepController(
-    GetPlaceSuggestions(placesRepository),
-    GetPlaceDetails(placesRepository),
-    GetPlaceDetailsFromCoordinates(placesRepository),
+    GetPlaceSuggestions(resolvedPlacesRepository),
+    GetPlaceDetails(resolvedPlacesRepository),
+    GetPlaceDetailsFromCoordinates(resolvedPlacesRepository),
     GetCurrentLocationIfAuthorized(_FakeLocationRepository()),
     GetCurrentUserId(_FakeAuthRepository(clientId)),
     GetRecentClientCompletedDestinations(
@@ -235,6 +265,13 @@ class _FakeLocationRepository implements LocationRepository {
 }
 
 class _FakePlacesRepository implements PlacesRepository {
+  _FakePlacesRepository({
+    this.suggestions = const <PlaceSuggestion>[],
+  });
+
+  final List<PlaceSuggestion> suggestions;
+  PlaceSuggestionsRequest? lastSuggestionsRequest;
+
   @override
   Future<PlaceDetails> getPlaceDetails(
     String placeId, {
@@ -251,7 +288,8 @@ class _FakePlacesRepository implements PlacesRepository {
   Future<List<PlaceSuggestion>> getSuggestions(
     PlaceSuggestionsRequest request,
   ) async {
-    return const <PlaceSuggestion>[];
+    lastSuggestionsRequest = request;
+    return suggestions;
   }
 }
 

@@ -20,6 +20,17 @@ class GooglePlacesApiClient {
     double? longitude,
     int? radiusMeters,
   }) async {
+    final trimmedApiKey = _apiKey.trim();
+    if (trimmedApiKey.isEmpty) {
+      developer.log(
+        'Chave Google Maps/Places em falta; autocomplete devolve vazio.',
+        name: 'GooglePlacesApiClient',
+      );
+      return <String, dynamic>{
+        'status': 'ZERO_RESULTS',
+        'predictions': <dynamic>[],
+      };
+    }
     final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
     final normalizedCountryCodes = countryCodes
         .map((code) => code.trim().toLowerCase())
@@ -42,10 +53,11 @@ class GooglePlacesApiClient {
       '/maps/api/place/autocomplete/json',
       <String, String>{
         'input': query,
-        'key': _apiKey,
+        'key': trimmedApiKey,
         'language': effectiveLanguage,
         'components': components,
         'sessiontoken': sessionToken,
+        'types': 'geocode',
         if (latitude != null && longitude != null)
           'location': '$latitude,$longitude',
         if (latitude != null && longitude != null && radiusMeters != null)
@@ -70,8 +82,10 @@ class GooglePlacesApiClient {
     final Map<String, dynamic> payload =
         json.decode(response.body) as Map<String, dynamic>;
     if (payload['status'] != 'OK' && payload['status'] != 'ZERO_RESULTS') {
+      final errorMessage = payload['error_message'] as String?;
       developer.log(
-        'Resposta inválida do Google Places: ${payload['status']}.',
+        'Resposta inválida do Google Places: ${payload['status']}'
+        '${errorMessage == null ? '' : ' ($errorMessage)'}.',
         name: 'GooglePlacesApiClient',
       );
       throw Exception('Erro no serviço de destinos.');
@@ -84,6 +98,14 @@ class GooglePlacesApiClient {
     String? language,
     String? sessionToken,
   }) async {
+    final trimmedApiKey = _apiKey.trim();
+    if (trimmedApiKey.isEmpty) {
+      developer.log(
+        'Chave Google Maps/Places em falta para detalhes.',
+        name: 'GooglePlacesApiClient',
+      );
+      throw Exception('Chave da API de destinos em falta.');
+    }
     final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
     final uri = Uri.https(
       'maps.googleapis.com',
@@ -91,7 +113,7 @@ class GooglePlacesApiClient {
       <String, String>{
         'place_id': placeId,
         'fields': 'geometry,formatted_address',
-        'key': _apiKey,
+        'key': trimmedApiKey,
         'language': effectiveLanguage,
         if (sessionToken != null && sessionToken.trim().isNotEmpty)
           'sessiontoken': sessionToken,
@@ -112,8 +134,10 @@ class GooglePlacesApiClient {
     final Map<String, dynamic> payload =
         json.decode(response.body) as Map<String, dynamic>;
     if (payload['status'] != 'OK') {
+      final errorMessage = payload['error_message'] as String?;
       developer.log(
-        'Resposta inválida do Google Places: ${payload['status']}.',
+        'Resposta inválida do Google Places: ${payload['status']}'
+        '${errorMessage == null ? '' : ' ($errorMessage)'}.',
         name: 'GooglePlacesApiClient',
       );
       throw Exception('Erro no serviço de destinos.');
@@ -126,13 +150,21 @@ class GooglePlacesApiClient {
     required double longitude,
     String? language,
   }) async {
+    final trimmedApiKey = _apiKey.trim();
+    if (trimmedApiKey.isEmpty) {
+      developer.log(
+        'Chave Google Maps/Places em falta para geocodificação.',
+        name: 'GooglePlacesApiClient',
+      );
+      throw Exception('Chave da API de localização em falta.');
+    }
     final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
     final uri = Uri.https(
       'maps.googleapis.com',
       '/maps/api/geocode/json',
       <String, String>{
         'latlng': '$latitude,$longitude',
-        'key': _apiKey,
+        'key': trimmedApiKey,
         'language': effectiveLanguage,
       },
     );
@@ -151,8 +183,10 @@ class GooglePlacesApiClient {
     final Map<String, dynamic> payload =
         json.decode(response.body) as Map<String, dynamic>;
     if (payload['status'] != 'OK') {
+      final errorMessage = payload['error_message'] as String?;
       developer.log(
-        'Resposta inválida do Google Geocoding: ${payload['status']}.',
+        'Resposta inválida do Google Geocoding: ${payload['status']}'
+        '${errorMessage == null ? '' : ' ($errorMessage)'}.',
         name: 'GooglePlacesApiClient',
       );
       throw Exception('Erro no serviço de localização.');

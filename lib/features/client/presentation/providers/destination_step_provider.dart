@@ -330,7 +330,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     );
     final trimmed = query.trim();
     _suggestionsDebounce?.cancel();
-    if (trimmed.length < 3) {
+    if (trimmed.isEmpty) {
       _clearAutocompleteSessionIfNeeded();
       state = state.copyWith(
         suggestions: <PlaceSuggestion>[],
@@ -339,7 +339,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       return;
     }
     _suggestionsDebounce = Timer(
-      const Duration(milliseconds: 350),
+      const Duration(milliseconds: 250),
       () => _loadSuggestions(trimmed),
     );
   }

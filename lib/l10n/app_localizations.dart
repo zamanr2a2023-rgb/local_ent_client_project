@@ -11145,6 +11145,42 @@ abstract class AppLocalizations {
   /// **'Matrícula ou identificação útil'**
   String get adminOpsPanoramaVehicleHint;
 
+  /// No description provided for @adminOpsPanoramaViewFiltersTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Vista e filtros'**
+  String get adminOpsPanoramaViewFiltersTitle;
+
+  /// No description provided for @adminOpsPanoramaClearFiltersTooltip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limpar filtros'**
+  String get adminOpsPanoramaClearFiltersTooltip;
+
+  /// No description provided for @adminOpsPanoramaDriverColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get adminOpsPanoramaDriverColumn;
+
+  /// No description provided for @adminOpsPanoramaVehicleColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viatura'**
+  String get adminOpsPanoramaVehicleColumn;
+
+  /// No description provided for @adminOpsPanoramaStatusColumn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado'**
+  String get adminOpsPanoramaStatusColumn;
+
+  /// No description provided for @adminOpsPanoramaLimitWarning.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O resultado ultrapassa 5000 linhas. O ecrã mostra o teto local atual, mas a exportação completa está bloqueada até refinar os filtros.'**
+  String get adminOpsPanoramaLimitWarning;
+
   /// No description provided for @commonProcessingLabel.
   ///
   /// In pt_PT, this message translates to:

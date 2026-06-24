@@ -175,6 +175,40 @@ flutter {
     source = "../.."
 }
 
+// `flutter run` without `--flavor` looks for app-debug.apk, but product
+// flavors only emit app-<flavor>-debug.apk. Mirror dev as the default.
+tasks.register("syncFlutterDefaultDebugApk") {
+    group = "build"
+    description =
+        "Copies app-dev-debug.apk to app-debug.apk for flavor-less Flutter tooling."
+
+    doLast {
+        val buildDir = layout.buildDirectory.get().asFile
+        val flutterApkDir = buildDir.resolve("outputs/flutter-apk")
+        val devFlutterApk = flutterApkDir.resolve("app-dev-debug.apk")
+        val devLegacyApk = buildDir.resolve("outputs/apk/dev/debug/app-dev-debug.apk")
+
+        val sourceApk =
+            when {
+                devFlutterApk.isFile -> devFlutterApk
+                devLegacyApk.isFile -> devLegacyApk
+                else ->
+                    error(
+                        "Dev debug APK not found. Expected $devFlutterApk or $devLegacyApk.",
+                    )
+            }
+
+        flutterApkDir.mkdirs()
+        sourceApk.copyTo(flutterApkDir.resolve("app-debug.apk"), overwrite = true)
+    }
+}
+
+afterEvaluate {
+    tasks.named("assembleDebug").configure {
+        finalizedBy("syncFlutterDefaultDebugApk")
+    }
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

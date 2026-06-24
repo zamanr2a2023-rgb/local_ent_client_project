@@ -6341,6 +6341,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminOpsPanoramaVehicleHint => 'Matrícula ou identificação útil';
 
   @override
+  String get adminOpsPanoramaViewFiltersTitle => 'Vista e filtros';
+
+  @override
+  String get adminOpsPanoramaClearFiltersTooltip => 'Limpar filtros';
+
+  @override
+  String get adminOpsPanoramaDriverColumn => 'Motorista';
+
+  @override
+  String get adminOpsPanoramaVehicleColumn => 'Viatura';
+
+  @override
+  String get adminOpsPanoramaStatusColumn => 'Estado';
+
+  @override
+  String get adminOpsPanoramaLimitWarning =>
+      'O resultado ultrapassa 5000 linhas. O ecrã mostra o teto local atual, mas a exportação completa está bloqueada até refinar os filtros.';
+
+  @override
   String get commonProcessingLabel => 'A processar...';
 
   @override
@@ -12836,6 +12855,25 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminOpsPanoramaVehicleHint => 'Matrícula ou identificação útil';
+
+  @override
+  String get adminOpsPanoramaViewFiltersTitle => 'Vista e filtros';
+
+  @override
+  String get adminOpsPanoramaClearFiltersTooltip => 'Limpar filtros';
+
+  @override
+  String get adminOpsPanoramaDriverColumn => 'Motorista';
+
+  @override
+  String get adminOpsPanoramaVehicleColumn => 'Viatura';
+
+  @override
+  String get adminOpsPanoramaStatusColumn => 'Estado';
+
+  @override
+  String get adminOpsPanoramaLimitWarning =>
+      'O resultado ultrapassa 5000 linhas. O ecrã mostra o teto local atual, mas a exportação completa está bloqueada até refinar os filtros.';
 
   @override
   String get commonProcessingLabel => 'A processar...';

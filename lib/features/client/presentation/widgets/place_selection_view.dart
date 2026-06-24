@@ -107,6 +107,14 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
       'Foco no campo de pesquisa: ${widget.focusNode.hasFocus}.',
       name: 'PlaceSearchPanel',
     );
+    // When the field receives focus, trigger a query update with the
+    // current text so suggestions are loaded immediately (tap-to-show).
+    if (widget.focusNode.hasFocus) {
+      final current = widget.controller.text.trim();
+      if (current.isNotEmpty) {
+        widget.onQueryChanged(current);
+      }
+    }
   }
 
   void _ensureFocus() {
@@ -133,6 +141,11 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final hasSearchQuery = widget.controller.text.trim().isNotEmpty;
+    final shouldShowRecentDestinations =
+    widget.showRecentDestinations &&
+    !hasSearchQuery &&
+    widget.suggestions.isEmpty;
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.s24),
@@ -211,50 +224,53 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
               ),
             )
           else
-            Expanded(
-              child: widget.showRecentDestinations
-                  ? _RecentDestinationsList(
-                      emptyMessage: widget.emptyMessage,
-                      isLoadingRecentDestinations:
-                          widget.isLoadingRecentDestinations,
-                      recentDestinations: widget.recentDestinations,
-                      recentDestinationsLabel: widget.recentDestinationsLabel,
-                      removableRecentDestinationKeys:
-                          widget.removableRecentDestinationKeys,
-                      onRecentDestinationSelected:
-                          widget.onRecentDestinationSelected,
-                      onRecentDestinationRemoved:
-                          widget.onRecentDestinationRemoved,
-                      selectedMode: _destinationListMode,
-                      favoriteDestinationKeys: widget.favoriteDestinationKeys,
-                      onDestinationModeChanged: _handleDestinationModeChanged,
-                      onToggleFavoriteDestination:
-                          widget.onFavoriteDestinationToggled,
-                    )
-                  : (widget.suggestions.isEmpty
-                        ? Center(
-                            child: Text(
-                              widget.emptyMessage,
-                              style: Theme.of(context).textTheme.bodyMedium,
-                              textAlign: TextAlign.center,
-                            ),
-                          )
-                        : ListView.separated(
-                            itemCount: widget.suggestions.length,
-                            separatorBuilder: (context, index) =>
-                                const Divider(),
-                            itemBuilder: (context, index) {
-                              final suggestion = widget.suggestions[index];
-                              return ListTile(
-                                leading: const Icon(Icons.place_outlined),
-                                title: Text(suggestion.description),
-                                onTap: () =>
-                                    widget.onSuggestionSelected(suggestion),
-                              );
-                            },
-                          )),
+          Expanded(
+  child: shouldShowRecentDestinations
+      ? _RecentDestinationsList(
+          emptyMessage: widget.emptyMessage,
+          isLoadingRecentDestinations:
+              widget.isLoadingRecentDestinations,
+          recentDestinations: widget.recentDestinations,
+          recentDestinationsLabel:
+              widget.recentDestinationsLabel,
+          removableRecentDestinationKeys:
+              widget.removableRecentDestinationKeys,
+          onRecentDestinationSelected:
+              widget.onRecentDestinationSelected,
+          onRecentDestinationRemoved:
+              widget.onRecentDestinationRemoved,
+          selectedMode: _destinationListMode,
+          favoriteDestinationKeys:
+              widget.favoriteDestinationKeys,
+          onDestinationModeChanged:
+              _handleDestinationModeChanged,
+          onToggleFavoriteDestination:
+              widget.onFavoriteDestinationToggled,
+        )
+      : widget.suggestions.isEmpty
+          ? Center(
+              child: Text(
+                widget.emptyMessage,
+                style: Theme.of(context).textTheme.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+            )
+          : ListView.separated(
+              itemCount: widget.suggestions.length,
+              separatorBuilder: (_, __) => const Divider(),
+              itemBuilder: (context, index) {
+                final suggestion = widget.suggestions[index];
+
+                return ListTile(
+                  leading: const Icon(Icons.place_outlined),
+                  title: Text(suggestion.description),
+                  onTap: () {
+                    widget.onSuggestionSelected(suggestion);
+                  },
+                );
+              },
             ),
-        ],
+) ],
       ),
     );
   }

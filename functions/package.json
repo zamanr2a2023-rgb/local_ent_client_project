@@ -11,6 +11,7 @@
     "seed:admin": "node scripts/seed_admin_user.js",
     "seed:emulator:e2e": "node scripts/seed_emulator_e2e.js",
     "seed:mvp": "node scripts/seed_mvp.js",
+    "seed:mvp:emulator": "firebase emulators:exec --only auth,firestore,database --project demo-local-transport --config ../firebase.json \"node scripts/seed_mvp.js\"",
     "seed:reset:basic": "node scripts/reset_seed_basic.js",
     "migrate:tariff:base-by-transport-type": "node scripts/migrate_tariff_base_by_transport_type.js",
     "repair:strict-schema": "node scripts/repair_strict_schema_docs.js",

@@ -19,6 +19,7 @@ import '../../../../../features/reports/domain/entities/driver_statement_summary
 import '../../../../../features/reports/domain/entities/report_export_document.dart';
 import '../../../../../features/reports/domain/entities/report_export_format.dart';
 import '../../../../../features/reports/presentation/providers/driver_statement_controller.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../../features/reports/presentation/providers/report_export_controller.dart';
 import '../../../../../features/trips/domain/entities/trip_state.dart';
 import '../../../domain/entities/admin_user.dart';
@@ -156,6 +157,7 @@ class AdminDriverStatementTab extends ConsumerWidget {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setState) {
+            final l10n = AppLocalizations.of(context);
             final locale = Localizations.localeOf(context).toString();
             final dateFormat = DateFormat.yMMMd(locale);
             return Padding(
@@ -169,7 +171,10 @@ class AdminDriverStatementTab extends ConsumerWidget {
               child: ListView(
                 shrinkWrap: true,
                 children: [
-                  Text('Filtros estruturados', style: AppTypography.title),
+                  Text(
+                    l10n.adminStatementStructuredFiltersTitle,
+                    style: AppTypography.title,
+                  ),
                   const SizedBox(height: AppSpacing.s16),
                   OutlinedButton(
                     onPressed: () async {
@@ -197,7 +202,7 @@ class AdminDriverStatementTab extends ConsumerWidget {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Cancelar'),
+                          child: Text(l10n.adminReportsDateRangeCancel),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.s12),
@@ -211,7 +216,7 @@ class AdminDriverStatementTab extends ConsumerWidget {
                                 )
                                 .applyFilters(dateRange: selectedRange);
                           },
-                          child: const Text('Aplicar'),
+                          child: Text(l10n.adminReportsDateRangeConfirm),
                         ),
                       ),
                     ],
@@ -452,6 +457,7 @@ class _SelectedDriverHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
@@ -465,10 +471,10 @@ class _SelectedDriverHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Âmbito do extrato', style: AppTypography.label),
+                Text(l10n.adminStatementScopeTitle, style: AppTypography.label),
                 const SizedBox(height: AppSpacing.s6),
                 Text(
-                  selectedDriverName ?? 'Todos os motoristas',
+                  selectedDriverName ?? l10n.adminDriverStatementAllDriversButton,
                   style: AppTypography.title,
                 ),
               ],
@@ -478,13 +484,13 @@ class _SelectedDriverHeader extends StatelessWidget {
           FilledButton.tonalIcon(
             onPressed: onChooseDriver,
             icon: const Icon(Icons.person_search, size: 18),
-            label: const Text('Motorista'),
+            label: Text(l10n.adminStatementDriverColumn),
           ),
           if (onClearDriver != null) ...[
             const SizedBox(width: AppSpacing.s4),
             IconButton(
               onPressed: onClearDriver,
-              tooltip: 'Todos os motoristas',
+              tooltip: l10n.adminDriverStatementAllDriversButton,
               icon: const Icon(Icons.close),
             ),
           ],
@@ -505,6 +511,7 @@ class _DriverStatementFiltersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
@@ -515,17 +522,17 @@ class _DriverStatementFiltersCard extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text('Filtros', style: AppTypography.title),
+            child: Text(l10n.adminReportsFiltersTitle, style: AppTypography.title),
           ),
           FilledButton.tonalIcon(
             onPressed: onOpenFilters,
             icon: const Icon(Icons.tune, size: 18),
-            label: const Text('Filtros'),
+            label: Text(l10n.adminReportsFiltersTitle),
           ),
           const SizedBox(width: AppSpacing.s4),
           IconButton(
             onPressed: onReset,
-            tooltip: 'Limpar filtros',
+            tooltip: l10n.adminOpsPanoramaClearFiltersTooltip,
             icon: const Icon(Icons.restart_alt),
           ),
         ],
@@ -545,6 +552,7 @@ class _DriverStatementTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ReportHorizontalTableViewport(
       scrollKey: const PageStorageKey<String>(
         'admin-driver-statement-table-scroll',
@@ -552,19 +560,19 @@ class _DriverStatementTable extends StatelessWidget {
       minTableWidth: 1180,
       child: PaginatedDataTable(
         key: const PageStorageKey<String>('admin-driver-statement-table'),
-        header: const Text('Extrato do motorista'),
+        header: Text(l10n.adminDriverStatementHeaderTitle),
         rowsPerPage: 10,
-        columns: const [
-          DataColumn(label: Text('Referência')),
-          DataColumn(label: Text('Pedido')),
-          DataColumn(label: Text('Motorista')),
-          DataColumn(label: Text('Cliente')),
-          DataColumn(label: Text('Viatura')),
-          DataColumn(label: Text('Estado')),
-          DataColumn(label: Text('Km')),
-          DataColumn(label: Text('Duração')),
-          DataColumn(label: Text('Bruto')),
-          DataColumn(label: Text('Dívida')),
+        columns: [
+          DataColumn(label: Text(l10n.adminDriverStatementReferenceColumn)),
+          DataColumn(label: Text(l10n.adminDriverStatementRequestColumn)),
+          DataColumn(label: Text(l10n.adminStatementDriverColumn)),
+          DataColumn(label: Text(l10n.adminStatementClientColumn)),
+          DataColumn(label: Text(l10n.adminStatementVehicleColumn)),
+          DataColumn(label: Text(l10n.adminDriverStatementStatusColumn)),
+          DataColumn(label: Text(l10n.adminDriverStatementKmColumn)),
+          DataColumn(label: Text(l10n.adminDriverStatementDurationColumn)),
+          DataColumn(label: Text(l10n.adminDriverStatementGrossColumn)),
+          DataColumn(label: Text(l10n.adminDriverStatementDebtColumn)),
         ],
         source: _DriverRowsDataSource(
           context: context,
@@ -642,6 +650,7 @@ class _DriverPickerSheetState extends ConsumerState<_DriverPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final driversAsync = ref.watch(adminDriverUsersProvider);
     return Padding(
       padding: EdgeInsets.only(
@@ -655,9 +664,9 @@ class _DriverPickerSheetState extends ConsumerState<_DriverPickerSheet> {
         children: [
           TextField(
             controller: _controller,
-            decoration: const InputDecoration(
-              hintText: 'Pesquisar motorista',
-              prefixIcon: Icon(Icons.search),
+            decoration: InputDecoration(
+              hintText: l10n.adminDriverStatementSearchHint,
+              prefixIcon: const Icon(Icons.search),
             ),
             onChanged: (value) => setState(() => _query = value),
           ),
@@ -676,8 +685,8 @@ class _DriverPickerSheetState extends ConsumerState<_DriverPickerSheet> {
                     })
                     .toList(growable: false);
                 if (filtered.isEmpty) {
-                  return const Center(
-                    child: Text('Nenhum motorista encontrado.'),
+                  return Center(
+                    child: Text(l10n.adminDriverStatementNoDriverFound),
                   );
                 }
                 return ListView.builder(
@@ -694,8 +703,8 @@ class _DriverPickerSheetState extends ConsumerState<_DriverPickerSheet> {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) => const Center(
-                child: Text('Não foi possível carregar motoristas.'),
+              error: (error, stackTrace) => Center(
+                child: Text(l10n.adminDriverStatementDriverLoadError),
               ),
             ),
           ),
@@ -753,6 +762,7 @@ class _RetryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s24),
       decoration: BoxDecoration(
@@ -767,7 +777,7 @@ class _RetryCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.s12),
           FilledButton(
             onPressed: onRetry,
-            child: const Text('Tentar novamente'),
+            child: Text(l10n.retryActionLabel),
           ),
         ],
       ),

@@ -2060,20 +2060,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ajusta preferencias y mantén la aplicación lista para ti.';
 
   @override
-  String get settingsCurrencySectionTitle => 'Moeda de visualização';
+  String get settingsCurrencySectionTitle => 'Moneda de visualización';
 
   @override
   String get settingsCurrencySectionDescription =>
-      'Escolha em que moeda pretende ver os valores na app.';
+      'Elige en qué moneda quieres ver los valores en la app.';
 
   @override
-  String get settingsCurrencyCve => 'Escudo cabo-verdiano (CVE)';
+  String get settingsCurrencyCve => 'Escudo caboverdiano (CVE)';
 
   @override
   String get settingsCurrencyEur => 'Euro (€)';
 
   @override
-  String get settingsCurrencyUsd => 'Dólar dos EUA (US\$)';
+  String get settingsCurrencyUsd => 'Dólar estadounidense (USD)';
 
   @override
   String get settingsLanguageSectionTitle => 'Idioma';
@@ -2113,11 +2113,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsAccountSection => 'Cuenta';
 
   @override
-  String get settingsSignOutTitle => 'Terminar sessão';
+  String get settingsSignOutTitle => 'Cerrar sesión';
 
   @override
-  String get settingsSignOutDescription =>
-      'Tem a certeza de que pretende terminar sessão?';
+  String get settingsSignOutDescription => '¿Seguro que quieres cerrar sesión?';
 
   @override
   String get settingsSignOutCancel => 'Cancelar';
@@ -2126,32 +2125,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSignOutAction => 'Cerrar sesión';
 
   @override
-  String get settingsSignOutLoading => 'A terminar sessão...';
+  String get settingsSignOutLoading => 'Cerrando sesión...';
 
   @override
   String get settingsSignOutError =>
-      'Não foi possível terminar sessão. Tente novamente.';
+      'No se pudo cerrar sesión. Inténtalo de nuevo.';
 
   @override
-  String get settingsDeveloperSection => 'Ferramentas de desenvolvimento';
+  String get settingsDeveloperSection => 'Herramientas de desarrollo';
 
   @override
   String get settingsDriverLocationSimulationTitle =>
-      'Simulação de localização (demo)';
+      'Simulación de ubicación (demo)';
 
   @override
   String get settingsDriverLocationSimulationDescription =>
-      'Disponível apenas em ambiente de desenvolvimento. No dispositivo do motorista, publica movimento simulado em direção à recolha na viagem ativa, sem marcar chegada automaticamente.';
+      'Solo disponible en compilaciones de desarrollo. En el dispositivo del conductor, publica movimiento simulado hacia la recogida en el viaje activo, sin marcar llegada automáticamente.';
 
   @override
   String get settingsDriverLocationSimulationSwitchLabel =>
-      'Simular movimento do motorista';
+      'Simular movimiento del conductor';
 
   @override
-  String get settingsResetOnboarding => 'Repor onboarding';
+  String get settingsResetOnboarding => 'Restablecer onboarding';
 
   @override
-  String get settingsResetDone => 'Onboarding reposto.';
+  String get settingsResetDone => 'Onboarding restablecido.';
 
   @override
   String get loginTitle => 'Iniciar sessão';
@@ -5886,7 +5885,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatSenderRoleUnknown => 'Desconhecido';
 
   @override
-  String get settingsSupportChatAction => 'Falar com o suporte';
+  String get settingsSupportChatAction => 'Contactar con soporte';
 
   @override
   String get clientDashboardSupportCta => 'Suporte';
@@ -6341,6 +6340,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminOpsPanoramaVehicleHint => 'Matrícula ou identificação útil';
+
+  @override
+  String get adminOpsPanoramaViewFiltersTitle => 'Vista y filtros';
+
+  @override
+  String get adminOpsPanoramaClearFiltersTooltip => 'Limpiar filtros';
+
+  @override
+  String get adminOpsPanoramaDriverColumn => 'Conductor';
+
+  @override
+  String get adminOpsPanoramaVehicleColumn => 'Vehículo';
+
+  @override
+  String get adminOpsPanoramaStatusColumn => 'Estado';
+
+  @override
+  String get adminOpsPanoramaLimitWarning =>
+      'El resultado supera las 5000 filas. La pantalla muestra el límite local actual, pero la exportación completa está bloqueada hasta refinar los filtros.';
 
   @override
   String get commonProcessingLabel => 'A processar...';

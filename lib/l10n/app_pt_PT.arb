@@ -2347,6 +2347,12 @@
   "adminOpsPanoramaRequestColumn": "Pedido",
   "adminOpsPanoramaDriverNameHint": "Nome ou referência legível",
   "adminOpsPanoramaVehicleHint": "Matrícula ou identificação útil",
+  "adminOpsPanoramaViewFiltersTitle": "Vista e filtros",
+  "adminOpsPanoramaClearFiltersTooltip": "Limpar filtros",
+  "adminOpsPanoramaDriverColumn": "Motorista",
+  "adminOpsPanoramaVehicleColumn": "Viatura",
+  "adminOpsPanoramaStatusColumn": "Estado",
+  "adminOpsPanoramaLimitWarning": "O resultado ultrapassa 5000 linhas. O ecrã mostra o teto local atual, mas a exportação completa está bloqueada até refinar os filtros.",
   "commonProcessingLabel": "A processar...",
   "durationMinutesShort": "{minutes} min",
   "@durationMinutesShort": {

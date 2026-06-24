@@ -15,15 +15,24 @@ class MainActivity : FlutterActivity() {
         Log.i("MainActivity", "Google Maps API key available at launch: $isAvailable")
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
-                if (call.method == "isGoogleMapsAvailable") {
-                    val isAvailable = isGoogleMapsApiKeyAvailable()
-                    Log.i(
-                        "MainActivity",
-                        "Google Maps availability check: $isAvailable"
-                    )
-                    result.success(isAvailable)
-                } else {
-                    result.notImplemented()
+                when (call.method) {
+                    "isGoogleMapsAvailable" -> {
+                        val isAvailable = isGoogleMapsApiKeyAvailable()
+                        Log.i(
+                            "MainActivity",
+                            "Google Maps availability check: $isAvailable"
+                        )
+                        result.success(isAvailable)
+                    }
+                    "getGoogleMapsApiKey" -> {
+                        val apiKey = resolveGoogleMapsApiKey().orEmpty()
+                        Log.i(
+                            "MainActivity",
+                            "Google Maps API key requested by Dart: ${apiKey.isNotBlank()}"
+                        )
+                        result.success(apiKey)
+                    }
+                    else -> result.notImplemented()
                 }
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, environmentChannelName)
@@ -40,7 +49,10 @@ class MainActivity : FlutterActivity() {
                         "flavor" to flavorName,
                         "applicationId" to packageName,
                     )
-                    Log.i("MainActivity", "Environment metadata requested: $metadata")
+                    Log.i(
+                        "MainActivity",
+                        "Environment metadata requested: flavor=$flavorName, applicationId=$packageName"
+                    )
                     result.success(metadata)
                 } else {
                     result.notImplemented()
@@ -49,6 +61,10 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun isGoogleMapsApiKeyAvailable(): Boolean {
+        return !resolveGoogleMapsApiKey().isNullOrBlank()
+    }
+
+    private fun resolveGoogleMapsApiKey(): String? {
         val resourceId = resources.getIdentifier(
             "google_maps_api_key",
             "string",
@@ -56,13 +72,13 @@ class MainActivity : FlutterActivity() {
         )
         if (resourceId == 0) {
             Log.w("MainActivity", "Google Maps API key resource missing.")
-            return false
+            return null
         }
         val apiKey = resources.getString(resourceId)
         if (apiKey.isBlank()) {
             Log.w("MainActivity", "Google Maps API key is blank.")
-            return false
+            return null
         }
-        return true
+        return apiKey
     }
 }

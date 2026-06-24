@@ -2,6 +2,7 @@ const admin = require('firebase-admin');
 const fs = require('fs');
 const path = require('path');
 
+const {initializeFirebaseAdmin} = require('./firebase_admin_init');
 const {
   seedOperationalMonitoringScenarios,
 } = require('./seed_operational_monitoring_scenarios');
@@ -528,12 +529,7 @@ async function run() {
   const projectId = resolveProjectId();
   const databaseURL = resolveDatabaseUrl(projectId);
 
-  if (admin.apps.length === 0) {
-    admin.initializeApp({
-      projectId,
-      databaseURL,
-    });
-  }
+  initializeFirebaseAdmin({projectId, databaseURL});
 
   console.log(`Seed MVP: projeto ${projectId}.`);
 

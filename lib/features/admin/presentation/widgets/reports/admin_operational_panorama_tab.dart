@@ -25,6 +25,7 @@ import '../../../../../features/reports/presentation/providers/operational_panor
 import '../../../../../features/reports/presentation/providers/report_export_controller.dart';
 import '../../../../../features/reports/presentation/providers/trip_explorer_controller.dart';
 import '../../../../../features/trips/domain/entities/trip_state.dart';
+import '../../../../../l10n/app_localizations.dart';
 import 'report_workspace_sections.dart';
 
 const ReportIdentityPresenter _reportIdentityPresenter =
@@ -187,6 +188,7 @@ class _AdminOperationalPanoramaTabState
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setState) {
+            final l10n = AppLocalizations.of(context);
             final locale = Localizations.localeOf(context).toString();
             final dateFormat = DateFormat.yMMMd(locale);
             return Padding(
@@ -228,22 +230,22 @@ class _AdminOperationalPanoramaTabState
                   const SizedBox(height: AppSpacing.s12),
                   DropdownButtonFormField<ReportDebtFilter>(
                     initialValue: debtFilter,
-                    decoration: const InputDecoration(
-                      labelText: 'Dívida',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.adminReportsDebtFilterLabel,
+                      border: const OutlineInputBorder(),
                     ),
-                    items: const [
+                    items: [
                       DropdownMenuItem(
                         value: ReportDebtFilter.all,
-                        child: Text('Todos'),
+                        child: Text(l10n.adminReportsDebtFilterAll),
                       ),
                       DropdownMenuItem(
                         value: ReportDebtFilter.withDebt,
-                        child: Text('Com dívida'),
+                        child: Text(l10n.adminOpsFilterWithDebt),
                       ),
                       DropdownMenuItem(
                         value: ReportDebtFilter.withoutDebt,
-                        child: Text('Sem dívida'),
+                        child: Text(l10n.adminOpsFilterWithoutDebt),
                       ),
                     ],
                     onChanged: (value) {
@@ -255,14 +257,14 @@ class _AdminOperationalPanoramaTabState
                   const SizedBox(height: AppSpacing.s12),
                   DropdownButtonFormField<TripState?>(
                     initialValue: tripStatus,
-                    decoration: const InputDecoration(
-                      labelText: 'Estado final',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.adminReportsTripExplorerStatusLabel,
+                      border: const OutlineInputBorder(),
                     ),
                     items: [
-                      const DropdownMenuItem<TripState?>(
+                      DropdownMenuItem<TripState?>(
                         value: null,
-                        child: Text('Todos'),
+                        child: Text(l10n.adminReportsDebtFilterAll),
                       ),
                       ...TripState.values.map(
                         (status) => DropdownMenuItem<TripState?>(
@@ -278,30 +280,30 @@ class _AdminOperationalPanoramaTabState
                   const SizedBox(height: AppSpacing.s12),
                   TextFormField(
                     initialValue: clientText,
-                    decoration: const InputDecoration(
-                      labelText: 'Cliente',
-                      hintText: 'Nome ou referência legível',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.adminReportsColumnClient,
+                      hintText: l10n.adminReportsTripExplorerClientHint,
+                      border: const OutlineInputBorder(),
                     ),
                     onChanged: (value) => clientText = value,
                   ),
                   const SizedBox(height: AppSpacing.s12),
                   TextFormField(
                     initialValue: driverText,
-                    decoration: const InputDecoration(
-                      labelText: 'Motorista',
-                      hintText: 'Nome ou referência legível',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.adminStatementDriverColumn,
+                      hintText: l10n.adminOpsPanoramaDriverNameHint,
+                      border: const OutlineInputBorder(),
                     ),
                     onChanged: (value) => driverText = value,
                   ),
                   const SizedBox(height: AppSpacing.s12),
                   TextFormField(
                     initialValue: vehicleText,
-                    decoration: const InputDecoration(
-                      labelText: 'Viatura',
-                      hintText: 'Matrícula ou identificação útil',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.adminReportsColumnVehicle,
+                      hintText: l10n.adminOpsPanoramaVehicleHint,
+                      border: const OutlineInputBorder(),
                     ),
                     onChanged: (value) => vehicleText = value,
                   ),
@@ -311,7 +313,7 @@ class _AdminOperationalPanoramaTabState
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Cancelar'),
+                          child: Text(l10n.adminReportsDateRangeCancel),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.s12),
@@ -334,7 +336,7 @@ class _AdminOperationalPanoramaTabState
                                   clearTripStatus: tripStatus == null,
                                 );
                           },
-                          child: const Text('Aplicar'),
+                          child: Text(l10n.adminReportsDateRangeConfirm),
                         ),
                       ),
                     ],
@@ -918,6 +920,7 @@ class _OperationalFiltersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
@@ -931,17 +934,20 @@ class _OperationalFiltersCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Vista e filtros', style: AppTypography.title),
+                child: Text(
+                  l10n.adminOpsPanoramaViewFiltersTitle,
+                  style: AppTypography.title,
+                ),
               ),
               FilledButton.tonalIcon(
                 onPressed: onOpenAdvancedFilters,
                 icon: const Icon(Icons.tune, size: 18),
-                label: const Text('Filtros'),
+                label: Text(l10n.adminReportsFiltersTitle),
               ),
               const SizedBox(width: AppSpacing.s4),
               IconButton(
                 onPressed: onReset,
-                tooltip: 'Limpar filtros',
+                tooltip: l10n.adminOpsPanoramaClearFiltersTooltip,
                 icon: const Icon(Icons.restart_alt),
               ),
             ],
@@ -957,20 +963,20 @@ class _OperationalFiltersCard extends StatelessWidget {
             child: Row(
               children: [
                 ChoiceChip(
-                  label: const Text('Todos'),
+                  label: Text(l10n.adminReportsDebtFilterAll),
                   selected: state.debtFilter == ReportDebtFilter.all,
                   onSelected: (_) => onDebtFilterChanged(ReportDebtFilter.all),
                 ),
                 const SizedBox(width: AppSpacing.s8),
                 ChoiceChip(
-                  label: const Text('Com dívida'),
+                  label: Text(l10n.adminOpsFilterWithDebt),
                   selected: state.debtFilter == ReportDebtFilter.withDebt,
                   onSelected: (_) =>
                       onDebtFilterChanged(ReportDebtFilter.withDebt),
                 ),
                 const SizedBox(width: AppSpacing.s8),
                 ChoiceChip(
-                  label: const Text('Sem dívida'),
+                  label: Text(l10n.adminOpsFilterWithoutDebt),
                   selected: state.debtFilter == ReportDebtFilter.withoutDebt,
                   onSelected: (_) =>
                       onDebtFilterChanged(ReportDebtFilter.withoutDebt),
@@ -989,6 +995,7 @@ class _LimitWarningCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
@@ -996,9 +1003,7 @@ class _LimitWarningCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.s16),
         border: Border.all(color: AppColors.warning),
       ),
-      child: const Text(
-        'O resultado ultrapassa 5000 linhas. O ecrã mostra o teto local atual, mas a exportação completa está bloqueada até refinar os filtros.',
-      ),
+      child: Text(l10n.adminOpsPanoramaLimitWarning),
     );
   }
 }
@@ -1033,6 +1038,7 @@ class _RetryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s24),
       decoration: BoxDecoration(
@@ -1047,7 +1053,7 @@ class _RetryCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.s12),
           FilledButton(
             onPressed: onRetry,
-            child: const Text('Tentar novamente'),
+            child: Text(l10n.retryActionLabel),
           ),
         ],
       ),
@@ -1066,6 +1072,7 @@ class _DetailTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ReportHorizontalTableViewport(
       scrollKey: const PageStorageKey<String>(
         'admin-operational-panorama-detail-scroll',
@@ -1075,20 +1082,20 @@ class _DetailTable extends StatelessWidget {
         key: const PageStorageKey<String>(
           'admin-operational-panorama-detail-table',
         ),
-        header: const Text('Viagens'),
+        header: Text(l10n.adminOpsPanoramaTripsHeader),
         rowsPerPage: 10,
-        columns: const [
-          DataColumn(label: Text('Referência')),
-          DataColumn(label: Text('Cliente')),
-          DataColumn(label: Text('Motorista')),
-          DataColumn(label: Text('Viatura')),
-          DataColumn(label: Text('Estado')),
-          DataColumn(label: Text('Pedido')),
-          DataColumn(label: Text('Fim')),
-          DataColumn(label: Text('Km')),
-          DataColumn(label: Text('Duração')),
-          DataColumn(label: Text('Total')),
-          DataColumn(label: Text('Dívida')),
+        columns: [
+          DataColumn(label: Text(l10n.adminOpsPanoramaReferenceColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaClientColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaDriverColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaVehicleColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaStatusColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaRequestColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaEndColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaKmColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaDurationColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaTotalColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaDebtColumn)),
         ],
         source: _TripRowsDataSource(
           rows: rows,
@@ -1113,6 +1120,7 @@ class _GroupedTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ReportHorizontalTableViewport(
       scrollKey: PageStorageKey<String>(
         'admin-operational-panorama-group-scroll-${mode.name}',
@@ -1122,18 +1130,18 @@ class _GroupedTable extends StatelessWidget {
         key: PageStorageKey<String>(
           'admin-operational-panorama-group-table-${mode.name}',
         ),
-        header: Text('Agrupamento ${mode.name}'),
+        header: Text(l10n.adminOpsPanoramaGroupingLabel(mode.name)),
         rowsPerPage: 10,
-        columns: const [
-          DataColumn(label: Text('Grupo')),
-          DataColumn(label: Text('Pedidos')),
-          DataColumn(label: Text('Concluídas')),
-          DataColumn(label: Text('Canceladas')),
-          DataColumn(label: Text('No-show')),
-          DataColumn(label: Text('Km')),
-          DataColumn(label: Text('Duração')),
-          DataColumn(label: Text('Bruto')),
-          DataColumn(label: Text('Dívida')),
+        columns: [
+          DataColumn(label: Text(l10n.adminOpsPanoramaGroupColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaRequestsColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaCompletedColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaCancelledColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaNoShowColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaKmColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaDurationColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaGrossColumn)),
+          DataColumn(label: Text(l10n.adminOpsPanoramaDebtColumn)),
         ],
         source: _GroupedRowsDataSource(
           rows: rows,

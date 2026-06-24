@@ -7,6 +7,9 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/as_is/current_workflows.md`
 - `docs/as_is/data_sources.md`
 
+## Quick reference — role × Firebase × screens
+- `docs/admin-firebase-screens.md` — **Admin**: all screens, collections, Cloud Functions, Storage
+
 ## Fonte canónica por domínio
 - `docs/source_of_truth/trips.md`
 - `docs/source_of_truth/chat.md`
@@ -31,6 +34,7 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/adr/0044-firebase-cost-runtime-controls.md`
 
 ## Operação (Runbooks)
+- `docs/ops/local_seed_users.md`
 - `docs/ops/firestore_query_explain_playbook.md`
 - `docs/ops/firestore_query_explain_admin_reporting_2026-02-16.md`
 - `docs/ops/firestore_ttl_trigger_hardening_2026-02-16.md`
